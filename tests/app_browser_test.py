@@ -1,0 +1,80 @@
+"""Touch and data checks in a real browser (Chromium through Playwright), on a phone screen and a desktop screen:
+a tap on a planet or a house shows its box and the red drishti arrows (and keeps them), the chart style buttons work,
+and a backup file of saved kundlis comes back complete in a fresh browser.
+Run:  pip install playwright && python -m playwright install chromium && python tests/app_browser_test.py
+"""
+import asyncio, json, os, re, sys, tempfile
+from playwright.async_api import async_playwright
+
+ROOT = os.environ.get('KUNDLI_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+fails = []
+def check(ok, msg):
+    if not ok: fails.append(msg); print('FAIL', msg)
+
+def test_page():
+    html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
+    js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
+    js = js[:-1] + '\nwindow.__t = { get profiles() { return profiles; }, go };\n}'
+    d = tempfile.mkdtemp(prefix='kundli-test-'); f = os.path.join(d, 'index.html')
+    open(f, 'w', encoding='utf-8').write(html[:m.start(1)] + js + html[m.end(1):])
+    return 'file://' + f
+
+async def new_ctx(b, **kw):
+    ctx = await b.new_context(**kw)
+    await ctx.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"results":[]}'))
+    return ctx
+
+async def make_chart(pg, name, date, time, touch):
+    tap = pg.tap if touch else pg.click
+    await tap('#bNewTop'); await pg.wait_for_timeout(80)
+    await pg.fill('#iName', name); await pg.fill('#iDate', date); await pg.fill('#iTime', time)
+    await pg.type('#iPlace', 'Delhi', delay=5); await pg.wait_for_timeout(150); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(100)
+    await tap('#f button[type=submit]'); await pg.wait_for_timeout(400)
+
+async def main():
+    page = test_page()
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        for label, kw, touch in [('phone', dict(p.devices['Pixel 7']), True), ('desktop', {'viewport': {'width': 1366, 'height': 900}}, False)]:
+            ctx = await new_ctx(b, **kw); errs = []
+            pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+            await pg.goto(page); await pg.wait_for_timeout(800)
+            await make_chart(pg, 'Touch', '1990-05-10', '10:30', touch)
+            svg = pg.locator('.screen:not([hidden]) .chartbox svg').first
+            lab = svg.locator('[data-p="Saturn"]').first; await lab.scroll_into_view_if_needed()
+            await (lab.tap() if touch else lab.click()); await pg.wait_for_timeout(700)
+            if not touch: await pg.mouse.move(3, 3); await pg.wait_for_timeout(400)
+            check(await svg.locator('g.asp line').count() >= 3 and await pg.locator('#ctip').is_visible(), f'{label}: planet box and drishti arrows stay after a {"tap" if touch else "click"}')
+            hz = svg.locator('.hz').nth(3); await (hz.tap(force=True) if touch else hz.click(force=True)); await pg.wait_for_timeout(500)
+            check(await pg.locator('#ctip').is_visible(), f'{label}: house box after a tap')
+            await pg.evaluate("__t.go('s-charts')"); await pg.wait_for_timeout(300)
+            for st in ['south', 'east', 'north']:
+                btn = pg.locator(f'button[data-style="{st}"]:visible').first
+                await (btn.tap() if touch else btn.click()); await pg.wait_for_timeout(250)
+                check(await pg.locator('.screen:not([hidden]) .chartbox svg').first.get_attribute('data-style') == st, f'{label}: chart style {st}')
+            check(not errs, f'{label}: page errors {errs[:2]}')
+            await ctx.close()
+        # backup: two kundlis with an event go into a file and come back in a new browser
+        ctx = await new_ctx(b, accept_downloads=True); pg = await ctx.new_page()
+        await pg.goto(page); await pg.wait_for_timeout(700)
+        await make_chart(pg, 'Alpha', '1980-01-02', '05:06', False); await make_chart(pg, 'Beta', '1999-09-09', '21:15', False)
+        await pg.evaluate("__t.go('s-events')"); await pg.fill('#evDate', '2010-06-01'); await pg.click('#evForm button[type=submit]'); await pg.wait_for_timeout(150)
+        await pg.evaluate("__t.go('s-home')")
+        async with pg.expect_download() as dl:
+            await pg.evaluate("document.querySelector('#bBkSave').click()")
+        path = os.path.join(tempfile.mkdtemp(), 'backup.json'); await (await dl.value).save_as(path)
+        data = json.load(open(path))
+        check(data.get('app') == 'kundli-report-maker-backup' and len(data['profiles']) == 2, 'backup file holds both kundlis')
+        ctx2 = await new_ctx(b); pg2 = await ctx2.new_page()
+        await pg2.goto(page); await pg2.wait_for_timeout(700)
+        await pg2.set_input_files('#bkFile', path); await pg2.wait_for_timeout(400)
+        got = await pg2.evaluate("__t.profiles.map(p => p.name + ':' + (p.events || []).length).sort()")
+        check(got == ['Alpha:0', 'Beta:1'], f'restore brings back kundlis and events: {got}')
+        await pg2.set_input_files('#bkFile', path); await pg2.wait_for_timeout(300)
+        check(await pg2.evaluate("__t.profiles.length") == 2, 'restoring twice adds nothing twice')
+        await b.close()
+    print('App browser checks:', 'FAILED ' + str(len(fails)) if fails else 'all passed')
+    sys.exit(1 if fails else 0)
+
+asyncio.run(main())

@@ -1,12 +1,27 @@
-KUNDLI REPORT MAKER – MAC
+KUNDLI REPORT MAKER - MAC PAR INSTALL
 
-1. "Kundli Report Maker" ko bagal wale Applications folder par drag karein.
-2. Applications se app kholein. Pehli baar Mac roke to:
-   System Settings > Privacy & Security > neeche "Open Anyway" dabayein,
-   phir app dobara kholein. Ye sirf ek baar karna hota hai.
-3. App apni khud ki window mein khulti hai. Saved kundliyan isi Mac par rehti hain.
+1. "Kundli Report Maker.app" ko Applications folder mein drag karein.
+2. Pehli baar kholne par Mac rokega ("Apple could not verify..." / "cannot be opened").
+   Ye isliye hai kyunki app Apple ke paid certificate se sign nahi hai; app safe hai.
+   Kholne ka tareeka:
+   a) Message par "Done" dabayein.
+   b) System Settings > Privacy & Security kholein, neeche scroll karein,
+      "Kundli Report Maker" ke saamne "Open Anyway" dabayein, password dein.
+   c) App dobara kholein aur "Open" dabayein. Ye sirf pehli baar karna hota hai.
+   Agar phir bhi na khule: Terminal kholein (Spotlight mein "Terminal" likhein),
+   ye line paste karke Enter dabayein, phir app kholein:
+   xattr -dr com.apple.quarantine "/Applications/Kundli Report Maker.app"
+3. App apni window mein khulti hai. Saved kundliyan isi Mac par rehti hain;
+   "Kundliyan" mein "Backup file banayein" se unki file bhi rakh sakte hain.
+4. Purana version khula ho to pehle use band karein (Cmd+Q), phir naya kholein.
 
-1. Drag "Kundli Report Maker" onto the Applications folder.
-2. Open it from Applications. If macOS blocks it the first time:
-   System Settings > Privacy & Security > "Open Anyway", then open it again.
-3. The app opens in its own window. Saved kundlis stay on this Mac.
+INSTALL ON MAC
+1. Drag "Kundli Report Maker.app" into Applications.
+2. The first time, macOS stops it ("Apple could not verify..."), because the app is not
+   signed with a paid Apple certificate. Click "Done", open System Settings >
+   Privacy & Security, scroll down, click "Open Anyway" next to Kundli Report Maker,
+   enter your password, then open the app again and click "Open". Only needed once.
+   If it still does not open, run this line in Terminal and open the app again:
+   xattr -dr com.apple.quarantine "/Applications/Kundli Report Maker.app"
+3. Saved kundlis stay on this Mac; "Save a backup file" keeps a copy of them.
+4. Quit an older copy (Cmd+Q) before opening a new version.

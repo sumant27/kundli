@@ -1,6 +1,6 @@
 // keeps the app working offline once opened; the page itself is fetched fresh when online so updates arrive.
 // Only this app's own caches are touched: other sites on the same address keep theirs.
-const PREFIX = 'kundli-report-maker-', C = PREFIX + '20261203c';
+const PREFIX = 'kundli-report-maker-', C = PREFIX + '20261207b';
 const OLD = /^kundli-20\d{6}[a-z]?$/; // names used by earlier versions of this app
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './favicon-32.png'];
 // the desktop app's own local addresses (sign-in hand-off and health checks) are never cached
@@ -14,7 +14,12 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || u.hostname === 'open-meteo.com' || u.hostname.endsWith('.open-meteo.com')) return;
   if (u.origin === self.location.origin) {
     if (SKIP.has(u.pathname)) return;
-    e.respondWith(fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)).catch(() => {}); } return r; })
+    e.respondWith(fetch(req).then(async r => {
+      if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)).catch(() => {}); return r; }
+      // the server answered with an error (the site was moved or taken down): opening the app still shows the saved copy
+      if (req.mode === 'navigate') { const c = await caches.open(C), hit = (await c.match(req)) || (await c.match('./index.html')); if (hit) return hit; }
+      return r;
+    })
       .catch(async () => {
         const c = await caches.open(C), hit = await c.match(req);
         if (hit) return hit;

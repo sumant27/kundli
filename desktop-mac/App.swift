@@ -2,19 +2,23 @@
 import Cocoa
 import WebKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
     var window: NSWindow!
     var web: WKWebView!
     var server: Process?
     var serverIn: Pipe?
     var titleObs: NSKeyValueObservation?
     var downloads: [ObjectIdentifier: URL] = [:]
+    var gotPort = false
     let appName = "Kundli Report Maker"
 
     func applicationDidFinishLaunching(_ note: Notification) {
         buildMenu()
         let cfg = WKWebViewConfiguration()
         cfg.websiteDataStore = WKWebsiteDataStore.default()
+        // window.print() does nothing inside a WebKit view, so the page hands printing to the app
+        cfg.userContentController.addUserScript(WKUserScript(source: "window.print = function () { window.webkit.messageHandlers.kprint.postMessage(1); };", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        cfg.userContentController.add(self, name: "kprint")
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -35,7 +39,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func startServer() {
-        guard let bin = Bundle.main.url(forResource: "kundli-server", withExtension: nil) else { fail("server file missing"); return }
+        guard let bin = Bundle.main.url(forAuxiliaryExecutable: "kundli-server") ?? Bundle.main.url(forResource: "kundli-server", withExtension: nil) else { fail("server file missing"); return }
+        // the user has already allowed this app; its own helper must not be stopped again by the download mark
+        _ = removexattr(bin.path, "com.apple.quarantine", 0)
         let p = Process()
         p.executableURL = bin
         p.arguments = ["--serve"]
@@ -43,7 +49,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         p.standardOutput = out
         p.standardInput = inp
         p.standardError = FileHandle.nullDevice
+        p.terminationHandler = { [weak self] _ in
+            DispatchQueue.main.async { if let s = self, !s.gotPort { s.fail("the local server stopped") } }
+        }
         do { try p.run() } catch { fail(error.localizedDescription); return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
+            if let s = self, !s.gotPort { s.fail("the local server did not answer") }
+        }
         server = p
         serverIn = inp
         out.fileHandleForReading.readabilityHandler = { [weak self] h in
@@ -57,6 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func load(port: String) {
         guard let p = Int(port), let u = URL(string: "http://localhost:\(p)/") else { fail("no port"); return }
+        gotPort = true
         web.load(URLRequest(url: u))
     }
 
@@ -64,10 +77,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         // the message can contain text from the system, so it is escaped before it goes into the page
         let safe = s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;").replacingOccurrences(of: "'", with: "&#39;")
-        web.loadHTMLString("<body style='font:16px -apple-system;padding:2em'><h3>\(appName)</h3><p>Could not start: \(safe)</p></body>", baseURL: nil)
+        let help = "<p>Ek baar Terminal kholkar ye line chalaiye, phir app dobara kholiye:<br>Open Terminal once, run this line, then open the app again:</p><pre style='background:#f4ece0;padding:10px;white-space:pre-wrap'>xattr -dr com.apple.quarantine \"/Applications/Kundli Report Maker.app\"</pre>"
+        web.loadHTMLString("<body style='font:16px -apple-system;padding:2em;color:#1f1412'><h3>\(appName)</h3><p>App shuru nahi ho saki / Could not start: \(safe)</p>\(help)</body>", baseURL: nil)
+    }
+
+    // printing: the page asked for it, the app shows the normal Mac print window
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "kprint" { printPage() }
+    }
+
+    func printPage() {
+        web.evaluateJavaScript("window.dispatchEvent(new Event('beforeprint'))") { [weak self] _, _ in
+            guard let self = self else { return }
+            let info = (NSPrintInfo.shared.copy() as? NSPrintInfo) ?? NSPrintInfo.shared
+            info.horizontalPagination = .fit
+            info.verticalPagination = .automatic
+            info.isHorizontallyCentered = true
+            info.isVerticallyCentered = false
+            info.topMargin = 28; info.bottomMargin = 28; info.leftMargin = 24; info.rightMargin = 24
+            let op = self.web.printOperation(with: info)
+            op.showsPrintPanel = true
+            op.showsProgressPanel = true
+            op.view?.frame = self.web.bounds
+            op.runModal(for: self.window, delegate: self, didRun: #selector(self.printOperationDidRun(_:success:contextInfo:)), contextInfo: nil)
+        }
+    }
+
+    @objc func printOperationDidRun(_ printOperation: NSPrintOperation, success: Bool, contextInfo: UnsafeMutableRawPointer?) {
+        web.evaluateJavaScript("window.dispatchEvent(new Event('afterprint'))", completionHandler: nil)
+    }
+
+    // file pickers in the page (restoring a backup)
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.beginSheetModal(for: window) { r in completionHandler(r == .OK ? panel.urls : nil) }
+    }
+
+    // a click on the Dock icon brings the window back
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { window.makeKeyAndOrderFront(nil) }
+        NSApp.activate(ignoringOtherApps: true)
+        return true
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
 
     func applicationWillTerminate(_ note: Notification) {
         try? serverIn?.fileHandleForWriting.close()

@@ -176,7 +176,7 @@ tspan.pc{background:none}
 .ctip .th{font-weight:700;color:var(--maroon);font-size:14.5px;margin-bottom:6px;display:flex;align-items:center}
 .ctip div:not(.th){display:flex;justify-content:space-between;gap:14px;padding:2px 0;border-top:1px solid var(--line)}
 .ctip span{color:var(--soft)}.ctip b{text-align:right}
-.ctip.sheetmode{left:8px!important;right:8px;top:auto!important;bottom:calc(68px + env(safe-area-inset-bottom));max-width:none;max-height:46vh;overflow:auto}
+.ctip.sheetmode{left:8px!important;right:8px;top:auto!important;bottom:calc(68px + env(safe-area-inset-bottom));max-width:none;max-height:34vh;overflow:auto;font-size:13px}
 .tog{min-height:42px;padding:6px 14px;border-radius:22px;border:1.5px solid var(--red);background:transparent;color:var(--red);font:700 14.5px Mukta,sans-serif;cursor:pointer}
 .tog[aria-pressed=true]{background:var(--red);color:#fff}
 .tiphint{margin:4px 0 12px;padding:8px 12px;border-left:3px solid #e11d2e;background:var(--panel);border-radius:6px}
@@ -511,6 +511,9 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
       <p class="hint" data-t="savedNote"></p>
       <label id="profSearchWrap" hidden style="margin-top:8px"><span data-t="search"></span><input id="profSearch" type="search" autocomplete="off"></label>
       <ul class="plist" id="profList"></ul>
+      <div class="btns" style="margin-top:10px"><button type="button" class="btn alt" id="bBkSave" data-t="bkSave"></button><button type="button" class="btn alt" id="bBkLoad" data-t="bkLoad"></button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+      <p class="hint" data-t="bkNote"></p>
     </div>
   </div>
 </section>
@@ -2962,7 +2965,7 @@ function renderVargaChart() {
   const signOf = p => sel === 'chalit' ? (c.lagna + chalitData.houses[p] - 1) % 12 : sel === 'lk' ? P[p].house - 1 : vargaData[+sel][p];
   $('#tVargaSel').innerHTML = `<thead><tr><th>${esc(t('colPlanet'))}</th><th>${esc(t('colSign'))}</th><th class="n">${esc(t('colHouse'))}</th></tr></thead><tbody><tr><td><b>${esc(t('lagna'))}</b></td><td>${esc(nm.signs[lag])}</td><td class="n">1</td></tr>` +
     A.ALL.map(p => { const s = signOf(p); return `<tr><td>${esc(nm.planets[p])}</td><td>${esc(nm.signs[s])}</td><td class="n">${(s - lag + 12) % 12 + 1}</td></tr>`; }).join('') + '</tbody>';
-  document.querySelectorAll('[data-style]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === chartStyle)));
+  document.querySelectorAll('[data-style]:not(svg)').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === chartStyle)));
 }
 function renderPro() {
   const c = chart, nm = N(), px = PX(), P = c.planets;
@@ -3518,7 +3521,7 @@ function renderCharts() {
   $('#d9box').innerHTML = drawChart(c.d9Lagna, A.ALL.map(p => [p, P[p].d9, P[p].retro]), '', { ctx: 'v9' });
   $('#cChalit').innerHTML = drawChart(c.lagna, A.ALL.map(p => [p, (c.lagna + ch.houses[p] - 1) % 12, P[p].retro]), '', { ctx: 'chalit', degs: natalDegs() });
   $('#cTransit').innerHTML = drawChart(c.lagna, A.ALL.map(p => [p, tr.current[p].sign, tr.current[p].retro]), '', { ctx: 'transit', degs: transitDegs() });
-  document.querySelectorAll('[data-style]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === chartStyle)));
+  document.querySelectorAll('[data-style]:not(svg)').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === chartStyle)));
 }
 
 // ---------- dasha tree ----------
@@ -3571,7 +3574,7 @@ function initShell() {
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     if (e.target.closest('[data-new]')) { e.preventDefault(); newKundli(); return; }
-    const st = e.target.closest('[data-style]');
+    const st = e.target.closest('[data-style]:not(svg)'); // the chart pictures carry data-style too; a tap on a chart must not redraw everything
     if (st) { chartStyle = st.dataset.style; const s = store.get() || {}; store.set({ ...s, chartStyle }); renderAll(); }
   });
   $('#bBack').addEventListener('click', goBack);
@@ -4026,7 +4029,14 @@ function showTip(target, ev) {
 function placeTip(svg, ev) {
   const tip = $('#ctip'), vw = window.innerWidth, vh = window.innerHeight;
   tip.classList.toggle('sheetmode', vw < 700);
-  if (vw < 700) { tip.style.left = ''; tip.style.top = ''; return; }
+  if (vw < 700) {
+    tip.style.left = ''; tip.style.top = '';
+    // phones: the box is a sheet at the bottom, so move the chart into the free space above it and the red lines stay in view
+    const hb = $('.topbar') ? $('.topbar').getBoundingClientRect().bottom : 0, c = svg.getBoundingClientRect(), sheetTop = tip.getBoundingClientRect().top;
+    let d = c.bottom - (sheetTop - 6); if (c.top - d < hb + 4) d = c.top - hb - 4;
+    if (Math.abs(d) > 8) window.scrollBy({ top: d, behavior: 'smooth' });
+    return;
+  }
   const r = tip.getBoundingClientRect(), c = svg.getBoundingClientRect();
   let x = c.right + 10;
   if (x + r.width > vw - 8) x = c.left - r.width - 10;
@@ -6285,6 +6295,8 @@ function initExtra() {
   on('#numForm', 'submit', e => { e.preventDefault(); xRender('s-num'); });
   ['#ghH', '#ghM', '#ghS', '#ghG', '#ghP', '#ghV', '#ghDate', '#ghIG', '#ghIP'].forEach(s => on(s, 'input', () => xRender('s-ghati')));
   on('#calMonth', 'change', () => xRender('s-cal')); on('#calPrev', 'click', () => { xShiftMonth($('#calMonth'), -1); xRender('s-cal'); }); on('#calNext', 'click', () => { xShiftMonth($('#calMonth'), 1); xRender('s-cal'); });
+  // phones have no hover: a tap on a calendar day or an ephemeris cell shows the same note the mouse shows
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('#calOut [title], #ephT [title]'); if (c && c.title && matchMedia('(hover: none)').matches) toast(c.title); });
   on('#ephMonth', 'change', () => xRender('s-eph')); on('#ephTime', 'change', () => xRender('s-eph')); on('#ephPrev', 'click', () => { xShiftMonth($('#ephMonth'), -1); xRender('s-eph'); }); on('#ephNext', 'click', () => { xShiftMonth($('#ephMonth'), 1); xRender('s-eph'); });
   on('#yanPrint', 'click', () => printPart($('#yantraBox')));
   on('#calPrint', 'click', () => printPart($('#s-cal')));
@@ -7473,6 +7485,63 @@ XP.ml = {
   nakTxt: ['ചുറുചുറുക്ക്, ഊർജ്ജം, പുതിയ തുടക്കങ്ങളോടുള്ള ഇഷ്ടം; പലപ്പോഴും സുഖപ്പെടുത്താനുള്ള കൈപ്പുണ്യവും സ്വാതന്ത്ര്യത്തോടുള്ള ആഗ്രഹവും.', 'ദൃഢനിശ്ചയവും ഉത്തരവാദിത്തവുമുള്ളവർ, ഭാരങ്ങൾ നന്നായി ചുമക്കും; ശക്തമായ ആഗ്രഹങ്ങൾ നല്ല ലക്ഷ്യങ്ങൾക്കായി ഉപയോഗിക്കുന്നതാണ് ഉത്തമം.', 'മൂർച്ചയുള്ള ബുദ്ധി, ലക്ഷ്യബോധം, ധൈര്യം; സ്വഭാവത്താൽ തുറന്നു പറയുന്നവർ, അതിനാൽ മൃദുവായ വാക്കുകൾ ബന്ധങ്ങളെ സഹായിക്കും.', 'ആകർഷകത്വം, കലാബോധം, സൗന്ദര്യത്തോടും സുഖത്തോടുമുള്ള ഇഷ്ടം; സ്ഥിരതയുള്ളവരും മറ്റുള്ളവരെ പരിപാലിക്കുന്നവരും.', 'ജിജ്ഞാസയും അന്വേഷണവും, സൗമ്യ സ്വഭാവം, യാത്രയും പുതിയ അറിവും ഇഷ്ടം; മനസ്സ് അസ്വസ്ഥമാകാം.', 'ആഴത്തിലും തീവ്രമായും ചിന്തിക്കുന്നവർ; പ്രക്ഷുബ്ധതകളിലൂടെ വളരുന്നു; കൊടുങ്കാറ്റിന് ശേഷം വ്യക്തത വരും.', 'വീണ്ടും വീണ്ടും നന്മയിലേക്ക് മടങ്ങുന്നവർ: ശുഭാപ്തിവിശ്വാസം, ഔദാര്യം, സംതൃപ്തി, വീടിനോടുള്ള ഇഷ്ടം.', 'പരിപാലിക്കുന്നവർ, കർത്തവ്യബോധവും സംരക്ഷണ സ്വഭാവവുമുള്ളവർ, ഭക്തിയും പാരമ്പര്യത്തോടുള്ള ബഹുമാനവും; വളരെ ശുഭമായ നക്ഷത്രം.', 'സൂക്ഷ്മദൃഷ്ടി, ബുദ്ധിസാമർത്ഥ്യം, അനുനയിപ്പിക്കുന്ന സംസാരം, ശക്തമായ സഹജാവബോധം; വിശ്വാസം വളരാൻ സമയമെടുക്കും.', 'അന്തസ്സുള്ളവർ, പാരമ്പര്യത്തോടും കുടുംബവേരുകളോടും വിശ്വസ്തർ, സ്വാഭാവിക അധികാരം; അഹങ്കാരം വരാതെ ശ്രദ്ധിക്കുക.', 'സർഗ്ഗാത്മകത, ആകർഷണം, ഔദാര്യം; വിശ്രമവും കലയും ആഘോഷവും ആസ്വദിക്കുന്നവർ.', 'വിശ്വസിക്കാവുന്നവരും സഹായമനസ്കരും, കരാറുകളിലും പങ്കാളിത്തങ്ങളിലും മിടുക്കർ, ആശ്രയിക്കുന്നവരോട് ദയയുള്ളവർ.', 'കൈവിരുതുള്ളവർ, പ്രായോഗികബുദ്ധി, സാമർത്ഥ്യം, നർമ്മബോധം; കഠിനാധ്വാനം വിജയം നൽകും.', 'സർഗ്ഗാത്മകതയും ചാരുതയും രൂപകല്പനാബോധവും; വസ്തുക്കളെ മനോഹരമാക്കാനും വേറിട്ടുനിൽക്കാനും ഇഷ്ടം.', 'സ്വതന്ത്രർ, വഴക്കമുള്ളവർ, നയതന്ത്രജ്ഞതയും വ്യാപാരബുദ്ധിയും; സ്വാതന്ത്ര്യവും സ്ഥിരതയും സന്തുലിതമാക്കുക.', 'ലക്ഷ്യബോധമുള്ള അഭിലാഷികൾ, ലക്ഷ്യം നേടും വരെ മുന്നോട്ട് പോകും; ക്ഷമ ഫലം തരും.', 'സൗഹൃദമുള്ളവർ, ഭക്തിയുള്ളവർ, നല്ല സംഘാടകർ; പലപ്പോഴും ജന്മനാട്ടിൽ നിന്ന് അകലെ വിജയം നേടും.', 'കുടുംബത്തിലെ മുതിർന്നവരെപ്പോലെ ഉത്തരവാദിത്തവും സംരക്ഷണ സ്വഭാവവും; ധൈര്യം ശക്തമാണ്, അഹങ്കാരം കുറച്ചു വെക്കുക.', 'കാര്യങ്ങളുടെ വേരോളം പോകുന്നവർ, തുറന്നു പറയുന്നവർ, ഗവേഷണ മനോഭാവം; ജീവിതം നിങ്ങളെ പുതുക്കുന്ന ആഴമേറിയ മാറ്റങ്ങൾ കൊണ്ടുവരും.', 'ഉത്സാഹവും അനുനയശക്തിയും, തോൽവി സമ്മതിക്കാത്ത മനോഭാവം; ജലം, യാത്ര, നല്ല സംവാദം എന്നിവ ഇഷ്ടം.', 'തത്ത്വനിഷ്ഠരും ക്ഷമാശീലരും, ന്യായമായ വഴിയിൽ നിലനിൽക്കുന്ന വിജയം നേടും; കാലക്രമേണ സ്വാഭാവിക നേതാക്കൾ.', 'നന്നായി കേൾക്കുന്നവരും പഠിക്കുന്നവരും, ജ്ഞാനവും ശ്രദ്ധയുമുള്ളവർ; അറിവിനും വിശ്വാസ്യതയ്ക്കും ബഹുമാനിക്കപ്പെടും.', 'സംഗീതാഭിരുചി, ചുറുചുറുക്ക്, ഔദാര്യം, കൂട്ടായ്മയിൽ നന്നായി പ്രവർത്തിക്കും; സ്ഥിരമായ പരിശ്രമത്തിലൂടെ സമ്പത്ത് വരും.', 'സ്വതന്ത്രരും തത്ത്വചിന്തകരും, ഉള്ളിൽ ഒരു ചികിത്സകനോ ഗവേഷകനോ; സ്വന്തമായ ഒരു ആന്തരിക ലോകം സൂക്ഷിക്കുന്നവർ.', 'ആദർശവാദികളും തീവ്രരും, ലക്ഷ്യങ്ങളോട് ആവേശം; സന്തുലനം അതിരുകൾ ഒഴിവാക്കാൻ സഹായിക്കും.', 'ജ്ഞാനം, ശാന്തത, ആത്മനിയന്ത്രണം; ആഴവും ദാനശീലവുമുള്ള ഹൃദയം.', 'ദയ, സൗമ്യത, ദുർബലരെ സംരക്ഷിക്കുന്ന സ്വഭാവം; യാത്രയും ഭക്തിയും ഇഷ്ടം; മറ്റുള്ളവരുടെ വേദന അറിയുന്നവർ.']
 };
 
+// ---------- backup: all saved kundlis (with their events and chosen remedies) in one file, and back again ----------
+// Saved kundlis live only in this browser. A backup file keeps them safe and moves them to a new phone, computer or browser.
+const BK_TXT = {
+  en: { bkSave: 'Save a backup file', bkLoad: 'Restore from a backup', bkNote: 'Saved kundlis live only in this browser. A backup file keeps them, with their events and chosen remedies, and brings them back on a new phone, computer or browser.', bkDone: n => `${n} kundli${n === 1 ? '' : 's'} restored.`, bkNone: 'Nothing new in this file: all its kundlis are already here.', bkBad: 'This is not a Kundli Report Maker backup file.', bkMade: n => `Backup of ${n} kundli${n === 1 ? '' : 's'} saved.` },
+  hn: { bkSave: 'Backup file banayein', bkLoad: 'Backup se wapas layein', bkNote: 'Saved kundliyan sirf isi browser mein rehti hain. Backup file mein saari kundliyan, unki ghatnayein aur chune hue upay aa jaate hain; naye phone, computer ya browser mein isi file se wapas aa jaati hain.', bkDone: n => `${n} kundli wapas aa gayi.`, bkNone: 'Is file mein kuch naya nahi: iski saari kundliyan pehle se yahan hain.', bkBad: 'Ye Kundli Report Maker ki backup file nahi hai.', bkMade: n => `${n} kundli ka backup save ho gaya.` },
+  hi: { bkSave: 'बैकअप फ़ाइल बनाएँ', bkLoad: 'बैकअप से वापस लाएँ', bkNote: 'सहेजी गई कुंडलियाँ केवल इसी ब्राउज़र में रहती हैं। बैकअप फ़ाइल में सारी कुंडलियाँ, उनकी घटनाएँ और चुने हुए उपाय आ जाते हैं; नए फ़ोन, कंप्यूटर या ब्राउज़र में इसी फ़ाइल से वापस आ जाती हैं।', bkDone: n => `${n} कुंडली वापस आ गई।`, bkNone: 'इस फ़ाइल में कुछ नया नहीं: इसकी सारी कुंडलियाँ पहले से यहाँ हैं।', bkBad: 'यह Kundli Report Maker की बैकअप फ़ाइल नहीं है।', bkMade: n => `${n} कुंडली का बैकअप सहेजा गया।` },
+  ta: { bkSave: 'காப்புக் கோப்பை உருவாக்கு', bkLoad: 'காப்புக் கோப்பிலிருந்து மீட்டெடு', bkNote: 'சேமித்த ஜாதகங்கள் இந்த உலாவியில் மட்டுமே இருக்கும். காப்புக் கோப்பில் எல்லா ஜாதகங்களும், அவற்றின் நிகழ்வுகளும், தேர்ந்தெடுத்த பரிகாரங்களும் சேரும்; புதிய ஃபோன், கணினி அல்லது உலாவியில் இதே கோப்பால் மீண்டும் கிடைக்கும்.', bkDone: n => `${n} ஜாதகம் மீட்டெடுக்கப்பட்டது.`, bkNone: 'இந்தக் கோப்பில் புதிதாக எதுவும் இல்லை: அதன் எல்லா ஜாதகங்களும் ஏற்கனவே இங்கே உள்ளன.', bkBad: 'இது Kundli Report Maker காப்புக் கோப்பு அல்ல.', bkMade: n => `${n} ஜாதகங்களின் காப்பு சேமிக்கப்பட்டது.` },
+  te: { bkSave: 'బ్యాకప్ ఫైల్ తయారు చేయండి', bkLoad: 'బ్యాకప్ నుండి తిరిగి తెచ్చుకోండి', bkNote: 'సేవ్ చేసిన జాతకాలు ఈ బ్రౌజర్‌లో మాత్రమే ఉంటాయి. బ్యాకప్ ఫైల్‌లో అన్ని జాతకాలు, వాటి సంఘటనలు, ఎంచుకున్న పరిహారాలు ఉంటాయి; కొత్త ఫోన్, కంప్యూటర్ లేదా బ్రౌజర్‌లో ఇదే ఫైల్‌తో తిరిగి వస్తాయి.', bkDone: n => `${n} జాతకం తిరిగి వచ్చింది.`, bkNone: 'ఈ ఫైల్‌లో కొత్తది ఏమీ లేదు: దానిలోని అన్ని జాతకాలు ఇప్పటికే ఇక్కడ ఉన్నాయి.', bkBad: 'ఇది Kundli Report Maker బ్యాకప్ ఫైల్ కాదు.', bkMade: n => `${n} జాతకాల బ్యాకప్ సేవ్ అయింది.` },
+  kn: { bkSave: 'ಬ್ಯಾಕಪ್ ಫೈಲ್ ಮಾಡಿ', bkLoad: 'ಬ್ಯಾಕಪ್‌ನಿಂದ ಮರಳಿ ತನ್ನಿ', bkNote: 'ಉಳಿಸಿದ ಜಾತಕಗಳು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ. ಬ್ಯಾಕಪ್ ಫೈಲ್‌ನಲ್ಲಿ ಎಲ್ಲ ಜಾತಕಗಳು, ಅವುಗಳ ಘಟನೆಗಳು ಮತ್ತು ಆರಿಸಿದ ಪರಿಹಾರಗಳು ಇರುತ್ತವೆ; ಹೊಸ ಫೋನ್, ಕಂಪ್ಯೂಟರ್ ಅಥವಾ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಇದೇ ಫೈಲ್‌ನಿಂದ ಮರಳಿ ಬರುತ್ತವೆ.', bkDone: n => `${n} ಜಾತಕ ಮರಳಿ ಬಂದಿದೆ.`, bkNone: 'ಈ ಫೈಲ್‌ನಲ್ಲಿ ಹೊಸದೇನೂ ಇಲ್ಲ: ಅದರ ಎಲ್ಲ ಜಾತಕಗಳು ಈಗಾಗಲೇ ಇಲ್ಲಿವೆ.', bkBad: 'ಇದು Kundli Report Maker ಬ್ಯಾಕಪ್ ಫೈಲ್ ಅಲ್ಲ.', bkMade: n => `${n} ಜಾತಕಗಳ ಬ್ಯಾಕಪ್ ಉಳಿಸಲಾಗಿದೆ.` },
+  ml: { bkSave: 'ബാക്കപ്പ് ഫയൽ ഉണ്ടാക്കുക', bkLoad: 'ബാക്കപ്പിൽ നിന്ന് തിരികെ കൊണ്ടുവരിക', bkNote: 'സേവ് ചെയ്ത ജാതകങ്ങൾ ഈ ബ്രൗസറിൽ മാത്രമേ ഉള്ളൂ. ബാക്കപ്പ് ഫയലിൽ എല്ലാ ജാതകങ്ങളും അവയുടെ സംഭവങ്ങളും തിരഞ്ഞെടുത്ത പരിഹാരങ്ങളും ഉണ്ടാകും; പുതിയ ഫോണിലോ കമ്പ്യൂട്ടറിലോ ബ്രൗസറിലോ ഇതേ ഫയൽ കൊണ്ട് തിരികെ കിട്ടും.', bkDone: n => `${n} ജാതകം തിരികെ കിട്ടി.`, bkNone: 'ഈ ഫയലിൽ പുതിയതൊന്നുമില്ല: അതിലെ എല്ലാ ജാതകങ്ങളും ഇതിനകം ഇവിടെയുണ്ട്.', bkBad: 'ഇത് Kundli Report Maker ബാക്കപ്പ് ഫയൽ അല്ല.', bkMade: n => `${n} ജാതകങ്ങളുടെ ബാക്കപ്പ് സേവ് ചെയ്തു.` }
+};
+for (const [l, o] of Object.entries(BK_TXT)) if (UI[l]) Object.assign(UI[l], o);
+const BK_APP = 'kundli-report-maker-backup';
+// saves a file: through the host's download feature where there is one, otherwise as a normal browser download
+async function saveFile(filename, text, mime) {
+  if (!downloads && dlPromise) { try { downloads = await Promise.race([dlPromise, new Promise(r => setTimeout(() => r(null), 12000))]); } catch (e) { downloads = null; } }
+  if (downloads) { await downloads.save({ filename, data: text }); return; }
+  const url = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+async function backupSave() {
+  const s = store.get() || {}, d = new Date(), stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const data = { app: BK_APP, v: 1, saved: d.toISOString(), profiles, upay: s.upay || null };
+  try { await saveFile(`Kundli backup ${stamp}.json`, JSON.stringify(data), 'application/json'); toast(t('bkMade')(profiles.length)); }
+  catch (e) { toast(e && e.code === 'declined' ? t('declined') : t('failed')); }
+}
+// merges a backup into what is here: kundlis that are already here stay as they are, new ones are added
+function backupMerge(data) {
+  if (!data || data.app !== BK_APP || !Array.isArray(data.profiles)) return -1;
+  const have = new Set(profiles.map(p => p.id)), add = [];
+  for (const p of data.profiles) {
+    if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.date || !p.time || have.has(p.id)) continue;
+    const q = { ...p }; if (Array.isArray(q.events)) q.events = q.events.filter(e => e && typeof e.d === 'string').slice(0, 500); else delete q.events;
+    add.push(q); have.add(q.id);
+  }
+  if (add.length) {
+    profiles = [...profiles, ...add].slice(0, 300);
+    const s = store.get() || {};
+    if (data.upay && typeof data.upay === 'object' && !Array.isArray(data.upay)) s.upay = { ...data.upay, ...(s.upay || {}) };
+    store.set({ ...s, profiles, curId });
+    renderProfiles();
+  }
+  return add.length;
+}
+function initBackup() {
+  const f = $('#bkFile'); if (!f) return;
+  $('#bBkSave').addEventListener('click', backupSave);
+  $('#bBkLoad').addEventListener('click', () => { f.value = ''; f.click(); });
+  f.addEventListener('change', async () => {
+    const file = f.files && f.files[0]; if (!file) return;
+    let n = -1;
+    try { if (file.size < 20e6) n = backupMerge(JSON.parse(await file.text())); } catch (e) { n = -1; }
+    toast(n < 0 ? t('bkBad') : n ? t('bkDone')(n) : t('bkNone'));
+  });
+}
+
 // ---------- own AI key (website and desktop app): full AI report and own questions with the user's own AI account ----------
 Object.assign(UI.en, {
   aiSetT: 'AI settings (use your own AI key)', aiSetNote: 'The full AI report and your own questions need an AI account. Paste an API key from any one company below. The key stays only in this browser on this device and goes straight to that company, nowhere else. Any charges are on that account.',
@@ -7715,6 +7784,7 @@ homeMode = saved.homeMode === 'pro' ? 'pro' : 'simple';
 initShell();
 initSheet();
 initChartx();
+initBackup();
 initTools();
 initExtra();
 applyUI();

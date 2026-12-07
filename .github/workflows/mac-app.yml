@@ -24,12 +24,12 @@ jobs:
           APP="build/Kundli Report Maker.app"
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
           lipo -create build/app-arm64 build/app-x86 -output "$APP/Contents/MacOS/KundliReportMaker"
-          cp kundli-server "$APP/Contents/Resources/kundli-server"
-          chmod +x "$APP/Contents/MacOS/KundliReportMaker" "$APP/Contents/Resources/kundli-server"
+          cp kundli-server "$APP/Contents/MacOS/kundli-server"
+          chmod +x "$APP/Contents/MacOS/KundliReportMaker" "$APP/Contents/MacOS/kundli-server"
           cp Info.plist "$APP/Contents/Info.plist"
           cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
           printf 'APPL????' > "$APP/Contents/PkgInfo"
-          codesign --force --sign - "$APP/Contents/Resources/kundli-server"
+          codesign --force --sign - "$APP/Contents/MacOS/kundli-server"
           codesign --force --sign - "$APP"
           codesign --verify --verbose "$APP"
           mkdir -p dmg
@@ -44,7 +44,7 @@ jobs:
         run: |
           set -e
           APP="desktop-mac/build/Kundli Report Maker.app"
-          (sleep 15 | "$APP/Contents/Resources/kundli-server" --serve) &
+          (sleep 15 | "$APP/Contents/MacOS/kundli-server" --serve) &
           sleep 4
           curl -fsS http://localhost:47811/__kundli
           curl -fsS http://localhost:47811/ | grep -q "Kundli Report Maker"
