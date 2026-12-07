@@ -20,3 +20,5 @@ jobs:
           /tmp/venv/bin/pip install --quiet playwright
           /tmp/venv/bin/python -m playwright install --with-deps chromium
           /tmp/venv/bin/python tests/ppf_browser_test.py
+      - name: Taps on a phone, chart styles, backup and restore
+        run: /tmp/venv/bin/python tests/app_browser_test.py

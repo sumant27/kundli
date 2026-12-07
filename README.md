@@ -2,7 +2,7 @@
 
 Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kannada and Malayalam.
 
-**Open the app:** https://rahshrm6.github.io/kundli-report-maker/
+**Open the app:** https://sumant27.github.io/kundli/
 
 - Kundli charts (North, South, East) that you can turn to any house or planet, planets with degree, retro and combust, one-page full chart sheet; drishti lines on every chart, divisional charts included
 - Past, present and future reading: every antardasha from birth, the five running dasha levels with transits, pratyantar by pratyantar for the next three years, and every mahadasha and antardasha up to age 120 (the calculation horizon, not a lifespan prediction)
