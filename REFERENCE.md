@@ -5,9 +5,10 @@ This file says what the app's calculations are checked against, how many samples
 Every check below runs automatically on GitHub after each change (the **Tests** workflow), and can be run on any computer:
 
 ```
-node --test tests/*.cjs                       # engine, dasha, reference data, desktop copies
+node --test tests/*.cjs                       # engine, dasha, reference data, sky engine, desktop copies
 pip install playwright && python -m playwright install chromium
 python tests/ppf_browser_test.py              # the prediction report in a real browser
+python tests/app_browser_test.py              # taps on a phone, Khagol-Bhugol screen, backup and restore
 ```
 
 ## Reference tools and versions
@@ -62,6 +63,27 @@ Notes:
 3. The dasha balance depends on the Moon's exact position, so the small difference of note 1 moves the whole Vimshottari timeline by a constant 1 to 2 hours. With that constant removed, all 1,000 prana-level starts agree to the second.
 4. The app gives Abhijit its own share in Saturn's Ashtottari group, PyJHora does not, so a chart with the Moon in Purva Ashadha, Uttara Ashadha or Shravana is left out of this check (one of the eight).
 5. The app counts bhava, hora and ghati lagna from the Sun's position at sunrise, as in BPHS; PyJHora counts from the Sun's position at birth. For births after that day's sunrise the gap equals the Sun's motion since sunrise within 0.05°; for births before sunrise it stays below that motion plus 0.2°.
+
+## Khagol-Bhugol (sky and place)
+
+`tests/khagol.test.cjs` checks the sky engine against `tests/khagol-reference.json`, which holds published numbers copied from their sources:
+
+| What is compared | Source | Samples | Allowed in the test | Largest difference found |
+|---|---|---|---|---|
+| Lunar eclipses 2018 to 2029: greatest eclipse (TD) | NASA, *Five Millennium Catalog of Lunar Eclipses* (Espenak and Meeus) | 28 | 3 s | 1.8 s |
+| Their gamma, penumbral and umbral magnitude | same | 28 × 3 | 0.0003, 0.0006 | 0.0001, 0.00024 |
+| Their penumbral, partial and total durations | same | 62 | 0.5 min | 0.37 min |
+| Solar eclipses 2018 to 2030: type (total, annular, hybrid, partial) | NASA, *Five Millennium Catalog of Solar Eclipses* | 30 | same | none differ |
+| Their greatest eclipse (TD), gamma and magnitude | same | 30 × 3 | 4 s, 0.0003, 0.0006 | 2.5 s, 0.0001, 0.0004 |
+| Annular eclipse of 21 June 2020 from 14 Indian cities: begin, maximum, end, annular phase | Government of India (Ministry of Earth Sciences) press release, 16 June 2020 | 14 × 3, plus 4 × 2 | 1 min; 0.4 min | 0.7 min (Mumbai end); annular phase 0.2 min |
+| Their magnitude and obscuration | same | 14 × 2 | 0.01; 1% | 0.005; 0.5% |
+| Moonrise and moonset, New Delhi | published tables | 7 × 2 | the same minute | all the same minute |
+| Equinoxes and solstices of 2026 | published UTC minute | 4 | 1.5 min | under 1 min |
+| Nutation, Moon distance, Sun and Venus places, sidereal time | Meeus, *Astronomical Algorithms*, worked examples 22.a, 47.a, 25.b, 33.a, 12.a | 5 | 0.01″ to 1″, 1 km | within limits |
+
+Method: the Earth's shadow is enlarged by Danjon's rule, as in NASA's canon since 2009; the Moon's mean limb radius is k = 0.2724880 for partial phases and 0.2722810 for total and annular phases; places on the Earth use the WGS84 ellipsoid. City times depend on the exact coordinates: the Government of India table does not give the coordinates it used, so the test uses the app's own city list, which explains the small differences.
+
+Planet events (rashi and nakshatra changes, retrograde and direct stations, combustion) are worked out from the same nirayana positions that are checked against Swiss Ephemeris above, and refined to the minute. Indian almanacs that use another variant of Lahiri can differ by a few minutes: Drik Panchang gives Makar Sankranti 2026 at 15:13 IST, the app 15:07 IST.
 
 ## Other automatic checks
 

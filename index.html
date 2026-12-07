@@ -376,6 +376,42 @@ table.eph td{white-space:nowrap;font-size:13px}table.eph td.ing{background:light
 details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:var(--panel)}details.dpm.cur{border-color:var(--red)}details.dpm summary{cursor:pointer;line-height:1.5}
 .tag.t-good{background:light-dark(#e6f4ea,#173a1f);color:light-dark(#1d6b2a,#9be3a8)}.tag.t-mixed{background:light-dark(#fff4e0,#3a2a0c);color:light-dark(#8a5a00,#ffd27a)}.tag.t-hard{background:light-dark(#fdecea,#3d1714);color:light-dark(#a3271b,#ffab9f)}.tag.t-now{background:var(--red);color:#fff}
 @media print{body.print-part *:not(.pp):not(.pt):not(.pt *){display:none!important}body.print-part .pt{display:block!important}:root{color-scheme:light}.calg{gap:3px}.calc{min-height:0}}
+
+/* khagol-bhugol */
+.khtabs{align-self:start;margin:8px 0 10px;border:0;border-radius:0;overflow:visible;flex-wrap:wrap;gap:6px}
+.khtabs button,.khtabs button+button{border:1.5px solid var(--red);border-radius:20px;white-space:nowrap}
+.khone{white-space:normal}
+.khform{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:4px 0}
+.khform label{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.khform .khpl{flex:1 1 16em;max-width:28em}
+.khe{margin:10px 0}
+.khe>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;list-style:none}
+.khe>summary::-webkit-details-marker{display:none}
+.khe>summary::before{content:'\25B8';color:var(--soft)}
+.khe[open]>summary::before{content:'\25BE'}
+.khe .tag{font:700 12px Mukta,sans-serif;padding:2px 10px;border-radius:99px;background:light-dark(#eef6ee,#173a1f);color:light-dark(#1d6b2a,#9be3a8)}
+.khe p{margin:6px 0}
+.khc td{padding:3px 10px 3px 0}
+.khcity{margin-top:8px}
+.khcity summary{cursor:pointer;color:var(--red)}
+.khkv td{white-space:normal;padding:4px 10px 4px 0;vertical-align:top}
+.khkv td:first-child{color:var(--soft)}
+.khmap{margin:6px 0 10px}
+.khsky{width:min(100%,430px);height:auto;display:block;margin:0 auto}
+.khhz{fill:#0d1b38;stroke:var(--line);stroke-width:1.5}
+.khgr{fill:none;stroke:rgba(255,255,255,.14)}
+.khecl{fill:none;stroke:#e9b949;stroke-width:1.3;stroke-dasharray:3 3}
+.khdl{fill:var(--soft);font:700 11px Mukta,sans-serif;text-anchor:middle}
+.khrs{fill:rgba(233,185,73,.85);font:600 9px Mukta,sans-serif;text-anchor:middle}
+.khpl{fill:#f4efe2;font:600 11px Mukta,sans-serif}
+.khp{stroke:#0d1b38;stroke-width:1}
+.kh-Sun{fill:#ffc21a}.kh-Moon{fill:#e9e9e9}.kh-Mercury{fill:#9fd8a5}.kh-Venus{fill:#fff4c4}.kh-Mars{fill:#ff6a4d}.kh-Jupiter{fill:#f2c47e}.kh-Saturn{fill:#cdb985}
+.khev h3{margin:16px 0 4px}
+.khrow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.khd{flex:none;min-width:8.6em;color:var(--soft);font-variant-numeric:tabular-nums}
+.khcats label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.kc-grahan span+span{font-weight:700}
+@media (max-width:600px){.khtabs button{padding:6px 10px;font-size:13.5px}.khd{min-width:7.4em;font-size:13px}.khrow{font-size:14px}}
 </style>
 </head>
 <body>
@@ -834,6 +870,19 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
   <div class="scroll card flat"><table class="mini eph" id="ephT"></table></div>
 </section>
 
+<section class="screen" id="s-khagol" hidden>
+  <div class="shead"><h2 data-t="secKhagol"></h2><div class="btns"><button type="button" class="btn ghost sm" id="khPrintB" data-t="khPrint"></button></div></div>
+  <p class="hint" data-t="khIntro" style="max-width:90ch"></p>
+  <div class="seg khtabs" id="khTabs" role="group" aria-label="Khagol"><button type="button" data-kh="g" data-t="khTabG"></button><button type="button" data-kh="s" data-t="khTabS"></button><button type="button" data-kh="d" data-t="khTabD"></button><button type="button" data-kh="b" data-t="khTabB"></button></div>
+  <div class="khform">
+    <label class="khpl"><span data-t="khPlace"></span><input id="khPlace" autocomplete="off"></label>
+    <div class="btns" id="khYearBox"><button type="button" class="btn ghost sm" id="khPrev" aria-label="previous year">&lsaquo;</button><label><span data-t="khYear"></span><input type="number" id="khYear" min="1800" max="2200" style="width:6.5em"></label><button type="button" class="btn ghost sm" id="khNext" aria-label="next year">&rsaquo;</button></div>
+    <div class="btns" id="khWhenBox" hidden><label><span data-t="khDate"></span><input type="date" id="khDate" min="1800-01-01" max="2200-12-31"></label><label><span data-t="khTime"></span><input type="time" id="khTime"></label><button type="button" class="btn alt sm" id="khNowB" data-t="khNow"></button></div>
+  </div>
+  <p class="small muted" id="khPlaceInfo"></p>
+  <div id="khOut"></div>
+</section>
+
 <section class="screen report" id="s-report" hidden>
   <h2 data-t="report"></h2>
   <p data-t="reportIntro" style="max-width:70ch"></p>
@@ -873,7 +922,7 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="overlay" id="installPanel" hidden role="dialog" aria-modal="true" aria-labelledby="instT">
-  <div class="card dlg"><h3 id="instT" data-t="installT" style="margin-top:0"></h3><div id="instDl" hidden><p data-t="dlAppIntro" style="margin-top:0"></p><div class="btns"><a class="btn" id="aWin" href="downloads/Kundli-Report-Maker-Setup.exe" download data-t="dlWin"></a><a class="btn alt" id="aMac" href="downloads/Kundli-Report-Maker-Mac.dmg" download data-t="dlMac"></a></div><p class="small muted" data-t="dlAppNote"></p><h4 data-t="dlOrBrowser" style="margin:14px 0 4px"></h4></div><ol id="instSteps"></ol><div class="btns"><button type="button" class="btn" id="bInstClose" data-t="closeBtn"></button></div></div>
+  <div class="card dlg"><h3 id="instT" data-t="installT" style="margin-top:0"></h3><div id="instDl" hidden><p data-t="dlAppIntro" style="margin-top:0"></p><div class="btns"><a class="btn" id="aWin" href="downloads/Kundli-Report-Maker-Setup.exe" download data-t="dlWin"></a><a class="btn alt" id="aMac" href="downloads/Kundli-Report-Maker-Mac.dmg" download data-t="dlMac"></a><a class="btn alt" id="aAnd" href="downloads/Kundli-Report-Maker.apk" download data-t="dlAnd"></a></div><p class="small muted" data-t="dlAppNote"></p><p class="small muted" data-t="dlAndNote"></p><h4 data-t="dlOrBrowser" style="margin:14px 0 4px"></h4></div><ol id="instSteps"></ol><div class="btns"><button type="button" class="btn" id="bInstClose" data-t="closeBtn"></button></div></div>
 </div>
 <script>
 /* Kundli engine: sidereal (Lahiri) positions, vargas, dashas, transits, ashtakavarga, varshphal. */
@@ -1924,7 +1973,303 @@ const Astro = (() => {
     return null;
   }
 
-  return { ASPECT, KARAKA8, AYAN, setAyanamsa, setRiseMode, getAyanMode: () => ayanMode, lahiriBase, signSegments, dayFrame, localDay, upagrahas, bhavaBala, KP249, kpHorary, muhurtaScan, karanaIdx, SBC, sbcNak, sbcVedha, bodySid, ascSidAt, shadbala, vimshopak, prastara, muhurtaTables, VIMSHOPAK, proDetails, MOOLA, KARAKA, VARGAS, varga, vargaTable, chalit, kp, kpLords, avakhada, milan, dayPanchang, YONI_NAMES, GANA_NAMES, NADI_NAMES, VARNA_NAMES, VASHYA_NAMES, NAMAKSHAR, makeChart, transitsNow, currentDasha, varshphal, positions, ascendant, localToJd, jdToLocal, iso, rev, sgn, PLANETS, ALL, SIGN_LORD, NAKS, DASHA_ORDER, DASHA_YEARS, dateToJd, jdToDate, lahiri, YR, FRIEND };
+  // ---------- Khagol: true places in the sky, rising and setting, eclipses, yearly planet events ----------
+  // Apparent places of date (with nutation) from the same series the charts use (VSOP87 planets, ELP/MPP02 Moon),
+  // topocentric places for a point on the WGS84 Earth, and eclipses with NASA's conventions for the shadow
+  // (Danjon's enlargement of the Earth's shadow; mean lunar radius k = 0.2724880, valley radius 0.2722810).
+  const KM_AU = 149597870.7, ER = 6378.137, EF = 1 / 298.257223563, RSUN = 959.63 / 206264.806 * KM_AU;
+  const K_PEN = 0.2724880, K_UMB = 0.2722810;
+  const NUT = [ // IAU 1980 nutation, every term over 0.0015": D, M, M', F, node, dpsi, dpsi*T, deps, deps*T (units of 0.0001")
+    [0, 0, 0, 0, 1, -171996, -174.2, 92025, 8.9], [-2, 0, 0, 2, 2, -13187, -1.6, 5736, -3.1], [0, 0, 0, 2, 2, -2274, -0.2, 977, -0.5], [0, 0, 0, 0, 2, 2062, 0.2, -895, 0.5],
+    [0, 1, 0, 0, 0, 1426, -3.4, 54, -0.1], [0, 0, 1, 0, 0, 712, 0.1, -7, 0], [-2, 1, 0, 2, 2, -517, 1.2, 224, -0.6], [0, 0, 0, 2, 1, -386, -0.4, 200, 0],
+    [0, 0, 1, 2, 2, -301, 0, 129, -0.1], [-2, -1, 0, 2, 2, 217, -0.5, -95, 0.3], [-2, 0, 1, 0, 0, -158, 0, 0, 0], [-2, 0, 0, 2, 1, 129, 0.1, -70, 0],
+    [0, 0, -1, 2, 2, 123, 0, -53, 0], [2, 0, 0, 0, 0, 63, 0, 0, 0], [0, 0, 1, 0, 1, 63, 0.1, -33, 0], [2, 0, -1, 2, 2, -59, 0, 26, 0], [0, 0, -1, 0, 1, -58, -0.1, 32, 0],
+    [0, 0, 1, 2, 1, -51, 0, 27, 0], [-2, 0, 2, 0, 0, 48, 0, 0, 0], [0, 0, -2, 2, 1, 46, 0, -24, 0], [2, 0, 0, 2, 2, -38, 0, 16, 0], [0, 0, 2, 2, 2, -31, 0, 13, 0],
+    [0, 0, 2, 0, 0, 29, 0, 0, 0], [-2, 0, 1, 2, 2, 29, 0, -12, 0], [0, 0, 0, 2, 0, 26, 0, 0, 0], [-2, 0, 0, 2, 0, -22, 0, 0, 0], [0, 0, -1, 2, 1, 21, 0, -10, 0],
+    [0, 2, 0, 0, 0, 17, -0.1, 0, 0], [2, 0, -1, 0, 1, 16, 0, -8, 0], [-2, 2, 0, 2, 2, -16, 0.1, 7, 0], [0, 1, 0, 0, 1, -15, 0, 9, 0], [-2, 0, 1, 0, 1, -13, 0, 7, 0],
+    [0, -1, 0, 0, 1, -12, 0, 6, 0], [0, 0, 2, -2, 0, 11, 0, 0, 0], [2, 0, -1, 2, 1, -10, 0, 5, 0], [2, 0, 1, 2, 2, -8, 0, 3, 0], [0, 1, 0, 2, 2, 7, 0, -3, 0],
+    [-2, 1, 1, 0, 0, -7, 0, 0, 0], [0, -1, 0, 2, 2, -7, 0, 3, 0], [2, 0, 0, 2, 1, -7, 0, 3, 0], [2, 0, 1, 0, 0, 6, 0, 0, 0], [-2, 0, 2, 2, 2, 6, 0, -3, 0],
+    [-2, 0, 1, 2, 1, 6, 0, -3, 0], [2, 0, -2, 0, 1, -6, 0, 3, 0], [2, 0, 0, 0, 1, -6, 0, 3, 0], [0, -1, 1, 0, 0, 5, 0, 0, 0], [-2, -1, 0, 2, 1, -5, 0, 3, 0],
+    [-2, 0, 0, 0, 1, -5, 0, 3, 0], [0, 0, 2, 2, 1, -5, 0, 3, 0]];
+  let nutJ = NaN, nutV = null;
+  function nutation(jde) {
+    if (Math.abs(jde - nutJ) < 1e-4) return nutV; // about 9 s: nutation moves less than 0.001" in that time
+    const T = (jde - 2451545) / 36525;
+    const D = 297.85036 + 445267.11148 * T - 0.0019142 * T * T + T ** 3 / 189474, M = 357.52772 + 35999.05034 * T - 0.0001603 * T * T - T ** 3 / 300000,
+      Mp = 134.96298 + 477198.867398 * T + 0.0086972 * T * T + T ** 3 / 56250, F = 93.27191 + 483202.017538 * T - 0.0036825 * T * T + T ** 3 / 327270,
+      Om = 125.04452 - 1934.136261 * T + 0.0020708 * T * T + T ** 3 / 450000;
+    let dp = 0, de = 0;
+    for (const [a, b, c, d, e, p, pt, q, qt] of NUT) { const arg = (a * D + b * M + c * Mp + d * F + e * Om) * D2R; dp += (p + pt * T) * Math.sin(arg); de += (q + qt * T) * Math.cos(arg); }
+    // mean obliquity, Laskar (good to 0.01" over 1000 years)
+    const U = T / 100, e0 = 84381.448 + U * (-4680.93 + U * (-1.55 + U * (1999.25 + U * (-51.38 + U * (-249.67 + U * (-39.05 + U * (7.12 + U * (27.87 + U * (5.79 + U * 2.45)))))))));
+    nutJ = jde; nutV = { dpsi: dp / 3.6e7, deps: de / 3.6e7, eps0: e0 / 3600, eps: e0 / 3600 + de / 3.6e7 };
+    return nutV;
+  }
+  // Moon's distance (ELP-2000/82 main terms, Meeus ch. 47; a few km, under 0.1" of parallax)
+  const MDIST = [[0, 0, 1, 0, -20905355], [2, 0, -1, 0, -3699111], [2, 0, 0, 0, -2955968], [0, 0, 2, 0, -569925], [0, 1, 0, 0, 48888], [0, 0, 0, 2, -3149], [2, 0, -2, 0, 246158],
+    [2, -1, -1, 0, -152138], [2, 0, 1, 0, -170733], [2, -1, 0, 0, -204586], [0, 1, -1, 0, -129620], [1, 0, 0, 0, 108743], [0, 1, 1, 0, 104755], [2, 0, 0, -2, 10321],
+    [0, 0, 1, -2, 79661], [4, 0, -1, 0, -34782], [0, 0, 3, 0, -23210], [4, 0, -2, 0, -21636], [2, 1, -1, 0, 24208], [2, 1, 0, 0, 30824], [1, 0, -1, 0, -8379], [1, 1, 0, 0, -16675],
+    [2, -1, 1, 0, -12831], [2, 0, 2, 0, -10445], [4, 0, 0, 0, -11650], [2, 0, -3, 0, 14403], [0, 1, -2, 0, -7003], [2, -1, -2, 0, 10056], [1, 0, 1, 0, 6322], [2, -2, 0, 0, -9884],
+    [0, 1, 2, 0, 5751], [2, -2, -1, 0, -4950], [2, 0, 1, -2, 4130], [4, -1, -1, 0, -3958], [3, 0, -1, 0, 3258], [2, 1, 1, 0, 2616], [4, -1, -2, 0, -1897], [0, 2, -1, 0, -2117],
+    [2, 2, -1, 0, 2354], [4, 0, 1, 0, -1423], [0, 0, 4, 0, -1117], [4, -1, 0, 0, -1571], [1, 0, -2, 0, -1739], [0, 0, 2, -2, -4421], [0, 2, 1, 0, 1165], [2, 0, -1, -2, 8752]];
+  function moonDist(jde) {
+    const T = (jde - 2451545) / 36525;
+    const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T + T ** 3 / 545868 - T ** 4 / 113065000, M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T + T ** 3 / 24490000,
+      Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T + T ** 3 / 69699 - T ** 4 / 14712000, F = 93.272095 + 483202.0175233 * T - 0.0036539 * T * T - T ** 3 / 3526000 + T ** 4 / 863310000,
+      E = 1 - 0.002516 * T - 0.0000074 * T * T;
+    let r = 0;
+    for (const [a, b, c, d, k] of MDIST) r += k * (b ? (Math.abs(b) === 2 ? E * E : E) : 1) * Math.cos((a * D + b * M + c * Mp + d * F) * D2R);
+    return 385000.56 + r / 1000;
+  }
+  // apparent geocentric place of date: ecliptic (lam, bet, true equinox), equatorial (ra, dec), distance in km;
+  // for planets also the distance from the Sun (r) and of the Earth from the Sun (R), in AU
+  function geoPlace(body, jd) {
+    const je = tt(jd), n = nutation(je);
+    let lam, bet, dist, r = null, R = null;
+    if (body === 'Moon') { const [L, B] = moonLB(je); lam = L / D2R - 0.86 / 3600; bet = B / D2R; dist = moonDist(je); }
+    else {
+      const E = vearth(je, 0), e = vxyz(E), sunL = E[0] / D2R + 180;
+      R = E[2];
+      if (body === 'Sun') { lam = sunL - ABK / E[2]; bet = -E[1] / D2R; dist = E[2] * KM_AU; }
+      else {
+        let tau = 0, g = [0, 0, 0], hp = null;
+        for (let k = 0; k < 3; k++) { hp = vhelio(body.toLowerCase(), je - tau, 0); const p = vxyz(hp); g = [p[0] - e[0], p[1] - e[1], p[2] - e[2]]; tau = 0.0057755183 * Math.hypot(g[0], g[1], g[2]); }
+        const gd = Math.hypot(g[0], g[1], g[2]);
+        lam = Math.atan2(g[1], g[0]) / D2R; bet = Math.asin(g[2] / gd) / D2R; dist = gd * KM_AU; r = hp[2];
+        const dl = sunL - lam; lam -= ABK * cosd(dl) / cosd(bet); bet -= ABK * sind(bet) * sind(dl);
+      }
+      lam += FK5;
+    }
+    lam = rev(lam + n.dpsi);
+    const eps = n.eps, ra = rev(atan2d(sind(lam) * cosd(eps) - Math.tan(bet * D2R) * sind(eps), cosd(lam))), dec = Math.asin(sind(bet) * cosd(eps) + cosd(bet) * sind(eps) * sind(lam)) / D2R;
+    return { body, jd, lam, bet, dist, ra, dec, eps, dpsi: n.dpsi, r, R };
+  }
+  const eqVec = p => { const cd = cosd(p.dec); return [p.dist * cd * cosd(p.ra), p.dist * cd * sind(p.ra), p.dist * sind(p.dec)]; };
+  const vAngle = (a, b) => { const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; return Math.atan2(Math.hypot(c[0], c[1], c[2]), a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / D2R; };
+  // apparent sidereal time at Greenwich (degrees), jd in UT
+  function gast(jd) { const T = (jd - 2451545) / 36525, n = nutation(tt(jd)); return rev(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T - T ** 3 / 38710000 + n.dpsi * cosd(n.eps)); }
+  // a place on the WGS84 Earth, as a geocentric vector (km) in the true equator and equinox of date
+  function observerVec(jd, pl) {
+    const u = Math.atan((1 - EF) * Math.tan(pl.lat * D2R)), h = (pl.h || 0) / 1000;
+    const rs = (1 - EF) * Math.sin(u) * ER + h * sind(pl.lat), rc = Math.cos(u) * ER + h * cosd(pl.lat), th = (gast(jd) + pl.lon) * D2R;
+    return [rc * Math.cos(th), rc * Math.sin(th), rs];
+  }
+  // standard refraction (Saemundsson), for an altitude without refraction, in degrees
+  const refraction = h => h < -1.5 ? 0 : 1.02 / Math.tan((h + 10.3 / (h + 5.11)) * D2R) / 60;
+  // place as seen from a point on the Earth: topocentric ra/dec/distance, altitude (true, no refraction) and azimuth (from north, eastwards)
+  function topoPlace(body, jd, pl) {
+    const g = geoPlace(body, jd), v = eqVec(g), o = observerVec(jd, pl), t = [v[0] - o[0], v[1] - o[1], v[2] - o[2]], d = Math.hypot(t[0], t[1], t[2]);
+    const ra = rev(atan2d(t[1], t[0])), dec = Math.asin(t[2] / d) / D2R, H = rev(gast(jd) + pl.lon - ra + 180) - 180;
+    const alt = Math.asin(sind(pl.lat) * sind(dec) + cosd(pl.lat) * cosd(dec) * cosd(H)) / D2R;
+    const az = rev(atan2d(-cosd(dec) * sind(H), sind(dec) * cosd(pl.lat) - cosd(dec) * sind(pl.lat) * cosd(H)));
+    const sd = body === 'Sun' ? Math.asin(RSUN / d) / D2R : body === 'Moon' ? Math.asin(K_PEN * ER / d) / D2R : 0;
+    return { ...g, tra: ra, tdec: dec, tdist: d, H, alt, appAlt: alt + refraction(alt), az, sd, vec: t };
+  }
+  // root of f between a and b (f(a), f(b) of opposite sign), to about 0.05 s
+  function rootIn(f, a, b, fa, fb) {
+    if (fa === undefined) fa = f(a); if (fb === undefined) fb = f(b);
+    let side = 0, c = a;
+    for (let k = 0; k < 100; k++) { // false position with the Illinois step
+      c = (fa * b - fb * a) / (fa - fb);
+      if (b - a < 6e-7) break;
+      const fc = f(c);
+      if (fc * fb > 0) { b = c; fb = fc; if (side === -1) fa /= 2; side = -1; }
+      else if (fa * fc > 0) { a = c; fa = fc; if (side === 1) fb /= 2; side = 1; }
+      else return c;
+    }
+    return c;
+  }
+  // smallest value of f in [a, b] (golden section), to about 0.05 s
+  function minIn(f, a, b) {
+    const g = 0.381966011;
+    let x = a + g * (b - a), w = x, v = x, fx = f(x), fw = fx, fv = fx;
+    let c = a + (1 - g) * (b - a), fc = f(c);
+    for (let k = 0; k < 80 && b - a > 6e-7; k++) {
+      if (fx < fc) { b = c; c = x; fc = fx; x = a + g * (b - a); fx = f(x); }
+      else { a = x; x = c; fx = fc; c = a + (1 - g) * (b - a); fc = f(c); }
+    }
+    return fx < fc ? x : c;
+  }
+  // scan [j0, j1] in steps, returning every sign change of f as a refined root, with its direction (+1 rising through zero)
+  function crossings(f, j0, j1, step) {
+    const out = []; let a = j0, fa = f(a);
+    for (let b = j0 + step; a < j1 - 1e-9; b = Math.min(b + step, j1)) {
+      const fb = f(b);
+      if ((fa < 0) !== (fb < 0)) out.push({ jd: rootIn(f, a, b, fa, fb), dir: fb > fa ? 1 : -1 });
+      a = b; fa = fb; if (b >= j1) break;
+    }
+    return out;
+  }
+  const REFR0 = 34 / 60;
+  // altitude function used for rising and setting: Sun and Moon by their upper edge with standard refraction
+  // (as in newspapers and Drik panchang), or the Sun's centre without refraction when that sunrise mode is chosen;
+  // planets by their centre with refraction
+  function horizonFn(body, pl, centre) {
+    return jd => {
+      const p = topoPlace(body, jd, pl);
+      if (body === 'Sun' && (centre || riseH0 === 0)) return p.alt;
+      return p.alt + p.sd + REFR0;
+    };
+  }
+  // rising, transit (upper culmination) and setting in the local civil day; times are JD (UT)
+  function riseTransitSet(body, y, m, d, pl, tz) {
+    const j0 = localToJd(y, m, d, 0, 0, 0, tz), j1 = j0 + 1, f = horizonFn(body, pl);
+    const xs = crossings(f, j0, j1, 1 / 72), rise = xs.find(x => x.dir > 0), set = xs.find(x => x.dir < 0);
+    const hf = jd => topoPlace(body, jd, pl).H, tr = crossings(hf, j0, j1, 1 / 72).find(x => x.dir > 0 && Math.abs(hf(x.jd)) < 1);
+    const tp = tr ? topoPlace(body, tr.jd, pl) : null;
+    const up = f(j0) > 0;
+    return { rise: rise ? rise.jd : null, set: set ? set.jd : null, transit: tr ? tr.jd : null, transitAlt: tp ? tp.alt + refraction(tp.alt) : null, upAtStart: up };
+  }
+  // twilight: the Sun's centre at 6, 12 or 18 degrees below the horizon (civil, nautical, astronomical)
+  function twilight(y, m, d, pl, tz, depth) {
+    const j0 = localToJd(y, m, d, 0, 0, 0, tz), f = jd => topoPlace('Sun', jd, pl).alt + depth;
+    const xs = crossings(f, j0, j0 + 1, 1 / 72);
+    const dawn = xs.find(x => x.dir > 0), dusk = xs.find(x => x.dir < 0);
+    return { dawn: dawn ? dawn.jd : null, dusk: dusk ? dusk.jd : null };
+  }
+  // Moon's lit fraction and phase angle; elongation from the Sun (degrees)
+  function moonPhase(jd) {
+    const s = geoPlace('Sun', jd), m = geoPlace('Moon', jd), psi = vAngle(eqVec(s), eqVec(m));
+    const i = atan2d(s.dist * sind(psi), m.dist - s.dist * cosd(psi));
+    return { lit: (1 + cosd(i)) / 2, phaseAngle: i, elong: psi, waxing: rev(m.lam - s.lam) < 180 };
+  }
+  // visual magnitude of a planet (Meeus ch. 41) and its elongation from the Sun
+  function planetInfo(body, jd) {
+    const p = geoPlace(body, jd), s = geoPlace('Sun', jd), D = p.dist / KM_AU, r = p.r, R = s.dist / KM_AU;
+    const ci = Math.max(-1, Math.min(1, (r * r + D * D - R * R) / (2 * r * D))), i = Math.acos(ci) / D2R, l5 = 5 * Math.log10(r * D);
+    let mag;
+    if (body === 'Mercury') mag = -0.42 + l5 + 0.038 * i - 0.000273 * i * i + 0.000002 * i ** 3;
+    else if (body === 'Venus') mag = -4.40 + l5 + 0.0009 * i + 0.000239 * i * i - 0.00000065 * i ** 3;
+    else if (body === 'Mars') mag = -1.52 + l5 + 0.016 * i;
+    else if (body === 'Jupiter') mag = -9.40 + l5 + 0.005 * i;
+    else { // Saturn with its rings (tilt of the rings towards the Earth)
+      const T = (tt(jd) - 2451545) / 36525, ii = 28.075216 - 0.012998 * T + 0.000004 * T * T, Om = 169.50847 + 1.394681 * T + 0.000412 * T * T;
+      const sB = sind(ii) * cosd(p.bet) * sind(p.lam - Om) - cosd(ii) * sind(p.bet);
+      mag = -8.88 + l5 - 2.60 * Math.abs(sB) + 1.25 * sB * sB;
+    }
+    return { mag, phaseAngle: i, elong: vAngle(eqVec(s), eqVec(p)), east: rev(p.lam - s.lam) < 180, distAU: D, sunAU: r };
+  }
+
+  // ---- syzygies and eclipses ----
+  const SYN = 29.530588853;
+  // new moon (target 0) or full moon (target 180) nearest jd, UT
+  function syzygy(jd, target) {
+    let t = jd;
+    for (let k = 0; k < 12; k++) {
+      const s = geoPlace('Sun', t), m = geoPlace('Moon', t), d = ((m.lam - s.lam - target) % 360 + 540) % 360 - 180;
+      if (Math.abs(d) < 2e-7) break;
+      t -= d / 12.19;
+    }
+    return t;
+  }
+  function lunarState(t) {
+    const s = geoPlace('Sun', t), m = geoPlace('Moon', t), sv = eqVec(s), mv = eqVec(m);
+    const sep = vAngle(mv, [-sv[0], -sv[1], -sv[2]]), R = s.dist / KM_AU;
+    const pm = Math.asin(ER / m.dist) / D2R, ps = 8.794143 / 3600 / R, ss = 959.63 / 3600 / R, sm = Math.asin(K_PEN * ER / m.dist) / D2R;
+    // Danjon's rule (the Earth's radius raised by 1/85 for its atmosphere), as in NASA's lunar eclipse canon since 2009
+    return { sep, sm, ru: 1.01 * pm - ss + ps, rp: 1.01 * pm + ss + ps, m, s };
+  }
+  // lunar eclipse at the full moon near jd (UT), or null; contacts P1 U1 U2 greatest U3 U4 P4 (JD UT)
+  function lunarEclipse(jd) {
+    const t0 = syzygy(jd, 180), b0 = geoPlace('Moon', t0).bet;
+    if (Math.abs(b0) > 1.7) return null;
+    const tg = minIn(t => lunarState(t).sep, t0 - 0.3, t0 + 0.3), g = lunarState(tg);
+    const pmag = (g.rp + g.sm - g.sep) / (2 * g.sm), umag = (g.ru + g.sm - g.sep) / (2 * g.sm);
+    if (pmag <= 0) return null;
+    const contact = (fn, a, b) => { const f = t => { const x = lunarState(t); return x.sep - fn(x); }; return f(a) * f(b) < 0 ? rootIn(f, a, b) : null; };
+    const P = x => x.rp + x.sm, U = x => x.ru + x.sm, Tt = x => x.ru - x.sm;
+    const e = { kind: 'lunar', type: umag >= 1 ? 'total' : umag > 0 ? 'partial' : 'penumbral', greatest: tg, pmag, umag,
+      gamma: Math.sign(g.m.bet + g.s.bet || 1) * g.m.dist * sind(g.sep) / ER, moonLon: g.m.lam };
+    e.P1 = contact(P, tg - 0.35, tg); e.P4 = contact(P, tg, tg + 0.35);
+    if (umag > 0) { e.U1 = contact(U, tg - 0.25, tg); e.U4 = contact(U, tg, tg + 0.25); }
+    if (umag >= 1) { e.U2 = contact(Tt, tg - 0.15, tg); e.U3 = contact(Tt, tg, tg + 0.15); }
+    return e;
+  }
+  // the Moon's shadow against the Earth: axis distance from the Earth's centre (gamma, Earth radii) and the
+  // penumbral/umbral radii in the fundamental plane (Besselian l1, l2)
+  function shadowAxis(t) {
+    const s = geoPlace('Sun', t), m = geoPlace('Moon', t), S = eqVec(s).map(x => x / ER), M = eqVec(m).map(x => x / ER);
+    const G = [S[0] - M[0], S[1] - M[1], S[2] - M[2]], gl = Math.hypot(G[0], G[1], G[2]), u = G.map(x => x / gl);
+    const zM = M[0] * u[0] + M[1] * u[1] + M[2] * u[2], P = [M[0] - zM * u[0], M[1] - zM * u[1], M[2] - zM * u[2]];
+    // axes of the fundamental plane: y towards the north pole, x eastwards
+    const dz = u[2], yv = [-dz * u[0], -dz * u[1], 1 - dz * dz], yl = Math.hypot(yv[0], yv[1], yv[2]), Y = yv.map(c => c / yl);
+    const X = [Y[1] * u[2] - Y[2] * u[1], Y[2] * u[0] - Y[0] * u[2], Y[0] * u[1] - Y[1] * u[0]];
+    const x = P[0] * X[0] + P[1] * X[1] + P[2] * X[2], y = P[0] * Y[0] + P[1] * Y[1] + P[2] * Y[2];
+    const rs = RSUN / ER, f1 = Math.asin((rs + K_PEN) / gl), f2 = Math.asin((rs - K_UMB) / gl);
+    const l1 = zM * Math.tan(f1) + K_PEN / Math.cos(f1), l2 = zM * Math.tan(f2) - K_UMB / Math.cos(f2);
+    const d = Math.asin(u[2]), e2 = EF * (2 - EF), rho1 = Math.sqrt(1 - e2 * Math.cos(d) ** 2);
+    return { x, y, gamma: Math.hypot(x, y), l1, l2, f1, f2, u, M, P, rho1, d };
+  }
+  // geographic point under the shadow axis (central eclipses) or on the Earth's edge nearest to it
+  function axisPoint(t, a) {
+    const e2 = EF * (2 - EF), q = 1 / (1 - EF);
+    // intersect the line M - s*u with the ellipsoid x^2 + y^2 + (q z)^2 = 1
+    const M = a.M, u = a.u, A = u[0] ** 2 + u[1] ** 2 + (q * u[2]) ** 2, B = -2 * (M[0] * u[0] + M[1] * u[1] + q * q * M[2] * u[2]), C = M[0] ** 2 + M[1] ** 2 + (q * M[2]) ** 2 - 1;
+    const disc = B * B - 4 * A * C;
+    let p;
+    if (disc >= 0) { const s = (-B - Math.sqrt(disc)) / (2 * A); p = [M[0] - s * u[0], M[1] - s * u[1], M[2] - s * u[2]]; }
+    else { const P = a.P, pl = Math.hypot(P[0], P[1], P[2]); p = P.map(c => c / pl); const k = 1 / Math.sqrt(p[0] ** 2 + p[1] ** 2 + (q * p[2]) ** 2); p = p.map(c => c * k); }
+    const lat = atan2d(p[2], (1 - e2) * Math.hypot(p[0], p[1])), lon = rev(atan2d(p[1], p[0]) - gast(t) + 180) - 180;
+    return { lat, lon, central: disc >= 0 };
+  }
+  // local circumstances of a solar eclipse near jd at a place: C1 (sparsh), C2, maximum, C3, C4 (moksh)
+  function sunMoonTopo(t, pl) {
+    const s = topoPlace('Sun', t, pl), m = topoPlace('Moon', t, pl), sep = vAngle(s.vec, m.vec);
+    return { sep, ss: s.sd, sm: m.sd, smu: Math.asin(K_UMB * ER / m.tdist) / D2R, sunAlt: s.alt, sunAz: s.az, s, m };
+  }
+  function overlap(R, r, d) { // area of the Sun's disc (radius R) covered by the Moon's (radius r) at centre distance d, as a fraction
+    if (d >= R + r) return 0; if (d <= Math.abs(R - r)) return r >= R ? 1 : (r * r) / (R * R);
+    const a = Math.acos((d * d + R * R - r * r) / (2 * d * R)), b = Math.acos((d * d + r * r - R * R) / (2 * d * r));
+    return (R * R * (a - Math.sin(2 * a) / 2) + r * r * (b - Math.sin(2 * b) / 2)) / (Math.PI * R * R);
+  }
+  function solarLocal(tg, pl) {
+    const sepf = t => sunMoonTopo(t, pl).sep;
+    const tm = minIn(sepf, tg - 0.2, tg + 0.2), x = sunMoonTopo(tm, pl);
+    if (x.sep >= x.ss + x.sm) return null;
+    const c = (lim, a, b) => { const f = t => { const y = sunMoonTopo(t, pl); return y.sep - lim(y); }; return f(a) * f(b) < 0 ? rootIn(f, a, b) : null; };
+    const out = { max: tm, C1: c(y => y.ss + y.sm, tm - 0.2, tm), C4: c(y => y.ss + y.sm, tm, tm + 0.2), sunAltMax: x.sunAlt + refraction(x.sunAlt), sunAzMax: x.sunAz };
+    const inner = x.sep < Math.abs(x.ss - x.smu);
+    if (inner) { out.C2 = c(y => Math.abs(y.ss - y.smu), tm - 0.01, tm); out.C3 = c(y => Math.abs(y.ss - y.smu), tm, tm + 0.01); out.localType = x.smu > x.ss ? 'total' : 'annular'; }
+    else out.localType = 'partial';
+    out.mag = inner ? x.smu / x.ss : (x.ss + x.sm - x.sep) / (2 * x.ss);
+    out.obsc = overlap(x.ss, inner ? x.smu : x.sm, x.sep);
+    for (const k of ['C1', 'C2', 'C3', 'C4']) if (out[k]) { const a = topoPlace('Sun', out[k], pl).alt; out[k + 'alt'] = a + refraction(a); }
+    return out;
+  }
+  // how much of the Sun is covered at one moment, seen from a place
+  function solarAt(t, pl) {
+    const x = sunMoonTopo(t, pl), inner = x.sep < Math.abs(x.ss - x.smu);
+    return { mag: Math.max(0, inner ? x.smu / x.ss : (x.ss + x.sm - x.sep) / (2 * x.ss)), obsc: overlap(x.ss, inner ? x.smu : x.sm, x.sep), sunAlt: x.sunAlt + refraction(x.sunAlt), sunAz: x.sunAz };
+  }
+  // solar eclipse at the new moon near jd, global view: greatest eclipse (UT), gamma, type, magnitude and its place
+  function solarEclipse(jd) {
+    const t0 = syzygy(jd, 0), b0 = geoPlace('Moon', t0).bet;
+    if (Math.abs(b0) > 1.65) return null;
+    const ga = t => { const a = shadowAxis(t); return Math.hypot(a.x, a.y); }; // greatest eclipse: the axis nearest the Earth's centre
+    const tg = minIn(ga, t0 - 0.3, t0 + 0.3), a = shadowAxis(tg), y1 = a.y / a.rho1, g1 = Math.hypot(a.x, y1);
+    if (g1 > 1 + a.l1) return null; // the penumbra misses the Earth
+    const pt = axisPoint(tg, a);
+    let type;
+    if (g1 < 1) { const zeta = a.rho1 * Math.sqrt(1 - g1 * g1), L2 = a.l2 - zeta * Math.tan(a.f2); type = L2 < 0 ? (a.l2 > 0 ? 'hybrid' : 'total') : 'annular'; }
+    else type = g1 < 1 + Math.abs(a.l2) ? (a.l2 < 0 ? 'total' : 'annular') : 'partial'; // non-central total/annular are rare
+    const loc = solarLocal(tg, { lat: pt.lat, lon: pt.lon, h: 0 });
+    return { kind: 'solar', type, greatest: tg, gamma: Math.sign(a.y || 1) * a.gamma, l1: a.l1, l2: a.l2, lat: pt.lat, lon: pt.lon, central: g1 < 1, mag: loc ? loc.mag : null, sunLon: geoPlace('Sun', tg).lam };
+  }
+  // all eclipses between two dates (JD UT)
+  function eclipsesBetween(j0, j1) {
+    const out = [];
+    let k = Math.floor((j0 - 2451550.26) / SYN) - 1;
+    for (; ; k++) {
+      const nm = 2451550.26 + k * SYN; if (nm > j1 + 20) break;
+      const se = solarEclipse(nm); if (se && se.greatest >= j0 && se.greatest < j1) out.push(se);
+      const le = lunarEclipse(nm + SYN / 2); if (le && le.greatest >= j0 && le.greatest < j1) out.push(le);
+    }
+    return out.sort((a, b) => a.greatest - b.greatest);
+  }
+  // tropical (sayana) longitude of the Sun with nutation, for equinoxes and solstices
+  const sunTrue = jd => geoPlace('Sun', jd).lam;
+
+  return { ASPECT, geoPlace, topoPlace, riseTransitSet, twilight, moonPhase, planetInfo, syzygy, lunarEclipse, solarEclipse, solarLocal, solarAt, eclipsesBetween, shadowAxis, gast, nutation, refraction, crossings, rootIn, minIn, ingresses, sunTrue, deltaT, julianDay, moonDist, KM_AU, KARAKA8, AYAN, setAyanamsa, setRiseMode, getAyanMode: () => ayanMode, lahiriBase, signSegments, dayFrame, localDay, upagrahas, bhavaBala, KP249, kpHorary, muhurtaScan, karanaIdx, SBC, sbcNak, sbcVedha, bodySid, ascSidAt, shadbala, vimshopak, prastara, muhurtaTables, VIMSHOPAK, proDetails, MOOLA, KARAKA, VARGAS, varga, vargaTable, chalit, kp, kpLords, avakhada, milan, dayPanchang, YONI_NAMES, GANA_NAMES, NADI_NAMES, VARNA_NAMES, VASHYA_NAMES, NAMAKSHAR, makeChart, transitsNow, currentDasha, varshphal, positions, ascendant, localToJd, jdToLocal, iso, rev, sgn, PLANETS, ALL, SIGN_LORD, NAKS, DASHA_ORDER, DASHA_YEARS, dateToJd, jdToDate, lahiri, YR, FRIEND };
 })();
 if (typeof module !== 'undefined') module.exports = Astro;
 
@@ -3357,6 +3702,7 @@ const ICON = {
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
   grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
   card: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13.5h4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
   hourglass: '<path d="M6 3h12M6 21h12"/><path d="M7.5 3c0 4.5 4.5 6 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 6-4.5 9s4.5 4.5 4.5 9"/>',
   timeline: '<path d="M4 5h16M4 12h11M4 19h6"/><circle cx="19" cy="12" r="2"/><circle cx="14" cy="19" r="2"/>',
   orbit: '<circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.6"/><circle cx="20.5" cy="12" r="1.8" fill="currentColor"/>',
@@ -3391,7 +3737,7 @@ const LOGO = '<svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" heigh
 const MENU = [
   ['grpKundli', [['s-sheet', 'secSheet', 'sheet'], ['s-charts', 'secCharts', 'chart'], ['s-planets', 'secPlanets', 'planet'], ['s-bala', 'secBala', 'bars'], ['s-vargas', 'secVarga', 'layers'], ['lk', 'secLk', 'book'], ['s-kp', 'secKp', 'target'], ['s-av', 'secAv', 'grid'], ['s-sbc', 'secSbc', 'sbc'], ['s-jaimini', 'secJaimini', 'jaimini'], ['s-avak', 'secAvak', 'card'], ['s-events', 'secEvents', 'flag']]],
   ['grpPredict', [['s-phala', 'secPhala', 'star'], ['s-bhava', 'secBhava', 'planet'], ['s-ppf', 'secPpf', 'hourglass'], ['s-upay', 'secUpay', 'diya'], ['s-dasha', 'secDasha', 'timeline'], ['s-transit', 'secTransit', 'orbit'], ['s-gochar', 'secGochar', 'wheel'], ['s-dosh', 'secDosh', 'shield'], ['s-varsha', 'secVarsha', 'calendar'], ['s-prashna', 'secPrashna', 'kpq'], ['s-qa', 'secQa', 'question']]],
-  ['grpMore', [['s-milan', 'secMilan', 'rings'], ['s-today', 'secToday', 'sun'], ['s-cal', 'secCal', 'calendar'], ['s-muhurta', 'secMuhurta', 'clock'], ['s-eph', 'secEph', 'table'], ['s-num', 'secNum', 'hash'], ['s-bio', 'secBio', 'wave'], ['s-ghati', 'secGhati', 'hourglass'], ['s-report', 'secReport', 'doc'], ['s-new', 'secNew', 'users']]]
+  ['grpMore', [['s-milan', 'secMilan', 'rings'], ['s-today', 'secToday', 'sun'], ['s-cal', 'secCal', 'calendar'], ['s-muhurta', 'secMuhurta', 'clock'], ['s-eph', 'secEph', 'table'], ['s-khagol', 'secKhagol', 'globe'], ['s-num', 'secNum', 'hash'], ['s-bio', 'secBio', 'wave'], ['s-ghati', 'secGhati', 'hourglass'], ['s-report', 'secReport', 'doc'], ['s-new', 'secNew', 'users']]]
 ];
 const BOTTOM = [['s-home', 'secHome', 'home'], ['s-charts', 'secChartsShort', 'chart'], ['s-dasha', 'secDasha', 'timeline'], ['s-ppf', 'secPpfShort', 'hourglass'], ['s-new', 'secNew', 'users']];
 let screen = 's-home', navDepth = 0, profiles = [], curId = null, editId = null, dSel = null;
@@ -3612,7 +3958,7 @@ function initShell() {
 }
 
 // ---------- detailed view: one-page kundli sheet, pro planet table, install help ----------
-Object.assign(UI.en, { dlAppIntro: 'Install it like a normal program, with its own icon in the Start menu or Applications:', dlWin: 'Windows app (.exe)', dlMac: 'Mac app (.dmg)', dlAppNote: 'Windows may say "Windows protected your PC" the first time: click More info, then Run anyway. Mac: open the .dmg, drag the app into Applications; the first time, allow it in System Settings > Privacy & Security > Open Anyway.', dlOrBrowser: 'Or install from the browser:',
+Object.assign(UI.en, { dlAnd: 'Android app (.apk)', dlAndNote: 'Android: open the downloaded .apk and allow installing from your browser when the phone asks. Kundlis saved in the browser stay there; move them with Backup and Restore.', dlAppIntro: 'Install it like a normal program, with its own icon in the Start menu or Applications:', dlWin: 'Windows app (.exe)', dlMac: 'Mac app (.dmg)', dlAppNote: 'Windows may say "Windows protected your PC" the first time: click More info, then Run anyway. Mac: open the .dmg, drag the app into Applications; the first time, allow it in System Settings > Privacy & Security > Open Anyway.', dlOrBrowser: 'Or install from the browser:',
   secSheet: 'Full chart sheet', sheetNote: 'Everything an astrologer looks at first, on one page: birth data, panchang, avakhada, three charts, full graha spasht with speed, dignity, avastha and karaka, bhava spasht, dasha, drishti and maitri.',
   viewMode: 'View', hmSimple: 'Simple', hmPro: 'Detailed', nowName: 'This moment (Prashna)', nowBtn: 'Use current time',
   sample: 'This is the chart for this moment (a Prashna chart), not of any person. Enter birth details to make a kundli.',
@@ -3630,7 +3976,7 @@ Object.assign(UI.en, { dlAppIntro: 'Install it like a normal program, with its o
   installSteps: ['Windows or Mac, Google Chrome: menu ⋮ (top right) → "Cast, save, and share" → "Install page as app…" → Install.', 'Microsoft Edge: menu … → Apps → "Install this site as an app".', 'Mac, Safari (macOS Sonoma 14 or newer): File menu → "Add to Dock".', 'After that it opens in its own window, with its own icon, from the Start menu or the Dock.', 'If you have this app as an .html file, you can also just double-click it to run it without internet.'],
   sheetDocH: 'Detailed chart data'
 });
-Object.assign(UI.hn, { dlAppIntro: 'Aam program ki tarah install karo, Start menu ya Applications mein apne icon ke saath:', dlWin: 'Windows app (.exe)', dlMac: 'Mac app (.dmg)', dlAppNote: 'Windows pehli baar "Windows protected your PC" dikha sakta hai: More info dabao, phir Run anyway. Mac: .dmg kholo, app ko Applications mein drag karo; pehli baar System Settings > Privacy & Security > Open Anyway dabana padta hai.', dlOrBrowser: 'Ya browser se install karo:',
+Object.assign(UI.hn, { dlAnd: 'Android app (.apk)', dlAndNote: 'Android: download hui .apk kholo aur phone pooche to browser se install ki anumati do. Browser mein saved kundliyan wahin rehti hain; Backup aur Restore se app mein le jao.', dlAppIntro: 'Aam program ki tarah install karo, Start menu ya Applications mein apne icon ke saath:', dlWin: 'Windows app (.exe)', dlMac: 'Mac app (.dmg)', dlAppNote: 'Windows pehli baar "Windows protected your PC" dikha sakta hai: More info dabao, phir Run anyway. Mac: .dmg kholo, app ko Applications mein drag karo; pehli baar System Settings > Privacy & Security > Open Anyway dabana padta hai.', dlOrBrowser: 'Ya browser se install karo:',
   secSheet: 'Poori kundli (ek page)', sheetNote: 'Jyotishacharya kundli mein sabse pehle jo dekhte hain, wo sab ek page par: janm vivran, panchang, avakhada, teen chart, gati-sthiti-avastha-karak ke saath poora graha spasht, bhav spasht, dasha, drishti aur maitri.',
   viewMode: 'Dekhne ka tareeka', hmSimple: 'Saral', hmPro: 'Vistrit', nowName: 'Abhi ka samay (Prashna kundli)', nowBtn: 'Abhi ka samay',
   sample: 'Ye abhi ke samay ki (Prashna) kundli hai, kisi vyakti ki nahi. Kundli banane ke liye janm ki details daalo.',
@@ -3648,7 +3994,7 @@ Object.assign(UI.hn, { dlAppIntro: 'Aam program ki tarah install karo, Start men
   installSteps: ['Windows ya Mac par Google Chrome: upar daayein ⋮ menu → "Cast, save, and share" → "Install page as app…" → Install.', 'Microsoft Edge: … menu → Apps → "Install this site as an app".', 'Mac par Safari (macOS Sonoma 14 ya naya): upar File menu → "Add to Dock".', 'Iske baad app apni alag window aur icon ke saath Start menu ya Dock se khulega.', 'Agar aapke paas is app ki .html file hai, to use double-click karke bina internet ke bhi chala sakte ho.'],
   sheetDocH: 'Vistrit vivran'
 });
-Object.assign(UI.hi, { dlAppIntro: 'सामान्य प्रोग्राम की तरह इंस्टॉल करें, Start मेनू या Applications में अपने आइकन के साथ:', dlWin: 'Windows ऐप (.exe)', dlMac: 'Mac ऐप (.dmg)', dlAppNote: 'Windows पहली बार "Windows protected your PC" दिखा सकता है: More info दबाएँ, फिर Run anyway। Mac: .dmg खोलें, ऐप को Applications में खींचें; पहली बार System Settings > Privacy & Security > Open Anyway दबाना पड़ता है।', dlOrBrowser: 'या ब्राउज़र से इंस्टॉल करें:',
+Object.assign(UI.hi, { dlAnd: 'Android ऐप (.apk)', dlAndNote: 'Android: डाउनलोड हुई .apk खोलें और फ़ोन पूछे तो ब्राउज़र से इंस्टॉल की अनुमति दें। ब्राउज़र में सहेजी कुंडलियाँ वहीं रहती हैं; बैकअप और रीस्टोर से ऐप में ले जाएँ।', dlAppIntro: 'सामान्य प्रोग्राम की तरह इंस्टॉल करें, Start मेनू या Applications में अपने आइकन के साथ:', dlWin: 'Windows ऐप (.exe)', dlMac: 'Mac ऐप (.dmg)', dlAppNote: 'Windows पहली बार "Windows protected your PC" दिखा सकता है: More info दबाएँ, फिर Run anyway। Mac: .dmg खोलें, ऐप को Applications में खींचें; पहली बार System Settings > Privacy & Security > Open Anyway दबाना पड़ता है।', dlOrBrowser: 'या ब्राउज़र से इंस्टॉल करें:',
   secSheet: 'पूरी कुंडली (एक पेज)', sheetNote: 'ज्योतिषाचार्य कुंडली में सबसे पहले जो देखते हैं, वह सब एक पेज पर: जन्म विवरण, पंचांग, अवकहड़ा, तीन चार्ट, गति-स्थिति-अवस्था-कारक के साथ पूरा ग्रह स्पष्ट, भाव स्पष्ट, दशा, दृष्टि और मैत्री।',
   viewMode: 'देखने का तरीका', hmSimple: 'सरल', hmPro: 'विस्तृत', nowName: 'अभी का समय (प्रश्न कुंडली)', nowBtn: 'अभी का समय',
   sample: 'यह अभी के समय की (प्रश्न) कुंडली है, किसी व्यक्ति की नहीं। कुंडली बनाने के लिए जन्म विवरण डालें।',
@@ -3774,14 +4120,14 @@ function sheetDocx(D, T, nm, lang) {
 
 function openInstall() {
   $('#instSteps').innerHTML = t('installSteps').map(s => `<li>${esc(s)}</li>`).join('');
-  $('#instDl').hidden = !(/^https?:$/.test(location.protocol) && typeof window.claude === 'undefined' && !window.__DESKTOP_APP__ && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+  $('#instDl').hidden = !(/^https?:$/.test(location.protocol) && typeof window.claude === 'undefined' && !window.__DESKTOP_APP__ && !window.KundliAndroid && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
   $('#installPanel').hidden = false;
   setTimeout(() => { try { $('#bInstClose').focus(); } catch (e) { } }, 30);
 }
 function initSheet() {
   $('#homeMode').addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (!b) return; homeMode = b.dataset.hm; const s = store.get() || {}; store.set({ ...s, homeMode }); applyHomeMode(); });
   let bip = null;
-  if (window.__DESKTOP_APP__) $('#bInstall').hidden = true;
+  if (window.__DESKTOP_APP__ || window.KundliAndroid) $('#bInstall').hidden = true;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; });
   $('#bInstall').addEventListener('click', async () => {
     if (bip) { try { bip.prompt(); await bip.userChoice; } catch (e) { } bip = null; return; }
@@ -7542,6 +7888,811 @@ function initBackup() {
   });
 }
 
+// ---------- Khagol-Bhugol: eclipses, tonight's sky, the year's planet events and the place's own astronomy ----------
+// Everything is worked out here from the engine's apparent places (checked against NASA's eclipse canon and the
+// Government of India eclipse tables); times are for the place chosen on this screen.
+const KH_CITIES = ['New Delhi', 'Mumbai', 'Kolkata', 'Chennai', 'Bengaluru', 'Hyderabad', 'Ahmedabad', 'Jaipur', 'Lucknow', 'Patna', 'Bhopal', 'Chandigarh', 'Guwahati', 'Bhubaneswar', 'Thiruvananthapuram', 'Srinagar', 'Varanasi', 'Ujjain', 'Pune', 'Port Blair'];
+const KH_UJJAIN = { lat: 23.1765, lon: 75.7885 }; // Mahakaleshwar, on the old Indian prime meridian
+const KH_ORB = { Mars: [17, 17], Mercury: [14, 12], Jupiter: [11, 11], Venus: [10, 8], Saturn: [15, 15] }; // kalamsha: direct, retrograde
+let khTab = 'g', khYear = null, khCats = null, khCache = {};
+
+const KH_TXT = {
+  en: {
+    khHMf: (h, m) => h ? `${h} h ${pad(m)} min` : `${m} min`, khGPf: (g, p) => `${g} ghati ${p} pal`, khPalf: p => `${p} pal`,
+    khStar: '* The eclipse is already on when it rises here, or still on when it sets.',
+    secKhagol: 'Sky and place (Khagol-Bhugol)', khTabG: 'Eclipses', khTabS: 'Sky tonight', khTabD: 'Planet dates', khTabB: 'Place',
+    khPlace: 'Place', khDate: 'Date', khTime: 'Time', khYear: 'Year', khNow: 'Now', khPrint: 'Print',
+    khIntro: 'Worked out on this device from the same planet positions as the kundli, and checked against NASA and the Government of India eclipse tables. Times are local time at the place above.',
+    khSolar: 'Solar eclipse', khLunar: 'Lunar eclipse',
+    khTyS: { total: 'Total', annular: 'Annular (ring of fire)', hybrid: 'Hybrid (total and annular)', partial: 'Partial' },
+    khTyL: { total: 'Total', partial: 'Partial', penumbral: 'Penumbral' },
+    khP1: 'Enters the penumbra', khC1: 'Begins (sparsh)', khC2: 'Totality begins (sammilan)', khA2: 'Ring begins', khMax: 'Greatest (madhya)', khC3: 'Totality ends (unmeelan)', khA3: 'Ring ends', khC4: 'Ends (moksh)', khP4: 'Leaves the penumbra',
+    khHere: 'Seen here', khHereIs: 'Seen here as', khNotHere: 'Not seen here', khBelow: 'below the horizon', khAlt: 'height',
+    khRiseEcl: b => `The ${b} rises already eclipsed (grastodaya).`, khSetEcl: b => `The ${b} sets while still eclipsed (grastast).`,
+    khMag: 'Magnitude (part of the diameter covered)', khObsc: 'Area of the Sun covered', khDur: 'Duration seen here', khDurAll: 'Duration',
+    khSutakS: (a, b) => `Sutak: from ${a} until the end (${b}). For a solar eclipse it begins 4 prahar (12 hours) before the start.`,
+    khSutakL: (a, b) => `Sutak: from ${a} until the end (${b}). For a lunar eclipse it begins 3 prahar (9 hours) before the start.`,
+    khSutakNote: 'Children, the elderly, the sick and pregnant women follow lighter rules; ask your family tradition or acharya. Sutak is kept only where the eclipse is seen.',
+    khPenNote: 'In a penumbral eclipse the Moon only dims slightly. It is not counted as a grahan for religious purposes, and there is no sutak.',
+    khNoSutak: 'Not seen here, so no sutak is kept here.',
+    khRashi: (s, n) => `The eclipse falls in ${s} rashi, ${n} nakshatra.`,
+    khRashiNote: 'Tradition advises those whose birth rashi or birth nakshatra this is not to look at the eclipse, and to spend the time in prayer or chanting.',
+    khYours: 'Your kundli\'s Moon is in this rashi or nakshatra.',
+    khSafeS: 'Never look at a solar eclipse with bare eyes, sunglasses, a camera or binoculars: it can permanently damage the eyes. Use certified (ISO 12312-2) eclipse glasses or watch a pinhole image.',
+    khSafeL: 'A lunar eclipse is safe to watch with bare eyes.',
+    khWorld: (tm, where) => `Greatest over the whole Earth: ${tm}${where ? `, at ${where}` : ''}`,
+    khIndia: 'In India', khIndiaNo: 'Not seen anywhere in India.', khCities: 'Major cities of India', khCity: 'City',
+    khNext: 'Next eclipse seen here', khNone: 'No eclipse in this year.', khNoNext: 'None in the next 10 years.',
+    khRise: 'Rise', khTransit: 'Highest', khSet: 'Set', khDayLen: 'Day length', khNightLen: 'Night length',
+    khDawn: 'Dawn', khDusk: 'Dusk', khTwN: ['civil, 6°', 'nautical, 12°', 'astronomical, 18°'],
+    khLit: 'lit', khDist: 'Distance', khBright: 'Brightness (magnitude; smaller is brighter)', khElong: 'From the Sun', khEast: 'east, evening sky', khWest: 'west, morning sky',
+    khNowAt: (a, d) => `Now: ${a}° high, in the ${d}`, khBelowNow: 'Now below the horizon',
+    khSee: (a, b, d) => `To see: ${a} to ${b}, in the ${d}`, khSeeNo: 'Too close to the Sun: not seen tonight (combust).', khSeeDay: 'Below the horizon at night: not seen tonight.',
+    khTonight: 'Tonight: from sunset to the next sunrise', khRetro: 'retrograde', khDirect: 'direct',
+    khMapT: 'The sky at this time', khMapNote: 'Centre: straight overhead; edge: the horizon. North at the top and east on the left, as when you lie down and look up. The dotted line is the ecliptic, the path of the rashis.',
+    khDirs: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'],
+    khCats: { rashi: 'Sign changes', nak: 'Nakshatra changes', vakri: 'Retrograde and direct', ast: 'Combust and rising', yuti: 'Conjunctions', grahan: 'Eclipses', moon: 'Full and new moon', sun: 'Sankranti, equinox, solstice', khagol: 'Opposition, elongation, Moon nearest and farthest' },
+    evRashi: (p, s) => `${p} enters ${s}`, evNak: (p, n) => `${p} enters ${n} nakshatra`, evVakri: p => `${p} turns retrograde (vakri)`, evMargi: p => `${p} turns direct (margi)`,
+    evAst: p => `${p} sets into the Sun's glare (ast)`, evUday: p => `${p} rises out of the Sun's glare (uday)`,
+    evYuti: (a, b, d) => `${a} and ${b} meet (samagam), ${d}° apart`, evYuddh: (a, b, d, n) => `${a} and ${b} meet only ${d}° apart: graha yuddha (planetary war); ${n} is to the north`,
+    evPurnima: n => `Purnima (full moon), Moon in ${n}`, evAmavasya: n => `Amavasya (new moon), Moon in ${n}`, evSank: s => `${s} sankranti: the Sun enters ${s}`,
+    evEq: ['Spring equinox: day and night equal (Vasant vishuva)', 'Longest day; the Sun turns south (Dakshinayan)', 'Autumn equinox: day and night equal (Sharad vishuva)', 'Shortest day; the Sun turns north (Uttarayan)'],
+    evOpp: p => `${p} opposite the Sun: up all night and at its brightest`, evElong: (p, d, e) => `${p} farthest from the Sun (${d}°), ${e ? 'evening' : 'morning'} star`,
+    evPeri: k => `Moon nearest the Earth (${k} km)`, evApo: k => `Moon farthest from the Earth (${k} km)`, evEcl: (k, ty) => `${k}: ${ty}`,
+    khDatesNote: 'Sign, nakshatra, retrograde and direct use the nirayana positions (the ayanamsa chosen in settings). Combust and rising use the kalamsha distances from the Sun: Mars 17°, Mercury 14° (12° retrograde), Jupiter 11°, Venus 10° (8° retrograde), Saturn 15°. Two planets meeting within 1° is graha yuddha (Surya Siddhanta).',
+    khLat: 'Latitude (akshansh)', khLon: 'Longitude (deshantar)', khZone: 'Time zone',
+    khLmt: m => `Local mean time is ${Math.abs(m)} min ${m >= 0 ? 'ahead of' : 'behind'} the zone time`, khNoon: 'Local noon today', khEot: 'Equation of time',
+    khUj: (d, m, gp, e) => `${d}° ${e ? 'east' : 'west'} of the Ujjain meridian: ${m} min (${gp})`, khUjDist: k => `Distance from Ujjain: ${k} km`,
+    khPalabha: 'Palabha (noon shadow of a 12-angula gnomon at the equinox)', khAkarna: 'Akshakarna (hypotenuse of that shadow)', khChar: 'Charakhanda (ascensional difference) for Mesh, Vrishabh, Mithun',
+    khLagnaMaan: 'Rising time of each sayana rashi here', khRashiH: 'Rashi', khLanka: 'At Lanka (asu)', khHereAsu: 'Here (asu)', khGhati: 'Ghati-pal', khHm: 'Hours:min',
+    khLmNote: 'Sayana rashis, by the Surya Siddhanta method with today\'s obliquity. 1 asu = 4 sidereal seconds; 6 asu = 1 pal; 60 pal = 1 ghati.',
+    khSarini: 'Lagna table for the date (nirayana)', khLagna: 'Lagna', khFrom: 'From', khTo: 'To',
+    khKranti: 'Sun\'s declination (kranti)', khAyanU: 'Uttarayan (the Sun moving north)', khAyanD: 'Dakshinayan (the Sun moving south)', khGolU: 'Uttar gol (north of the equator)', khGolD: 'Dakshin gol (south of the equator)',
+    khRituD: 'Ritu (drik, sayana)', khRituV: 'Ritu (vaidik, nirayana)', khRitus: ['Vasant (spring)', 'Grishma (summer)', 'Varsha (rains)', 'Sharad (autumn)', 'Hemant (early winter)', 'Shishir (late winter)'],
+    khShadow: (l, d) => `Noon shadow of a 12-angula gnomon: ${l} angula, towards the ${d}`, khShadow0: 'At noon the shadow is almost nil today',
+    khZero: d => `Zero-shadow days (the Sun straight overhead at noon): ${d}`, khZeroN: 'The Sun never comes straight overhead here (north of the Tropic of Cancer).', khZeroS: 'The Sun never comes straight overhead here (south of the Tropic of Capricorn).',
+    khKark: (d, n) => `${d}° ${n ? 'north' : 'south'} of the Tropic of Cancer`, khMaxAlt: 'Sun\'s highest point today', khMap: 'Show on a map', khAngula: 'angula',
+    khEclNote: 'Eclipse times: from the Moon\'s and Sun\'s exact places, with the shadow sizes NASA uses. They depend on the place\'s latitude and longitude: a few kilometres change them by a few seconds.'
+  },
+  hn: {
+    khHMf: (h, m) => h ? `${h} ghante ${pad(m)} min` : `${m} min`, khGPf: (g, p) => `${g} ghati ${p} pal`, khPalf: p => `${p} pal`,
+    khStar: '* Grahan lage hue hi udit (grastodaya) ya grahan rehte hue ast (grastast).',
+    secKhagol: 'Khagol-Bhugol', khTabG: 'Grahan', khTabS: 'Aaj ka aakash', khTabD: 'Grah ki tareekhein', khTabB: 'Bhugol (sthaan)',
+    khPlace: 'Sthaan', khDate: 'Tareekh', khTime: 'Samay', khYear: 'Varsh', khNow: 'Abhi', khPrint: 'Print',
+    khIntro: 'Ye ganana isi device par, kundli wale grah-sthan se hoti hai, aur NASA va Bharat sarkar ki grahan-taalika se mila kar jaanchi gayi hai. Samay upar chune sthaan ka sthaniya samay hai.',
+    khSolar: 'Surya grahan', khLunar: 'Chandra grahan',
+    khTyS: { total: 'Khagras (purna)', annular: 'Valayakar (kankanakriti)', hybrid: 'Sankar (khagras aur valayakar)', partial: 'Khandgras (aanshik)' },
+    khTyL: { total: 'Khagras (purna)', partial: 'Khandgras (aanshik)', penumbral: 'Upachhaya (maandya)' },
+    khP1: 'Upachhaya pravesh', khC1: 'Sparsh (shuru)', khC2: 'Sammilan (purna grahan shuru)', khA2: 'Valay shuru', khMax: 'Madhya (param-gras)', khC3: 'Unmeelan (purna grahan samapt)', khA3: 'Valay samapt', khC4: 'Moksh (samapt)', khP4: 'Upachhaya nirgam',
+    khHere: 'Yahan dikhega', khHereIs: 'Yahan roop', khNotHere: 'Yahan nahi dikhega', khBelow: 'kshitij ke neeche', khAlt: 'unchai',
+    khRiseEcl: b => `${b} grahan lage hue hi udit honge (grastodaya).`, khSetEcl: b => `${b} grahan rehte hue hi ast honge (grastast).`,
+    khMag: 'Grasmaan (vyas ka dhaka bhaag)', khObsc: 'Surya ka dhaka kshetrafal', khDur: 'Yahan avadhi (parva kaal)', khDurAll: 'Avadhi',
+    khSutakS: (a, b) => `Sutak: ${a} se moksh (${b}) tak. Surya grahan mein sutak sparsh se 4 prahar (12 ghante) pehle lagta hai.`,
+    khSutakL: (a, b) => `Sutak: ${a} se moksh (${b}) tak. Chandra grahan mein sutak sparsh se 3 prahar (9 ghante) pehle lagta hai.`,
+    khSutakNote: 'Bachche, buzurg, rogi aur garbhvati mahilaon ke liye niyam halke hote hain; apni kul-parampara ya acharya se poochein. Sutak wahin maana jaata hai jahan grahan dikhe.',
+    khPenNote: 'Upachhaya grahan mein Chandrama bas thoda dhundhla hota hai. Ise dharmik roop se grahan nahi maana jaata, sutak nahi lagta.',
+    khNoSutak: 'Yahan dikhai nahi dega, isliye yahan sutak nahi maana jaata.',
+    khRashi: (s, n) => `Grahan ${s} rashi aur ${n} nakshatra mein hai.`,
+    khRashiNote: 'Parampara: jinki janm rashi ya janm nakshatra yahi ho, unhe grahan na dekhne aur us samay jaap-dhyan karne ki salah di jaati hai.',
+    khYours: 'Aapki kundli ka Chandrama bhi isi rashi ya nakshatra mein hai.',
+    khSafeS: 'Surya grahan ko nangi aankh, dhoop ke chashme, camera ya doorbeen se kabhi na dekhein: aankhon ko hamesha ke liye nuksaan ho sakta hai. Pramanit (ISO 12312-2) grahan-chashma lagayein ya pinhole se parchhaayi dekhein.',
+    khSafeL: 'Chandra grahan nangi aankh se dekhna surakshit hai.',
+    khWorld: (tm, where) => `Poori prithvi par sabse bada: ${tm}${where ? `, ${where} par` : ''}`,
+    khIndia: 'Bharat mein', khIndiaNo: 'Bharat mein kahin nahi dikhega.', khCities: 'Bharat ke pramukh shehar', khCity: 'Shehar',
+    khNext: 'Agla grahan jo yahan dikhega', khNone: 'Is varsh koi grahan nahi.', khNoNext: 'Agle 10 varsh mein koi nahi.',
+    khRise: 'Uday', khTransit: 'Madhya (sabse oonchaa)', khSet: 'Ast', khDayLen: 'Dinmaan', khNightLen: 'Ratrimaan',
+    khDawn: 'Bhor (sandhya)', khDusk: 'Saanjh (sandhya)', khTwN: ['saamaanya, 6°', 'nauvahan, 12°', 'khagoliya, 18°'],
+    khLit: 'prakashit', khDist: 'Doori', khBright: 'Chamak (kantimaan; kam ank = zyada chamak)', khElong: 'Surya se doori', khEast: 'purv, shaam ka aakash', khWest: 'paschim, subah ka aakash',
+    khNowAt: (a, d) => `Abhi: ${a}° unchai, ${d} mein`, khBelowNow: 'Abhi kshitij ke neeche',
+    khSee: (a, b, d) => `Dekhne ka samay: ${a} se ${b}, ${d} mein`, khSeeNo: 'Surya ke bahut paas: aaj raat nahi dikhega (ast).', khSeeDay: 'Raat mein kshitij ke neeche: aaj raat nahi dikhega.',
+    khTonight: 'Aaj raat: sooryast se agle sooryoday tak', khRetro: 'vakri', khDirect: 'margi',
+    khMapT: 'Is samay ka aakash', khMapNote: 'Beech mein sir ke theek upar (khamadhya), kinara kshitij hai. Uttar upar aur purv baayein, jaise leit kar aakash dekhte hain. Bindu-rekha kranti-vritt hai, jis par rashiyan hain.',
+    khDirs: ['uttar', 'ishan (uttar-purv)', 'purv', 'agneya (dakshin-purv)', 'dakshin', 'nairitya (dakshin-paschim)', 'paschim', 'vayavya (uttar-paschim)'],
+    khCats: { rashi: 'Rashi parivartan', nak: 'Nakshatra parivartan', vakri: 'Vakri-margi', ast: 'Ast-uday', yuti: 'Yuti (grah-yuddh)', grahan: 'Grahan', moon: 'Purnima-Amavasya', sun: 'Sankranti, ayan', khagol: 'Pratiyuti, param doori, Chandra paas-door' },
+    evRashi: (p, s) => `${p} ${s} rashi mein`, evNak: (p, n) => `${p} ${n} nakshatra mein`, evVakri: p => `${p} vakri`, evMargi: p => `${p} margi`,
+    evAst: p => `${p} ast (Surya ke tej mein)`, evUday: p => `${p} uday (Surya ke tej se bahar)`,
+    evYuti: (a, b, d) => `${a}-${b} samagam (yuti), ${d}° doori`, evYuddh: (a, b, d, n) => `${a}-${b} yuti, sirf ${d}° doori: grah-yuddh; ${n} uttar mein`,
+    evPurnima: n => `Purnima, Chandrama ${n} mein`, evAmavasya: n => `Amavasya, Chandrama ${n} mein`, evSank: s => `${s} sankranti (Surya ${s} mein)`,
+    evEq: ['Vasant vishuv: din-raat barabar', 'Sabse lamba din; Dakshinayan aarambh', 'Sharad vishuv: din-raat barabar', 'Sabse chhota din; Uttarayan aarambh'],
+    evOpp: p => `${p} Surya ke saamne (pratiyuti): saari raat dikhega, sabse chamkila`, evElong: (p, d, e) => `${p} Surya se sabse door (${d}°), ${e ? 'shaam' : 'subah'} ka tara`,
+    evPeri: k => `Chandrama prithvi ke sabse paas (${k} km)`, evApo: k => `Chandrama prithvi se sabse door (${k} km)`, evEcl: (k, ty) => `${k}: ${ty}`,
+    khDatesNote: 'Rashi, nakshatra aur vakri-margi nirayana (settings mein chune ayanamsha) ke hisaab se. Ast-uday Surya se kalamsha doori par: Mangal 17°, Budh 14° (vakri 12°), Guru 11°, Shukra 10° (vakri 8°), Shani 15°. Do grah 1° ke andar milein to Surya Siddhanta ke anusaar grah-yuddh.',
+    khLat: 'Akshansh', khLon: 'Deshantar', khZone: 'Samay mandal',
+    khLmt: m => `Sthaniya madhyam samay, mandal-samay se ${Math.abs(m)} min ${m >= 0 ? 'aage' : 'peeche'}`, khNoon: 'Aaj ka madhyahna (sthaniya dopahar)', khEot: 'Samay samikaran',
+    khUj: (d, m, gp, e) => `Ujjain madhya-rekha se ${d}° ${e ? 'purv' : 'paschim'}: ${m} min (${gp})`, khUjDist: k => `Ujjain se doori: ${k} km`,
+    khPalabha: 'Palabha (vishuv ke din dopahar mein 12 angul shanku ki chhaya)', khAkarna: 'Akshakarna (us chhaya ka karna)', khChar: 'Charakhand (Mesh, Vrishabh, Mithun)',
+    khLagnaMaan: 'Yahan har sayana rashi ka udaya-maan', khRashiH: 'Rashi', khLanka: 'Lankodaya (asu)', khHereAsu: 'Swodaya (asu)', khGhati: 'Ghati-pal', khHm: 'Ghanta:min',
+    khLmNote: 'Sayana rashiyan, Surya Siddhanta paddhati se, aaj ke kranti-maan ke saath. 1 asu = 4 nakshatra-second; 6 asu = 1 pal; 60 pal = 1 ghati.',
+    khSarini: 'Is din ki lagna sarini (nirayana)', khLagna: 'Lagna', khFrom: 'Se', khTo: 'Tak',
+    khKranti: 'Surya ki kranti', khAyanU: 'Uttarayan (Surya uttar ki or)', khAyanD: 'Dakshinayan (Surya dakshin ki or)', khGolU: 'Uttar gol', khGolD: 'Dakshin gol',
+    khRituD: 'Ritu (drik, sayana)', khRituV: 'Ritu (vaidik, nirayana)', khRitus: ['Vasant', 'Grishma', 'Varsha', 'Sharad', 'Hemant', 'Shishir'],
+    khShadow: (l, d) => `Dopahar mein 12 angul shanku ki chhaya: ${l} angul, ${d} ki or`, khShadow0: 'Aaj dopahar mein chhaya lagbhag shunya',
+    khZero: d => `Shunya chhaya divas (dopahar mein Surya theek sir ke upar): ${d}`, khZeroN: 'Yahan Surya kabhi theek sir ke upar nahi aata (Kark rekha se uttar).', khZeroS: 'Yahan Surya kabhi theek sir ke upar nahi aata (Makar rekha se dakshin).',
+    khKark: (d, n) => `Kark rekha se ${d}° ${n ? 'uttar' : 'dakshin'}`, khMaxAlt: 'Aaj Surya ki adhiktam unchai', khMap: 'Nakshe par dekhein', khAngula: 'angul',
+    khEclNote: 'Grahan ka samay Surya-Chandra ke spasht sthaan aur NASA wali chhaya-maap se nikala gaya hai. Ye sthaan ke akshansh-deshantar par nirbhar hai: kuch kilometre se kuch second ka antar aata hai.'
+  },
+  hi: {
+    khHMf: (h, m) => h ? `${h} घंटे ${pad(m)} मिनट` : `${m} मिनट`, khGPf: (g, p) => `${g} घटी ${p} पल`, khPalf: p => `${p} पल`,
+    khStar: '* ग्रहण लगे हुए ही उदित (ग्रस्तोदय) या ग्रहण रहते हुए अस्त (ग्रस्तास्त)।',
+    secKhagol: 'खगोल-भूगोल', khTabG: 'ग्रहण', khTabS: 'आज का आकाश', khTabD: 'ग्रहों की तिथियाँ', khTabB: 'भूगोल (स्थान)',
+    khPlace: 'स्थान', khDate: 'तारीख़', khTime: 'समय', khYear: 'वर्ष', khNow: 'अभी', khPrint: 'प्रिंट',
+    khIntro: 'यह गणना इसी डिवाइस पर, कुंडली वाले ग्रह-स्थानों से होती है, और NASA व भारत सरकार की ग्रहण-तालिका से मिलाकर जाँची गई है। समय ऊपर चुने स्थान का स्थानीय समय है।',
+    khSolar: 'सूर्य ग्रहण', khLunar: 'चंद्र ग्रहण',
+    khTyS: { total: 'खग्रास (पूर्ण)', annular: 'वलयाकार (कंकणाकृति)', hybrid: 'संकर (खग्रास और वलयाकार)', partial: 'खंडग्रास (आंशिक)' },
+    khTyL: { total: 'खग्रास (पूर्ण)', partial: 'खंडग्रास (आंशिक)', penumbral: 'उपच्छाया (मांद्य)' },
+    khP1: 'उपच्छाया प्रवेश', khC1: 'स्पर्श (आरंभ)', khC2: 'सम्मीलन (पूर्ण ग्रहण आरंभ)', khA2: 'वलय आरंभ', khMax: 'मध्य (परमग्रास)', khC3: 'उन्मीलन (पूर्ण ग्रहण समाप्त)', khA3: 'वलय समाप्त', khC4: 'मोक्ष (समाप्त)', khP4: 'उपच्छाया निर्गम',
+    khHere: 'यहाँ दिखेगा', khHereIs: 'यहाँ रूप', khNotHere: 'यहाँ नहीं दिखेगा', khBelow: 'क्षितिज के नीचे', khAlt: 'ऊँचाई',
+    khRiseEcl: b => `${b} ग्रहण लगे हुए ही उदित होंगे (ग्रस्तोदय)।`, khSetEcl: b => `${b} ग्रहण रहते हुए ही अस्त होंगे (ग्रस्तास्त)।`,
+    khMag: 'ग्रासमान (व्यास का ढका भाग)', khObsc: 'सूर्य का ढका क्षेत्रफल', khDur: 'यहाँ अवधि (पर्व काल)', khDurAll: 'अवधि',
+    khSutakS: (a, b) => `सूतक: ${a} से मोक्ष (${b}) तक। सूर्य ग्रहण में सूतक स्पर्श से 4 प्रहर (12 घंटे) पहले लगता है।`,
+    khSutakL: (a, b) => `सूतक: ${a} से मोक्ष (${b}) तक। चंद्र ग्रहण में सूतक स्पर्श से 3 प्रहर (9 घंटे) पहले लगता है।`,
+    khSutakNote: 'बच्चे, बुज़ुर्ग, रोगी और गर्भवती महिलाओं के लिए नियम हल्के होते हैं; अपनी कुल-परंपरा या आचार्य से पूछें। सूतक वहीं माना जाता है जहाँ ग्रहण दिखे।',
+    khPenNote: 'उपच्छाया ग्रहण में चंद्रमा बस थोड़ा धुँधला होता है। इसे धार्मिक रूप से ग्रहण नहीं माना जाता, सूतक नहीं लगता।',
+    khNoSutak: 'यहाँ दिखाई नहीं देगा, इसलिए यहाँ सूतक नहीं माना जाता।',
+    khRashi: (s, n) => `ग्रहण ${s} राशि और ${n} नक्षत्र में है।`,
+    khRashiNote: 'परंपरा: जिनकी जन्म राशि या जन्म नक्षत्र यही हो, उन्हें ग्रहण न देखने और उस समय जप-ध्यान करने की सलाह दी जाती है।',
+    khYours: 'आपकी कुंडली का चंद्रमा भी इसी राशि या नक्षत्र में है।',
+    khSafeS: 'सूर्य ग्रहण को नंगी आँख, धूप के चश्मे, कैमरे या दूरबीन से कभी न देखें: आँखों को स्थायी नुकसान हो सकता है। प्रमाणित (ISO 12312-2) ग्रहण-चश्मा लगाएँ या पिनहोल से परछाई देखें।',
+    khSafeL: 'चंद्र ग्रहण नंगी आँख से देखना सुरक्षित है।',
+    khWorld: (tm, where) => `पूरी पृथ्वी पर सबसे बड़ा: ${tm}${where ? `, ${where} पर` : ''}`,
+    khIndia: 'भारत में', khIndiaNo: 'भारत में कहीं नहीं दिखेगा।', khCities: 'भारत के प्रमुख शहर', khCity: 'शहर',
+    khNext: 'अगला ग्रहण जो यहाँ दिखेगा', khNone: 'इस वर्ष कोई ग्रहण नहीं।', khNoNext: 'अगले 10 वर्ष में कोई नहीं।',
+    khRise: 'उदय', khTransit: 'मध्य (सबसे ऊँचा)', khSet: 'अस्त', khDayLen: 'दिनमान', khNightLen: 'रात्रिमान',
+    khDawn: 'भोर (संध्या)', khDusk: 'साँझ (संध्या)', khTwN: ['सामान्य, 6°', 'नौवहन, 12°', 'खगोलीय, 18°'],
+    khLit: 'प्रकाशित', khDist: 'दूरी', khBright: 'चमक (कांतिमान; कम अंक = अधिक चमक)', khElong: 'सूर्य से दूरी', khEast: 'पूर्व, शाम का आकाश', khWest: 'पश्चिम, सुबह का आकाश',
+    khNowAt: (a, d) => `अभी: ${a}° ऊँचाई, ${d} में`, khBelowNow: 'अभी क्षितिज के नीचे',
+    khSee: (a, b, d) => `देखने का समय: ${a} से ${b}, ${d} में`, khSeeNo: 'सूर्य के बहुत पास: आज रात नहीं दिखेगा (अस्त)।', khSeeDay: 'रात में क्षितिज के नीचे: आज रात नहीं दिखेगा।',
+    khTonight: 'आज रात: सूर्यास्त से अगले सूर्योदय तक', khRetro: 'वक्री', khDirect: 'मार्गी',
+    khMapT: 'इस समय का आकाश', khMapNote: 'बीच में सिर के ठीक ऊपर (खमध्य), किनारा क्षितिज है। उत्तर ऊपर और पूर्व बाईं ओर, जैसे लेटकर आकाश देखते हैं। बिंदु-रेखा क्रांतिवृत्त है, जिस पर राशियाँ हैं।',
+    khDirs: ['उत्तर', 'ईशान (उत्तर-पूर्व)', 'पूर्व', 'आग्नेय (दक्षिण-पूर्व)', 'दक्षिण', 'नैऋत्य (दक्षिण-पश्चिम)', 'पश्चिम', 'वायव्य (उत्तर-पश्चिम)'],
+    khCats: { rashi: 'राशि परिवर्तन', nak: 'नक्षत्र परिवर्तन', vakri: 'वक्री-मार्गी', ast: 'अस्त-उदय', yuti: 'युति (ग्रह-युद्ध)', grahan: 'ग्रहण', moon: 'पूर्णिमा-अमावस्या', sun: 'संक्रांति, अयन', khagol: 'प्रतियुति, परम दूरी, चंद्र पास-दूर' },
+    evRashi: (p, s) => `${p} ${s} राशि में`, evNak: (p, n) => `${p} ${n} नक्षत्र में`, evVakri: p => `${p} वक्री`, evMargi: p => `${p} मार्गी`,
+    evAst: p => `${p} अस्त (सूर्य के तेज में)`, evUday: p => `${p} उदय (सूर्य के तेज से बाहर)`,
+    evYuti: (a, b, d) => `${a}-${b} समागम (युति), ${d}° दूरी`, evYuddh: (a, b, d, n) => `${a}-${b} युति, केवल ${d}° दूरी: ग्रह-युद्ध; ${n} उत्तर में`,
+    evPurnima: n => `पूर्णिमा, चंद्रमा ${n} में`, evAmavasya: n => `अमावस्या, चंद्रमा ${n} में`, evSank: s => `${s} संक्रांति (सूर्य ${s} में)`,
+    evEq: ['वसंत विषुव: दिन-रात बराबर', 'सबसे लंबा दिन; दक्षिणायन आरंभ', 'शरद विषुव: दिन-रात बराबर', 'सबसे छोटा दिन; उत्तरायण आरंभ'],
+    evOpp: p => `${p} सूर्य के सामने (प्रतियुति): सारी रात दिखेगा, सबसे चमकीला`, evElong: (p, d, e) => `${p} सूर्य से सबसे दूर (${d}°), ${e ? 'शाम' : 'सुबह'} का तारा`,
+    evPeri: k => `चंद्रमा पृथ्वी के सबसे पास (${k} कि.मी.)`, evApo: k => `चंद्रमा पृथ्वी से सबसे दूर (${k} कि.मी.)`, evEcl: (k, ty) => `${k}: ${ty}`,
+    khDatesNote: 'राशि, नक्षत्र और वक्री-मार्गी निरयन (सेटिंग में चुने अयनांश) के हिसाब से। अस्त-उदय सूर्य से कालांश दूरी पर: मंगल 17°, बुध 14° (वक्री 12°), गुरु 11°, शुक्र 10° (वक्री 8°), शनि 15°। दो ग्रह 1° के भीतर मिलें तो सूर्य सिद्धांत के अनुसार ग्रह-युद्ध।',
+    khLat: 'अक्षांश', khLon: 'देशांतर', khZone: 'समय मंडल',
+    khLmt: m => `स्थानीय मध्यम समय, मंडल-समय से ${Math.abs(m)} मिनट ${m >= 0 ? 'आगे' : 'पीछे'}`, khNoon: 'आज का मध्याह्न (स्थानीय दोपहर)', khEot: 'समय समीकरण',
+    khUj: (d, m, gp, e) => `उज्जैन मध्य-रेखा से ${d}° ${e ? 'पूर्व' : 'पश्चिम'}: ${m} मिनट (${gp})`, khUjDist: k => `उज्जैन से दूरी: ${k} कि.मी.`,
+    khPalabha: 'पलभा (विषुव के दिन दोपहर में 12 अंगुल शंकु की छाया)', khAkarna: 'अक्षकर्ण (उस छाया का कर्ण)', khChar: 'चरखंड (मेष, वृषभ, मिथुन)',
+    khLagnaMaan: 'यहाँ हर सायन राशि का उदयमान', khRashiH: 'राशि', khLanka: 'लंकोदय (असु)', khHereAsu: 'स्वोदय (असु)', khGhati: 'घटी-पल', khHm: 'घंटा:मिनट',
+    khLmNote: 'सायन राशियाँ, सूर्य सिद्धांत पद्धति से, आज के क्रांतिमान के साथ। 1 असु = 4 नाक्षत्र सेकंड; 6 असु = 1 पल; 60 पल = 1 घटी।',
+    khSarini: 'इस दिन की लग्न सारिणी (निरयन)', khLagna: 'लग्न', khFrom: 'से', khTo: 'तक',
+    khKranti: 'सूर्य की क्रांति', khAyanU: 'उत्तरायण (सूर्य उत्तर की ओर)', khAyanD: 'दक्षिणायन (सूर्य दक्षिण की ओर)', khGolU: 'उत्तर गोल', khGolD: 'दक्षिण गोल',
+    khRituD: 'ऋतु (दृक्, सायन)', khRituV: 'ऋतु (वैदिक, निरयन)', khRitus: ['वसंत', 'ग्रीष्म', 'वर्षा', 'शरद', 'हेमंत', 'शिशिर'],
+    khShadow: (l, d) => `दोपहर में 12 अंगुल शंकु की छाया: ${l} अंगुल, ${d} की ओर`, khShadow0: 'आज दोपहर में छाया लगभग शून्य',
+    khZero: d => `शून्य छाया दिवस (दोपहर में सूर्य ठीक सिर के ऊपर): ${d}`, khZeroN: 'यहाँ सूर्य कभी ठीक सिर के ऊपर नहीं आता (कर्क रेखा से उत्तर)।', khZeroS: 'यहाँ सूर्य कभी ठीक सिर के ऊपर नहीं आता (मकर रेखा से दक्षिण)।',
+    khKark: (d, n) => `कर्क रेखा से ${d}° ${n ? 'उत्तर' : 'दक्षिण'}`, khMaxAlt: 'आज सूर्य की अधिकतम ऊँचाई', khMap: 'नक्शे पर देखें', khAngula: 'अंगुल',
+    khEclNote: 'ग्रहण का समय सूर्य-चंद्र के स्पष्ट स्थान और NASA वाली छाया-माप से निकाला गया है। यह स्थान के अक्षांश-देशांतर पर निर्भर है: कुछ किलोमीटर से कुछ सेकंड का अंतर आता है।'
+  },
+  ta: {
+    khHMf: (h, m) => h ? `${h} மணி ${pad(m)} நிமிடம்` : `${m} நிமிடம்`, khGPf: (g, p) => `${g} நாழிகை ${p} விநாடி`, khPalf: p => `${p} விநாடி`,
+    khStar: '* கிரகணத்துடன் உதயம் அல்லது கிரகணத்துடன் அஸ்தமனம்.',
+    secKhagol: 'வானியல் - இடம் (ககோல-பூகோல)', khTabG: 'கிரகணம்', khTabS: 'இன்றைய வானம்', khTabD: 'கிரக நிகழ்வு நாட்கள்', khTabB: 'இடம் (பூகோலம்)',
+    khPlace: 'இடம்', khDate: 'தேதி', khTime: 'நேரம்', khYear: 'ஆண்டு', khNow: 'இப்போது', khPrint: 'அச்சிடு',
+    khIntro: 'ஜாதகத்தின் அதே கிரக நிலைகளிலிருந்து இந்தக் கருவியிலேயே கணக்கிடப்பட்டு, NASA மற்றும் இந்திய அரசின் கிரகண அட்டவணைகளுடன் சரிபார்க்கப்பட்டது. நேரங்கள் மேலே தேர்ந்த இடத்தின் உள்ளூர் நேரம்.',
+    khSolar: 'சூரிய கிரகணம்', khLunar: 'சந்திர கிரகணம்',
+    khTyS: { total: 'முழு கிரகணம்', annular: 'வளைய கிரகணம் (கங்கணம்)', hybrid: 'கலப்பு (முழு மற்றும் வளையம்)', partial: 'பகுதி கிரகணம்' },
+    khTyL: { total: 'முழு கிரகணம்', partial: 'பகுதி கிரகணம்', penumbral: 'புறநிழல் கிரகணம்' },
+    khP1: 'புறநிழலில் நுழைவு', khC1: 'ஸ்பர்சம் (தொடக்கம்)', khC2: 'முழுமை தொடக்கம்', khA2: 'வளையம் தொடக்கம்', khMax: 'மத்திமம் (உச்சம்)', khC3: 'முழுமை முடிவு', khA3: 'வளையம் முடிவு', khC4: 'மோட்சம் (முடிவு)', khP4: 'புறநிழலிலிருந்து வெளியேற்றம்',
+    khHere: 'இங்கு தெரியும்', khHereIs: 'இங்கு', khNotHere: 'இங்கு தெரியாது', khBelow: 'அடிவானத்திற்குக் கீழே', khAlt: 'உயரம்',
+    khRiseEcl: b => `${b} கிரகணத்துடனேயே உதயமாகும்.`, khSetEcl: b => `${b} கிரகணத்துடனேயே அஸ்தமிக்கும்.`,
+    khMag: 'கிரகண அளவு (விட்டத்தின் மறைந்த பகுதி)', khObsc: 'சூரியனின் மறைந்த பரப்பு', khDur: 'இங்கு கால அளவு', khDurAll: 'கால அளவு',
+    khSutakS: (a, b) => `சூதகம்: ${a} முதல் மோட்சம் (${b}) வரை. சூரிய கிரகணத்தில் தொடக்கத்திற்கு 4 பிரஹரம் (12 மணி) முன் தொடங்கும்.`,
+    khSutakL: (a, b) => `சூதகம்: ${a} முதல் மோட்சம் (${b}) வரை. சந்திர கிரகணத்தில் தொடக்கத்திற்கு 3 பிரஹரம் (9 மணி) முன் தொடங்கும்.`,
+    khSutakNote: 'குழந்தைகள், முதியோர், நோயாளிகள், கர்ப்பிணிகளுக்கு விதிகள் தளர்வானவை; உங்கள் குடும்ப மரபு அல்லது ஆச்சாரியரிடம் கேளுங்கள். கிரகணம் தெரியும் இடத்தில் மட்டுமே சூதகம்.',
+    khPenNote: 'புறநிழல் கிரகணத்தில் சந்திரன் சற்று மங்கும் மட்டுமே. இது சமய ரீதியாக கிரகணமாகக் கருதப்படுவதில்லை; சூதகம் இல்லை.',
+    khNoSutak: 'இங்கு தெரியாது, எனவே இங்கு சூதகம் இல்லை.',
+    khRashi: (s, n) => `கிரகணம் ${s} ராசி, ${n} நட்சத்திரத்தில் நிகழ்கிறது.`,
+    khRashiNote: 'மரபு: இது ஜன்ம ராசி அல்லது ஜன்ம நட்சத்திரமாக உள்ளவர்கள் கிரகணத்தைப் பார்க்காமல் ஜபம், தியானம் செய்யலாம் என்பது வழக்கம்.',
+    khYours: 'உங்கள் ஜாதகத்தின் சந்திரனும் இதே ராசி அல்லது நட்சத்திரத்தில் உள்ளது.',
+    khSafeS: 'சூரிய கிரகணத்தை வெறும் கண், குளிர் கண்ணாடி, கேமரா அல்லது தொலைநோக்கியால் பார்க்கவே கூடாது: கண்களுக்கு நிரந்தர பாதிப்பு ஏற்படலாம். சான்றளிக்கப்பட்ட (ISO 12312-2) கிரகணக் கண்ணாடி அல்லது ஊசித்துளை பிம்பம் பயன்படுத்துங்கள்.',
+    khSafeL: 'சந்திர கிரகணத்தை வெறும் கண்ணால் பார்ப்பது பாதுகாப்பானது.',
+    khWorld: (tm, where) => `பூமி முழுவதிலும் உச்சம்: ${tm}${where ? `, ${where}` : ''}`,
+    khIndia: 'இந்தியாவில்', khIndiaNo: 'இந்தியாவில் எங்கும் தெரியாது.', khCities: 'இந்தியாவின் முக்கிய நகரங்கள்', khCity: 'நகரம்',
+    khNext: 'இங்கு தெரியும் அடுத்த கிரகணம்', khNone: 'இந்த ஆண்டு கிரகணம் இல்லை.', khNoNext: 'அடுத்த 10 ஆண்டுகளில் இல்லை.',
+    khRise: 'உதயம்', khTransit: 'உச்சி', khSet: 'அஸ்தமனம்', khDayLen: 'பகல் நீளம்', khNightLen: 'இரவு நீளம்',
+    khDawn: 'விடியல்', khDusk: 'அந்தி', khTwN: ['பொது, 6°', 'கடல், 12°', 'வானியல், 18°'],
+    khLit: 'ஒளிர்வு', khDist: 'தூரம்', khBright: 'பிரகாசம் (குறைந்த எண் = அதிக ஒளி)', khElong: 'சூரியனிடமிருந்து', khEast: 'கிழக்கு, மாலை வானம்', khWest: 'மேற்கு, காலை வானம்',
+    khNowAt: (a, d) => `இப்போது: ${a}° உயரம், ${d}`, khBelowNow: 'இப்போது அடிவானத்திற்குக் கீழே',
+    khSee: (a, b, d) => `பார்க்க: ${a} முதல் ${b} வரை, ${d}`, khSeeNo: 'சூரியனுக்கு மிக அருகில்: இன்றிரவு தெரியாது (அஸ்தங்கதம்).', khSeeDay: 'இரவில் அடிவானத்திற்குக் கீழே: இன்றிரவு தெரியாது.',
+    khTonight: 'இன்றிரவு: சூரிய அஸ்தமனம் முதல் அடுத்த உதயம் வரை', khRetro: 'வக்ரம்', khDirect: 'நேர்',
+    khMapT: 'இந்நேர வானம்', khMapNote: 'நடுவே தலைக்கு மேல், ஓரம் அடிவானம். வடக்கு மேலே, கிழக்கு இடப்புறம் (படுத்து வானைப் பார்ப்பது போல்). புள்ளிக் கோடு ராசி மண்டலப் பாதை.',
+    khDirs: ['வடக்கு', 'வடகிழக்கு', 'கிழக்கு', 'தென்கிழக்கு', 'தெற்கு', 'தென்மேற்கு', 'மேற்கு', 'வடமேற்கு'],
+    khCats: { rashi: 'ராசி மாற்றம்', nak: 'நட்சத்திர மாற்றம்', vakri: 'வக்ரம், நேர்', ast: 'அஸ்தங்கம், உதயம்', yuti: 'சேர்க்கை (கிரக யுத்தம்)', grahan: 'கிரகணம்', moon: 'பௌர்ணமி, அமாவாசை', sun: 'சங்கராந்தி, அயனம்', khagol: 'எதிர்நிலை, அதிக தூரம், சந்திரன் அருகு-தொலைவு' },
+    evRashi: (p, s) => `${p} ${s} ராசியில்`, evNak: (p, n) => `${p} ${n} நட்சத்திரத்தில்`, evVakri: p => `${p} வக்ரம்`, evMargi: p => `${p} நேர் கதி`,
+    evAst: p => `${p} அஸ்தங்கம்`, evUday: p => `${p} உதயம்`,
+    evYuti: (a, b, d) => `${a}-${b} சேர்க்கை, ${d}° இடைவெளி`, evYuddh: (a, b, d, n) => `${a}-${b} சேர்க்கை, ${d}° இடைவெளி மட்டும்: கிரக யுத்தம்; ${n} வடக்கில்`,
+    evPurnima: n => `பௌர்ணமி, சந்திரன் ${n}`, evAmavasya: n => `அமாவாசை, சந்திரன் ${n}`, evSank: s => `${s} சங்கராந்தி`,
+    evEq: ['வசந்த சம இரவு-பகல்', 'மிக நீண்ட பகல்; தட்சிணாயனம்', 'சரத் சம இரவு-பகல்', 'மிகக் குறுகிய பகல்; உத்தராயணம்'],
+    evOpp: p => `${p} சூரியனுக்கு எதிரில்: இரவு முழுதும் தெரியும்`, evElong: (p, d, e) => `${p} சூரியனிடமிருந்து அதிக தூரம் (${d}°), ${e ? 'மாலை' : 'காலை'} நட்சத்திரம்`,
+    evPeri: k => `சந்திரன் பூமிக்கு மிக அருகில் (${k} கி.மீ.)`, evApo: k => `சந்திரன் பூமியிலிருந்து மிகத் தொலைவில் (${k} கி.மீ.)`, evEcl: (k, ty) => `${k}: ${ty}`,
+    khLat: 'அட்சரேகை', khLon: 'தீர்க்கரேகை', khZone: 'நேர மண்டலம்', khNoon: 'இன்றைய உள்ளூர் நண்பகல்', khEot: 'நேரச் சமன்பாடு',
+    khLmt: m => `உள்ளூர் சராசரி நேரம் மண்டல நேரத்தை விட ${Math.abs(m)} நிமிடம் ${m >= 0 ? 'முன்' : 'பின்'}`,
+    khUj: (d, m, gp, e) => `உஜ்ஜைன் நடுக்கோட்டிலிருந்து ${d}° ${e ? 'கிழக்கு' : 'மேற்கு'}: ${m} நிமிடம் (${gp})`, khUjDist: k => `உஜ்ஜைனிலிருந்து தூரம்: ${k} கி.மீ.`,
+    khPalabha: 'பலபா (சம இரவு-பகல் நண்பகலில் 12 அங்குல சங்குவின் நிழல்)', khAkarna: 'அக்ஷகர்ணம்', khChar: 'சரகண்டம் (மேஷம், ரிஷபம், மிதுனம்)',
+    khLagnaMaan: 'இங்கு ஒவ்வொரு சாயன ராசியின் உதய அளவு', khRashiH: 'ராசி', khLanka: 'லங்கோதயம் (அசு)', khHereAsu: 'ஸ்வோதயம் (அசு)', khGhati: 'நாழிகை-விநாடி', khHm: 'மணி:நிமிடம்',
+    khSarini: 'இந்நாளின் லக்ன அட்டவணை (நிராயனம்)', khLagna: 'லக்னம்', khFrom: 'முதல்', khTo: 'வரை',
+    khKranti: 'சூரியனின் கிராந்தி', khAyanU: 'உத்தராயணம்', khAyanD: 'தட்சிணாயனம்', khGolU: 'வட கோளம்', khGolD: 'தென் கோளம்',
+    khRituD: 'ருது (திருக், சாயனம்)', khRituV: 'ருது (வைதிக, நிராயனம்)', khRitus: ['வசந்தம்', 'கிரீஷ்மம்', 'வர்ஷம்', 'சரத்', 'ஹேமந்தம்', 'சிசிரம்'],
+    khShadow: (l, d) => `நண்பகலில் 12 அங்குல சங்குவின் நிழல்: ${l} அங்குலம், ${d} நோக்கி`, khShadow0: 'இன்று நண்பகலில் நிழல் கிட்டத்தட்ட இல்லை',
+    khZero: d => `நிழலில்லா நாட்கள்: ${d}`, khZeroN: 'இங்கு சூரியன் நேர் உச்சிக்கு வருவதில்லை (கடக ரேகைக்கு வடக்கே).', khZeroS: 'இங்கு சூரியன் நேர் உச்சிக்கு வருவதில்லை (மகர ரேகைக்கு தெற்கே).',
+    khKark: (d, n) => `கடக ரேகையிலிருந்து ${d}° ${n ? 'வடக்கு' : 'தெற்கு'}`, khMaxAlt: 'இன்று சூரியனின் அதிக உயரம்', khMap: 'வரைபடத்தில் காண்க', khAngula: 'அங்குலம்'
+  },
+  te: {
+    khHMf: (h, m) => h ? `${h} గం ${pad(m)} ని` : `${m} ని`, khGPf: (g, p) => `${g} ఘడియలు ${p} విఘడియలు`, khPalf: p => `${p} విఘడియలు`,
+    khStar: '* గ్రహణంతో ఉదయం లేదా గ్రహణంతో అస్తమయం.',
+    secKhagol: 'ఖగోళం - భూగోళం', khTabG: 'గ్రహణాలు', khTabS: 'ఈ రాత్రి ఆకాశం', khTabD: 'గ్రహ తేదీలు', khTabB: 'స్థలం (భూగోళం)',
+    khPlace: 'స్థలం', khDate: 'తేదీ', khTime: 'సమయం', khYear: 'సంవత్సరం', khNow: 'ఇప్పుడు', khPrint: 'ప్రింట్',
+    khIntro: 'జాతకంలోని అదే గ్రహ స్థానాల నుండి ఈ పరికరంలోనే లెక్కించి, NASA మరియు భారత ప్రభుత్వ గ్రహణ పట్టికలతో సరిచూశాము. సమయాలు పైన ఎంచుకున్న స్థలపు స్థానిక సమయం.',
+    khSolar: 'సూర్య గ్రహణం', khLunar: 'చంద్ర గ్రహణం',
+    khTyS: { total: 'సంపూర్ణ', annular: 'కంకణ (వలయాకార)', hybrid: 'మిశ్రమ (సంపూర్ణ మరియు కంకణ)', partial: 'పాక్షిక' },
+    khTyL: { total: 'సంపూర్ణ', partial: 'పాక్షిక', penumbral: 'ఉపచ్ఛాయ' },
+    khP1: 'ఉపచ్ఛాయ ప్రవేశం', khC1: 'స్పర్శ (ప్రారంభం)', khC2: 'సంపూర్ణ ప్రారంభం', khA2: 'కంకణ ప్రారంభం', khMax: 'మధ్య (గరిష్ఠం)', khC3: 'సంపూర్ణ ముగింపు', khA3: 'కంకణ ముగింపు', khC4: 'మోక్షం (ముగింపు)', khP4: 'ఉపచ్ఛాయ నిర్గమం',
+    khHere: 'ఇక్కడ కనిపిస్తుంది', khHereIs: 'ఇక్కడ', khNotHere: 'ఇక్కడ కనిపించదు', khBelow: 'క్షితిజం కింద', khAlt: 'ఎత్తు',
+    khRiseEcl: b => `${b} గ్రహణంతోనే ఉదయిస్తారు.`, khSetEcl: b => `${b} గ్రహణంతోనే అస్తమిస్తారు.`,
+    khMag: 'గ్రహణ పరిమాణం (వ్యాసంలో కప్పబడిన భాగం)', khObsc: 'సూర్యుని కప్పబడిన విస్తీర్ణం', khDur: 'ఇక్కడ వ్యవధి', khDurAll: 'వ్యవధి',
+    khSutakS: (a, b) => `సూతకం: ${a} నుండి మోక్షం (${b}) వరకు. సూర్య గ్రహణంలో స్పర్శకు 4 ప్రహరాలు (12 గంటలు) ముందు మొదలవుతుంది.`,
+    khSutakL: (a, b) => `సూతకం: ${a} నుండి మోక్షం (${b}) వరకు. చంద్ర గ్రహణంలో స్పర్శకు 3 ప్రహరాలు (9 గంటలు) ముందు మొదలవుతుంది.`,
+    khSutakNote: 'పిల్లలు, వృద్ధులు, రోగులు, గర్భిణులకు నియమాలు సడలింపుగా ఉంటాయి; మీ కుటుంబ సంప్రదాయం లేదా ఆచార్యులను అడగండి. గ్రహణం కనిపించే చోట మాత్రమే సూతకం.',
+    khPenNote: 'ఉపచ్ఛాయ గ్రహణంలో చంద్రుడు కొద్దిగా మసకబారతాడు మాత్రమే. దీన్ని ధార్మికంగా గ్రహణంగా పరిగణించరు; సూతకం లేదు.',
+    khNoSutak: 'ఇక్కడ కనిపించదు, కాబట్టి ఇక్కడ సూతకం లేదు.',
+    khRashi: (s, n) => `గ్రహణం ${s} రాశి, ${n} నక్షత్రంలో.`,
+    khRashiNote: 'సంప్రదాయం: ఇది జన్మ రాశి లేదా జన్మ నక్షత్రం అయినవారు గ్రహణాన్ని చూడకుండా జపం, ధ్యానం చేయాలని సూచిస్తారు.',
+    khYours: 'మీ జాతకంలోని చంద్రుడు కూడా ఇదే రాశి లేదా నక్షత్రంలో ఉన్నాడు.',
+    khSafeS: 'సూర్య గ్రహణాన్ని కంటితో, నల్ల కళ్లద్దాలతో, కెమెరా లేదా బైనాక్యులర్‌తో ఎప్పుడూ చూడవద్దు: కళ్లకు శాశ్వత హాని కలగవచ్చు. ధృవీకరించిన (ISO 12312-2) గ్రహణ కళ్లద్దాలు లేదా పిన్‌హోల్ ప్రతిబింబం వాడండి.',
+    khSafeL: 'చంద్ర గ్రహణాన్ని కంటితో చూడటం సురక్షితం.',
+    khWorld: (tm, where) => `భూమి మొత్తం మీద గరిష్ఠం: ${tm}${where ? `, ${where}` : ''}`,
+    khIndia: 'భారతదేశంలో', khIndiaNo: 'భారతదేశంలో ఎక్కడా కనిపించదు.', khCities: 'భారతదేశ ప్రధాన నగరాలు', khCity: 'నగరం',
+    khNext: 'ఇక్కడ కనిపించే తదుపరి గ్రహణం', khNone: 'ఈ సంవత్సరం గ్రహణం లేదు.', khNoNext: 'రాబోయే 10 సంవత్సరాల్లో లేదు.',
+    khRise: 'ఉదయం', khTransit: 'మధ్యాహ్న స్థానం', khSet: 'అస్తమయం', khDayLen: 'పగటి నిడివి', khNightLen: 'రాత్రి నిడివి',
+    khDawn: 'తెల్లవారుజాము', khDusk: 'సంధ్య', khTwN: ['సాధారణ, 6°', 'నావిక, 12°', 'ఖగోళ, 18°'],
+    khLit: 'ప్రకాశం', khDist: 'దూరం', khBright: 'కాంతి (తక్కువ సంఖ్య = ఎక్కువ కాంతి)', khElong: 'సూర్యుని నుండి', khEast: 'తూర్పు, సాయంత్రం ఆకాశం', khWest: 'పడమర, ఉదయం ఆకాశం',
+    khNowAt: (a, d) => `ఇప్పుడు: ${a}° ఎత్తు, ${d}`, khBelowNow: 'ఇప్పుడు క్షితిజం కింద',
+    khSee: (a, b, d) => `చూడటానికి: ${a} నుండి ${b}, ${d}`, khSeeNo: 'సూర్యునికి చాలా దగ్గర: ఈ రాత్రి కనిపించదు (అస్తంగతం).', khSeeDay: 'రాత్రి క్షితిజం కింద: ఈ రాత్రి కనిపించదు.',
+    khTonight: 'ఈ రాత్రి: సూర్యాస్తమయం నుండి మరుసటి సూర్యోదయం వరకు', khRetro: 'వక్రం', khDirect: 'మార్గి',
+    khMapT: 'ఈ సమయంలో ఆకాశం', khMapNote: 'మధ్యలో తల పైన, అంచు క్షితిజం. ఉత్తరం పైన, తూర్పు ఎడమవైపు (పడుకుని ఆకాశం చూసినట్లు). చుక్కల గీత రాశి చక్ర మార్గం.',
+    khDirs: ['ఉత్తరం', 'ఈశాన్యం', 'తూర్పు', 'ఆగ్నేయం', 'దక్షిణం', 'నైరుతి', 'పడమర', 'వాయవ్యం'],
+    khCats: { rashi: 'రాశి మార్పు', nak: 'నక్షత్ర మార్పు', vakri: 'వక్రం, మార్గి', ast: 'అస్తంగతం, ఉదయం', yuti: 'యుతి (గ్రహ యుద్ధం)', grahan: 'గ్రహణాలు', moon: 'పౌర్ణమి, అమావాస్య', sun: 'సంక్రాంతి, అయనం', khagol: 'వ్యతిరేక స్థితి, గరిష్ఠ దూరం, చంద్రుడు దగ్గర-దూరం' },
+    evRashi: (p, s) => `${p} ${s} రాశిలోకి`, evNak: (p, n) => `${p} ${n} నక్షత్రంలోకి`, evVakri: p => `${p} వక్రం`, evMargi: p => `${p} మార్గి`,
+    evAst: p => `${p} అస్తంగతం`, evUday: p => `${p} ఉదయం`,
+    evYuti: (a, b, d) => `${a}-${b} యుతి, ${d}° దూరం`, evYuddh: (a, b, d, n) => `${a}-${b} యుతి, ${d}° దూరం మాత్రమే: గ్రహ యుద్ధం; ${n} ఉత్తరాన`,
+    evPurnima: n => `పౌర్ణమి, చంద్రుడు ${n}`, evAmavasya: n => `అమావాస్య, చంద్రుడు ${n}`, evSank: s => `${s} సంక్రాంతి`,
+    evEq: ['వసంత విషువత్తు', 'అతి పొడవైన పగలు; దక్షిణాయనం', 'శరద్ విషువత్తు', 'అతి చిన్న పగలు; ఉత్తరాయణం'],
+    evOpp: p => `${p} సూర్యునికి ఎదురుగా: రాత్రంతా కనిపిస్తుంది`, evElong: (p, d, e) => `${p} సూర్యుని నుండి గరిష్ఠ దూరం (${d}°), ${e ? 'సాయంత్రం' : 'ఉదయం'} తార`,
+    evPeri: k => `చంద్రుడు భూమికి అతి దగ్గర (${k} కి.మీ.)`, evApo: k => `చంద్రుడు భూమి నుండి అతి దూరం (${k} కి.మీ.)`, evEcl: (k, ty) => `${k}: ${ty}`,
+    khLat: 'అక్షాంశం', khLon: 'రేఖాంశం', khZone: 'సమయ మండలం', khNoon: 'ఈ రోజు స్థానిక మధ్యాహ్నం', khEot: 'సమయ సమీకరణం',
+    khLmt: m => `స్థానిక సగటు సమయం మండల సమయం కంటే ${Math.abs(m)} నిమిషాలు ${m >= 0 ? 'ముందు' : 'వెనుక'}`,
+    khUj: (d, m, gp, e) => `ఉజ్జయిని మధ్య రేఖ నుండి ${d}° ${e ? 'తూర్పు' : 'పడమర'}: ${m} నిమిషాలు (${gp})`, khUjDist: k => `ఉజ్జయిని నుండి దూరం: ${k} కి.మీ.`,
+    khPalabha: 'పలభ (విషువత్తు మధ్యాహ్నం 12 అంగుళ శంకువు నీడ)', khAkarna: 'అక్షకర్ణం', khChar: 'చరఖండాలు (మేషం, వృషభం, మిథునం)',
+    khLagnaMaan: 'ఇక్కడ ప్రతి సాయన రాశి ఉదయ కాలం', khRashiH: 'రాశి', khLanka: 'లంకోదయం (అసు)', khHereAsu: 'స్వోదయం (అసు)', khGhati: 'ఘడియ-విఘడియ', khHm: 'గంట:నిమి',
+    khSarini: 'ఈ రోజు లగ్న పట్టిక (నిరయన)', khLagna: 'లగ్నం', khFrom: 'నుండి', khTo: 'వరకు',
+    khKranti: 'సూర్యుని క్రాంతి', khAyanU: 'ఉత్తరాయణం', khAyanD: 'దక్షిణాయనం', khGolU: 'ఉత్తర గోళం', khGolD: 'దక్షిణ గోళం',
+    khRituD: 'ఋతువు (దృక్, సాయన)', khRituV: 'ఋతువు (వైదిక, నిరయన)', khRitus: ['వసంత', 'గ్రీష్మ', 'వర్ష', 'శరత్', 'హేమంత', 'శిశిర'],
+    khShadow: (l, d) => `మధ్యాహ్నం 12 అంగుళ శంకువు నీడ: ${l} అంగుళాలు, ${d} వైపు`, khShadow0: 'ఈ రోజు మధ్యాహ్నం నీడ దాదాపు శూన్యం',
+    khZero: d => `నీడ లేని రోజులు: ${d}`, khZeroN: 'ఇక్కడ సూర్యుడు ఎప్పుడూ నడినెత్తికి రాడు (కర్కట రేఖకు ఉత్తరాన).', khZeroS: 'ఇక్కడ సూర్యుడు ఎప్పుడూ నడినెత్తికి రాడు (మకర రేఖకు దక్షిణాన).',
+    khKark: (d, n) => `కర్కట రేఖ నుండి ${d}° ${n ? 'ఉత్తరం' : 'దక్షిణం'}`, khMaxAlt: 'ఈ రోజు సూర్యుని గరిష్ఠ ఎత్తు', khMap: 'మ్యాప్‌లో చూడండి', khAngula: 'అంగుళాలు'
+  },
+  kn: {
+    khHMf: (h, m) => h ? `${h} ಗಂ ${pad(m)} ನಿ` : `${m} ನಿ`, khGPf: (g, p) => `${g} ಘಟಿ ${p} ಪಲ`, khPalf: p => `${p} ಪಲ`,
+    khStar: '* ಗ್ರಹಣದೊಂದಿಗೆ ಉದಯ ಅಥವಾ ಗ್ರಹಣದೊಂದಿಗೆ ಅಸ್ತ.',
+    secKhagol: 'ಖಗೋಳ - ಭೂಗೋಳ', khTabG: 'ಗ್ರಹಣಗಳು', khTabS: 'ಇಂದಿನ ಆಕಾಶ', khTabD: 'ಗ್ರಹ ದಿನಾಂಕಗಳು', khTabB: 'ಸ್ಥಳ (ಭೂಗೋಳ)',
+    khPlace: 'ಸ್ಥಳ', khDate: 'ದಿನಾಂಕ', khTime: 'ಸಮಯ', khYear: 'ವರ್ಷ', khNow: 'ಈಗ', khPrint: 'ಮುದ್ರಿಸಿ',
+    khIntro: 'ಜಾತಕದ ಅದೇ ಗ್ರಹ ಸ್ಥಾನಗಳಿಂದ ಈ ಸಾಧನದಲ್ಲೇ ಲೆಕ್ಕಹಾಕಿ, NASA ಮತ್ತು ಭಾರತ ಸರ್ಕಾರದ ಗ್ರಹಣ ಕೋಷ್ಟಕಗಳೊಂದಿಗೆ ಹೋಲಿಸಲಾಗಿದೆ. ಸಮಯಗಳು ಮೇಲೆ ಆರಿಸಿದ ಸ್ಥಳದ ಸ್ಥಳೀಯ ಸಮಯ.',
+    khSolar: 'ಸೂರ್ಯ ಗ್ರಹಣ', khLunar: 'ಚಂದ್ರ ಗ್ರಹಣ',
+    khTyS: { total: 'ಖಗ್ರಾಸ (ಪೂರ್ಣ)', annular: 'ಕಂಕಣ (ವಲಯಾಕಾರ)', hybrid: 'ಮಿಶ್ರ (ಖಗ್ರಾಸ ಮತ್ತು ಕಂಕಣ)', partial: 'ಖಂಡಗ್ರಾಸ (ಪಾರ್ಶ್ವ)' },
+    khTyL: { total: 'ಖಗ್ರಾಸ (ಪೂರ್ಣ)', partial: 'ಖಂಡಗ್ರಾಸ (ಪಾರ್ಶ್ವ)', penumbral: 'ಉಪಚ್ಛಾಯಾ' },
+    khP1: 'ಉಪಚ್ಛಾಯಾ ಪ್ರವೇಶ', khC1: 'ಸ್ಪರ್ಶ (ಆರಂಭ)', khC2: 'ಪೂರ್ಣ ಗ್ರಹಣ ಆರಂಭ', khA2: 'ಕಂಕಣ ಆರಂಭ', khMax: 'ಮಧ್ಯ (ಪರಮ)', khC3: 'ಪೂರ್ಣ ಗ್ರಹಣ ಅಂತ್ಯ', khA3: 'ಕಂಕಣ ಅಂತ್ಯ', khC4: 'ಮೋಕ್ಷ (ಅಂತ್ಯ)', khP4: 'ಉಪಚ್ಛಾಯಾ ನಿರ್ಗಮ',
+    khHere: 'ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ', khHereIs: 'ಇಲ್ಲಿ', khNotHere: 'ಇಲ್ಲಿ ಕಾಣುವುದಿಲ್ಲ', khBelow: 'ಕ್ಷಿತಿಜದ ಕೆಳಗೆ', khAlt: 'ಎತ್ತರ',
+    khRiseEcl: b => `${b} ಗ್ರಹಣದೊಂದಿಗೇ ಉದಯಿಸುತ್ತಾನೆ.`, khSetEcl: b => `${b} ಗ್ರಹಣದೊಂದಿಗೇ ಅಸ್ತಮಿಸುತ್ತಾನೆ.`,
+    khMag: 'ಗ್ರಾಸಮಾನ (ವ್ಯಾಸದ ಮುಚ್ಚಿದ ಭಾಗ)', khObsc: 'ಸೂರ್ಯನ ಮುಚ್ಚಿದ ವಿಸ್ತೀರ್ಣ', khDur: 'ಇಲ್ಲಿ ಅವಧಿ', khDurAll: 'ಅವಧಿ',
+    khSutakS: (a, b) => `ಸೂತಕ: ${a} ರಿಂದ ಮೋಕ್ಷ (${b}) ವರೆಗೆ. ಸೂರ್ಯ ಗ್ರಹಣದಲ್ಲಿ ಸ್ಪರ್ಶಕ್ಕೆ 4 ಪ್ರಹರ (12 ಗಂಟೆ) ಮೊದಲು ಆರಂಭ.`,
+    khSutakL: (a, b) => `ಸೂತಕ: ${a} ರಿಂದ ಮೋಕ್ಷ (${b}) ವರೆಗೆ. ಚಂದ್ರ ಗ್ರಹಣದಲ್ಲಿ ಸ್ಪರ್ಶಕ್ಕೆ 3 ಪ್ರಹರ (9 ಗಂಟೆ) ಮೊದಲು ಆರಂಭ.`,
+    khSutakNote: 'ಮಕ್ಕಳು, ವೃದ್ಧರು, ರೋಗಿಗಳು, ಗರ್ಭಿಣಿಯರಿಗೆ ನಿಯಮಗಳು ಸಡಿಲ; ನಿಮ್ಮ ಕುಟುಂಬ ಸಂಪ್ರದಾಯ ಅಥವಾ ಆಚಾರ್ಯರನ್ನು ಕೇಳಿ. ಗ್ರಹಣ ಕಾಣುವಲ್ಲಿ ಮಾತ್ರ ಸೂತಕ.',
+    khPenNote: 'ಉಪಚ್ಛಾಯಾ ಗ್ರಹಣದಲ್ಲಿ ಚಂದ್ರ ಸ್ವಲ್ಪ ಮಸುಕಾಗುತ್ತಾನೆ ಅಷ್ಟೇ. ಇದನ್ನು ಧಾರ್ಮಿಕವಾಗಿ ಗ್ರಹಣವೆಂದು ಪರಿಗಣಿಸುವುದಿಲ್ಲ; ಸೂತಕವಿಲ್ಲ.',
+    khNoSutak: 'ಇಲ್ಲಿ ಕಾಣುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಇಲ್ಲಿ ಸೂತಕವಿಲ್ಲ.',
+    khRashi: (s, n) => `ಗ್ರಹಣ ${s} ರಾಶಿ, ${n} ನಕ್ಷತ್ರದಲ್ಲಿ.`,
+    khRashiNote: 'ಸಂಪ್ರದಾಯ: ಇದು ಜನ್ಮ ರಾಶಿ ಅಥವಾ ಜನ್ಮ ನಕ್ಷತ್ರವಾಗಿರುವವರು ಗ್ರಹಣ ನೋಡದೆ ಜಪ, ಧ್ಯಾನ ಮಾಡಬೇಕೆಂದು ಸಲಹೆ.',
+    khYours: 'ನಿಮ್ಮ ಜಾತಕದ ಚಂದ್ರನೂ ಇದೇ ರಾಶಿ ಅಥವಾ ನಕ್ಷತ್ರದಲ್ಲಿದ್ದಾನೆ.',
+    khSafeS: 'ಸೂರ್ಯ ಗ್ರಹಣವನ್ನು ಬರಿಗಣ್ಣಿನಿಂದ, ಕಪ್ಪು ಕನ್ನಡಕ, ಕ್ಯಾಮೆರಾ ಅಥವಾ ದುರ್ಬೀನಿನಿಂದ ಎಂದೂ ನೋಡಬೇಡಿ: ಕಣ್ಣಿಗೆ ಶಾಶ್ವತ ಹಾನಿಯಾಗಬಹುದು. ಪ್ರಮಾಣಿತ (ISO 12312-2) ಗ್ರಹಣ ಕನ್ನಡಕ ಅಥವಾ ಸೂಜಿರಂಧ್ರ ಪ್ರತಿಬಿಂಬ ಬಳಸಿ.',
+    khSafeL: 'ಚಂದ್ರ ಗ್ರಹಣವನ್ನು ಬರಿಗಣ್ಣಿನಿಂದ ನೋಡುವುದು ಸುರಕ್ಷಿತ.',
+    khWorld: (tm, where) => `ಇಡೀ ಭೂಮಿಯಲ್ಲಿ ಪರಮ: ${tm}${where ? `, ${where}` : ''}`,
+    khIndia: 'ಭಾರತದಲ್ಲಿ', khIndiaNo: 'ಭಾರತದಲ್ಲಿ ಎಲ್ಲೂ ಕಾಣುವುದಿಲ್ಲ.', khCities: 'ಭಾರತದ ಪ್ರಮುಖ ನಗರಗಳು', khCity: 'ನಗರ',
+    khNext: 'ಇಲ್ಲಿ ಕಾಣುವ ಮುಂದಿನ ಗ್ರಹಣ', khNone: 'ಈ ವರ್ಷ ಗ್ರಹಣವಿಲ್ಲ.', khNoNext: 'ಮುಂದಿನ 10 ವರ್ಷಗಳಲ್ಲಿ ಇಲ್ಲ.',
+    khRise: 'ಉದಯ', khTransit: 'ಮಧ್ಯ (ಅತಿ ಎತ್ತರ)', khSet: 'ಅಸ್ತ', khDayLen: 'ಹಗಲಿನ ಅವಧಿ', khNightLen: 'ರಾತ್ರಿಯ ಅವಧಿ',
+    khDawn: 'ಮುಂಜಾನೆ', khDusk: 'ಸಂಜೆ', khTwN: ['ಸಾಮಾನ್ಯ, 6°', 'ನಾವಿಕ, 12°', 'ಖಗೋಳ, 18°'],
+    khLit: 'ಪ್ರಕಾಶಿತ', khDist: 'ದೂರ', khBright: 'ಕಾಂತಿ (ಕಡಿಮೆ ಸಂಖ್ಯೆ = ಹೆಚ್ಚು ಕಾಂತಿ)', khElong: 'ಸೂರ್ಯನಿಂದ', khEast: 'ಪೂರ್ವ, ಸಂಜೆ ಆಕಾಶ', khWest: 'ಪಶ್ಚಿಮ, ಬೆಳಗಿನ ಆಕಾಶ',
+    khNowAt: (a, d) => `ಈಗ: ${a}° ಎತ್ತರ, ${d}`, khBelowNow: 'ಈಗ ಕ್ಷಿತಿಜದ ಕೆಳಗೆ',
+    khSee: (a, b, d) => `ನೋಡಲು: ${a} ರಿಂದ ${b}, ${d}`, khSeeNo: 'ಸೂರ್ಯನಿಗೆ ತುಂಬ ಹತ್ತಿರ: ಇಂದು ರಾತ್ರಿ ಕಾಣುವುದಿಲ್ಲ (ಅಸ್ತ).', khSeeDay: 'ರಾತ್ರಿ ಕ್ಷಿತಿಜದ ಕೆಳಗೆ: ಇಂದು ರಾತ್ರಿ ಕಾಣುವುದಿಲ್ಲ.',
+    khTonight: 'ಇಂದು ರಾತ್ರಿ: ಸೂರ್ಯಾಸ್ತದಿಂದ ಮರುದಿನ ಸೂರ್ಯೋದಯದವರೆಗೆ', khRetro: 'ವಕ್ರ', khDirect: 'ಮಾರ್ಗಿ',
+    khMapT: 'ಈ ಸಮಯದ ಆಕಾಶ', khMapNote: 'ಮಧ್ಯದಲ್ಲಿ ತಲೆಯ ನೇರ ಮೇಲೆ, ಅಂಚು ಕ್ಷಿತಿಜ. ಉತ್ತರ ಮೇಲೆ, ಪೂರ್ವ ಎಡಕ್ಕೆ (ಮಲಗಿ ಆಕಾಶ ನೋಡಿದಂತೆ). ಚುಕ್ಕೆ ಗೆರೆ ರಾಶಿ ಚಕ್ರದ ದಾರಿ.',
+    khDirs: ['ಉತ್ತರ', 'ಈಶಾನ್ಯ', 'ಪೂರ್ವ', 'ಆಗ್ನೇಯ', 'ದಕ್ಷಿಣ', 'ನೈಋತ್ಯ', 'ಪಶ್ಚಿಮ', 'ವಾಯವ್ಯ'],
+    khCats: { rashi: 'ರಾಶಿ ಬದಲಾವಣೆ', nak: 'ನಕ್ಷತ್ರ ಬದಲಾವಣೆ', vakri: 'ವಕ್ರ, ಮಾರ್ಗಿ', ast: 'ಅಸ್ತ, ಉದಯ', yuti: 'ಯುತಿ (ಗ್ರಹ ಯುದ್ಧ)', grahan: 'ಗ್ರಹಣಗಳು', moon: 'ಹುಣ್ಣಿಮೆ, ಅಮಾವಾಸ್ಯೆ', sun: 'ಸಂಕ್ರಾಂತಿ, ಅಯನ', khagol: 'ವಿರುದ್ಧ ಸ್ಥಿತಿ, ಪರಮ ದೂರ, ಚಂದ್ರ ಹತ್ತಿರ-ದೂರ' },
+    evRashi: (p, s) => `${p} ${s} ರಾಶಿಗೆ`, evNak: (p, n) => `${p} ${n} ನಕ್ಷತ್ರಕ್ಕೆ`, evVakri: p => `${p} ವಕ್ರ`, evMargi: p => `${p} ಮಾರ್ಗಿ`,
+    evAst: p => `${p} ಅಸ್ತ`, evUday: p => `${p} ಉದಯ`,
+    evYuti: (a, b, d) => `${a}-${b} ಯುತಿ, ${d}° ಅಂತರ`, evYuddh: (a, b, d, n) => `${a}-${b} ಯುತಿ, ${d}° ಅಂತರ ಮಾತ್ರ: ಗ್ರಹ ಯುದ್ಧ; ${n} ಉತ್ತರದಲ್ಲಿ`,
+    evPurnima: n => `ಹುಣ್ಣಿಮೆ, ಚಂದ್ರ ${n}`, evAmavasya: n => `ಅಮಾವಾಸ್ಯೆ, ಚಂದ್ರ ${n}`, evSank: s => `${s} ಸಂಕ್ರಾಂತಿ`,
+    evEq: ['ವಸಂತ ವಿಷುವ', 'ಅತಿ ದೀರ್ಘ ಹಗಲು; ದಕ್ಷಿಣಾಯನ', 'ಶರದ್ ವಿಷುವ', 'ಅತಿ ಚಿಕ್ಕ ಹಗಲು; ಉತ್ತರಾಯಣ'],
+    evOpp: p => `${p} ಸೂರ್ಯನಿಗೆ ಎದುರು: ರಾತ್ರಿಯಿಡೀ ಕಾಣುತ್ತದೆ`, evElong: (p, d, e) => `${p} ಸೂರ್ಯನಿಂದ ಪರಮ ದೂರ (${d}°), ${e ? 'ಸಂಜೆ' : 'ಬೆಳಗಿನ'} ತಾರೆ`,
+    evPeri: k => `ಚಂದ್ರ ಭೂಮಿಗೆ ಅತಿ ಹತ್ತಿರ (${k} ಕಿ.ಮೀ.)`, evApo: k => `ಚಂದ್ರ ಭೂಮಿಯಿಂದ ಅತಿ ದೂರ (${k} ಕಿ.ಮೀ.)`, evEcl: (k, ty) => `${k}: ${ty}`,
+    khLat: 'ಅಕ್ಷಾಂಶ', khLon: 'ರೇಖಾಂಶ', khZone: 'ಸಮಯ ವಲಯ', khNoon: 'ಇಂದಿನ ಸ್ಥಳೀಯ ಮಧ್ಯಾಹ್ನ', khEot: 'ಸಮಯ ಸಮೀಕರಣ',
+    khLmt: m => `ಸ್ಥಳೀಯ ಸರಾಸರಿ ಸಮಯ ವಲಯ ಸಮಯಕ್ಕಿಂತ ${Math.abs(m)} ನಿಮಿಷ ${m >= 0 ? 'ಮುಂದೆ' : 'ಹಿಂದೆ'}`,
+    khUj: (d, m, gp, e) => `ಉಜ್ಜಯಿನಿ ಮಧ್ಯರೇಖೆಯಿಂದ ${d}° ${e ? 'ಪೂರ್ವ' : 'ಪಶ್ಚಿಮ'}: ${m} ನಿಮಿಷ (${gp})`, khUjDist: k => `ಉಜ್ಜಯಿನಿಯಿಂದ ದೂರ: ${k} ಕಿ.ಮೀ.`,
+    khPalabha: 'ಪಲಭಾ (ವಿಷುವದ ಮಧ್ಯಾಹ್ನ 12 ಅಂಗುಲ ಶಂಕುವಿನ ನೆರಳು)', khAkarna: 'ಅಕ್ಷಕರ್ಣ', khChar: 'ಚರಖಂಡ (ಮೇಷ, ವೃಷಭ, ಮಿಥುನ)',
+    khLagnaMaan: 'ಇಲ್ಲಿ ಪ್ರತಿ ಸಾಯನ ರಾಶಿಯ ಉದಯ ಮಾನ', khRashiH: 'ರಾಶಿ', khLanka: 'ಲಂಕೋದಯ (ಅಸು)', khHereAsu: 'ಸ್ವೋದಯ (ಅಸು)', khGhati: 'ಘಟಿ-ಪಲ', khHm: 'ಗಂಟೆ:ನಿಮಿ',
+    khSarini: 'ಈ ದಿನದ ಲಗ್ನ ಕೋಷ್ಟಕ (ನಿರಯನ)', khLagna: 'ಲಗ್ನ', khFrom: 'ಇಂದ', khTo: 'ವರೆಗೆ',
+    khKranti: 'ಸೂರ್ಯನ ಕ್ರಾಂತಿ', khAyanU: 'ಉತ್ತರಾಯಣ', khAyanD: 'ದಕ್ಷಿಣಾಯನ', khGolU: 'ಉತ್ತರ ಗೋಳ', khGolD: 'ದಕ್ಷಿಣ ಗೋಳ',
+    khRituD: 'ಋತು (ದೃಕ್, ಸಾಯನ)', khRituV: 'ಋತು (ವೈದಿಕ, ನಿರಯನ)', khRitus: ['ವಸಂತ', 'ಗ್ರೀಷ್ಮ', 'ವರ್ಷ', 'ಶರತ್', 'ಹೇಮಂತ', 'ಶಿಶಿರ'],
+    khShadow: (l, d) => `ಮಧ್ಯಾಹ್ನ 12 ಅಂಗುಲ ಶಂಕುವಿನ ನೆರಳು: ${l} ಅಂಗುಲ, ${d} ಕಡೆಗೆ`, khShadow0: 'ಇಂದು ಮಧ್ಯಾಹ್ನ ನೆರಳು ಬಹುತೇಕ ಶೂನ್ಯ',
+    khZero: d => `ನೆರಳಿಲ್ಲದ ದಿನಗಳು: ${d}`, khZeroN: 'ಇಲ್ಲಿ ಸೂರ್ಯ ನೆತ್ತಿಯ ಮೇಲೆ ಬರುವುದಿಲ್ಲ (ಕರ್ಕಾಟಕ ರೇಖೆಯ ಉತ್ತರ).', khZeroS: 'ಇಲ್ಲಿ ಸೂರ್ಯ ನೆತ್ತಿಯ ಮೇಲೆ ಬರುವುದಿಲ್ಲ (ಮಕರ ರೇಖೆಯ ದಕ್ಷಿಣ).',
+    khKark: (d, n) => `ಕರ್ಕಾಟಕ ರೇಖೆಯಿಂದ ${d}° ${n ? 'ಉತ್ತರ' : 'ದಕ್ಷಿಣ'}`, khMaxAlt: 'ಇಂದು ಸೂರ್ಯನ ಗರಿಷ್ಠ ಎತ್ತರ', khMap: 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ', khAngula: 'ಅಂಗುಲ'
+  },
+  ml: {
+    khHMf: (h, m) => h ? `${h} മണി ${pad(m)} മിനി` : `${m} മിനി`, khGPf: (g, p) => `${g} നാഴിക ${p} വിനാഴിക`, khPalf: p => `${p} വിനാഴിക`,
+    khStar: '* ഗ്രഹണത്തോടെ ഉദയം അല്ലെങ്കിൽ ഗ്രഹണത്തോടെ അസ്തമയം.',
+    secKhagol: 'ഖഗോളം - ഭൂഗോളം', khTabG: 'ഗ്രഹണങ്ങൾ', khTabS: 'ഇന്നത്തെ ആകാശം', khTabD: 'ഗ്രഹ തീയതികൾ', khTabB: 'സ്ഥലം (ഭൂഗോളം)',
+    khPlace: 'സ്ഥലം', khDate: 'തീയതി', khTime: 'സമയം', khYear: 'വർഷം', khNow: 'ഇപ്പോൾ', khPrint: 'പ്രിന്റ്',
+    khIntro: 'ജാതകത്തിലെ അതേ ഗ്രഹസ്ഥാനങ്ങളിൽ നിന്ന് ഈ ഉപകരണത്തിൽ തന്നെ കണക്കാക്കി, NASA, ഭാരത സർക്കാർ ഗ്രഹണ പട്ടികകളുമായി ഒത്തുനോക്കിയത്. സമയങ്ങൾ മുകളിൽ തിരഞ്ഞെടുത്ത സ്ഥലത്തെ പ്രാദേശിക സമയം.',
+    khSolar: 'സൂര്യഗ്രഹണം', khLunar: 'ചന്ദ്രഗ്രഹണം',
+    khTyS: { total: 'പൂർണ്ണം', annular: 'വലയം (കങ്കണം)', hybrid: 'മിശ്രം (പൂർണ്ണവും വലയവും)', partial: 'ഭാഗികം' },
+    khTyL: { total: 'പൂർണ്ണം', partial: 'ഭാഗികം', penumbral: 'ഉപച്ഛായ' },
+    khP1: 'ഉപച്ഛായ പ്രവേശം', khC1: 'സ്പർശം (ആരംഭം)', khC2: 'പൂർണ്ണത ആരംഭം', khA2: 'വലയം ആരംഭം', khMax: 'മധ്യം (പരമം)', khC3: 'പൂർണ്ണത അവസാനം', khA3: 'വലയം അവസാനം', khC4: 'മോക്ഷം (അവസാനം)', khP4: 'ഉപച്ഛായ നിർഗമം',
+    khHere: 'ഇവിടെ കാണാം', khHereIs: 'ഇവിടെ', khNotHere: 'ഇവിടെ കാണില്ല', khBelow: 'ചക്രവാളത്തിന് താഴെ', khAlt: 'ഉയരം',
+    khRiseEcl: b => `${b} ഗ്രഹണത്തോടെ തന്നെ ഉദിക്കും.`, khSetEcl: b => `${b} ഗ്രഹണത്തോടെ തന്നെ അസ്തമിക്കും.`,
+    khMag: 'ഗ്രാസമാനം (വ്യാസത്തിന്റെ മറഞ്ഞ ഭാഗം)', khObsc: 'സൂര്യന്റെ മറഞ്ഞ വിസ്തീർണം', khDur: 'ഇവിടെ ദൈർഘ്യം', khDurAll: 'ദൈർഘ്യം',
+    khSutakS: (a, b) => `സൂതകം: ${a} മുതൽ മോക്ഷം (${b}) വരെ. സൂര്യഗ്രഹണത്തിൽ സ്പർശത്തിന് 4 പ്രഹരം (12 മണിക്കൂർ) മുമ്പ് തുടങ്ങും.`,
+    khSutakL: (a, b) => `സൂതകം: ${a} മുതൽ മോക്ഷം (${b}) വരെ. ചന്ദ്രഗ്രഹണത്തിൽ സ്പർശത്തിന് 3 പ്രഹരം (9 മണിക്കൂർ) മുമ്പ് തുടങ്ങും.`,
+    khSutakNote: 'കുട്ടികൾ, പ്രായമായവർ, രോഗികൾ, ഗർഭിണികൾ എന്നിവർക്ക് നിയമങ്ങൾ ലഘുവാണ്; കുടുംബ പാരമ്പര്യത്തോടോ ആചാര്യനോടോ ചോദിക്കുക. ഗ്രഹണം കാണുന്നിടത്ത് മാത്രം സൂതകം.',
+    khPenNote: 'ഉപച്ഛായ ഗ്രഹണത്തിൽ ചന്ദ്രൻ അൽപം മങ്ങുന്നു മാത്രം. ഇത് ധാർമികമായി ഗ്രഹണമായി കണക്കാക്കുന്നില്ല; സൂതകമില്ല.',
+    khNoSutak: 'ഇവിടെ കാണില്ല, അതിനാൽ ഇവിടെ സൂതകമില്ല.',
+    khRashi: (s, n) => `ഗ്രഹണം ${s} രാശി, ${n} നക്ഷത്രത്തിൽ.`,
+    khRashiNote: 'പാരമ്പര്യം: ഇത് ജന്മരാശിയോ ജന്മനക്ഷത്രമോ ആയവർ ഗ്രഹണം കാണാതെ ജപം, ധ്യാനം ചെയ്യണമെന്ന് ഉപദേശിക്കാറുണ്ട്.',
+    khYours: 'നിങ്ങളുടെ ജാതകത്തിലെ ചന്ദ്രനും ഇതേ രാശിയിലോ നക്ഷത്രത്തിലോ ആണ്.',
+    khSafeS: 'സൂര്യഗ്രഹണം നഗ്നനേത്രം, കൂളിംഗ് ഗ്ലാസ്, ക്യാമറ, ബൈനോക്കുലർ എന്നിവ കൊണ്ട് ഒരിക്കലും നോക്കരുത്: കണ്ണിന് സ്ഥിരമായ കേട് വരാം. അംഗീകൃത (ISO 12312-2) ഗ്രഹണ കണ്ണട അല്ലെങ്കിൽ പിൻഹോൾ പ്രതിബിംബം ഉപയോഗിക്കുക.',
+    khSafeL: 'ചന്ദ്രഗ്രഹണം നഗ്നനേത്രം കൊണ്ട് കാണുന്നത് സുരക്ഷിതമാണ്.',
+    khWorld: (tm, where) => `ഭൂമിയിലാകെ പരമം: ${tm}${where ? `, ${where}` : ''}`,
+    khIndia: 'ഭാരതത്തിൽ', khIndiaNo: 'ഭാരതത്തിൽ എവിടെയും കാണില്ല.', khCities: 'ഭാരതത്തിലെ പ്രധാന നഗരങ്ങൾ', khCity: 'നഗരം',
+    khNext: 'ഇവിടെ കാണുന്ന അടുത്ത ഗ്രഹണം', khNone: 'ഈ വർഷം ഗ്രഹണമില്ല.', khNoNext: 'അടുത്ത 10 വർഷത്തിൽ ഇല്ല.',
+    khRise: 'ഉദയം', khTransit: 'മധ്യം (ഏറ്റവും ഉയരം)', khSet: 'അസ്തമയം', khDayLen: 'പകലിന്റെ നീളം', khNightLen: 'രാത്രിയുടെ നീളം',
+    khDawn: 'പുലരി', khDusk: 'സന്ധ്യ', khTwN: ['സാധാരണ, 6°', 'നാവിക, 12°', 'ജ്യോതിശാസ്ത്ര, 18°'],
+    khLit: 'പ്രകാശിതം', khDist: 'ദൂരം', khBright: 'തിളക്കം (കുറഞ്ഞ സംഖ്യ = കൂടുതൽ തിളക്കം)', khElong: 'സൂര്യനിൽ നിന്ന്', khEast: 'കിഴക്ക്, സന്ധ്യാകാശം', khWest: 'പടിഞ്ഞാറ്, പ്രഭാതാകാശം',
+    khNowAt: (a, d) => `ഇപ്പോൾ: ${a}° ഉയരം, ${d}`, khBelowNow: 'ഇപ്പോൾ ചക്രവാളത്തിന് താഴെ',
+    khSee: (a, b, d) => `കാണാൻ: ${a} മുതൽ ${b} വരെ, ${d}`, khSeeNo: 'സൂര്യനോട് വളരെ അടുത്ത്: ഇന്ന് രാത്രി കാണില്ല (മൗഢ്യം).', khSeeDay: 'രാത്രി ചക്രവാളത്തിന് താഴെ: ഇന്ന് രാത്രി കാണില്ല.',
+    khTonight: 'ഇന്ന് രാത്രി: സൂര്യാസ്തമയം മുതൽ അടുത്ത സൂര്യോദയം വരെ', khRetro: 'വക്രം', khDirect: 'നേർഗതി',
+    khMapT: 'ഈ സമയത്തെ ആകാശം', khMapNote: 'നടുവിൽ തലയ്ക്ക് നേരെ മുകളിൽ, അരിക് ചക്രവാളം. വടക്ക് മുകളിൽ, കിഴക്ക് ഇടത്ത് (കിടന്ന് ആകാശം നോക്കുന്നതുപോലെ). കുത്തുവര രാശിചക്രപാത.',
+    khDirs: ['വടക്ക്', 'വടക്കുകിഴക്ക്', 'കിഴക്ക്', 'തെക്കുകിഴക്ക്', 'തെക്ക്', 'തെക്കുപടിഞ്ഞാറ്', 'പടിഞ്ഞാറ്', 'വടക്കുപടിഞ്ഞാറ്'],
+    khCats: { rashi: 'രാശി മാറ്റം', nak: 'നക്ഷത്ര മാറ്റം', vakri: 'വക്രം, നേർഗതി', ast: 'മൗഢ്യം, ഉദയം', yuti: 'യോഗം (ഗ്രഹയുദ്ധം)', grahan: 'ഗ്രഹണങ്ങൾ', moon: 'പൗർണമി, അമാവാസി', sun: 'സംക്രാന്തി, അയനം', khagol: 'എതിർനില, പരമ ദൂരം, ചന്ദ്രൻ അടുത്ത്-ദൂരെ' },
+    evRashi: (p, s) => `${p} ${s} രാശിയിലേക്ക്`, evNak: (p, n) => `${p} ${n} നക്ഷത്രത്തിലേക്ക്`, evVakri: p => `${p} വക്രം`, evMargi: p => `${p} നേർഗതി`,
+    evAst: p => `${p} മൗഢ്യം`, evUday: p => `${p} ഉദയം`,
+    evYuti: (a, b, d) => `${a}-${b} യോഗം, ${d}° അകലം`, evYuddh: (a, b, d, n) => `${a}-${b} യോഗം, ${d}° അകലം മാത്രം: ഗ്രഹയുദ്ധം; ${n} വടക്ക്`,
+    evPurnima: n => `പൗർണമി, ചന്ദ്രൻ ${n}`, evAmavasya: n => `അമാവാസി, ചന്ദ്രൻ ${n}`, evSank: s => `${s} സംക്രാന്തി`,
+    evEq: ['വസന്ത വിഷുവം', 'ഏറ്റവും നീണ്ട പകൽ; ദക്ഷിണായനം', 'ശരത് വിഷുവം', 'ഏറ്റവും ചെറിയ പകൽ; ഉത്തരായണം'],
+    evOpp: p => `${p} സൂര്യന് എതിരെ: രാത്രി മുഴുവൻ കാണാം`, evElong: (p, d, e) => `${p} സൂര്യനിൽ നിന്ന് പരമ ദൂരം (${d}°), ${e ? 'സന്ധ്യ' : 'പ്രഭാത'} നക്ഷത്രം`,
+    evPeri: k => `ചന്ദ്രൻ ഭൂമിയോട് ഏറ്റവും അടുത്ത് (${k} കി.മീ.)`, evApo: k => `ചന്ദ്രൻ ഭൂമിയിൽ നിന്ന് ഏറ്റവും ദൂരെ (${k} കി.മീ.)`, evEcl: (k, ty) => `${k}: ${ty}`,
+    khLat: 'അക്ഷാംശം', khLon: 'രേഖാംശം', khZone: 'സമയ മേഖല', khNoon: 'ഇന്നത്തെ പ്രാദേശിക മധ്യാഹ്നം', khEot: 'സമയ സമവാക്യം',
+    khLmt: m => `പ്രാദേശിക ശരാശരി സമയം മേഖലാ സമയത്തേക്കാൾ ${Math.abs(m)} മിനിറ്റ് ${m >= 0 ? 'മുന്നിൽ' : 'പിന്നിൽ'}`,
+    khUj: (d, m, gp, e) => `ഉജ്ജയിനി മധ്യരേഖയിൽ നിന്ന് ${d}° ${e ? 'കിഴക്ക്' : 'പടിഞ്ഞാറ്'}: ${m} മിനിറ്റ് (${gp})`, khUjDist: k => `ഉജ്ജയിനിയിൽ നിന്നുള്ള ദൂരം: ${k} കി.മീ.`,
+    khPalabha: 'പലഭ (വിഷുവ മധ്യാഹ്നത്തിൽ 12 അംഗുല ശങ്കുവിന്റെ നിഴൽ)', khAkarna: 'അക്ഷകർണം', khChar: 'ചരഖണ്ഡം (മേടം, ഇടവം, മിഥുനം)',
+    khLagnaMaan: 'ഇവിടെ ഓരോ സായന രാശിയുടെയും ഉദയമാനം', khRashiH: 'രാശി', khLanka: 'ലങ്കോദയം (അസു)', khHereAsu: 'സ്വോദയം (അസു)', khGhati: 'നാഴിക-വിനാഴിക', khHm: 'മണി:മിനി',
+    khSarini: 'ഈ ദിവസത്തെ ലഗ്ന പട്ടിക (നിരയനം)', khLagna: 'ലഗ്നം', khFrom: 'മുതൽ', khTo: 'വരെ',
+    khKranti: 'സൂര്യന്റെ ക്രാന്തി', khAyanU: 'ഉത്തരായണം', khAyanD: 'ദക്ഷിണായനം', khGolU: 'ഉത്തര ഗോളം', khGolD: 'ദക്ഷിണ ഗോളം',
+    khRituD: 'ഋതു (ദൃക്, സായനം)', khRituV: 'ഋതു (വൈദിക, നിരയനം)', khRitus: ['വസന്തം', 'ഗ്രീഷ്മം', 'വർഷം', 'ശരത്', 'ഹേമന്തം', 'ശിശിരം'],
+    khShadow: (l, d) => `മധ്യാഹ്നത്തിൽ 12 അംഗുല ശങ്കുവിന്റെ നിഴൽ: ${l} അംഗുലം, ${d} ഭാഗത്തേക്ക്`, khShadow0: 'ഇന്ന് മധ്യാഹ്നത്തിൽ നിഴൽ ഏതാണ്ട് ഇല്ല',
+    khZero: d => `നിഴലില്ലാ ദിനങ്ങൾ: ${d}`, khZeroN: 'ഇവിടെ സൂര്യൻ നേരെ തലയ്ക്ക് മുകളിൽ വരില്ല (കർക്കടക രേഖയ്ക്ക് വടക്ക്).', khZeroS: 'ഇവിടെ സൂര്യൻ നേരെ തലയ്ക്ക് മുകളിൽ വരില്ല (മകര രേഖയ്ക്ക് തെക്ക്).',
+    khKark: (d, n) => `കർക്കടക രേഖയിൽ നിന്ന് ${d}° ${n ? 'വടക്ക്' : 'തെക്ക്'}`, khMaxAlt: 'ഇന്ന് സൂര്യന്റെ പരമാവധി ഉയരം', khMap: 'ഭൂപടത്തിൽ കാണുക', khAngula: 'അംഗുലം'
+  }
+};
+for (const [l, o] of Object.entries(KH_TXT)) if (UI[l]) Object.assign(UI[l], o);
+
+// ---- small helpers ----
+const khAng = (a, b) => ((a - b) % 360 + 540) % 360 - 180;
+const khDir = az => t('khDirs')[Math.round(((az % 360) + 360) % 360 / 45) % 8];
+function khHM(jd, tz, sec) {
+  if (jd == null) return '—';
+  const s = Math.round(((jd + tz / 24 + 0.5) % 1 + 1) % 1 * 86400 / (sec ? 1 : 60)) * (sec ? 1 : 60) % 86400;
+  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s % 3600 / 60))}${sec ? ':' + pad(s % 60) : ''}`;
+}
+function khD(jd, tz, nm) { const l = A.jdToLocal(jd + 0.5 / 1440, tz); return `${l.d} ${(nm || N()).months[l.m - 1]} ${l.y}`; }
+const khDT = (jd, tz, nm, sec) => `${khD(jd, tz, nm)}, ${khHM(jd, tz, sec)}`;
+const khDur = d => { const m = Math.round(d * 1440); return t('khHMf')(Math.floor(m / 60), m % 60); };
+const khGP = minutes => { const pal = Math.round(Math.abs(minutes) * 2.5); return t('khGPf')(Math.floor(pal / 60), pal % 60); };
+const khDeg = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toFixed(d);
+const khDms = (x, pos, neg) => { const a = Math.abs(x), d = Math.floor(a), m = Math.floor((a - d) * 60), s = Math.round(((a - d) * 60 - m) * 60); return `${d}°${pad(m)}'${pad(s === 60 ? 59 : s)}" ${x >= 0 ? pos : neg}`; };
+
+// the place on this screen: picked place, or the kundli's own place; with its zone, so that summer time abroad is right on every date
+function khPlace() {
+  const inp = $('#khPlace'), name = inp ? inp.value.trim() : '';
+  let p = null;
+  if (chart && (!name || name === (chart.input.place || ''))) p = { n: chart.input.place || `${chart.input.lat}, ${chart.input.lon}`, lat: chart.input.lat, lon: chart.input.lon, z: chart.input.zone || '', tz0: chart.input.tz };
+  else { const q = inp && inp.plPicked ? inp.plPicked() : findPlace(name); if (q) p = { n: q.n, lat: q.lat, lon: q.lon, z: q.z || '', tz0: q.tz != null ? q.tz : 5.5 }; }
+  if (!p) return null;
+  p.h = 0;
+  p.tzAt = jd => { if (!p.z) return p.tz0; const l = A.jdToLocal(jd, p.tz0), o = zoneOffset(p.z, `${l.y}-${pad(l.m)}-${pad(l.d)}`, `${pad(l.hh)}:${pad(l.mm)}`, p.lon); return o != null ? o : p.tz0; };
+  p.tz = p.tzAt(A.dateToJd(new Date()));
+  return p;
+}
+const khSid = (b, jd) => b === 'Ketu' ? A.rev(A.bodySid('Rahu', jd, chart.input.nodeMode) + 180) : A.bodySid(b, jd, chart.input.nodeMode);
+const khSignNak = (L, nm) => [nm.signs[Math.floor(L / 30)], nm.naks[Math.floor(L / (360 / 27))]];
+// horizon test for the Sun or Moon (upper edge with refraction)
+const khUp = (body, pl) => jd => { const p = A.topoPlace(body, jd, pl); return p.alt + p.sd + 34 / 60; };
+// parts of [a, b] when the body is above the horizon
+function khAbove(body, pl, a, b) {
+  const f = khUp(body, pl), xs = A.crossings(f, a, b, 1 / 288), out = [];
+  let s = f(a) > 0 ? a : null;
+  for (const x of xs) { if (x.dir > 0) s = x.jd; else if (s != null) { out.push([s, x.jd]); s = null; } }
+  if (s != null) out.push([s, b]);
+  return out;
+}
+
+// ---------- eclipses ----------
+function khEclLocal(e, pl) {
+  // what is seen of an eclipse from a place: the contacts, which of them are above the horizon, the visible span
+  if (e.kind === 'solar') {
+    const L = A.solarLocal(e.greatest, pl); if (!L || L.C1 == null || L.C4 == null) return { seen: false };
+    const vis = khAbove('Sun', pl, L.C1, L.C4);
+    return { L, vis, seen: vis.length > 0, a: L.C1, b: L.C4 };
+  }
+  const a = e.type === 'penumbral' ? e.P1 : e.U1, b = e.type === 'penumbral' ? e.P4 : e.U4;
+  if (a == null || b == null) return { seen: false };
+  const vis = khAbove('Moon', pl, a, b);
+  return { vis, seen: vis.length > 0, a, b };
+}
+function khEclCard(e, pl, nm, open) {
+  const tz = pl.tzAt(e.greatest), loc = khEclLocal(e, pl), sol = e.kind === 'solar';
+  const kind = t(sol ? 'khSolar' : 'khLunar'), ty = t(sol ? 'khTyS' : 'khTyL')[e.type];
+  const L = A.rev(A.bodySid('Moon', e.greatest, chart.input.nodeMode)), [sg, nk] = khSignNak(L, nm);
+  const moonN = chart && chart.sid ? chart.sid.Moon : null, mine = moonN != null && (Math.floor(moonN / 30) === Math.floor(L / 30) || Math.floor(moonN / (360 / 27)) === Math.floor(L / (360 / 27)));
+  const tag = loc.seen ? `<span class="tag">${esc(t('khHere'))}</span>` : `<span class="tag" style="background:var(--chip,#f4ead8);color:var(--soft)">${esc(t('khNotHere'))}</span>`;
+  let h = `<details class="card flat khe"${open ? ' open' : ''}><summary><b>${esc(kind)}: ${esc(ty)}</b> · ${esc(khD(loc.seen ? loc.vis[0][0] : e.greatest, tz, nm))} ${tag}</summary>`;
+  const rows = [];
+  const alt = (body, jd) => { const p = A.topoPlace(body, jd, pl), a = p.alt + A.refraction(p.alt); return a > -0.9 ? `${khDeg(a, 0)}°` : esc(t('khBelow')); };
+  const body = sol ? 'Sun' : 'Moon';
+  if (sol && loc.L) {
+    const c = loc.L, an = c.localType === 'annular';
+    rows.push([t('khC1'), c.C1], c.C2 ? [t(an ? 'khA2' : 'khC2'), c.C2] : null, [t('khMax'), c.max], c.C3 ? [t(an ? 'khA3' : 'khC3'), c.C3] : null, [t('khC4'), c.C4]);
+  } else if (!sol) {
+    rows.push([t('khP1'), e.P1, 1], e.U1 ? [t('khC1'), e.U1] : null, e.U2 ? [t('khC2'), e.U2] : null, [t('khMax'), e.greatest], e.U3 ? [t('khC3'), e.U3] : null, e.U4 ? [t('khC4'), e.U4] : null, [t('khP4'), e.P4, 1]);
+  }
+  const R = rows.filter(Boolean);
+  if (R.length && (loc.seen || !sol)) {
+    h += `<div class="scroll"><table class="mini khc"><tbody>` + R.map(([k, jd, pen]) => `<tr${pen ? ' class="muted"' : ''}><td>${esc(k)}</td><td><b>${esc(khHM(jd, tz, true))}</b>${khD(jd, tz, nm) !== khD(e.greatest, tz, nm) ? ` <span class="small muted">${esc(khD(jd, tz, nm))}</span>` : ''}</td><td class="small muted">${esc(t('khAlt'))} ${alt(body, jd)}</td></tr>`).join('') + '</tbody></table></div>';
+  }
+  const info = [];
+  if (loc.seen) {
+    const v0 = loc.vis[0][0], v1 = loc.vis[loc.vis.length - 1][1];
+    if (v0 > loc.a + 1e-4) info.push(t('khRiseEcl')(nm.planets[body]));
+    if (v1 < loc.b - 1e-4) info.push(t('khSetEcl')(nm.planets[body]));
+    info.push(`${t('khDur')}: ${khDur(loc.vis.reduce((s, [a, b]) => s + b - a, 0))}`);
+  } else info.push(t('khNotHere') + '.');
+  if (sol && loc.L && loc.seen) info.push(`${t('khHereIs')}: ${t('khTyS')[loc.L.localType]} · ${t('khMag')}: ${loc.L.mag.toFixed(3)} · ${t('khObsc')}: ${Math.round(loc.L.obsc * 100)}%`);
+  if (!sol) info.push(`${t('khMag')}: ${e.type === 'penumbral' ? e.pmag.toFixed(3) + ' (' + t('khTyL').penumbral + ')' : e.umag.toFixed(3)} · ${t('khDurAll')}: ${khDur((e.type === 'penumbral' ? e.P4 - e.P1 : e.U4 - e.U1))}`);
+  // sutak: only where the eclipse is seen, and not for a penumbral one
+  if (!sol && e.type === 'penumbral') info.push(t('khPenNote'));
+  else if (loc.seen) {
+    const st = loc.a - (sol ? 0.5 : 0.375);
+    info.push(t(sol ? 'khSutakS' : 'khSutakL')(khDT(st, pl.tzAt(st), nm), khDT(loc.b, tz, nm)), t('khSutakNote'));
+  } else info.push(t('khNoSutak'));
+  info.push(t('khRashi')(sg, nk) + ' ' + t('khRashiNote') + (mine ? ' ' + t('khYours') : ''));
+  info.push(sol ? t('khSafeS') : t('khSafeL'));
+  const where = sol ? `${khDeg(Math.abs(e.lat))}°${e.lat >= 0 ? 'N' : 'S'}, ${khDeg(Math.abs(e.lon))}°${e.lon >= 0 ? 'E' : 'W'}` : '';
+  info.push(t('khWorld')(khDT(e.greatest, tz, nm, true), where) + ` · γ ${e.gamma.toFixed(4)}`);
+  h += info.map((x, i) => `<p class="small${i === info.length - 1 ? ' muted' : ''}">${esc(x)}</p>`).join('');
+  h += `<details class="khcity" data-g="${e.greatest}" data-k="${e.kind}"><summary class="small">${esc(t('khCities'))}</summary><div class="scroll"></div></details>`;
+  return h + '</details>';
+}
+// the cities table, filled when it is opened
+function khCityTable(e, nm) {
+  const rows = [];
+  for (const c of KH_CITIES) {
+    const p = findPlace(c); if (!p) continue;
+    const pl = { lat: p.lat, lon: p.lon, h: 0, tzAt: () => 5.5 }, tz = 5.5, loc = khEclLocal(e, pl);
+    if (!loc.seen) { rows.push(`<tr><td>${esc(p.n || c)}</td><td colspan="4" class="muted">${esc(t('khNotHere'))}</td></tr>`); continue; }
+    const v0 = loc.vis[0][0], v1 = loc.vis[loc.vis.length - 1][1];
+    const mag = e.kind === 'solar' ? `${loc.L.mag.toFixed(3)} (${Math.round(loc.L.obsc * 100)}%)` : (e.type === 'penumbral' ? e.pmag : e.umag).toFixed(3);
+    const mx = e.kind === 'solar' ? loc.L.max : e.greatest;
+    rows.push(`<tr><td>${esc(p.n || c)}</td><td>${esc(khHM(v0, tz))}${v0 > loc.a + 1e-4 ? '*' : ''}</td><td>${esc(mx >= v0 && mx <= v1 ? khHM(mx, tz) : '—')}</td><td>${esc(khHM(v1, tz))}${v1 < loc.b - 1e-4 ? '*' : ''}</td><td>${esc(mag)}</td></tr>`);
+  }
+  return `<table class="mini"><thead><tr><th>${esc(t('khCity'))}</th><th>${esc(t('khC1'))}</th><th>${esc(t('khMax'))}</th><th>${esc(t('khC4'))}</th><th>${esc(t('khMag').split(' (')[0])}</th></tr></thead><tbody>${rows.join('')}</tbody></table><p class="small muted">${esc(t('khStar'))}</p>`;
+}
+function khRenderGrahan(pl, nm) {
+  const y = khYear, j0 = A.localToJd(y, 1, 1, 0, 0, 0, pl.tz), j1 = A.localToJd(y + 1, 1, 1, 0, 0, 0, pl.tz);
+  const es = A.eclipsesBetween(j0, j1);
+  let h = es.length ? es.map((e, i) => khEclCard(e, pl, nm, false)).join('') : `<p class="muted">${esc(t('khNone'))}</p>`;
+  // the next eclipse seen at this place, from today
+  const now = A.dateToJd(new Date());
+  let nx = null;
+  for (let a = now; a < now + 3653 && !nx; a += 365) { for (const e of A.eclipsesBetween(a, a + 365)) { if (e.greatest < now) continue; const loc = khEclLocal(e, pl); if (loc.seen && (e.kind === 'solar' || e.type !== 'penumbral')) { nx = e; break; } } }
+  const nxL = nx && nx.kind === 'solar' ? A.solarLocal(nx.greatest, pl) : null, nxT = nx ? (nxL ? t('khTyS')[nxL.localType] : t('khTyL')[nx.type]) : '';
+  const top = `<div class="card flat"><b>${esc(t('khNext'))}:</b> ${nx ? esc(`${t(nx.kind === 'solar' ? 'khSolar' : 'khLunar')}: ${nxT}, ${khD(nxL ? nxL.max : nx.greatest, pl.tzAt(nx.greatest), nm)}`) : esc(t('khNoNext'))}</div>`;
+  return top + `<div class="khlist">${h}</div><p class="small muted">${esc(t('khEclNote'))}</p>`;
+}
+
+// ---------- tonight's sky ----------
+function khWhen(pl) {
+  const d = ($('#khDate') && $('#khDate').value) || '', tm = ($('#khTime') && $('#khTime').value) || '';
+  const now = A.jdToLocal(A.dateToJd(new Date()), pl.tz);
+  const [y, m, dd] = d ? d.split('-').map(Number) : [now.y, now.m, now.d], [hh, mm] = tm ? tm.split(':').map(Number) : [now.hh, now.mm];
+  const tz = pl.tzAt(A.localToJd(y, m, dd, 12, 0, 0, pl.tz));
+  return { y, m, d: dd, hh, mm, tz, jd: A.localToJd(y, m, dd, hh, mm, 0, tz) };
+}
+function khVisWindow(body, info, pl, sunset, sunrise) {
+  const lim = info.mag < -1 ? -6 : info.mag < 1 ? -9 : -12, step = 1 / 144, iv = [];
+  let s = null, best = null;
+  for (let j = sunset; j <= sunrise; j += step) {
+    const sa = A.topoPlace('Sun', j, pl).alt, p = A.topoPlace(body, j, pl), ok = sa < lim && p.alt > 5;
+    if (ok) { if (s == null) s = j; if (!best || p.alt > best.alt) best = { alt: p.alt, az: p.az }; } else if (s != null) { iv.push([s, j - step]); s = null; }
+  }
+  if (s != null) iv.push([s, sunrise]);
+  return iv.length ? { from: iv[0][0], to: iv[iv.length - 1][1], az: best.az } : null;
+}
+function khSkyMap(jd, pl, nm) {
+  const R = 140, C = 160, P = (alt, az) => { const r = R * (90 - alt) / 90; return [C - r * Math.sin(az * Math.PI / 180), C - r * Math.cos(az * Math.PI / 180)]; };
+  const gs = A.gast(jd), n = A.nutation(jd + A.deltaT(jd) / 86400), eps = n.eps, D = Math.PI / 180, lat = pl.lat * D;
+  const altaz = (ra, dec) => { const H = (gs + pl.lon - ra) * D, d = dec * D, sa = Math.sin(lat) * Math.sin(d) + Math.cos(lat) * Math.cos(d) * Math.cos(H); const alt = Math.asin(sa) / D, az = (Math.atan2(-Math.cos(d) * Math.sin(H), Math.sin(d) * Math.cos(lat) - Math.cos(d) * Math.sin(lat) * Math.cos(H)) / D + 360) % 360; return [alt, az]; };
+  const eclEq = lam => { const l = lam * D; return [(Math.atan2(Math.sin(l) * Math.cos(eps * D), Math.cos(l)) / D + 360) % 360, Math.asin(Math.sin(eps * D) * Math.sin(l)) / D]; };
+  let svg = `<svg viewBox="-46 -14 412 348" class="khsky" role="img" aria-label="${esc(t('khMapT'))}"><circle cx="${C}" cy="${C}" r="${R}" class="khhz"/><circle cx="${C}" cy="${C}" r="${R * 2 / 3}" class="khgr"/><circle cx="${C}" cy="${C}" r="${R / 3}" class="khgr"/>`;
+  const dn = t('khDirs');
+  [[0, dn[0]], [90, dn[2]], [180, dn[4]], [270, dn[6]]].forEach(([az, s]) => { const [x, y] = P(-8, az); svg += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" class="khdl">${esc(String(s).split(' ')[0])}</text>`; });
+  // the ecliptic, with the sidereal rashi boundaries
+  const ay = A.lahiri(jd);
+  let seg = '', pts = [];
+  for (let lam = 0; lam <= 360; lam += 2) { const [ra, dec] = eclEq(lam), [al, az] = altaz(ra, dec); if (al >= 0) pts.push(P(al, az)); else if (pts.length) { seg += `<polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" class="khecl"/>`; pts = []; } }
+  if (pts.length) seg += `<polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" class="khecl"/>`;
+  svg += seg;
+  // planets first, then their names where they do not cover another planet or name, then the rashi names in the gaps
+  const below = [], dots = [], boxes = [];
+  for (const b of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']) {
+    const p = A.topoPlace(b, jd, pl), a = p.alt + A.refraction(p.alt);
+    if (a < -0.5) { below.push(nm.planets[b]); continue; }
+    const [x, y] = P(Math.max(a, 0), p.az); dots.push({ b, x, y, r: b === 'Sun' || b === 'Moon' ? 7 : 4.5 });
+  }
+  const hit = bx => boxes.some(q => bx[0] < q[2] && bx[2] > q[0] && bx[1] < q[3] && bx[3] > q[1]) || dots.some(d => d.x + d.r > bx[0] && d.x - d.r < bx[2] && d.y + d.r > bx[1] && d.y - d.r < bx[3]);
+  const boxAt = (c, w) => { const x0 = c[2] === 'start' ? c[0] : c[2] === 'end' ? c[0] - w : c[0] - w / 2; return [x0, c[1] - 10, x0 + w, c[1] + 2]; };
+  let lab = '';
+  for (const d of dots) {
+    const txt = nm.planets[d.b], w = txt.length * 6.3 + 2;
+    const cand = [[d.x + d.r + 2, d.y + 4, 'start'], [d.x - d.r - 2, d.y + 4, 'end'], [d.x, d.y + d.r + 12, 'middle'], [d.x, d.y - d.r - 4, 'middle'], [d.x + d.r + 2, d.y + 17, 'start'], [d.x - d.r - 2, d.y - 9, 'end']];
+    const pick = cand.find(c => !hit(boxAt(c, w))) || cand[0];
+    boxes.push(boxAt(pick, w));
+    lab += `<text x="${pick[0].toFixed(1)}" y="${pick[1].toFixed(1)}" class="khpl" text-anchor="${pick[2]}">${esc(txt)}</text>`;
+  }
+  for (let s = 0; s < 12; s++) {
+    const [ra, dec] = eclEq(s * 30 + 15 + ay), [al, az] = altaz(ra, dec); if (al <= 3) continue;
+    const [x, y] = P(al, az), w = nm.signs[s].length * 5 + 2, bx = [x - w / 2, y - 5, x + w / 2, y + 5];
+    if (hit(bx) || dots.some(d => Math.hypot(d.x - x, d.y - y) < 16)) continue;
+    boxes.push(bx); svg += `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" class="khrs">${esc(nm.signs[s])}</text>`;
+  }
+  svg += dots.map(d => `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${d.r}" class="khp kh-${d.b}"/>`).join('') + lab;
+  svg += '</svg>';
+  return `<div class="khmap">${svg}<p class="small muted">${esc(t('khMapNote'))}${below.length ? ` · ${esc(t('khBelow'))}: ${below.map(esc).join(', ')}` : ''}</p></div>`;
+}
+function khRenderSky(pl, nm) {
+  const w = khWhen(pl), tz = w.tz, nmP = nm.planets;
+  const sun = A.riseTransitSet('Sun', w.y, w.m, w.d, pl, tz), moon = A.riseTransitSet('Moon', w.y, w.m, w.d, pl, tz);
+  const nxt = new Date(Date.UTC(w.y, w.m - 1, w.d + 1)), sun2 = A.riseTransitSet('Sun', nxt.getUTCFullYear(), nxt.getUTCMonth() + 1, nxt.getUTCDate(), pl, tz);
+  const tw = [6, 12, 18].map(dp => A.twilight(w.y, w.m, w.d, pl, tz, dp));
+  const ph = A.moonPhase(w.jd), mp = A.topoPlace('Moon', w.jd, pl), ms = khSid('Moon', w.jd), ss = khSid('Sun', w.jd);
+  const tithi = Math.floor(A.rev(ms - ss) / 12) + 1, [mSg, mNk] = khSignNak(ms, nm);
+  const hm = j => esc(khHM(j, tz)), card = (title, lines) => `<div class="chip"><b>${title}</b>${lines.filter(Boolean).map(l => `<div class="small">${l}</div>`).join('')}</div>`;
+  const nowAt = p => { const a = p.alt + A.refraction(p.alt); return a > -0.5 ? esc(t('khNowAt')(khDeg(a, 0), khDir(p.az))) : esc(t('khBelowNow')); };
+  const sp = A.topoPlace('Sun', w.jd, pl);
+  let h = `<div class="cards">`;
+  h += card(esc(nmP.Sun), [`${esc(t('khRise'))} ${hm(sun.rise)} · ${esc(t('khTransit'))} ${hm(sun.transit)} · ${esc(t('khSet'))} ${hm(sun.set)}`,
+    sun.rise && sun.set ? `${esc(t('khDayLen'))} ${esc(khDur(sun.set - sun.rise))} · ${esc(t('khNightLen'))} ${sun2.rise ? esc(khDur(sun2.rise - sun.set)) : '—'}` : '',
+    `${esc(t('khDawn'))}: ${tw.map((x, i) => `${hm(x.dawn)} (${esc(t('khTwN')[i])})`).join(', ')}`,
+    `${esc(t('khDusk'))}: ${tw.map((x, i) => `${hm(x.dusk)} (${esc(t('khTwN')[i])})`).join(', ')}`, nowAt(sp)]);
+  h += card(esc(nmP.Moon), [`${esc(t('khRise'))} ${hm(moon.rise)} · ${esc(t('khTransit'))} ${hm(moon.transit)} · ${esc(t('khSet'))} ${hm(moon.set)}`,
+    `${esc(nm.paksha[tithi > 15 ? 'Krishna' : 'Shukla'])} ${esc(tithiName(tithi, nm))} · ${Math.round(ph.lit * 100)}% ${esc(t('khLit'))}`,
+    `${esc(mSg)}, ${esc(mNk)} · ${esc(t('khDist'))} ${Math.round(mp.dist).toLocaleString('en-IN')} km`, nowAt(mp)]);
+  for (const b of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']) {
+    const rs = A.riseTransitSet(b, w.y, w.m, w.d, pl, tz), p = A.topoPlace(b, w.jd, pl), inf = A.planetInfo(b, w.jd), L = khSid(b, w.jd);
+    const retro = khAng(khSid(b, w.jd + 0.5), khSid(b, w.jd - 0.5)) < 0, [sg, nk] = khSignNak(L, nm), dg = L % 30;
+    let see = null;
+    if (sun.set && sun2.rise) { const v = khVisWindow(b, inf, pl, sun.set, sun2.rise); see = v ? esc(t('khSee')(khHM(v.from, tz), khHM(v.to, tz), khDir(v.az))) : esc(inf.elong < KH_ORB[b][retro ? 1 : 0] + 3 ? t('khSeeNo') : t('khSeeDay')); }
+    h += card(`${esc(nmP[b])}${retro ? ` <span class="small bad">(${esc(t('khRetro'))})</span>` : ''}`, [`${esc(sg)} ${Math.floor(dg)}°${pad(Math.floor((dg % 1) * 60))}', ${esc(nk)}`,
+      `${esc(t('khRise'))} ${hm(rs.rise)} · ${esc(t('khTransit'))} ${hm(rs.transit)} · ${esc(t('khSet'))} ${hm(rs.set)}`,
+      `${esc(t('khBright'))}: ${inf.mag.toFixed(1)} · ${esc(t('khElong'))} ${Math.round(inf.elong)}° ${esc(inf.east ? t('khEast') : t('khWest'))}`, nowAt(p), see]);
+  }
+  h += '</div>';
+  return `<p class="small muted">${esc(t('khTonight'))}</p>` + h + `<h3>${esc(t('khMapT'))}: ${esc(khDT(w.jd, tz, nm))}</h3>` + khSkyMap(w.jd, pl, nm);
+}
+
+// ---------- the year's planet events ----------
+function khEvents(y, pl) {
+  const key = [y, pl.lat, pl.lon, A.getAyanMode(), chart.input.nodeMode].join('|');
+  if (khCache.ev && khCache.ev.key === key) return khCache.ev.list;
+  const j0 = A.localToJd(y, 1, 1, 0, 0, 0, pl.tz) - 1, j1 = A.localToJd(y + 1, 1, 1, 0, 0, 0, pl.tz) + 1, ev = [], nmode = chart.input.nodeMode;
+  const add = (jd, cat, mk) => { if (jd >= j0 + 1 && jd < j1 - 1) ev.push({ jd, cats: [].concat(cat), mk }); };
+  // sign changes (Ketu moves with Rahu)
+  for (const b of ['Sun', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu']) {
+    for (const x0 of A.ingresses(b, j0, j1, 1, nmode)) {
+      const B = x0.to === (x0.from + 1) % 12 ? x0.to * 30 : x0.from * 30, g = j => khAng(khSid(b, j), B);
+      let a = x0.jd - 0.12, c = x0.jd + 0.03; while (g(a) * g(c) > 0 && c - a < 6) { a -= 0.25; c += 0.25; }
+      const x = { ...x0, jd: g(a) * g(c) <= 0 ? A.rootIn(g, a, c) : x0.jd };
+      if (b === 'Sun') add(x.jd, ['sun', 'rashi'], nm => t('evSank')(nm.signs[x.to]));
+      else add(x.jd, 'rashi', nm => t('evRashi')(nm.planets[b], nm.signs[x.to]) + (b === 'Rahu' ? ` · ${t('evRashi')(nm.planets.Ketu, nm.signs[(x.to + 6) % 12])}` : ''));
+    }
+  }
+  // nakshatra changes
+  const NK = 360 / 27;
+  for (const b of ['Sun', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu']) {
+    let prev = Math.floor(khSid(b, j0) / NK);
+    for (let j = j0 + 1; j <= j1; j += 1) {
+      const cur = Math.floor(khSid(b, j) / NK);
+      if (cur !== prev) {
+        let a = j - 1, c = j;
+        for (let k = 0; k < 40 && c - a > 1e-5; k++) { const m = (a + c) / 2; if (Math.floor(khSid(b, m) / NK) === prev) a = m; else c = m; }
+        const to = cur;
+        add(c, 'nak', nm => t('evNak')(nm.planets[b], nm.naks[to]));
+        prev = cur;
+      }
+    }
+  }
+  // stations, combustion, greatest elongation, opposition and conjunctions; the planets' places are sampled twice a day
+  // once, and each event found in the samples is then refined against the exact places
+  const H = 0.5, nS = Math.ceil((j1 - j0) / H) + 1, tS = i => j0 + i * H, lam = {};
+  for (const b of ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']) { lam[b] = new Float64Array(nS); for (let i = 0; i < nS; i++) lam[b][i] = A.geoPlace(b, tS(i)).lam; }
+  const found = (vals, f) => { const out = []; for (let i = 1; i < nS; i++) { const a = vals(i - 1), b = vals(i); if ((a < 0) !== (b < 0)) out.push({ jd: A.rootIn(f, tS(i - 1), tS(i)), dir: b > a ? 1 : -1 }); } return out; };
+  const spd = (b, j) => khAng(khSid(b, j + 0.02), khSid(b, j - 0.02));
+  for (const b of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']) {
+    for (const x of A.crossings(j => spd(b, j), j0, j1, 1)) add(x.jd, 'vakri', nm => (x.dir < 0 ? t('evVakri') : t('evMargi'))(nm.planets[b]));
+    const elS = i => Math.abs(khAng(lam[b][i], lam.Sun[i])), el = j => Math.abs(khAng(A.geoPlace(b, j).lam, A.geoPlace('Sun', j).lam));
+    const retS = i => khAng(lam[b][Math.min(i + 1, nS - 1)], lam[b][Math.max(i - 1, 0)]) < 0;
+    const orbAt = j => KH_ORB[b][spd(b, j) < 0 ? 1 : 0];
+    for (const x of found(i => elS(i) - KH_ORB[b][retS(i) ? 1 : 0], j => el(j) - orbAt(j))) add(x.jd, 'ast', nm => (x.dir < 0 ? t('evAst') : t('evUday'))(nm.planets[b]));
+    if (b === 'Mercury' || b === 'Venus') {
+      for (let i = 2; i < nS - 2; i++) {
+        if (!(elS(i) >= elS(i - 1) && elS(i) > elS(i + 1) && elS(i) > 15)) continue;
+        const jx = A.minIn(j => -el(j), tS(i - 1), tS(i + 1)), d = el(jx), east = khAng(A.geoPlace(b, jx).lam, A.geoPlace('Sun', jx).lam) > 0;
+        add(jx, 'khagol', nm => t('evElong')(nm.planets[b], khDeg(d), east));
+      }
+    } else {
+      const f = j => khAng(A.geoPlace(b, j).lam, A.geoPlace('Sun', j).lam + 180);
+      for (const x of found(i => khAng(lam[b][i], lam.Sun[i] + 180), f)) if (Math.abs(f(x.jd)) < 1) add(x.jd, 'khagol', nm => t('evOpp')(nm.planets[b]));
+    }
+  }
+  // conjunctions of the five star planets; within 1 degree it is graha yuddha
+  const five = ['Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+  for (let i = 0; i < 5; i++) for (let k = i + 1; k < 5; k++) {
+    const a = five[i], b = five[k], f = j => khAng(A.geoPlace(a, j).lam, A.geoPlace(b, j).lam);
+    for (const x of found(n => khAng(lam[a][n], lam[b][n]), f)) {
+      if (Math.abs(f(x.jd)) > 1) continue;
+      const pa = A.geoPlace(a, x.jd), pb = A.geoPlace(b, x.jd), sep = Math.abs(pa.bet - pb.bet), north = pa.bet > pb.bet ? a : b;
+      add(x.jd, 'yuti', nm => sep < 1 ? t('evYuddh')(nm.planets[a], nm.planets[b], khDeg(sep, 2), nm.planets[north]) : t('evYuti')(nm.planets[a], nm.planets[b], khDeg(sep, 1)));
+    }
+  }
+  // full and new moons
+  for (let k = Math.floor((j0 - 2451550.26) / 29.530588853) - 1; ; k++) {
+    const nmj = 2451550.26 + k * 29.530588853; if (nmj > j1 + 30) break;
+    const a = A.syzygy(nmj, 0), b = A.syzygy(nmj + 14.77, 180);
+    add(a, 'moon', nm => t('evAmavasya')(nm.naks[Math.floor(khSid('Moon', a) / NK)]));
+    add(b, 'moon', nm => t('evPurnima')(nm.naks[Math.floor(khSid('Moon', b) / NK)]));
+  }
+  // equinoxes and solstices (the Sun's true tropical longitude)
+  for (let q = 0; q < 4; q++) for (const x of A.crossings(j => khAng(A.sunTrue(j), q * 90), j0, j1, 2)) if (Math.abs(khAng(A.sunTrue(x.jd), q * 90)) < 1) add(x.jd, 'sun', () => t('evEq')[q]);
+  // the Moon nearest and farthest
+  const md = j => A.moonDist(j + A.deltaT(j) / 86400);
+  for (const x of A.crossings(j => md(j + 0.02) - md(j - 0.02), j0, j1, 0.5)) { const km = Math.round(md(x.jd)); add(x.jd, 'khagol', nm => (x.dir > 0 ? t('evPeri') : t('evApo'))(km.toLocaleString('en-IN'))); }
+  // eclipses
+  for (const e of A.eclipsesBetween(j0, j1)) add(e.greatest, 'grahan', () => t('evEcl')(t(e.kind === 'solar' ? 'khSolar' : 'khLunar'), t(e.kind === 'solar' ? 'khTyS' : 'khTyL')[e.type]));
+  ev.sort((a, b) => a.jd - b.jd);
+  khCache.ev = { key, list: ev };
+  return ev;
+}
+function khRenderDates(pl, nm) {
+  if (!khCats) khCats = new Set(['rashi', 'vakri', 'ast', 'yuti', 'grahan', 'moon', 'sun', 'khagol']);
+  const cats = t('khCats'), ev = khEvents(khYear, pl);
+  let h = `<div class="btns khcats">` + Object.keys(cats).map(k => `<label class="ck"><input type="checkbox" data-khcat="${k}"${khCats.has(k) ? ' checked' : ''}><span>${esc(cats[k])}</span></label>`).join('') + '</div>';
+  let mon = -1;
+  h += '<div class="khev">';
+  for (const e of ev) {
+    if (!e.cats.some(c => khCats.has(c))) continue;
+    const tz = pl.tzAt(e.jd), l = A.jdToLocal(e.jd + 0.5 / 1440, tz);
+    if (l.m !== mon) { mon = l.m; h += `<h3>${esc(nm.months[l.m - 1])} ${l.y}</h3>`; }
+    h += `<div class="khrow kc-${e.cats[0]}"><span class="khd">${l.d} ${esc(nm.months[l.m - 1])}, ${esc(khHM(e.jd, tz))}</span><span>${esc(e.mk(nm))}</span></div>`;
+  }
+  return h + `</div><p class="small muted">${esc(t('khDatesNote'))}</p>`;
+}
+
+// ---------- the place ----------
+function khRenderBhugol(pl, nm) {
+  const w = khWhen(pl), tz = w.tz, rows = [], D = Math.PI / 180;
+  const sun = A.riseTransitSet('Sun', w.y, w.m, w.d, pl, tz), noon = sun.transit;
+  const zoneMin = tz * 60, lmt = Math.round(pl.lon * 4 - zoneMin);
+  const sp = noon ? A.topoPlace('Sun', noon, pl) : null;
+  // equation of time: mean local noon less the Sun's real transit (positive when a sundial runs ahead of the clock)
+  const eot = noon ? Math.round(((720 - pl.lon * 4 - ((noon + 0.5) % 1) * 1440 + 2160) % 1440 - 720) * 10) / 10 : null;
+  rows.push([t('khLat'), khDms(pl.lat, 'N', 'S')], [t('khLon'), khDms(pl.lon, 'E', 'W')], [t('khZone'), `UTC${tz >= 0 ? '+' : '-'}${Math.floor(Math.abs(tz))}:${pad(Math.round(Math.abs(tz) % 1 * 60))}`]);
+  rows.push([t('khLmt')(lmt), ''], [t('khNoon'), `${khHM(noon, tz, true)}${eot != null ? ` · ${t('khEot')} ${eot > 0 ? '+' : ''}${eot} min` : ''}`]);
+  const dl = pl.lon - KH_UJJAIN.lon, ujm = dl * 4;
+  const hav = (a, b) => { const p1 = a.lat * D, p2 = b.lat * D, dp = p2 - p1, dlm = (b.lon - a.lon) * D, x = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dlm / 2) ** 2; return 2 * 6371.0 * Math.asin(Math.sqrt(x)); };
+  rows.push([t('khUj')(khDeg(Math.abs(dl), 2), khDeg(Math.abs(ujm), 1), khGP(ujm), dl >= 0), ''], [t('khUjDist')(Math.round(hav(pl, KH_UJJAIN)).toLocaleString('en-IN')), '']);
+  const pal = 12 * Math.tan(pl.lat * D), ak = 12 / Math.cos(pl.lat * D);
+  rows.push([t('khPalabha'), `${khDeg(pal, 2)} ${t('khAngula')}`], [t('khAkarna'), `${khDeg(ak, 2)} ${t('khAngula')}`]);
+  // charakhanda and rising times of the sayana signs (asu = 4 sidereal seconds)
+  const eps = A.nutation(w.jd).eps, decAt = lam => Math.asin(Math.sin(eps * D) * Math.sin(lam * D)) / D, raAt = lam => Math.atan2(Math.cos(eps * D) * Math.sin(lam * D), Math.cos(lam * D)) / D;
+  const chara = lam => { const x = Math.tan(pl.lat * D) * Math.tan(decAt(lam) * D); return Math.abs(x) >= 1 ? NaN : Math.asin(x) / D * 240 / 4; };
+  const ch = [chara(30), chara(60) - chara(30), chara(90) - chara(60)], lk = [raAt(30) * 60, (raAt(60) - raAt(30)) * 60, (raAt(90) - raAt(60)) * 60];
+  const ok = ch.every(isFinite);
+  if (ok) rows.push([t('khChar'), ch.map(x => t('khPalf')(Math.round(x / 6))).join(', ')]);
+  const kv = rs => rs.map(([k, v]) => v === '' ? `<tr><td colspan="2" class="khone">${esc(k)}</td></tr>` : `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('');
+  let h = `<div class="card flat"><table class="mini khkv"><tbody>${kv(rows)}</tbody></table>`;
+  h += `<p class="small"><a href="https://www.openstreetmap.org/?mlat=${pl.lat}&mlon=${pl.lon}#map=11/${pl.lat}/${pl.lon}" target="_blank" rel="noopener">${esc(t('khMap'))}</a></p></div>`;
+  // today: the Sun's declination, ayana, gola, ritu, noon shadow and zero-shadow days
+  const gp = A.geoPlace('Sun', w.jd), sdec = gp.dec, trop = gp.lam, sid = khSid('Sun', w.jd);
+  const north = khAng(A.geoPlace('Sun', w.jd + 1).dec, sdec) > 0;
+  const ritu = L => Math.floor(A.rev(L + 30) / 60);
+  const today = [[t('khKranti'), `${khDeg(sdec, 2)}° · ${north ? t('khAyanU') : t('khAyanD')} · ${sdec >= 0 ? t('khGolU') : t('khGolD')}`],
+    [t('khRituD'), t('khRitus')[ritu(trop)]], [t('khRituV'), t('khRitus')[ritu(sid)]]];
+  if (sp) {
+    const z = Math.abs(pl.lat - sp.dec), len = 12 * Math.tan(z * D);
+    today.push([t('khMaxAlt'), `${khDeg(sp.alt + A.refraction(sp.alt), 1)}° (${khHM(noon, tz)})`]);
+    today.push([len < 0.05 ? t('khShadow0') : t('khShadow')(khDeg(len, 2), khDir(pl.lat > sp.dec ? 0 : 180)), '']);
+  }
+  const kd = pl.lat - 23.436;
+  today.push([t('khKark')(khDeg(Math.abs(kd), 2), kd >= 0), '']);
+  if (Math.abs(pl.lat) < 23.436) {
+    const y = w.y, j0 = A.localToJd(y, 1, 1, 12, 0, 0, tz), f = j => A.geoPlace('Sun', j).dec - pl.lat;
+    const xs = A.crossings(f, j0, j0 + 366, 2);
+    today.push([t('khZero')(xs.map(x => { const l = A.jdToLocal(x.jd, tz), r = A.riseTransitSet('Sun', l.y, l.m, l.d, pl, tz); return `${l.d} ${nm.months[l.m - 1]} ${khHM(r.transit, tz)}`; }).join(', ')), '']);
+  } else today.push([pl.lat > 0 ? t('khZeroN') : t('khZeroS'), '']);
+  h += `<h3>${esc(khD(w.jd, tz, nm))}</h3><div class="card flat"><table class="mini khkv"><tbody>${kv(today)}</tbody></table></div>`;
+  // lagna table for the date (nirayana)
+  const j0 = A.localToJd(w.y, w.m, w.d, 0, 0, 0, tz), asc = j => A.ascSidAt(j, pl.lat, pl.lon), seq = [];
+  let cur = Math.floor(asc(j0) / 30), st = j0;
+  for (let j = j0 + 1 / 288; j <= j0 + 1 + 1e-9; j += 1 / 288) {
+    const s = Math.floor(asc(j) / 30);
+    if (s !== cur) { let a = j - 1 / 288, b = j; for (let k = 0; k < 30; k++) { const m = (a + b) / 2; if (Math.floor(asc(m) / 30) === cur) a = m; else b = m; } seq.push([cur, st, b]); cur = s; st = b; }
+  }
+  seq.push([cur, st, j0 + 1]);
+  h += `<h3>${esc(t('khSarini'))}</h3><div class="scroll card flat"><table class="mini"><thead><tr><th>${esc(t('khLagna'))}</th><th>${esc(t('khFrom'))}</th><th>${esc(t('khTo'))}</th></tr></thead><tbody>${seq.map(([s, a, b]) => `<tr><td>${esc(nm.signs[s])}</td><td>${esc(khHM(a, tz))}</td><td>${esc(khHM(b, tz))}</td></tr>`).join('')}</tbody></table></div>`;
+  if (ok) {
+    const order = [[0, 0, -1], [1, 1, -1], [2, 2, -1], [3, 2, 1], [4, 1, 1], [5, 0, 1], [6, 0, 1], [7, 1, 1], [8, 2, 1], [9, 2, -1], [10, 1, -1], [11, 0, -1]];
+    const fmtG = asu => { const pl = Math.round(asu / 6); return `${Math.floor(pl / 60)}-${pad(pl % 60)}`; }, fmtHM = asu => { const s = Math.round(asu * 4 / 1.0027379); return `${Math.floor(s / 3600)}:${pad(Math.round(s % 3600 / 60))}`; };
+    h += `<h3>${esc(t('khLagnaMaan'))}</h3><div class="scroll card flat"><table class="mini"><thead><tr><th>${esc(t('khRashiH'))}</th><th>${esc(t('khLanka'))}</th><th>${esc(t('khHereAsu'))}</th><th>${esc(t('khGhati'))}</th><th>${esc(t('khHm'))}</th></tr></thead><tbody>` +
+      order.map(([s, k, sgn]) => { const here = lk[k] + sgn * ch[k]; return `<tr><td>${esc(nm.signs[s])}</td><td>${Math.round(lk[k])}</td><td>${Math.round(here)}</td><td>${fmtG(here)}</td><td>${fmtHM(here)}</td></tr>`; }).join('') +
+      `</tbody></table></div><p class="small muted">${esc(t('khLmNote'))}</p>`;
+  }
+  return h;
+}
+
+// ---------- screen ----------
+function renderKhagol() {
+  const out = $('#khOut'); if (!out) return;
+  const pl = khPlace(), nm = N();
+  document.querySelectorAll('#khTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kh === khTab)));
+  $('#khYearBox').hidden = !(khTab === 'g' || khTab === 'd'); $('#khWhenBox').hidden = !(khTab === 's' || khTab === 'b');
+  if (!pl) { out.innerHTML = `<p class="bad">${esc(t('plNone'))}</p>`; return; }
+  if (khYear == null) khYear = A.jdToLocal(A.dateToJd(new Date()), pl.tz).y;
+  $('#khYear').value = khYear;
+  if (!$('#khDate').value) { const l = A.jdToLocal(A.dateToJd(new Date()), pl.tz); $('#khDate').value = `${l.y}-${pad(l.m)}-${pad(l.d)}`; $('#khTime').value = `${pad(l.hh)}:${pad(l.mm)}`; }
+  if (!$('#khPlace').value && chart && chart.input.place) $('#khPlace').value = chart.input.place;
+  $('#khPlaceInfo').textContent = `${pl.n} · ${fmtLL(pl.lat, pl.lon)}`;
+  try {
+    out.innerHTML = khTab === 'g' ? khRenderGrahan(pl, nm) : khTab === 's' ? khRenderSky(pl, nm) : khTab === 'd' ? khRenderDates(pl, nm) : khRenderBhugol(pl, nm);
+  } catch (e) { console.error(e); out.innerHTML = `<p class="bad">${esc(t('failed'))}</p>`; }
+}
+function initKhagol() {
+  const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+  if ($('#khPlace')) attachPlace($('#khPlace'), {});
+  on('#khTabs', 'click', e => { const b = e.target.closest('button[data-kh]'); if (!b) return; khTab = b.dataset.kh; renderKhagol(); });
+  on('#khPlace', 'change', () => { khCache = {}; renderKhagol(); });
+  on('#khPlace', 'keydown', e => { if (e.key === 'Enter') setTimeout(() => { khCache = {}; renderKhagol(); }, 50); });
+  on('#khYear', 'change', () => { const v = parseInt($('#khYear').value, 10); if (v >= 1800 && v <= 2200) { khYear = v; renderKhagol(); } });
+  on('#khPrev', 'click', () => { khYear = (khYear || new Date().getFullYear()) - 1; renderKhagol(); });
+  on('#khNext', 'click', () => { khYear = (khYear || new Date().getFullYear()) + 1; renderKhagol(); });
+  on('#khDate', 'change', renderKhagol); on('#khTime', 'change', renderKhagol);
+  on('#khNowB', 'click', () => { $('#khDate').value = ''; renderKhagol(); });
+  on('#khPrintB', 'click', () => printPart($('#s-khagol')));
+  on('#khOut', 'change', e => { const c = e.target.closest('[data-khcat]'); if (!c) return; if (c.checked) khCats.add(c.dataset.khcat); else khCats.delete(c.dataset.khcat); renderKhagol(); });
+  const out = $('#khOut'); if (out) out.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.khcity') || !d.open || d.dataset.done) return; const g = +d.dataset.g; const ev = A.eclipsesBetween(g - 0.5, g + 0.5).find(x => x.kind === d.dataset.k); if (ev) { d.querySelector('.scroll').innerHTML = khCityTable(ev, N()); d.dataset.done = '1'; } }, true);
+}
+
+XR['s-khagol'] = renderKhagol;
+
 // ---------- own AI key (website and desktop app): full AI report and own questions with the user's own AI account ----------
 Object.assign(UI.en, {
   aiSetT: 'AI settings (use your own AI key)', aiSetNote: 'The full AI report and your own questions need an AI account. Paste an API key from any one company below. The key stays only in this browser on this device and goes straight to that company, nowhere else. Any charges are on that account.',
@@ -7679,7 +8830,8 @@ function syncAiUi() {
   if ($('#askHint')) $('#askHint').hidden = has;
 }
 // ---------- one-click login (OpenRouter OAuth PKCE): no key to copy ----------
-const OR_CAN_LOGIN = () => /^https:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// inside the Android app the sign-in page cannot hand the key back, so only the own-key box is offered there
+const OR_CAN_LOGIN = () => !window.KundliAndroid && (/^https:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const ssGet = k => { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch (e) { return null; } };
 const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { } try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } };
@@ -7785,6 +8937,7 @@ initShell();
 initSheet();
 initChartx();
 initBackup();
+initKhagol();
 initTools();
 initExtra();
 applyUI();

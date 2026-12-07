@@ -14,6 +14,7 @@ Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kanna
 - Shadbala, Bhava bala, Ashtakavarga, Shodashvarga, KP system and horary, Jaimini (karakas, arudhas, argala), special lagnas, Sarvatobhadra chakra
 - Lal Kitab chart, dasha, pakka ghar and rin; Navagraha yantras; gems and remedies with safety notes
 - Life events with dasha links and double transit, and a birth-time rectification helper
+- Khagol-Bhugol: solar and lunar eclipses for any place (sparsh, sammilan, madhya, unmeelan, moksh, sutak, grastodaya and grastast, a table for India's main cities, the next eclipse seen there), tonight's sky (rising, setting, brightness, where and when to look, a sky map), the year's planet dates (rashi and nakshatra changes, vakri and margi, ast and uday, graha yuddha, sankranti, equinoxes and solstices, oppositions, the Moon nearest and farthest) and the place's own astronomy (akshansh and deshantar, local time, Ujjain deshantar, palabha, charakhanda, rising time of each rashi, lagna table, ritu, noon shadow and zero-shadow days)
 - Dosh check, Kundli milan (Ashtakoot, 10 porutham, and matching with every saved kundli), Muhurta, Panchang, Choghadiya, month calendar, ephemeris, numerology, biorhythm, ghati-pal and ishta kaal
 - Six ayanamsas (Lahiri, Raman, KP, Yukteshwar, Fagan-Bradley, Sayana) and two sunrise conventions
 - Full Word report download and print / PDF of any page
@@ -30,6 +31,7 @@ Hinglish, Hindi and English cover every screen and the whole Word report. In Tam
 
 Planet positions, the mean node and the true node match Swiss Ephemeris (Lahiri) to within about 2.5 arcseconds on 300 dates from 1900 to 2098.
 Divisional charts D2 to D60, panchang, sunrise, Ashtakavarga, Vimshottari to prana level, Yogini, Ashtottari, Chara dasha, chara karakas, arudhas, special lagnas and Tajika sahams are compared with PyJHora (the open Python port of Jagannatha Hora) on eight charts.
+Eclipses agree with NASA's canon (2018 to 2030: greatest eclipse within 3 seconds, magnitudes within 0.0006) and with the Government of India table for the eclipse of 21 June 2020 (local times within a minute); moonrise and moonset agree with published times to the minute.
 [REFERENCE.md](REFERENCE.md) lists the tools, versions, sample sizes, tolerances and the few known differences of method.
 
 Run the checks: `node --test tests/*.cjs`, and for the report in a browser `python tests/ppf_browser_test.py` (needs Playwright). GitHub runs both after every change.

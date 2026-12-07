@@ -1,6 +1,7 @@
 """Touch and data checks in a real browser (Chromium through Playwright), on a phone screen and a desktop screen:
 a tap on a planet or a house shows its box and the red drishti arrows (and keeps them), the chart style buttons work,
-and a backup file of saved kundlis comes back complete in a fresh browser.
+the Khagol-Bhugol screen fills all four tabs (with the city table of an eclipse), and a backup file of saved kundlis
+comes back complete in a fresh browser.
 Run:  pip install playwright && python -m playwright install chromium && python tests/app_browser_test.py
 """
 import asyncio, json, os, re, sys, tempfile
@@ -53,6 +54,15 @@ async def main():
                 btn = pg.locator(f'button[data-style="{st}"]:visible').first
                 await (btn.tap() if touch else btn.click()); await pg.wait_for_timeout(250)
                 check(await pg.locator('.screen:not([hidden]) .chartbox svg').first.get_attribute('data-style') == st, f'{label}: chart style {st}')
+            await pg.evaluate("__t.go('s-khagol')"); await pg.wait_for_timeout(300)
+            for tab in 'gsdb':
+                btn = pg.locator(f'#khTabs button[data-kh="{tab}"]'); await (btn.tap() if touch else btn.click()); await pg.wait_for_timeout(300)
+                check(len(await pg.inner_text('#khOut')) > 400, f'{label}: khagol tab {tab} is filled')
+            await pg.locator('#khTabs button[data-kh="g"]').click(); await pg.wait_for_timeout(300)
+            await pg.locator('details.khe').nth(1).locator('summary').first.click(); await pg.wait_for_timeout(200)
+            await pg.locator('details.khe').nth(1).locator('details.khcity summary').click(); await pg.wait_for_timeout(800)
+            check(await pg.locator('details.khe').nth(1).locator('details.khcity tbody tr').count() >= 15, f'{label}: eclipse city table')
+            check(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), f'{label}: khagol fits the screen')
             check(not errs, f'{label}: page errors {errs[:2]}')
             await ctx.close()
         # backup: two kundlis with an event go into a file and come back in a new browser
