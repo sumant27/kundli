@@ -26,3 +26,5 @@ jobs:
         run: /tmp/venv/bin/python tests/upay_kp_browser_test.py
       - name: Privacy controls and births beyond the polar circles
         run: /tmp/venv/bin/python tests/privacy_polar_browser_test.py
+      - name: Planet cards, readings and remedies agree with each other
+        run: /tmp/venv/bin/python tests/consistency_browser_test.py

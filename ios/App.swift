@@ -109,11 +109,12 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
     // one line on standard output once the app has started inside the page (read by the simulator test)
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if told { return }
-        webView.evaluateJavaScript("document.querySelectorAll('section.screen').length") { [weak self] value, _ in
+        // the count of screens, and how many texts the app's own script has filled in (0 if the script did not run)
+        let probe = "(function(){var t=document.querySelectorAll('[data-t]'),f=0;for(var i=0;i<t.length;i++)if(t[i].textContent.replace(/\\s/g,'').length)f++;return document.querySelectorAll('section.screen').length+' filled='+f;})()"
+        webView.evaluateJavaScript(probe) { [weak self] value, _ in
             guard let s = self, !s.told else { return }
             s.told = true
-            let n = (value as? NSNumber)?.intValue ?? -1
-            print("KUNDLI_READY screens=\(n)")
+            print("KUNDLI_READY screens=\((value as? String) ?? "-1")")
             fflush(stdout)
         }
     }

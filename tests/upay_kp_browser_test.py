@@ -1,10 +1,12 @@
 """Remedy (upay) engine and KP significator worksheet, checked in a real browser (Chromium through Playwright).
 
 Remedies, over 24 charts (all 12 lagnas) and all 11 concerns:
-  - a planet is strengthened only when it is a functional benefic for that lagna; it is calmed only when it is a
-    functional malefic or a node; at most 3 main picks
-  - a gem is offered ("consider") only for a strengthened functional benefic that owns no 6/8/12 house (lagna lord
-    excepted) and is not Saturn; a strong lagna lord gets "not needed", never an automatic gem
+  - the remedy follows the planet's own card: a planet is strengthened only when its card calls it favourable, and
+    calmed only when its card says handle with care (so no remedy contradicts the Planets and houses screen); at
+    most 3 main picks
+  - a gem is offered ("consider") only for a planet its card calls favourable but weak, that is a functional benefic
+    owning no 6/8/12 house (lagna lord excepted) and is not Saturn; a strong lagna lord gets "not needed", never an
+    automatic gem
   - the plan changes with the concern (career sees house 10, marriage house 7) and with the date (dasha boundary)
   - the same input always gives the same plan; every remedy line has text in all 8 languages, with no "undefined"
   - the screen, the HTML report and the Word report show the same planets and the same first action line
@@ -26,7 +28,7 @@ def check(ok, msg):
     else: print('ok  ', msg)
 
 HOOK = ('\nwindow.__t = { go, A, get chart() { return chart; }, setChart(c) { chart = c; }, upayPlan, upGem, upayHtml, upayDocx, upItemText, upWhyLines, '
-        'upChosen, upSetChosen, upFp, renderUpay, phFunctional, phPromise, UP2, UP, KW, kw, renderKpWork, NAMES, '
+        'upChosen, upSetChosen, upFp, renderUpay, phFunctional, phPromise, phCls, grahaVichar, UP2, UP, KW, kw, renderKpWork, NAMES, '
         'setUp(f, d, t) { upFocus = f; upDate = d || ""; upTrad = t || "par"; } };\n}')
 
 def test_page():
@@ -66,12 +68,15 @@ LOGIC = r"""
       if (f === 'marriage' && !P.houses.some(x => x.h === 7)) out.bad.push('marriage without house 7');
       for (const k of [...P.main, ...P.extra]) {
         const node = k.p === 'Rahu' || k.p === 'Ketu', Fv = node ? null : T.phFunctional(c, k.p).v;
-        if (k.role === 'strengthen' && (node || Fv < 0.5)) out.bad.push(`strengthen of non-benefic ${k.p} lagna ${c.lagna} F ${Fv}`);
-        if (k.role === 'pacify' && !node && Fv > -0.5) out.bad.push(`pacify of non-malefic ${k.p} lagna ${c.lagna} F ${Fv}`);
+        const card = T.grahaVichar(c, k.p, 'en').kind;
+        if (k.role === 'strengthen' && (node || card !== 'good')) out.bad.push(`strengthen of ${k.p} lagna ${c.lagna}, card ${card}`);
+        if (k.role === 'pacify' && card !== 'care') out.bad.push(`calming of ${k.p} lagna ${c.lagna}, card ${card}`);
+        if (k.role === 'balance' && card !== 'mixed') out.bad.push(`balance of ${k.p} lagna ${c.lagna}, card ${card}`);
         if (k.gem === 'consider') {
           out.gemOk++;
           const owns = [1,2,3,4,5,6,7,8,9,10,11,12].filter(h => A.SIGN_LORD[(c.lagna + h - 1) % 12] === k.p);
-          if (k.role !== 'strengthen' || k.p === 'Saturn' || Fv < 0.8 || (k.p !== LL && owns.some(h => [6, 8, 12].includes(h)))) out.bad.push(`gem offered wrongly ${k.p} lagna ${c.lagna} role ${k.role} F ${Fv} owns ${owns}`);
+          const gv = T.grahaVichar(c, k.p, 'en');
+          if (k.role !== 'strengthen' || gv.kind !== 'good' || gv.st !== 'weak' || k.p === 'Saturn' || Fv < 0.8 || (k.p !== LL && owns.some(h => [6, 8, 12].includes(h)))) out.bad.push(`gem offered wrongly ${k.p} lagna ${c.lagna} role ${k.role} F ${Fv} owns ${owns}`);
         }
       }
       for (const k of P.main) {

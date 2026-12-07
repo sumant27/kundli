@@ -15,6 +15,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+// very old browsers (before 2019) cannot run this app: say so plainly instead of showing a broken page
+if (!Object.fromEntries || !window.fetch || !window.Promise) document.addEventListener('DOMContentLoaded', function () {
+  var d = document.createElement('div');
+  d.setAttribute('style', 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:#fffaf3;color:#1f1412;padding:28px;font:17px/1.5 sans-serif;overflow:auto');
+  d.innerHTML = '<h2 style="color:#6e1423">Kundli Report Maker</h2><p>Aapka browser (ya Android System WebView) bahut purana hai, isliye app nahi chal sakta. Play Store se <b>Android System WebView</b> aur <b>Chrome</b> update karein, ya naya browser use karein.</p><p>Your browser (or Android System WebView) is too old for this app. Please update Android System WebView and Chrome from the Play Store, or use a newer browser.</p>';
+  document.body.appendChild(d);
+});
+</script>
 <style>
 /* VOICE a working astrologer's desk tool: dense, quick, trustworthy, with a ceremonial edge
    IDEA a janam patri booklet turned into a pro app: deep maroon bar, haldi chart pages, sindoor marks
@@ -432,6 +441,9 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
 .kwl-yes{background:light-dark(#eef6e9,#26341c);border-color:light-dark(#bcdca9,#476b2f);color:light-dark(#3c5a1d,#d4ebbf)}
 .kwl-partial{background:light-dark(#fbf3df,#3a3115);border-color:light-dark(#e6cf8e,#6b5a26);color:light-dark(#6a4e00,#f0dc9e)}
 .kwl-none{color:var(--soft)}
+
+/* plain colours for browsers without light-dark() (made by build.py) */
+@supports not (color: light-dark(#000, #fff)) {:root{--bg:#ffffff;--ink:#1f1412;--soft:#6b5a55;--line:#ead9cf;--red:#c41e3a;--maroon:#6e1423;--gold:#e79b00;--haldi:#fff4d6;--panel:#fffaf3;--chart-line:#b3192f;--bar:#6e1423;--side:#fff8ee;--hover:#fdecd0;--danger:#b3261e}:root{--p-Sun:#d35400;--p-Moon:#2471a3;--p-Mars:#c0392b;--p-Mercury:#1e8449;--p-Jupiter:#a17a00;--p-Venus:#b0307a;--p-Saturn:#283593;--p-Rahu:#5d6d7e;--p-Ketu:#7e5109}.dosh .tag{background:#eef6ee;color:#1d6b2a}.dosh.d-yes .tag{background:#fdecea;color:#a3271b}.dosh.d-part .tag{background:#fff4e0;color:#8a5a00}.dosh.d-bhang .tag{background:#fff4e0;color:#8a5a00}.pm-g{background:#eef6ee;color:#1d6b2a}.pm-m{background:#fff4e0;color:#8a5a00}.pm-b{background:#fdecea;color:#a3271b}#aiState.ok{color:#1d6b2a}.tag.tag-as{background:#fff1dc;color:#8a4b00}.dtag.dE{background:#eef6ee;color:#1d6b2a}.dtag.dM{background:#fff4e0;color:#8a5a00}.dtag.dB{background:#e9eefc;color:#2a4a9a}.dtag.dC{background:#fdecea;color:#a3271b}.gemv.g-ok{background:#eef6ee}.gemv.g-ask{background:#fff4e0}.gemv.g-no{background:#fdecea}.kqeasy.kq-yes .kqv{color:#1d6b2a}.kqeasy.kq-mixed .kqv{color:#8a5a00}.kqeasy.kq-no .kqv{color:#a3271b}.xvars,.xviz{--s1:#257de0;--s2:#f47230;--s3:#00b894;--grid:#ececec}table.loshu td.miss{background:#faf6f2}.cdot.d-mid{background:#b9b0ac}table.eph td.ing{background:#fff1cc}.gb4{fill:#efefef}.gbt4{fill:#191919}.gbl.gb4{background:#efefef}.tag.t-good{background:#e6f4ea;color:#1d6b2a}.tag.t-mixed{background:#fff4e0;color:#8a5a00}.tag.t-hard{background:#fdecea;color:#a3271b}.khe .tag{background:#eef6ee;color:#1d6b2a}.uprole{background:#eef3fb;color:#1d4f91}.up-pacify .uprole{background:#fbefe9;color:#9a3b13}.up-balance .uprole{background:#f3f1e6;color:#6b5a14}.gemv.g-consider{color:#1d6b2a}.gemv.g-no{color:#9a1f1f}.gemv.g-expert,.gemv.g-node{color:#7a5a00}.kwl-strong{background:#e3f4e8;border-color:#9fd1ad;color:#1d5a2e}.kwl-yes{background:#eef6e9;border-color:#bcdca9;color:#3c5a1d}.kwl-partial{background:#fbf3df;border-color:#e6cf8e;color:#6a4e00}:root[data-theme=dark]{--bg:#170b0d;--ink:#f7ece6;--soft:#c8b3ab;--line:#3d2326;--red:#e2475f;--maroon:#f0b7bf;--gold:#f5b731;--haldi:#2a1517;--panel:#211012;--chart-line:#f5b731;--bar:#2a0f13;--side:#1c0c0f;--hover:#33171b;--danger:#ff8a80}:root[data-theme=dark]{--p-Sun:#ff9a4d;--p-Moon:#7fb8e6;--p-Mars:#ff7a6b;--p-Mercury:#5fd38d;--p-Jupiter:#f2c94c;--p-Venus:#f08cc4;--p-Saturn:#9fa8ff;--p-Rahu:#b4c0cc;--p-Ketu:#d9a86a}:root[data-theme=dark] .dosh .tag{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .dosh.d-yes .tag{background:#3d1714;color:#ffab9f}:root[data-theme=dark] .dosh.d-part .tag{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .dosh.d-bhang .tag{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .pm-g{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .pm-m{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .pm-b{background:#3d1714;color:#ffab9f}:root[data-theme=dark] #aiState.ok{color:#9be3a8}:root[data-theme=dark] .tag.tag-as{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .dtag.dE{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .dtag.dM{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .dtag.dB{background:#18223d;color:#a9c0ff}:root[data-theme=dark] .dtag.dC{background:#3d1714;color:#ffab9f}:root[data-theme=dark] .gemv.g-ok{background:#173a1f}:root[data-theme=dark] .gemv.g-ask{background:#3a2a0c}:root[data-theme=dark] .gemv.g-no{background:#3d1714}:root[data-theme=dark] .kqeasy.kq-yes .kqv{color:#9be3a8}:root[data-theme=dark] .kqeasy.kq-mixed .kqv{color:#ffd27a}:root[data-theme=dark] .kqeasy.kq-no .kqv{color:#ffab9f}:root[data-theme=dark] .xvars, :root[data-theme=dark] .xviz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--grid:#3a3133}:root[data-theme=dark] table.loshu td.miss{background:#22181a}:root[data-theme=dark] .cdot.d-mid{background:#6d6260}:root[data-theme=dark] table.eph td.ing{background:#3a2d0c}:root[data-theme=dark] .gb4{fill:#383838}:root[data-theme=dark] .gbt4{fill:#efefef}:root[data-theme=dark] .gbl.gb4{background:#383838}:root[data-theme=dark] .tag.t-good{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .tag.t-mixed{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .tag.t-hard{background:#3d1714;color:#ffab9f}:root[data-theme=dark] .khe .tag{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .uprole{background:#1b2a44;color:#a9c8f5}:root[data-theme=dark] .up-pacify .uprole{background:#3a2118;color:#f2b394}:root[data-theme=dark] .up-balance .uprole{background:#2f2b1b;color:#e5d28a}:root[data-theme=dark] .gemv.g-consider{color:#9be3a8}:root[data-theme=dark] .gemv.g-no{color:#f3a3a3}:root[data-theme=dark] .gemv.g-expert, :root[data-theme=dark] .gemv.g-node{color:#e6c86e}:root[data-theme=dark] .kwl-strong{background:#1d3a26;border-color:#2f6b40;color:#bfe8cb}:root[data-theme=dark] .kwl-yes{background:#26341c;border-color:#476b2f;color:#d4ebbf}:root[data-theme=dark] .kwl-partial{background:#3a3115;border-color:#6b5a26;color:#f0dc9e}@media (prefers-color-scheme: dark) {:root:not([data-theme=light]){--bg:#170b0d;--ink:#f7ece6;--soft:#c8b3ab;--line:#3d2326;--red:#e2475f;--maroon:#f0b7bf;--gold:#f5b731;--haldi:#2a1517;--panel:#211012;--chart-line:#f5b731;--bar:#2a0f13;--side:#1c0c0f;--hover:#33171b;--danger:#ff8a80}:root:not([data-theme=light]){--p-Sun:#ff9a4d;--p-Moon:#7fb8e6;--p-Mars:#ff7a6b;--p-Mercury:#5fd38d;--p-Jupiter:#f2c94c;--p-Venus:#f08cc4;--p-Saturn:#9fa8ff;--p-Rahu:#b4c0cc;--p-Ketu:#d9a86a}:root:not([data-theme=light]) .dosh .tag{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .dosh.d-yes .tag{background:#3d1714;color:#ffab9f}:root:not([data-theme=light]) .dosh.d-part .tag{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .dosh.d-bhang .tag{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .pm-g{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .pm-m{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .pm-b{background:#3d1714;color:#ffab9f}:root:not([data-theme=light]) #aiState.ok{color:#9be3a8}:root:not([data-theme=light]) .tag.tag-as{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .dtag.dE{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .dtag.dM{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .dtag.dB{background:#18223d;color:#a9c0ff}:root:not([data-theme=light]) .dtag.dC{background:#3d1714;color:#ffab9f}:root:not([data-theme=light]) .gemv.g-ok{background:#173a1f}:root:not([data-theme=light]) .gemv.g-ask{background:#3a2a0c}:root:not([data-theme=light]) .gemv.g-no{background:#3d1714}:root:not([data-theme=light]) .kqeasy.kq-yes .kqv{color:#9be3a8}:root:not([data-theme=light]) .kqeasy.kq-mixed .kqv{color:#ffd27a}:root:not([data-theme=light]) .kqeasy.kq-no .kqv{color:#ffab9f}:root:not([data-theme=light]) .xvars, :root:not([data-theme=light]) .xviz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--grid:#3a3133}:root:not([data-theme=light]) table.loshu td.miss{background:#22181a}:root:not([data-theme=light]) .cdot.d-mid{background:#6d6260}:root:not([data-theme=light]) table.eph td.ing{background:#3a2d0c}:root:not([data-theme=light]) .gb4{fill:#383838}:root:not([data-theme=light]) .gbt4{fill:#efefef}:root:not([data-theme=light]) .gbl.gb4{background:#383838}:root:not([data-theme=light]) .tag.t-good{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .tag.t-mixed{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .tag.t-hard{background:#3d1714;color:#ffab9f}:root:not([data-theme=light]) .khe .tag{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .uprole{background:#1b2a44;color:#a9c8f5}:root:not([data-theme=light]) .up-pacify .uprole{background:#3a2118;color:#f2b394}:root:not([data-theme=light]) .up-balance .uprole{background:#2f2b1b;color:#e5d28a}:root:not([data-theme=light]) .gemv.g-consider{color:#9be3a8}:root:not([data-theme=light]) .gemv.g-no{color:#f3a3a3}:root:not([data-theme=light]) .gemv.g-expert, :root:not([data-theme=light]) .gemv.g-node{color:#e6c86e}:root:not([data-theme=light]) .kwl-strong{background:#1d3a26;border-color:#2f6b40;color:#bfe8cb}:root:not([data-theme=light]) .kwl-yes{background:#26341c;border-color:#476b2f;color:#d4ebbf}:root:not([data-theme=light]) .kwl-partial{background:#3a3115;border-color:#6b5a26;color:#f0dc9e}}}
 </style>
 </head>
 <body>
@@ -913,7 +925,8 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
   <details class="card flat aiset" id="aiSet" hidden>
     <summary data-t="aiSetT"></summary>
     <p class="small" data-t="aiSetNote" style="max-width:75ch"></p>
-    <div class="orlogin"><b data-t="aiLoginT"></b><p class="small" data-t="aiLoginNote"></p><button type="button" class="btn" id="bOrLogin" data-t="aiLoginBtn"></button><p class="small muted" id="orNA" data-t="aiLoginNA" hidden></p></div>
+    <div class="orlogin"><b data-t="aiLoginT"></b><p class="small" data-t="aiLoginNote"></p><button type="button" class="btn" id="bOrLogin" data-t="aiLoginBtn"></button><p class="small" data-t="aiAuthTip" style="margin-top:6px"></p><p class="small muted" id="orNA" data-t="aiLoginNA" hidden></p>
+      <div id="orPaste" hidden style="margin-top:10px"><label><span data-t="aiPasteL"></span><span class="keyrow"><input id="orCode" autocomplete="off" spellcheck="false" inputmode="text"><button type="button" class="btn sm" id="bOrCode" data-t="aiPasteBtn"></button></span></label></div></div>
     <details id="aiAdv"><summary data-t="aiAdvT"></summary>
     <p class="small muted" data-t="aiSetFree"></p>
     <div class="aigrid">
@@ -2598,7 +2611,7 @@ const PLACE_W = `Nepal|*Kathmandu|27.72|85.32|Asia/Kathmandu|;Nepal|Pokhara|28.2
 const A = Astro;
 const LITE = typeof __LITE__ !== 'undefined' && __LITE__ === true;
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // with no saved kundli the app opens on the chart of this moment (a Prashna chart) at New Delhi, not on any person
 const nowInput = () => { const d = new Date(Date.now() + 5.5 * 3600e3), p2 = n => String(n).padStart(2, '0'); return { name: '', gender: 'other', date: `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`, time: `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`, place: 'New Delhi', lat: 28.61, lon: 77.21, tz: 5.5, zone: 'Asia/Kolkata', node: 'mean', isNow: true }; };
 const SECTIONS = [
@@ -2903,7 +2916,7 @@ function zip(files) {
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
   return new Blob([...parts, ...central, new Uint8Array(e.buffer)]);
 }
-const xe = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const xe = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function docxBuilder(rtl) {
   const body = [], media = [];
   const run = (text, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b/><w:bCs/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ''}${rtl ? '<w:rtl/>' : ''}</w:rPr><w:t xml:space="preserve">${xe(text)}</w:t></w:r>`;
@@ -3116,7 +3129,7 @@ const QT = {
     fx: { lord12in: h => `12th ka swami ${h} ghar mein`, in12: ps => `12th ghar mein ${ps}`, rahuIn: h => `Rahu ${h} ghar mein`, lagnaLord12: 'lagna ka swami 12th mein (janm-sthaan se door rehna)', lord9in12: '9th ka swami 12th mein' },
     yearA: (age, h, hm, good) => `Umar ke ${age}ve saal mein Muntha ${h} ghar (${hm}) mein hai. ${good}`,
     munGood: 'Ye saal ke liye shubh maana jaata hai.', munMid: 'Ye mila-jula maana jaata hai.', munBad: 'Is saal us kshetra mein dhyan aur dheeraj rakho.',
-    gemNone: 'Is kundli mein abhi koi ratna zaroori nahi lagta; mantra, daan aur achha aacharan kaafi hai.', gemStrong: g => `Pehle se mazboot, ratna ki zaroorat nahi: ${g}.`,
+    gemNone: 'Is kundli mein abhi koi ratna zaroori nahi lagta; mantra, daan aur achha aacharan kaafi hai.', gemStrong: g => `Pehle se achha kaam kar rahe, ratna ki zaroorat nahi: ${g}.`,
     gemOk: g => `Vichaar kar sakte hain, poori kundli jaanch kara kar: ${g}.`, gemExpert: g => `Sirf anubhavi jyotishi ki salah se: ${g}.`, gemAvoid: g => `Is kundli ke liye bachein: ${g}.`,
     gemWarn: 'Ratna pehenne se pehle kisi anubhavi jyotishi se zaroor poochho. Mehnge ya "guarantee wale" ratn se bacho.',
     luckyA: (d, c, n, dir) => `Din: ${d}. Rang: ${c}. Ank: ${n}. Disha: ${dir}. (Lagna ke swami ke hisaab se, parampara se.)`,
@@ -3144,7 +3157,7 @@ QT.hi = {
   fx: { lord12in: h => `12वें भाव का स्वामी ${h} भाव में`, in12: ps => `12वें भाव में ${ps}`, rahuIn: h => `राहु ${h} भाव में`, lagnaLord12: 'लग्न का स्वामी 12वें में (जन्मस्थान से दूर रहना)', lord9in12: '9वें का स्वामी 12वें में' },
   yearA: (age, h, hm, good) => `उम्र के ${age}वें साल में मुंथा ${h} भाव (${hm}) में है। ${good}`,
   munGood: 'यह साल के लिए शुभ माना जाता है।', munMid: 'यह मिला-जुला माना जाता है।', munBad: 'इस साल उस क्षेत्र में ध्यान और धैर्य रखें।',
-  gemNone: 'इस कुंडली में अभी कोई रत्न ज़रूरी नहीं लगता; मंत्र, दान और अच्छा आचरण पर्याप्त है।', gemStrong: g => `पहले से मज़बूत, रत्न की ज़रूरत नहीं: ${g}।`,
+  gemNone: 'इस कुंडली में अभी कोई रत्न ज़रूरी नहीं लगता; मंत्र, दान और अच्छा आचरण पर्याप्त है।', gemStrong: g => `पहले से अच्छा काम कर रहे, रत्न की ज़रूरत नहीं: ${g}।`,
   gemOk: g => `विचार कर सकते हैं, पूरी कुंडली जँचवाकर: ${g}।`, gemExpert: g => `केवल अनुभवी ज्योतिषी की सलाह से: ${g}।`, gemAvoid: g => `इस कुंडली के लिए बचें: ${g}।`,
   gemWarn: 'रत्न पहनने से पहले किसी अनुभवी ज्योतिषी से ज़रूर पूछें। महँगे या "गारंटी वाले" रत्नों से बचें।',
   luckyA: (d, c, n, dir) => `दिन: ${d}। रंग: ${c}। अंक: ${n}। दिशा: ${dir}। (लग्न स्वामी के अनुसार, परंपरा से।)`,
@@ -3171,7 +3184,7 @@ QT.en = {
   fx: { lord12in: h => `12th lord in house ${h}`, in12: ps => `${ps} in the 12th house`, rahuIn: h => `Rahu in house ${h}`, lagnaLord12: 'lagna lord in the 12th (living away from birthplace)', lord9in12: '9th lord in the 12th' },
   yearA: (age, h, hm, good) => `In year ${age} of life, Muntha is in house ${h} (${hm}). ${good}`,
   munGood: 'This is considered good for the year.', munMid: 'This is considered mixed.', munBad: 'Take care and be patient in that area this year.',
-  gemNone: 'No gemstone seems needed in this kundli now; mantra, daan and good conduct are enough.', gemStrong: g => `Already strong, no gem needed: ${g}.`,
+  gemNone: 'No gemstone seems needed in this kundli now; mantra, daan and good conduct are enough.', gemStrong: g => `Already doing well, no gem needed: ${g}.`,
   gemOk: g => `Can be considered after the full kundli is checked: ${g}.`, gemExpert: g => `Only on an experienced astrologer's advice: ${g}.`, gemAvoid: g => `Avoid for this chart: ${g}.`,
   gemWarn: 'Ask an experienced astrologer before wearing any stone. Avoid costly or "guaranteed" offers.',
   luckyA: (d, c, n, dir) => `Day: ${d}. Colour: ${c}. Number: ${n}. Direction: ${dir}. (From the lagna lord, by tradition.)`,
@@ -3225,7 +3238,7 @@ function answer(id) {
   if (id === 'now' && cd) {
     lines.push(L.nowA(pn(cd.md.lord), pn(cd.ad.lord), pn(cd.pd.lord), { ad: `${f(cd.ad.start)} – ${f(cd.ad.end)}`, pd: f(cd.pd.end) }));
     for (const p of [...new Set([cd.md.lord, cd.ad.lord])]) lines.push(L.themes(pn(p), pm(p)));
-    const i = cd.md.ads.indexOf(cd.ad), nx = cd.md.ads[i + 1] || (c.vimshottari.periods[c.vimshottari.periods.indexOf(cd.md) + 1] || {}).ads?.[0];
+    const i = cd.md.ads.indexOf(cd.ad), nx = cd.md.ads[i + 1] || ((c.vimshottari.periods[c.vimshottari.periods.indexOf(cd.md) + 1] || {}).ads || [])[0];
     if (nx) lines.push(L.adNext(pn(nx.lord), f(nx.start)));
   } else if (id === 'sadesati') {
     const ph = { rising: t('rising'), peak: t('peak'), setting: t('setting') };
@@ -3533,7 +3546,7 @@ function ruleReport(lang, o = {}) {
   const f = jd => fmtDate(jd, nm), yr = jd => A.jdToLocal(jd, c.input.tz).y, age = jd => Math.max(0, Math.floor(ageAt(jd)));
   const owns = p => c.functional[p] ? c.functional[p].houses : [];
   const rulesTxt = p => owns(p).map(h => `${h} (${hm[h - 1]})`).join(', ');
-  const verdict = p => { const v = phPromise(c, p).v; return `${W.overall(W.cls[phCls(v)])} ${pxSidesTxt(c, p, nm, L0, 4)}.`; };
+  const verdict = p => { const v = phPromise(c, p).v; return `${W.overall(phLabel(c, v, p, W, nm))} ${pxSidesTxt(c, p, nm, L0, 4)}.`; };
   const periodBlock = md => {
     const p = md.lord, lines = [R.period(nm.planets[p], age(md.start), age(md.end), yr(Math.max(md.start, c.jd)), yr(md.end))];
     let s = R.themes(nm.planets[p], pm[p]) + ' ' + R.sits(P[p].house, hm[P[p].house - 1]);
@@ -3551,7 +3564,7 @@ function ruleReport(lang, o = {}) {
   if (nextGood && (!cur || cur.cls !== 'good')) out.push('- ' + W.sumGood(f(nextGood.start), f(nextGood.end)));
   if (nextHard) out.push('- ' + W.sumHard(f(nextHard.start), f(nextHard.end)));
   const futMd = c.vimshottari.periods.filter(m => m.start > now && m.start < now + 40 * A.YR && ageAt(m.start) < LIFE_YRS).sort((x, y) => phPromise(c, y.lord).v - phPromise(c, x.lord).v)[0];
-  if (futMd && phPromise(c, futMd.lord).v >= PH_GOOD) out.push('- ' + W.sumBest(nm.planets[futMd.lord], yr(Math.max(futMd.start, now)), yr(futMd.end)));
+  if (futMd && phPromise(c, futMd.lord).v >= PH_GOOD) { const sl = phSt(c, futMd.lord) === 'weak' ? W.slow(nm.planets[futMd.lord]) : ''; out.push('- ' + W.sumBest(nm.planets[futMd.lord], yr(Math.max(futMd.start, now)), yr(futMd.end)) + (sl ? ' ' + sl.charAt(0).toUpperCase() + sl.slice(1) + '.' : '')); }
   const ranked = A.ALL.slice().sort((x, y) => phPromise(c, y).v - phPromise(c, x).v);
   out.push('- ' + W.help(ranked.slice(0, 3).filter(p => phPromise(c, p).v > 0.6).map(p => nm.planets[p]).join(', ') || '—'));
   const care = ranked.slice(-3).reverse().filter(p => phPromise(c, p).v < 0.25);
@@ -3563,7 +3576,7 @@ function ruleReport(lang, o = {}) {
   if (cd) {
     out.push(periodBlock(cd.md));
     const V = phV(c, cd.md.lord, cd.ad.lord);
-    out.push(R.adNow(nm.planets[cd.ad.lord], f(cd.ad.start), f(cd.ad.end), nm.planets[cd.pd.lord], f(cd.pd.end)) + ' ' + R.themes(nm.planets[cd.ad.lord], pm[cd.ad.lord]) + ' ' + W.overall(W.cls[phCls(V)]));
+    out.push(R.adNow(nm.planets[cd.ad.lord], f(cd.ad.start), f(cd.ad.end), nm.planets[cd.pd.lord], f(cd.pd.end)) + ' ' + R.themes(nm.planets[cd.ad.lord], pm[cd.ad.lord]) + ' ' + W.overall(phLabel(c, V, cd.ad.lord, W, nm)));
     out.push(...pxPresentMd(c, L0, nm, f));
   }
   const yg = c.yogini.find(x => now >= x.start && now < x.end);
@@ -4977,7 +4990,7 @@ function doshas(c) {
   if ([0, 7, 9].includes(ms)) bh.push('own');
   if (S('Jupiter') === ms || [5, 7, 9].includes((ms - S('Jupiter') + 12) % 12 + 1)) bh.push('jup');
   if ([4, 10].includes(ms)) bh.push('leoaq');
-  if ({ 2: [2, 5], 4: [0, 7], 7: [3, 9], 8: [8, 11], 12: [1, 6] }[mh]?.includes(ms)) bh.push('house');
+  if (({ 2: [2, 5], 4: [0, 7], 7: [3, 9], 8: [8, 11], 12: [1, 6] }[mh] || []).includes(ms)) bh.push('house');
   out.manglik = !out.mgFrom.length ? 'no' : bh.length ? 'bhang' : out.mgFrom.includes('lagna') || out.mgFrom.includes('moon') ? 'yes' : 'part'; out.manglikBhang = bh;
   const rahu = c.sid.Rahu, ins = A.PLANETS.filter(p => A.rev(c.sid[p] - rahu) < 180).length;
   out.kaalsarp = ins === 7 || ins === 0 ? 'yes' : 'no';
@@ -5699,7 +5712,7 @@ function phReasons(c, ph) {
 const PHT = {
   en: { ssCur: d => `Sade Sati runs within this period too (${d}).`, bavS: n => `(Ashtakavarga: ${n} of 8 points)`, ssFut: d => `Sade Sati also falls in this period (${d}), adding pressure and lessons.`, ingH: 'Transit dates (next 3 years)', rAll: 'Overall', rMd: 'Mahadasha', rAd: 'Antardasha', rYg: 'Yogini dasha', rSat: 'Saturn transit', rJup: 'Jupiter transit', tlT: 'Time divided into phases: the next 10 years', tlNote: 'The top row joins everything below it. Green = good, amber = mixed, red = tough. For dashas, each planet is judged by its lordship and strength for this lagna; transits use the Moon sign and Ashtakavarga points.', lifeT: 'Whole life at a glance', today: 'Today', age: 'Age', ssShort: 'Sade Sati', dhShort: 'Dhaiya', ashShort: 'Ashtam', cls: { good: 'Good phase', mixed: 'Mixed', hard: 'Tough' }, why: 'Why', ad: (a, b, k) => `${a}–${b} dasha (${k})`, yg: (n, p, g) => `Yogini dasha ${n} (${p}) ${g ? 'supports' : 'adds pressure'}`, ss: 'Sade Sati', ash: 'Ashtama Shani (Saturn 8th from the Moon)', kan: 'Dhaiya (Saturn 4th from the Moon)', sgood: 'Saturn transit is helpful', jgood: 'Jupiter transit is helpful', jbad: 'Jupiter transit is weak',
     yk: 'yogakaraka for this lagna', l1: 'lord of the lagna', tri: 'rules a trikona, good for this lagna', mal: 'rules hard houses for this lagna', kdd: 'a benefic ruling a kendra, so neutral', h: n => `in house ${n}`, vip: 'Viparit Raj Yog', ex: 'exalted', deb: 'debilitated', nb: 'debilitation cancelled', mt: 'in mooltrikona', own: 'in its own sign', enemy: 'in an enemy sign', comb: 'combust', dk: 'in Dharma-Karmadhipati Yog', rj: 'in a Raj Yog', disp: (p, g) => `its sign lord ${p} is ${g ? 'strong' : 'weak'}`,
-    sumNow: (k, a, b, w) => `Now: ${k} (${a} – ${b}). Main reasons: ${w}.`, sumGood: (a, b) => `Next good phase: ${a} – ${b}.`, sumHard: (a, b) => `Next phase to go carefully: ${a} – ${b}.`, sumBest: (p, a, b) => `Strongest mahadasha ahead: ${p} (${a}–${b}).`, help: x => `Most helpful planets for this chart: ${x}.`, care: x => `Planets whose periods need care: ${x}.`,
+    sumNow: (k, a, b, w) => `Now: ${k} (${a} – ${b}). Main reasons: ${w}.`, sumGood: (a, b) => `Next good phase: ${a} – ${b}.`, sumHard: (a, b) => `Next phase to go carefully: ${a} – ${b}.`, sumBest: (p, a, b) => `Most favourable mahadasha ahead: ${p} (${a}–${b}).`, help: x => `Most helpful planets for this chart: ${x}.`, care: x => `Planets whose periods need care: ${x}.`,
     phH: 'Phase by phase: the next 12 years', pastAdH: 'The last 15 years, phase by phase (match them with your life: if they fit, the birth time is right)', overall: k => `Overall: ${k}.`, pdH: 'Short periods (pratyantar) in this antardasha', ygNow: (n, p, a, b) => `Yogini dasha: ${n} (${p}), ${a} – ${b}.`, bav: (p, h, n) => `${p} is ${h}th from the Moon, with ${n} of 8 Ashtakavarga points there.`, now: 'now' },
   hn: { ssCur: d => `Is daur mein Sade Sati bhi chal rahi hai (${d}).`, bavS: n => `(Ashtakavarga mein ${n}/8 bindu)`, ssFut: d => `Is daur mein Sade Sati bhi aayegi (${d}), jo dabav aur seekh degi.`, ingH: 'Gochar ki khaas tareekhein (agle 3 saal)', rAll: 'Kul milakar', rMd: 'Mahadasha', rAd: 'Antardasha', rYg: 'Yogini dasha', rSat: 'Shani gochar', rJup: 'Guru gochar', tlT: 'Samay ka bantwara: agle 10 saal', tlNote: 'Sabse upar wali line neeche ki sab cheezon ko jodkar banti hai. Hara = achha, peela = mila-jula, laal = mushkil. Dasha mein har grah ko is lagna ke liye uske swamitva aur taakat se parkha gaya hai; gochar mein Chandra rashi aur Ashtakavarga ke bindu dekhe gaye hain.', lifeT: 'Poore jeevan ki jhalak', today: 'Aaj', age: 'Umar', ssShort: 'Sade Sati', dhShort: 'Dhaiya', ashShort: 'Ashtam', cls: { good: 'Achha samay', mixed: 'Mila-jula', hard: 'Mushkil samay' }, why: 'Kyun', ad: (a, b, k) => `${a}–${b} dasha (${k})`, yg: (n, p, g) => `Yogini dasha ${n} (${p}) ${g ? 'saath deti hai' : 'dabav badhati hai'}`, ss: 'Sade Sati', ash: 'Ashtam Shani (Chandra se 8va Shani)', kan: 'Dhaiya (Chandra se 4tha Shani)', sgood: 'Shani ka gochar madadgar', jgood: 'Guru ka gochar madadgar', jbad: 'Guru ka gochar kamzor',
     yk: 'is lagna ka yogakaraka', l1: 'lagna ka swami', tri: 'trikon ka swami, is lagna ke liye shubh', mal: 'is lagna ke liye kathin bhavon ka swami', kdd: 'kendra ka swami shubh grah, isliye madhyam', h: n => `${n} bhav mein`, vip: 'Viprit Raj Yog', ex: 'uchch', deb: 'neech', nb: 'neech-bhang', mt: 'moolatrikon mein', own: 'apni rashi mein', enemy: 'shatru rashi mein', comb: 'asat', dk: 'Dharma-Karmadhipati Yog mein', rj: 'Raj Yog mein', disp: (p, g) => `rashi swami ${p} ${g ? 'mazboot' : 'kamzor'}`,
@@ -5727,7 +5740,26 @@ const PHT = {
     phH: 'കാല വിഭജനം: അടുത്ത 12 വർഷം', pastAdH: 'കഴിഞ്ഞ 15 വർഷത്തെ കാലങ്ങൾ (നിങ്ങളുടെ ജീവിതവുമായി ഒത്തുനോക്കുക: ചേരുന്നെങ്കിൽ ജനന സമയം ശരിയാണ്)', overall: k => `മൊത്തത്തിൽ: ${k}.`, pdH: 'ഈ അന്തർദശയിലെ ചെറിയ കാലങ്ങൾ (പ്രത്യന്തരം)', ygNow: (n, p, a, b) => `യോഗിനി ദശ: ${n} (${p}), ${a} – ${b}.`, bav: (p, h, n) => `${p} ചന്ദ്രനിൽ നിന്ന് ${h}-ാം ഭാവത്തിൽ, അഷ്ടകവർഗ ബിന്ദുക്കൾ ${n}/8.`, now: 'ഇപ്പോൾ' }
 };
 const phL = lang => PHT[lang] ? lang : (typeof FB !== 'undefined' && FB[lang] && PHT[FB[lang]]) ? FB[lang] : 'en';
+// a helpful planet that is weak gives its good slowly: the same words wherever a period of that planet is judged
+const PH_SLOW = { en: p => `${p} is weak, so the good comes slowly`, hn: p => `${p} kamzor hai, isliye fayda dheere aata hai`, hi: p => `${p} कमज़ोर है, इसलिए फल धीरे आता है`,
+  ta: p => `${p} பலவீனம், அதனால் நன்மை மெதுவாக வரும்`, te: p => `${p} బలహీనం, కాబట్టి మేలు నెమ్మదిగా వస్తుంది`, kn: p => `${p} ದುರ್ಬಲ, ಆದ್ದರಿಂದ ಒಳಿತು ನಿಧಾನವಾಗಿ ಬರುತ್ತದೆ`, ml: p => `${p} ദുർബലം, അതിനാൽ നന്മ സാവധാനം വരും` };
+for (const [l, f] of Object.entries(PH_SLOW)) if (PHT[l]) PHT[l].slow = f;
 const phW = lang => ({ ...PHT.en, ...PHT[phL(lang)] });
+// strength of a planet (strong, mid or weak), used by the planet cards and by every dasha verdict:
+// Shadbala against its need, dignity and combustion; for Rahu and Ketu the house they sit in
+function phSt(c, p) {
+  c._st = c._st || {}; if (c._st[p]) return c._st[p];
+  const q = c.planets[p], s = bvData(c).sb.planets && bvData(c).sb.planets[p], dig = (p === 'Rahu' || p === 'Ketu') ? '' : bvDig(p, q.sign, q.deg);
+  let st = 'mid';
+  if (s) { if ((s.ratio >= 1.25 && dig !== 'debilitated') || (['exalted', 'own', 'mt'].includes(dig) && s.ratio >= 1)) st = 'strong'; else if (s.ratio < 0.9 || dig === 'debilitated' || q.combust) st = 'weak'; }
+  else st = [3, 6, 10, 11].includes(q.house) ? 'strong' : [8, 12].includes(q.house) ? 'weak' : 'mid';
+  return (c._st[p] = st);
+}
+// the verdict word for a period whose main planet is `lead`: a good period of a weak planet says that its good comes slowly
+function phLabel(c, v, lead, W, nm) {
+  const k = phCls(v), base = W.cls[k];
+  return k === 'good' && lead && phSt(c, lead) === 'weak' ? `${base} (${W.slow(nm.planets[lead])})` : base;
+}
 // a planet's promise in words: up to n reasons, good ones first when the promise is good
 function phPromiseText(c, p, nm, lang, n = 4) {
   const W = phW(lang), r = phPromise(c, p).why.slice();
@@ -5741,7 +5773,7 @@ function phPromiseText(c, p, nm, lang, n = 4) {
 // one phase's reasons in words
 function phReasonText(c, ph, nm, lang, n = 5) {
   const W = phW(lang);
-  return phReasons(c, ph).slice(0, n).map(r => r.k === 'ad' ? W.ad(nm.planets[r.md], nm.planets[r.ad], W.cls[phCls(phV(c, r.md, r.ad))]) : r.k === 'yg' ? W.yg((nm.yogini && nm.yogini[r.name]) || r.name, nm.planets[r.p], r.s > 0) : W[r.k]).join('; ');
+  return phReasons(c, ph).slice(0, n).map(r => r.k === 'ad' ? W.ad(nm.planets[r.md], nm.planets[r.ad], phLabel(c, phV(c, r.md, r.ad), r.ad, W, nm)) : r.k === 'yg' ? W.yg((nm.yogini && nm.yogini[r.name]) || r.name, nm.planets[r.p], r.s > 0) : W[r.k]).join('; ');
 }
 if (typeof module !== 'undefined') module.exports = { phPromise, phFunctional, phV, phPieces, phPhases, phReasons, phCls, phTransit, phSegs, phPromiseText, phReasonText, PHT };
 
@@ -5798,7 +5830,7 @@ const BV = {
     retro: 'retrograde', combust: 'combust', vargo: 'vargottama', nakL: 'nakshatra', lordsL: hs => `lord of house ${hs}`, noLord: 'owns no house',
     strengthL: 'Strength', sbL: (r, k) => `Shadbala ${r}× of the need (rank ${k} of 7)`, bavL: b => `${b} of 8 bindus in its sign`, d9L: (s, d) => `D9 ${s}${d ? ' (' + d + ')' : ''}`, avL: a => `avastha ${a}`,
     aspL: 'Drishti', givesL: (hs, ps) => `on house ${hs}${ps ? ' (' + ps + ')' : ''}`, getsL: ps => `drishti on it from ${ps}`, withL: ps => `with ${ps}`,
-    phalL: 'Results', flow: (P, H, N, tH, pN) => `As lord of house ${H} (${tH}), ${P} sits in house ${N}: these matters ${pN}.`,
+    phalL: 'Results', flow: (P, H, N, tH, pN) => `As lord of house${/ and /.test(String(H)) ? 's' : ''} ${H} (${tH}), ${P} sits in house ${N}: these matters ${pN}.`,
     flowDus: (P, H, N, tH, tN) => `As lord of house ${H} (${tH}), ${P} sits in house ${N}: the pressures of a hard house can touch ${tN}, so that area needs care, though effort brings results.`, flowVip: (P, H, N, tH) => `As lord of house ${H} (${tH}), ${P} sits in house ${N}, another hard house: the troubles tend to cancel out (Viparita Raja Yoga), so you rise after difficulties.`,
     hSimpleDus: { strong: t => `${t}: you handle these well; they rarely hold you back.`, mixed: t => `${t}: some ups and downs; stay careful.`, weak: t => `${t}: needs care; avoid risks and keep health and money in order.` }, aheadL: list => `Key periods ahead: ${list}.`,
     strongLord: 'It is strong, so these results come readily.', weakLord: 'It is weak, so these results come late or need more effort.',
@@ -5988,9 +6020,7 @@ function grahaVichar(c, p, lang) {
   const s = sb.planets && sb.planets[p], dig = bvDig(p, q.sign, q.deg), d9 = q.d9 != null ? q.d9 : A.varga(c.sid[p], 9), d9dig = bvD9Dig(p, d9);
   const fn = c.functional[p] || { houses: [], tags: [] }, owns = fn.houses || [];
   // strength: Shadbala against the need, dignity, combustion; for the nodes the house they sit in
-  let st = 'mid';
-  if (s) { if ((s.ratio >= 1.25 && dig !== 'debilitated') || (['exalted', 'own', 'mt'].includes(dig) && s.ratio >= 1)) st = 'strong'; else if (s.ratio < 0.9 || dig === 'debilitated' || q.combust) st = 'weak'; }
-  else st = [3, 6, 10, 11].includes(q.house) ? 'strong' : [8, 12].includes(q.house) ? 'weak' : 'mid';
+  const st = phSt(c, p);
   const pv = phPromise(c, p).v, kind = pv >= PH_GOOD ? 'good' : pv <= PH_HARD ? 'care' : 'mixed';
   const asp = x.aspectHouses, aspP = x.aspectPlanets, gets = A.ALL.filter(z => z !== p && d.planets[z].aspectHouses.includes(q.house));
   const conj = A.ALL.filter(z => z !== p && c.planets[z].sign === q.sign).map(z => [z, Math.abs(A.rev(c.sid[z] - c.sid[p] + 180) - 180)]);
@@ -6021,6 +6051,13 @@ function bhavaVichar(c, h, lang) {
 // how a house lord's matters flow: a good house lord in a good house carries its blessings there; a lord of 6, 8 or 12
 // pushes its pressure into the house it sits in; and a hard-house lord in another hard house cancels out (Viparita)
 const BV_DUS = [6, 8, 12];
+const BV_AND = { en: ' and ', hn: ' aur ', hi: ' और ', ta: ', ', te: ', ', kn: ', ', ml: ', ' };
+function bvFlows(B, L, P, owns, N) {
+  const plain = owns.filter(H => !BV_DUS.includes(H)), out = [];
+  if (plain.length > 1) out.push(B.flow(P, plain.join(BV_AND[L] || ', '), N, plain.map(H => B.topic[H - 1]).join('; '), B.place[N - 1]));
+  for (const H of owns) if (plain.length < 2 || BV_DUS.includes(H)) out.push(bvFlow(B, P, H, N));
+  return out;
+}
 function bvFlow(B, P, H, N) {
   if (BV_DUS.includes(H) && BV_DUS.includes(N) && H !== N) return B.flowVip(P, H, N, B.topic[H - 1]);
   if (BV_DUS.includes(H) && !BV_DUS.includes(N)) return B.flowDus(P, H, N, B.topic[H - 1], B.topic[N - 1]);
@@ -6045,7 +6082,7 @@ function bvPlanetMd(c, p, lang, nm, f) {
   out.push(`**${B.aspL}:** ${ax}`);
   const ph = [];
   const gih = GIH[L] && GIH[L][p]; if (gih) ph.push(gih[q.house - 1]);
-  for (const H of g.owns) ph.push(bvFlow(B, P[p], H, q.house));
+  ph.push(...bvFlows(B, L, P[p], g.owns, q.house));
   if (g.owns.length) ph.push(g.st === 'strong' ? B.strongLord : g.st === 'weak' ? B.weakLord : '');
   out.push(`**${B.phalL}:** ${ph.filter(Boolean).join(' ')}`);
   const now = A.dateToJd(new Date());
@@ -7089,11 +7126,11 @@ function renderPhala() {
   for (const m of c.vimshottari.periods.filter(m => m.end > c.jd && ageAt(m.start) < LIFE_YRS)) {
     const p = m.lord, q = c.planets[p], cls = phCls(phPromise(c, p).v), dg = p === 'Rahu' || p === 'Ketu' ? '' : bvDig(p, q.sign, q.deg), cur = now >= m.start && now < m.end;
     const themes = [X.nat[p], B.topic[q.house - 1]].join('; ');
-    h += `<details class="dpm${cur ? ' cur' : ''}"${cur ? ' open' : ''}><summary><b>${esc(X.dpHead(nm.planets[p], f(Math.max(m.start, c.jd)), f(m.end), age(Math.max(m.start, c.jd)), age(m.end)))}</b> <span class="tag t-${cls}">${esc(W.cls[cls])}</span>${cur ? ` <span class="tag t-now">${esc(X.dpNow)}</span>` : ''}</summary>` +
+    h += `<details class="dpm${cur ? ' cur' : ''}"${cur ? ' open' : ''}><summary><b>${esc(X.dpHead(nm.planets[p], f(Math.max(m.start, c.jd)), f(m.end), age(Math.max(m.start, c.jd)), age(m.end)))}</b> <span class="tag t-${cls}">${esc(phLabel(c, phPromise(c, p).v, p, W, nm))}</span>${cur ? ` <span class="tag t-now">${esc(X.dpNow)}</span>` : ''}</summary>` +
       `<p class="small">${esc(X.dpPlace(q.house, owns(p).join(', '), dg ? B.dig[dg] : ''))} ${esc(X.dpThemes(themes))}</p><p class="small muted">${esc(pxSidesTxt(c, p, nm, ui, 4))}.</p>` +
       `<div class="scroll"><table class="mini"><thead><tr>${X.dpAdCols.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>` + m.ads.filter(a => a.end > c.jd).map(a => {
         const ac = phCls(phV(c, p, a.lord)), aq = c.planets[a.lord], an = now >= a.start && now < a.end;
-        return `<tr class="${an ? 'now' : ''}"><td><b>${esc(nm.planets[a.lord])}</b></td><td class="n">${f(Math.max(a.start, c.jd))}</td><td class="n">${f(a.end)}</td><td><span class="tag t-${ac}">${esc(W.cls[ac])}</span></td><td class="small">${esc(pxAdWhy(c, p, a.lord, nm, ui))}</td></tr>`;
+        return `<tr class="${an ? 'now' : ''}"><td><b>${esc(nm.planets[a.lord])}</b></td><td class="n">${f(Math.max(a.start, c.jd))}</td><td class="n">${f(a.end)}</td><td><span class="tag t-${ac}">${esc(phLabel(c, phV(c, p, a.lord), a.lord, W, nm))}</span></td><td class="small">${esc(pxAdWhy(c, p, a.lord, nm, ui))}</td></tr>`;
       }).join('') + '</tbody></table></div></details>';
   }
   box.innerHTML = h;
@@ -7112,8 +7149,8 @@ function phalaReportMd(lang, nm, f) {
   out.push(`## ${X.dpT}`, X.dpNote, '');
   for (const m of c.vimshottari.periods.filter(m => m.end > c.jd && ageAt(m.start) < LIFE_YRS)) {
     const p = m.lord, q = c.planets[p], cls = phCls(phPromise(c, p).v), dg = p === 'Rahu' || p === 'Ketu' ? '' : bvDig(p, q.sign, q.deg);
-    out.push(`### ${X.dpHead(nm.planets[p], f(Math.max(m.start, c.jd)), f(m.end), age(Math.max(m.start, c.jd)), age(m.end))}: ${W.cls[cls]}`, `${X.dpPlace(q.house, owns(p).join(', '), dg ? B.dig[dg] : '')} ${X.dpThemes([X.nat[p], B.topic[q.house - 1]].join('; '))}`, '', pxSidesTxt(c, p, nm, lang, 4) + '.', '');
-    for (const a of m.ads.filter(a => a.end > c.jd)) out.push(`- **${nm.planets[a.lord]}** ${f(Math.max(a.start, c.jd))} – ${f(a.end)}: ${W.cls[phCls(phV(c, p, a.lord))]}. ${pxAdWhy(c, p, a.lord, nm, lang)}`);
+    out.push(`### ${X.dpHead(nm.planets[p], f(Math.max(m.start, c.jd)), f(m.end), age(Math.max(m.start, c.jd)), age(m.end))}: ${phLabel(c, phPromise(c, p).v, p, W, nm)}`, `${X.dpPlace(q.house, owns(p).join(', '), dg ? B.dig[dg] : '')} ${X.dpThemes([X.nat[p], B.topic[q.house - 1]].join('; '))}`, '', pxSidesTxt(c, p, nm, lang, 4) + '.', '');
+    for (const a of m.ads.filter(a => a.end > c.jd)) out.push(`- **${nm.planets[a.lord]}** ${f(Math.max(a.start, c.jd))} – ${f(a.end)}: ${phLabel(c, phV(c, p, a.lord), a.lord, W, nm)}. ${pxAdWhy(c, p, a.lord, nm, lang)}`);
     out.push('');
   }
   return out.join('\n');
@@ -7346,7 +7383,10 @@ function pxArea(c, key, lang) {
   const kav = kp.reduce((a, [, v]) => a + v, 0) / Math.max(1, kp.length);
   let sc = 0.5 * bv.sc + 0.35 * Lp + 0.25 * kav + 0.15 * sec.reduce((a, s) => a + s.sc, 0) / Math.max(1, sec.length) + (vg ? 0.3 * vg.v : 0) + 0.25 * Math.min(2, yk.length);
   if (key === 'marriage') { const m = doshas(c).manglik; if (m === 'yes') sc -= 0.4; }
-  const verdict = sc >= 1.4 ? 'strong' : sc <= -0.2 ? 'weak' : 'mixed';
+  let verdict = sc >= 1.4 ? 'strong' : sc <= -0.2 ? 'weak' : 'mixed';
+  // never the opposite of the main house's own card: other factors can lift or lower the area by one step, not two
+  if (bv.verdict === 'weak' && verdict === 'strong') verdict = 'mixed';
+  if (bv.verdict === 'strong' && verdict === 'weak') verdict = 'mixed';
   const pro = items.filter(x => x[0] > 0).length, con = items.filter(x => x[0] < 0).length, conf = Math.abs(pro - con) >= 4 ? 'high' : Math.abs(pro - con) >= 2 ? 'mid' : 'low';
   // conflicts: the main signs that disagree with each other
   const cfl = [];
@@ -7473,7 +7513,7 @@ function pxPresentMd(c, lang, nm, f) {
   if (!r) return out;
   out.push(`#### ${X.lvH}`);
   const lv = [r.md, r.ad, r.pd, r.sd, r.pr], vs = [phPromise(c, r.md.lord).v, phV(c, r.md.lord, r.ad.lord), phV3(c, r.md.lord, r.ad.lord, r.pd.lord), r.sd && phPromise(c, r.sd.lord).v, r.pr && phPromise(c, r.pr.lord).v];
-  lv.forEach((x, i) => { if (x) out.push(`- **${X.lvL(X.lv[i], nm.planets[x.lord], i >= 3 ? pxDT(f, x.start) : f(x.start), i >= 3 ? pxDT(f, x.end) : f(x.end))}** · ${W.cls[phCls(vs[i])]}. ${pxSidesTxt(c, x.lord, nm, lang, i >= 3 ? 2 : 3)}.`); });
+  lv.forEach((x, i) => { if (x) out.push(`- **${X.lvL(X.lv[i], nm.planets[x.lord], i >= 3 ? pxDT(f, x.start) : f(x.start), i >= 3 ? pxDT(f, x.end) : f(x.end))}** · ${phLabel(c, vs[i], x.lord, W, nm)}. ${pxSidesTxt(c, x.lord, nm, lang, i >= 3 ? 2 : 3)}.`); });
   out.push(`#### ${X.trH}`);
   for (const p of ['Saturn', 'Jupiter', 'Rahu', 'Ketu', 'Mars']) {
     const s = tr.current[p].sign, b = c.ashtakavarga.bav[p];
@@ -7490,7 +7530,7 @@ function pxPdMd(c, lang, nm, f, years = 3) {
       if (pd.end <= now || pd.start >= end) continue;
       const a = Math.max(pd.start, now), T = pxTransitAt(c, (a + pd.end) / 2), v = phV3(c, md.lord, ad.lord, pd.lord) + (T.TS ? T.TS.v : 0) + (T.TJ ? T.TJ.v : 0);
       const rt = pxRelTag(c, ad.lord, pd.lord);
-      out.push(`- **${X.pdL(f(a), f(pd.end), `${nm.planets[md.lord]} › ${nm.planets[ad.lord]} › ${nm.planets[pd.lord]}`, W.cls[phCls(v)])}** ${nm.planets[pd.lord]} ${pxPl(c, pd.lord, X)}${rt ? `, ${X.rel[rt](nm.planets[ad.lord])}` : ''}. ${pxSidesTxt(c, pd.lord, nm, lang, 2)}. ${pxTrTxt(X, T)}`);
+      out.push(`- **${X.pdL(f(a), f(pd.end), `${nm.planets[md.lord]} › ${nm.planets[ad.lord]} › ${nm.planets[pd.lord]}`, phLabel(c, v, pd.lord, W, nm))}** ${nm.planets[pd.lord]} ${pxPl(c, pd.lord, X)}${rt ? `, ${X.rel[rt](nm.planets[ad.lord])}` : ''}. ${pxSidesTxt(c, pd.lord, nm, lang, 2)}. ${pxTrTxt(X, T)}`);
     }
   }
   return out;
@@ -7544,7 +7584,7 @@ function pxPastMd(c, lang, nm, f) {
   const X = pxL(lang), W = phW(lang), now = A.dateToJd(new Date()), out = [`#### ${X.pastAll}`, X.pastNote];
   for (const md of c.vimshottari.periods) for (const ad of md.ads) {
     if (ad.end <= c.jd || ad.start >= now) continue;
-    out.push(`- **${X.adL(nm.planets[md.lord], nm.planets[ad.lord], f(Math.max(ad.start, c.jd)), f(Math.min(ad.end, now)), W.cls[phCls(phV(c, md.lord, ad.lord))])}** ${pxAdWhy(c, md.lord, ad.lord, nm, lang)}`);
+    out.push(`- **${X.adL(nm.planets[md.lord], nm.planets[ad.lord], f(Math.max(ad.start, c.jd)), f(Math.min(ad.end, now)), phLabel(c, phV(c, md.lord, ad.lord), ad.lord, W, nm))}** ${pxAdWhy(c, md.lord, ad.lord, nm, lang)}`);
   }
   const p = typeof curProfile === 'function' ? curProfile() : null, evs = ((p && p.events) || []).slice().sort((a, b) => a.d.localeCompare(b.d));
   if (evs.length && typeof evStudy === 'function') {
@@ -7562,7 +7602,7 @@ function pxAdWhy(c, md, ad, nm, lang) { const X = pxL(lang), rt = pxRelTag(c, md
 // every antardasha of one mahadasha, each with its nature and both sides of the antardasha lord
 function pxAdLines(c, md, lang, nm, f, from) {
   const X = pxL(lang), W = phW(lang), now = A.dateToJd(new Date());
-  return md.ads.filter(ad => ad.end > from && ageAt(ad.start) < LIFE_YRS).map(ad => `- ${X.adL(nm.planets[md.lord], nm.planets[ad.lord], f(Math.max(ad.start, from)), f(ad.end), W.cls[phCls(phV(c, md.lord, ad.lord))])}${now >= ad.start && now < ad.end ? ` (${W.now})` : ''} ${pxAdWhy(c, md.lord, ad.lord, nm, lang)}`);
+  return md.ads.filter(ad => ad.end > from && ageAt(ad.start) < LIFE_YRS).map(ad => `- ${X.adL(nm.planets[md.lord], nm.planets[ad.lord], f(Math.max(ad.start, from)), f(ad.end), phLabel(c, phV(c, md.lord, ad.lord), ad.lord, W, nm))}${now >= ad.start && now < ad.end ? ` (${W.now})` : ''} ${pxAdWhy(c, md.lord, ad.lord, nm, lang)}`);
 }
 
 // ---------- PPF engine texts in Tamil, Telugu, Kannada and Malayalam ----------
@@ -7874,7 +7914,7 @@ const UP2 = {
     upAct: (p, h, area, act) => `${area}: ${act} (${p}, house ${h})`,
     pAct: { Sun: ['Keep a fixed morning routine, take responsibility and keep your word', 'Avoid ego clashes and harsh orders; respect seniors and your father'], Moon: ['Sleep on time, keep calm routines and care for your mother', 'Do not decide in a changing mood; rest the mind before big choices'], Mars: ['Exercise daily, finish what you start and protect those weaker than you', 'Control anger and haste; drive and use tools with care'], Mercury: ['Read and write daily; keep accounts and papers in order', 'Read agreements twice; avoid gossip and clever shortcuts'], Jupiter: ['Learn from a teacher, teach others and keep promises', 'Avoid over-promising and excess; give advice only when asked'], Venus: ['Keep relationships respectful and the home clean and beautiful', 'Avoid excess in pleasure and spending; stay faithful'], Saturn: ['Work steadily, be punctual and serve workers and elders', 'Be patient and honest; avoid alcohol; never exploit anyone'], Rahu: ['Avoid shortcuts, lies, intoxicants and risky speculation; keep papers clean', 'Avoid shortcuts, lies, intoxicants and risky speculation; keep papers clean'], Ketu: ['Meditate daily and finish what you begin', 'Meditate daily; avoid sudden withdrawal and doubt; care for dogs'] },
     hArea: { 1: 'Health and own conduct', 2: 'Speech, food and family money', 3: 'Effort, courage and siblings', 4: 'Home, mother and property', 5: 'Children, studies and decisions', 6: 'Work, health routine and disputes', 7: 'Spouse and partners', 8: 'Long-term money, research and safety', 9: 'Father, teachers and dharma', 10: 'Career and public conduct', 11: 'Friends, elder siblings and gains', 12: 'Expenses, sleep and matters abroad' },
-    upGemT: 'Gemstone', gem: { consider: 'Can be considered: a helpful planet for this lagna that is not strong enough here. Wear it only after an experienced jyotishi checks the full kundli, with a 3-day trial.', notNeeded: 'Not needed: this planet is already strong in this kundli.', expert: 'Only after an expert check: the planet has mixed lordship or troubles in this kundli.', no: 'Not advised: it rules difficult houses for this lagna, so strengthening it could add trouble.', node: 'Gomed or Lehsunia: only after an expert check of the full kundli.' },
+    upGemT: 'Gemstone', gem: { consider: 'Can be considered: a helpful planet for this lagna that is not strong enough here. Wear it only after an experienced jyotishi checks the full kundli, with a 3-day trial.', notNeeded: 'Not needed: this planet already does well in this chart.', expert: 'Only after an expert check: the planet has mixed lordship or troubles in this kundli.', no: 'Not advised: it rules difficult houses for this lagna, so strengthening it could add trouble.', node: 'Gomed or Lehsunia: only after an expert check of the full kundli.' },
     upNotT: 'Planets looked at but not chosen, and why', upNot: { strong: 'helpful and strong for this concern: no remedy needed', quiet: 'difficult planet, but not active for this concern on this date', weakLink: 'only loosely linked to this concern', mixedOk: 'mixed planet, steady here: no remedy needed' },
     upNoneT: 'No specific remedy is needed for this concern from this kundli. Good conduct and regular prayer, if you wish, are enough.',
     upLimT: 'Please note', upLim: { edge: 'The lagna is near a sign border: if the birth time is off by a few minutes, the lagna and these remedies can change. Check the birth time first.', gen: 'These are traditional suggestions, all optional. Never stop medicine, treatment or legal and money advice because of a remedy, and never spend beyond your means.' },
@@ -7895,7 +7935,7 @@ const UP2 = {
     upAct: (p, h, area, act) => `${area}: ${act} (${p}, bhav ${h})`,
     pAct: { Sun: ['Subah ka niyam pakka rakho, zimmedari lo aur apni baat ke pakke raho', 'Ahankaar ke jhagde aur kade hukm se bacho; badon aur pita ka samman karo'], Moon: ['Samay par so jao, shaant dincharya rakho, maa ka khayal rakho', 'Badalte mood mein faisla mat lo; bade faisle se pehle man shaant karo'], Mars: ['Roz kasrat karo, shuru kiya kaam poora karo, kamzor ki raksha karo', 'Gussa aur jaldbaazi par kaboo; gaadi aur auzaar dhyaan se chalao'], Mercury: ['Roz padho-likho; hisaab aur kaagaz theek rakho', 'Samjhaute do baar padho; chugli aur chaalaaki ke shortcut se bacho'], Jupiter: ['Guru se seekho, doosron ko sikhao, vaada nibhao', 'Zyada vaade aur zyada khane-peene se bacho; bin maange salah mat do'], Venus: ['Rishton mein samman, ghar saaf aur sundar rakho', 'Bhog aur kharche mein had rakho; vafadaar raho'], Saturn: ['Lagaatar mehnat, samay ki paabandi, mazdooron aur buzurgon ki seva', 'Dhairya aur imaandaari rakho; sharaab se door; kisi ka shoshan mat karo'], Rahu: ['Shortcut, jhooth, nasha aur jokhim wale satte se bacho; kaagaz saaf rakho', 'Shortcut, jhooth, nasha aur jokhim wale satte se bacho; kaagaz saaf rakho'], Ketu: ['Roz dhyan karo aur shuru kiya kaam poora karo', 'Roz dhyan karo; achaanak sab chhod dene aur shak se bacho; kutton ki seva karo'] },
     hArea: { 1: 'Sehat aur aacharan', 2: 'Vaani, bhojan aur parivaar ka paisa', 3: 'Mehnat, saahas aur bhai-behen', 4: 'Ghar, maa aur sampatti', 5: 'Santaan, padhai aur faisle', 6: 'Naukri, sehat ki dincharya aur vivaad', 7: 'Jeevansaathi aur saajhedaar', 8: 'Lambe samay ka paisa, shodh aur suraksha', 9: 'Pita, guru aur dharm', 10: 'Career aur samaaj mein vyavhaar', 11: 'Mitra, bade bhai-behen aur laabh', 12: 'Kharche, neend aur videsh' },
-    upGemT: 'Ratna', gem: { consider: 'Vichaar kar sakte hain: is lagna ke liye shubh grah jo yahan kaafi mazboot nahi hai. Kisi anubhavi jyotishi se poori kundli jaanch kara kar hi, 3 din trial ke saath pehnein.', notNeeded: 'Zaroorat nahi: ye grah is kundli mein pehle se mazboot hai.', expert: 'Sirf jaankar ki jaanch ke baad: is kundli mein iska swamitva mila-jula hai ya ye peedit hai.', no: 'Salah nahi: is lagna ke liye kathin bhavon ka swami hai, iska bal badhane se pareshani badh sakti hai.', node: 'Gomed ya Lehsunia: poori kundli ki jaankar se jaanch ke baad hi.' },
+    upGemT: 'Ratna', gem: { consider: 'Vichaar kar sakte hain: is lagna ke liye shubh grah jo yahan kaafi mazboot nahi hai. Kisi anubhavi jyotishi se poori kundli jaanch kara kar hi, 3 din trial ke saath pehnein.', notNeeded: 'Zaroorat nahi: yeh grah is kundli mein pehle se achha kaam kar raha hai.', expert: 'Sirf jaankar ki jaanch ke baad: is kundli mein iska swamitva mila-jula hai ya ye peedit hai.', no: 'Salah nahi: is lagna ke liye kathin bhavon ka swami hai, iska bal badhane se pareshani badh sakti hai.', node: 'Gomed ya Lehsunia: poori kundli ki jaankar se jaanch ke baad hi.' },
     upNotT: 'Jin grahon ko dekha par chuna nahi, aur kyun', upNot: { strong: 'is samasya ke liye shubh aur mazboot: upay ki zaroorat nahi', quiet: 'kathin grah, par is tareekh par is samasya mein sakriya nahi', weakLink: 'is samasya se kam juda', mixedOk: 'mila-jula grah, yahan sthir: upay ki zaroorat nahi' },
     upNoneT: 'Is kundli mein is samasya ke liye koi khaas upay zaroori nahi. Achha aacharan aur chaho to niyamit prarthana kaafi hai.',
     upLimT: 'Dhyaan dein', upLim: { edge: 'Lagna rashi ki seema ke paas hai: janm samay kuch minute bhi alag ho to lagna aur ye upay badal sakte hain. Pehle janm samay jaanch lein.', gen: 'Ye paramparik sujhav hain, sab apni marzi se. Kisi upay ki wajah se dawai, ilaaj ya kanooni aur paise ki salah kabhi band mat karo, aur apni haisiyat se zyada kharch mat karo.' },
@@ -7916,7 +7956,7 @@ const UP2 = {
     upAct: (p, h, area, act) => `${area}: ${act} (${p}, भाव ${h})`,
     pAct: { Sun: ['सुबह का नियम पक्का रखें, ज़िम्मेदारी लें और अपनी बात के पक्के रहें', 'अहंकार के झगड़ों और कठोर आदेश से बचें; बड़ों और पिता का सम्मान करें'], Moon: ['समय पर सोएँ, शांत दिनचर्या रखें, माँ का ध्यान रखें', 'बदलते मन में निर्णय न लें; बड़े निर्णय से पहले मन शांत करें'], Mars: ['रोज़ व्यायाम करें, शुरू किया काम पूरा करें, कमज़ोर की रक्षा करें', 'क्रोध और जल्दबाज़ी पर काबू; वाहन और औज़ार ध्यान से चलाएँ'], Mercury: ['रोज़ पढ़ें-लिखें; हिसाब और काग़ज़ ठीक रखें', 'अनुबंध दो बार पढ़ें; चुगली और चालाकी के शॉर्टकट से बचें'], Jupiter: ['गुरु से सीखें, दूसरों को सिखाएँ, वचन निभाएँ', 'अधिक वादों और अति से बचें; बिना माँगे सलाह न दें'], Venus: ['रिश्तों में सम्मान, घर साफ़ और सुंदर रखें', 'भोग और ख़र्च में संयम रखें; निष्ठावान रहें'], Saturn: ['लगातार परिश्रम, समय की पाबंदी, श्रमिकों और बुज़ुर्गों की सेवा', 'धैर्य और ईमानदारी रखें; शराब से दूर; किसी का शोषण न करें'], Rahu: ['शॉर्टकट, झूठ, नशे और जोखिम वाले सट्टे से बचें; काग़ज़ साफ़ रखें', 'शॉर्टकट, झूठ, नशे और जोखिम वाले सट्टे से बचें; काग़ज़ साफ़ रखें'], Ketu: ['रोज़ ध्यान करें और शुरू किया काम पूरा करें', 'रोज़ ध्यान करें; अचानक सब छोड़ देने और संदेह से बचें; कुत्तों की सेवा करें'] },
     hArea: { 1: 'स्वास्थ्य और आचरण', 2: 'वाणी, भोजन और परिवार का धन', 3: 'परिश्रम, साहस और भाई-बहन', 4: 'घर, माँ और संपत्ति', 5: 'संतान, पढ़ाई और निर्णय', 6: 'नौकरी, स्वास्थ्य की दिनचर्या और विवाद', 7: 'जीवनसाथी और साझेदार', 8: 'लंबे समय का धन, शोध और सुरक्षा', 9: 'पिता, गुरु और धर्म', 10: 'करियर और समाज में व्यवहार', 11: 'मित्र, बड़े भाई-बहन और लाभ', 12: 'ख़र्च, नींद और विदेश' },
-    upGemT: 'रत्न', gem: { consider: 'विचार कर सकते हैं: इस लग्न के लिए शुभ ग्रह जो यहाँ पर्याप्त मज़बूत नहीं है। किसी अनुभवी ज्योतिषी से पूरी कुंडली जँचवाकर ही, 3 दिन परखकर पहनें।', notNeeded: 'ज़रूरत नहीं: यह ग्रह इस कुंडली में पहले से मज़बूत है।', expert: 'केवल जानकार की जाँच के बाद: इस कुंडली में इसका स्वामित्व मिला-जुला है या यह पीड़ित है।', no: 'सलाह नहीं: इस लग्न के लिए कठिन भावों का स्वामी है, इसका बल बढ़ाने से परेशानी बढ़ सकती है।', node: 'गोमेद या लहसुनिया: पूरी कुंडली की जानकार से जाँच के बाद ही।' },
+    upGemT: 'रत्न', gem: { consider: 'विचार कर सकते हैं: इस लग्न के लिए शुभ ग्रह जो यहाँ पर्याप्त मज़बूत नहीं है। किसी अनुभवी ज्योतिषी से पूरी कुंडली जँचवाकर ही, 3 दिन परखकर पहनें।', notNeeded: 'ज़रूरत नहीं: यह ग्रह इस कुंडली में पहले से अच्छा काम कर रहा है।', expert: 'केवल जानकार की जाँच के बाद: इस कुंडली में इसका स्वामित्व मिला-जुला है या यह पीड़ित है।', no: 'सलाह नहीं: इस लग्न के लिए कठिन भावों का स्वामी है, इसका बल बढ़ाने से परेशानी बढ़ सकती है।', node: 'गोमेद या लहसुनिया: पूरी कुंडली की जानकार से जाँच के बाद ही।' },
     upNotT: 'जिन ग्रहों को देखा पर चुना नहीं, और क्यों', upNot: { strong: 'इस समस्या के लिए शुभ और मज़बूत: उपाय की ज़रूरत नहीं', quiet: 'कठिन ग्रह, पर इस तारीख़ पर इस समस्या में सक्रिय नहीं', weakLink: 'इस समस्या से कम जुड़ा', mixedOk: 'मिला-जुला ग्रह, यहाँ स्थिर: उपाय की ज़रूरत नहीं' },
     upNoneT: 'इस कुंडली में इस समस्या के लिए कोई विशेष उपाय ज़रूरी नहीं। अच्छा आचरण और चाहें तो नियमित प्रार्थना पर्याप्त है।',
     upLimT: 'ध्यान दें', upLim: { edge: 'लग्न राशि की सीमा के पास है: जन्म समय कुछ मिनट भी अलग हो तो लग्न और ये उपाय बदल सकते हैं। पहले जन्म समय जाँच लें।', gen: 'ये पारंपरिक सुझाव हैं, सब अपनी इच्छा से। किसी उपाय के कारण दवा, इलाज या क़ानूनी और धन संबंधी सलाह कभी बंद न करें, और अपनी सामर्थ्य से अधिक ख़र्च न करें।' },
@@ -7936,10 +7976,12 @@ function upGem(c, p) {
   if (UP_NODES.includes(p)) return 'node';
   const F = phFunctional(c, p), hs = F.houses || [], l1 = hs.includes(1), dus = hs.some(h => [6, 8, 12].includes(h)) && !l1, pr = phPromise(c, p).v;
   if (F.v <= 0 || dus) return 'no';
-  if (pr >= 1.5) return 'notNeeded';
+  // the same verdict as the planet's card: a gem is worth considering only for a favourable planet that is weak
+  const st = phSt(c, p), kind = pr >= PH_GOOD ? 'good' : pr <= PH_HARD ? 'care' : 'mixed';
+  if (pr >= 1.5 || st === 'strong') return 'notNeeded';
   const q = c.planets[p], afflicted = [6, 8, 12].includes(q.house) || (q.dignity === 'debilitated') || A.PLANETS.some(x => x !== p && ['Saturn', 'Mars'].includes(x) && c.planets[x].sign === q.sign && phFunctional(c, x).v < 0) || UP_NODES.some(x => c.planets[x].sign === q.sign);
-  if (F.v < 0.8 || p === 'Saturn' || afflicted) return 'expert';
-  return 'consider';
+  if (kind !== 'good' || F.v < 0.8 || p === 'Saturn' || afflicted) return 'expert';
+  return st === 'weak' ? 'consider' : 'notNeeded';
 }
 // the plan: o = { focus, asOf (JD), trad: 'par' | 'lk' }
 function upayPlan(c, o = {}) {
@@ -7963,11 +8005,13 @@ function upayPlan(c, o = {}) {
     const vd = upVargaDig(c, p, F.v), dig = node ? '' : (phMT(c, p) ? 'mt' : q.dignity || '');
     const afflicted = q.combust || (q.dignity === 'debilitated' && pr < 0.3) || [6, 8, 12].includes(q.house) || vd === 'debilitated';
     const fk = node ? 'node' : Fv >= 0.5 ? 'fb' : Fv <= -0.5 ? 'fm' : 'fx';
+    // the role follows the same verdict as the planet's card (favourable / mixed / handle with care, and its strength),
+    // so a remedy never calms a planet the card calls favourable, nor strengthens one it says to handle with care
+    const kind = pr >= PH_GOOD ? 'good' : pr <= PH_HARD ? 'care' : 'mixed', weak = phSt(c, p) === 'weak';
     let role = null, why = null;
-    if (node) role = x.time > 0 || x.link >= 1.5 || x.ev.some(e => e[0] === 'ks') ? 'pacify' : null, why = role ? null : 'quiet';
-    else if (fk === 'fb') { if (pr < 0.6 || afflicted) role = 'strengthen'; else why = 'strong'; }
-    else if (fk === 'fm') { if (x.time > 0 || x.ev.some(e => e[0] === 'sits' || e[0] === 'asp' || e[0] === 'mang') || pr < 0) role = 'pacify'; else why = 'quiet'; }
-    else { if (x.time > 0 || afflicted || pr < 0.3) role = 'balance'; else why = 'mixedOk'; }
+    if (kind === 'good') { if (node) why = 'strong'; else if (weak || afflicted) role = 'strengthen'; else why = 'strong'; }
+    else if (kind === 'care') { if (node ? (x.time > 0 || x.link >= 1.5 || x.ev.some(e => e[0] === 'ks')) : (x.time > 0 || x.ev.some(e => e[0] === 'sits' || e[0] === 'asp' || e[0] === 'mang') || pr < 0)) role = 'pacify'; else why = 'quiet'; }
+    else { if (x.time > 0 || afflicted || weak || (node && x.ev.some(e => e[0] === 'ks'))) role = 'balance'; else why = 'mixedOk'; }
     if (role && x.link < 1 && x.time === 0) { role = null; why = 'weakLink'; }
     const facts = { fk, dig, vd, pr, comb: q.combust, house: q.house };
     if (!role) { not.push({ p, why, ev: x.ev, facts }); continue; }
@@ -8143,7 +8187,7 @@ Object.assign(UP2, {
     upStrength: s => `இந்த ஜாதகத்தில் பலம்: ${s}`, upAct: (p, h, area, act) => `${area}: ${act} (${p}, பாவம் ${h})`,
     pAct: { Sun: ['காலை நேர ஒழுங்கை வைத்திருங்கள், பொறுப்பேற்று சொன்னதைச் செய்யுங்கள்', 'அகந்தை மோதல்களையும் கடுமையான கட்டளைகளையும் தவிருங்கள்; பெரியோரையும் தந்தையையும் மதியுங்கள்'], Moon: ['நேரத்தில் தூங்குங்கள், அமைதியான வழக்கம், தாயைக் கவனியுங்கள்', 'மனநிலை மாறும்போது முடிவெடுக்காதீர்கள்; பெரிய முடிவுக்கு முன் மனதை அமைதிப்படுத்துங்கள்'], Mars: ['தினமும் உடற்பயிற்சி, தொடங்கியதை முடியுங்கள், பலவீனரைக் காத்திடுங்கள்', 'கோபத்தையும் அவசரத்தையும் கட்டுப்படுத்துங்கள்; வாகனம், கருவிகளைக் கவனமாக'], Mercury: ['தினமும் படியுங்கள், எழுதுங்கள்; கணக்கையும் ஆவணங்களையும் ஒழுங்காக', 'ஒப்பந்தங்களை இருமுறை படியுங்கள்; புறம் பேசுதலையும் தந்திரக் குறுக்குவழிகளையும் தவிருங்கள்'], Jupiter: ['குருவிடம் கற்று, பிறருக்குக் கற்பித்து, வாக்கைக் காப்பாற்றுங்கள்', 'அதிக வாக்குறுதியும் அளவுமீறலும் தவிருங்கள்; கேட்டால் மட்டுமே ஆலோசனை'], Venus: ['உறவுகளில் மரியாதை, வீட்டைச் சுத்தமாகவும் அழகாகவும்', 'இன்பத்திலும் செலவிலும் அளவு; நம்பிக்கைக்குரியவராக இருங்கள்'], Saturn: ['தொடர்ந்த உழைப்பு, நேரந்தவறாமை, தொழிலாளர், முதியோருக்குச் சேவை', 'பொறுமையும் நேர்மையும்; மதுவைத் தவிருங்கள்; யாரையும் சுரண்டாதீர்கள்'], Rahu: ['குறுக்குவழி, பொய், போதை, அபாய ஊகவணிகம் தவிருங்கள்; ஆவணங்கள் சுத்தமாக', 'குறுக்குவழி, பொய், போதை, அபாய ஊகவணிகம் தவிருங்கள்; ஆவணங்கள் சுத்தமாக'], Ketu: ['தினமும் தியானம், தொடங்கியதை முடியுங்கள்', 'தினமும் தியானம்; திடீரென விட்டுவிடுதலையும் சந்தேகத்தையும் தவிருங்கள்; நாய்களுக்கு உணவு'] },
     hArea: { 1: 'உடல்நலமும் நடத்தையும்', 2: 'பேச்சு, உணவு, குடும்பப் பணம்', 3: 'முயற்சி, துணிவு, உடன்பிறப்புகள்', 4: 'வீடு, தாய், சொத்து', 5: 'குழந்தைகள், படிப்பு, முடிவுகள்', 6: 'வேலை, உடல்நல வழக்கம், வழக்குகள்', 7: 'வாழ்க்கைத் துணை, கூட்டாளிகள்', 8: 'நீண்டகாலப் பணம், ஆய்வு, பாதுகாப்பு', 9: 'தந்தை, குரு, தர்மம்', 10: 'தொழில், பொது நடத்தை', 11: 'நண்பர்கள், மூத்த உடன்பிறப்புகள், லாபம்', 12: 'செலவு, தூக்கம், வெளிநாடு' },
-    upGemT: 'ரத்தினம்', gem: { consider: 'பரிசீலிக்கலாம்: இந்த லக்னத்திற்கு நல்ல கிரகம், இங்கு போதிய பலமில்லை. அனுபவமுள்ள ஜோதிடர் முழு ஜாதகத்தைப் பார்த்த பின், 3 நாள் சோதனையுடன் மட்டும் அணியவும்.', notNeeded: 'தேவையில்லை: இந்த ஜாதகத்தில் இந்தக் கிரகம் ஏற்கனவே பலமாக உள்ளது.', expert: 'நிபுணர் சோதனைக்குப் பின் மட்டும்: கலப்பு ஆதிபத்தியம் அல்லது பாதிப்பு உள்ளது.', no: 'பரிந்துரையில்லை: இந்த லக்னத்திற்குக் கடின பாவ அதிபதி; பலப்படுத்தினால் சிக்கல் கூடலாம்.', node: 'கோமேதகம் அல்லது வைடூரியம்: முழு ஜாதக நிபுணர் சோதனைக்குப் பின் மட்டும்.' },
+    upGemT: 'ரத்தினம்', gem: { consider: 'பரிசீலிக்கலாம்: இந்த லக்னத்திற்கு நல்ல கிரகம், இங்கு போதிய பலமில்லை. அனுபவமுள்ள ஜோதிடர் முழு ஜாதகத்தைப் பார்த்த பின், 3 நாள் சோதனையுடன் மட்டும் அணியவும்.', notNeeded: 'தேவையில்லை: இந்த ஜாதகத்தில் இந்தக் கிரகம் ஏற்கனவே நன்றாகச் செயல்படுகிறது.', expert: 'நிபுணர் சோதனைக்குப் பின் மட்டும்: கலப்பு ஆதிபத்தியம் அல்லது பாதிப்பு உள்ளது.', no: 'பரிந்துரையில்லை: இந்த லக்னத்திற்குக் கடின பாவ அதிபதி; பலப்படுத்தினால் சிக்கல் கூடலாம்.', node: 'கோமேதகம் அல்லது வைடூரியம்: முழு ஜாதக நிபுணர் சோதனைக்குப் பின் மட்டும்.' },
     upNotT: 'பார்த்தும் தேர்ந்தெடுக்காத கிரகங்கள், ஏன்', upNot: { strong: 'இந்தப் பிரச்சினைக்கு நல்லதும் பலமும்: பரிகாரம் தேவையில்லை', quiet: 'கடின கிரகம், ஆனால் இந்தத் தேதியில் இதில் செயல்படவில்லை', weakLink: 'இந்தப் பிரச்சினையுடன் குறைந்த தொடர்பு', mixedOk: 'கலப்பு கிரகம், இங்கு நிலையானது: பரிகாரம் தேவையில்லை' },
     upNoneT: 'இந்த ஜாதகத்தில் இந்தப் பிரச்சினைக்குத் தனிப் பரிகாரம் தேவையில்லை. நல்ல நடத்தையும் விரும்பினால் வழக்கமான பிரார்த்தனையும் போதும்.',
     upLimT: 'கவனிக்க', upLim: { edge: 'லக்னம் ராசி எல்லைக்கு அருகில்: பிறந்த நேரம் சில நிமிடம் மாறினாலும் லக்னமும் இந்தப் பரிகாரங்களும் மாறலாம். முதலில் பிறந்த நேரத்தைச் சரிபாருங்கள்.', gen: 'இவை மரபுப் பரிந்துரைகள், விருப்பத்திற்கு உட்பட்டவை. பரிகாரத்திற்காக மருந்து, சிகிச்சை, சட்ட அல்லது நிதி ஆலோசனையை நிறுத்தாதீர்கள்; சக்திக்கு மீறிச் செலவிடாதீர்கள்.' },
@@ -8163,7 +8207,7 @@ Object.assign(UP2, {
     upStrength: s => `ఈ జాతకంలో బలం: ${s}`, upAct: (p, h, area, act) => `${area}: ${act} (${p}, భావం ${h})`,
     pAct: { Sun: ['ఉదయపు నియమం పాటించండి, బాధ్యత తీసుకోండి, మాట నిలబెట్టుకోండి', 'అహంకార గొడవలు, కఠిన ఆజ్ఞలు మానండి; పెద్దలను, తండ్రిని గౌరవించండి'], Moon: ['సమయానికి నిద్ర, ప్రశాంత దినచర్య, తల్లిని చూసుకోండి', 'మూడ్ మారినప్పుడు నిర్ణయాలు వద్దు; పెద్ద నిర్ణయం ముందు మనసు శాంతపరచండి'], Mars: ['రోజూ వ్యాయామం, మొదలుపెట్టింది పూర్తి చేయండి, బలహీనులను కాపాడండి', 'కోపం, తొందర అదుపులో; వాహనం, పనిముట్లు జాగ్రత్తగా'], Mercury: ['రోజూ చదవండి, రాయండి; లెక్కలు, కాగితాలు సక్రమంగా', 'ఒప్పందాలు రెండుసార్లు చదవండి; చాడీలు, తెలివైన అడ్డదారులు మానండి'], Jupiter: ['గురువు దగ్గర నేర్చుకోండి, ఇతరులకు నేర్పండి, మాట నిలబెట్టుకోండి', 'అతి వాగ్దానాలు, అతి మానండి; అడిగితేనే సలహా'], Venus: ['సంబంధాలలో గౌరవం, ఇల్లు శుభ్రంగా అందంగా', 'భోగం, ఖర్చులో మితం; నమ్మకంగా ఉండండి'], Saturn: ['నిరంతర శ్రమ, సమయపాలన, కార్మికులు, వృద్ధుల సేవ', 'ఓర్పు, నిజాయితీ; మద్యం మానండి; ఎవరినీ దోచుకోవద్దు'], Rahu: ['అడ్డదారులు, అబద్ధాలు, మత్తు, ప్రమాదకర జూదం మానండి; కాగితాలు శుభ్రంగా', 'అడ్డదారులు, అబద్ధాలు, మత్తు, ప్రమాదకర జూదం మానండి; కాగితాలు శుభ్రంగా'], Ketu: ['రోజూ ధ్యానం, మొదలుపెట్టింది పూర్తి చేయండి', 'రోజూ ధ్యానం; హఠాత్తుగా వదిలేయడం, సందేహం మానండి; కుక్కలకు ఆహారం'] },
     hArea: { 1: 'ఆరోగ్యం, నడవడి', 2: 'మాట, ఆహారం, కుటుంబ ధనం', 3: 'శ్రమ, ధైర్యం, తోబుట్టువులు', 4: 'ఇల్లు, తల్లి, ఆస్తి', 5: 'సంతానం, చదువు, నిర్ణయాలు', 6: 'ఉద్యోగం, ఆరోగ్య దినచర్య, వివాదాలు', 7: 'జీవిత భాగస్వామి, భాగస్వాములు', 8: 'దీర్ఘకాల ధనం, పరిశోధన, భద్రత', 9: 'తండ్రి, గురువు, ధర్మం', 10: 'వృత్తి, సమాజంలో నడవడి', 11: 'మిత్రులు, పెద్ద తోబుట్టువులు, లాభం', 12: 'ఖర్చు, నిద్ర, విదేశం' },
-    upGemT: 'రత్నం', gem: { consider: 'పరిగణించవచ్చు: ఈ లగ్నానికి శుభ గ్రహం, ఇక్కడ తగినంత బలం లేదు. అనుభవజ్ఞుడైన జ్యోతిష్యుడు పూర్తి జాతకం చూశాకే, 3 రోజుల పరీక్షతో ధరించండి.', notNeeded: 'అవసరం లేదు: ఈ జాతకంలో ఈ గ్రహం ఇప్పటికే బలంగా ఉంది.', expert: 'నిపుణుడి పరీక్ష తర్వాతే: మిశ్రమ ఆధిపత్యం లేదా పీడ ఉంది.', no: 'సిఫార్సు లేదు: ఈ లగ్నానికి కష్ట భావాధిపతి; బలపరిస్తే ఇబ్బంది పెరగవచ్చు.', node: 'గోమేధికం లేదా వైడూర్యం: పూర్తి జాతకం నిపుణుడు చూశాకే.' },
+    upGemT: 'రత్నం', gem: { consider: 'పరిగణించవచ్చు: ఈ లగ్నానికి శుభ గ్రహం, ఇక్కడ తగినంత బలం లేదు. అనుభవజ్ఞుడైన జ్యోతిష్యుడు పూర్తి జాతకం చూశాకే, 3 రోజుల పరీక్షతో ధరించండి.', notNeeded: 'అవసరం లేదు: ఈ జాతకంలో ఈ గ్రహం ఇప్పటికే బాగా పనిచేస్తోంది.', expert: 'నిపుణుడి పరీక్ష తర్వాతే: మిశ్రమ ఆధిపత్యం లేదా పీడ ఉంది.', no: 'సిఫార్సు లేదు: ఈ లగ్నానికి కష్ట భావాధిపతి; బలపరిస్తే ఇబ్బంది పెరగవచ్చు.', node: 'గోమేధికం లేదా వైడూర్యం: పూర్తి జాతకం నిపుణుడు చూశాకే.' },
     upNotT: 'చూసినా ఎంచుకోని గ్రహాలు, ఎందుకు', upNot: { strong: 'ఈ సమస్యకు శుభం, బలం: పరిహారం అవసరం లేదు', quiet: 'కష్ట గ్రహం, కానీ ఈ తేదీన దీనిలో క్రియాశీలం కాదు', weakLink: 'ఈ సమస్యతో తక్కువ సంబంధం', mixedOk: 'మిశ్రమ గ్రహం, ఇక్కడ స్థిరం: పరిహారం అవసరం లేదు' },
     upNoneT: 'ఈ జాతకంలో ఈ సమస్యకు ప్రత్యేక పరిహారం అవసరం లేదు. మంచి నడవడి, కావాలంటే నిత్య ప్రార్థన చాలు.',
     upLimT: 'గమనించండి', upLim: { edge: 'లగ్నం రాశి సరిహద్దు దగ్గర ఉంది: పుట్టిన సమయం కొన్ని నిమిషాలు మారినా లగ్నం, ఈ పరిహారాలు మారవచ్చు. ముందు పుట్టిన సమయం సరిచూడండి.', gen: 'ఇవి సంప్రదాయ సూచనలు, ఐచ్ఛికం. పరిహారం కోసం మందులు, చికిత్స, న్యాయ లేదా ఆర్థిక సలహా ఆపవద్దు; శక్తికి మించి ఖర్చు చేయవద్దు.' },
@@ -8183,7 +8227,7 @@ Object.assign(UP2, {
     upStrength: s => `ಈ ಜಾತಕದಲ್ಲಿ ಬಲ: ${s}`, upAct: (p, h, area, act) => `${area}: ${act} (${p}, ಭಾವ ${h})`,
     pAct: { Sun: ['ಬೆಳಗಿನ ನಿಯಮ ಪಾಲಿಸಿ, ಜವಾಬ್ದಾರಿ ತೆಗೆದುಕೊಳ್ಳಿ, ಮಾತು ಉಳಿಸಿಕೊಳ್ಳಿ', 'ಅಹಂಕಾರದ ಜಗಳ, ಕಠಿಣ ಆಜ್ಞೆ ಬಿಡಿ; ಹಿರಿಯರು, ತಂದೆಯನ್ನು ಗೌರವಿಸಿ'], Moon: ['ಸಮಯಕ್ಕೆ ನಿದ್ರೆ, ಶಾಂತ ದಿನಚರಿ, ತಾಯಿಯನ್ನು ನೋಡಿಕೊಳ್ಳಿ', 'ಮನಸ್ಥಿತಿ ಬದಲಾದಾಗ ನಿರ್ಧಾರ ಬೇಡ; ದೊಡ್ಡ ನಿರ್ಧಾರಕ್ಕೆ ಮೊದಲು ಮನಸ್ಸು ಶಾಂತಗೊಳಿಸಿ'], Mars: ['ದಿನವೂ ವ್ಯಾಯಾಮ, ಆರಂಭಿಸಿದ್ದನ್ನು ಮುಗಿಸಿ, ದುರ್ಬಲರನ್ನು ರಕ್ಷಿಸಿ', 'ಕೋಪ, ಆತುರ ನಿಯಂತ್ರಿಸಿ; ವಾಹನ, ಉಪಕರಣ ಎಚ್ಚರದಿಂದ'], Mercury: ['ದಿನವೂ ಓದಿ, ಬರೆಯಿರಿ; ಲೆಕ್ಕ, ದಾಖಲೆ ಸರಿಯಾಗಿ', 'ಒಪ್ಪಂದ ಎರಡು ಸಲ ಓದಿ; ಚಾಡಿ, ಜಾಣ ಅಡ್ಡದಾರಿ ಬಿಡಿ'], Jupiter: ['ಗುರುವಿನಿಂದ ಕಲಿಯಿರಿ, ಇತರರಿಗೆ ಕಲಿಸಿ, ಮಾತು ಉಳಿಸಿಕೊಳ್ಳಿ', 'ಅತಿಯಾದ ಭರವಸೆ, ಅತಿರೇಕ ಬಿಡಿ; ಕೇಳಿದಾಗ ಮಾತ್ರ ಸಲಹೆ'], Venus: ['ಸಂಬಂಧಗಳಲ್ಲಿ ಗೌರವ, ಮನೆ ಸ್ವಚ್ಛ ಮತ್ತು ಸುಂದರ', 'ಭೋಗ, ಖರ್ಚಿನಲ್ಲಿ ಮಿತಿ; ನಿಷ್ಠರಾಗಿರಿ'], Saturn: ['ನಿರಂತರ ಶ್ರಮ, ಸಮಯಪಾಲನೆ, ಕಾರ್ಮಿಕರು, ವೃದ್ಧರ ಸೇವೆ', 'ತಾಳ್ಮೆ, ಪ್ರಾಮಾಣಿಕತೆ; ಮದ್ಯ ಬಿಡಿ; ಯಾರನ್ನೂ ಶೋಷಿಸಬೇಡಿ'], Rahu: ['ಅಡ್ಡದಾರಿ, ಸುಳ್ಳು, ಮಾದಕ, ಅಪಾಯದ ಜೂಜು ಬಿಡಿ; ದಾಖಲೆ ಸ್ವಚ್ಛ', 'ಅಡ್ಡದಾರಿ, ಸುಳ್ಳು, ಮಾದಕ, ಅಪಾಯದ ಜೂಜು ಬಿಡಿ; ದಾಖಲೆ ಸ್ವಚ್ಛ'], Ketu: ['ದಿನವೂ ಧ್ಯಾನ, ಆರಂಭಿಸಿದ್ದನ್ನು ಮುಗಿಸಿ', 'ದಿನವೂ ಧ್ಯಾನ; ಹಠಾತ್ ಬಿಟ್ಟುಬಿಡುವುದು, ಸಂಶಯ ಬಿಡಿ; ನಾಯಿಗಳಿಗೆ ಆಹಾರ'] },
     hArea: { 1: 'ಆರೋಗ್ಯ, ನಡತೆ', 2: 'ಮಾತು, ಆಹಾರ, ಕುಟುಂಬದ ಹಣ', 3: 'ಶ್ರಮ, ಧೈರ್ಯ, ಒಡಹುಟ್ಟಿದವರು', 4: 'ಮನೆ, ತಾಯಿ, ಆಸ್ತಿ', 5: 'ಸಂತಾನ, ಓದು, ನಿರ್ಧಾರ', 6: 'ಕೆಲಸ, ಆರೋಗ್ಯ ದಿನಚರಿ, ವಿವಾದ', 7: 'ಸಂಗಾತಿ, ಪಾಲುದಾರರು', 8: 'ದೀರ್ಘಾವಧಿ ಹಣ, ಸಂಶೋಧನೆ, ಸುರಕ್ಷತೆ', 9: 'ತಂದೆ, ಗುರು, ಧರ್ಮ', 10: 'ವೃತ್ತಿ, ಸಾರ್ವಜನಿಕ ನಡತೆ', 11: 'ಸ್ನೇಹಿತರು, ಹಿರಿಯ ಒಡಹುಟ್ಟಿದವರು, ಲಾಭ', 12: 'ಖರ್ಚು, ನಿದ್ರೆ, ವಿದೇಶ' },
-    upGemT: 'ರತ್ನ', gem: { consider: 'ಪರಿಗಣಿಸಬಹುದು: ಈ ಲಗ್ನಕ್ಕೆ ಶುಭ ಗ್ರಹ, ಇಲ್ಲಿ ಸಾಕಷ್ಟು ಬಲವಿಲ್ಲ. ಅನುಭವಿ ಜ್ಯೋತಿಷಿ ಪೂರ್ಣ ಜಾತಕ ನೋಡಿದ ನಂತರವೇ, 3 ದಿನದ ಪರೀಕ್ಷೆಯೊಂದಿಗೆ ಧರಿಸಿ.', notNeeded: 'ಬೇಕಾಗಿಲ್ಲ: ಈ ಜಾತಕದಲ್ಲಿ ಈ ಗ್ರಹ ಈಗಾಗಲೇ ಬಲಿಷ್ಠ.', expert: 'ತಜ್ಞರ ಪರೀಕ್ಷೆಯ ನಂತರವೇ: ಮಿಶ್ರ ಆಧಿಪತ್ಯ ಅಥವಾ ಪೀಡೆ ಇದೆ.', no: 'ಶಿಫಾರಸು ಇಲ್ಲ: ಈ ಲಗ್ನಕ್ಕೆ ಕಷ್ಟ ಭಾವಾಧಿಪತಿ; ಬಲಪಡಿಸಿದರೆ ತೊಂದರೆ ಹೆಚ್ಚಬಹುದು.', node: 'ಗೋಮೇದ ಅಥವಾ ವೈಡೂರ್ಯ: ಪೂರ್ಣ ಜಾತಕ ತಜ್ಞರು ನೋಡಿದ ನಂತರವೇ.' },
+    upGemT: 'ರತ್ನ', gem: { consider: 'ಪರಿಗಣಿಸಬಹುದು: ಈ ಲಗ್ನಕ್ಕೆ ಶುಭ ಗ್ರಹ, ಇಲ್ಲಿ ಸಾಕಷ್ಟು ಬಲವಿಲ್ಲ. ಅನುಭವಿ ಜ್ಯೋತಿಷಿ ಪೂರ್ಣ ಜಾತಕ ನೋಡಿದ ನಂತರವೇ, 3 ದಿನದ ಪರೀಕ್ಷೆಯೊಂದಿಗೆ ಧರಿಸಿ.', notNeeded: 'ಬೇಕಾಗಿಲ್ಲ: ಈ ಜಾತಕದಲ್ಲಿ ಈ ಗ್ರಹ ಈಗಾಗಲೇ ಚೆನ್ನಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ.', expert: 'ತಜ್ಞರ ಪರೀಕ್ಷೆಯ ನಂತರವೇ: ಮಿಶ್ರ ಆಧಿಪತ್ಯ ಅಥವಾ ಪೀಡೆ ಇದೆ.', no: 'ಶಿಫಾರಸು ಇಲ್ಲ: ಈ ಲಗ್ನಕ್ಕೆ ಕಷ್ಟ ಭಾವಾಧಿಪತಿ; ಬಲಪಡಿಸಿದರೆ ತೊಂದರೆ ಹೆಚ್ಚಬಹುದು.', node: 'ಗೋಮೇದ ಅಥವಾ ವೈಡೂರ್ಯ: ಪೂರ್ಣ ಜಾತಕ ತಜ್ಞರು ನೋಡಿದ ನಂತರವೇ.' },
     upNotT: 'ನೋಡಿದರೂ ಆರಿಸದ ಗ್ರಹಗಳು, ಏಕೆ', upNot: { strong: 'ಈ ಸಮಸ್ಯೆಗೆ ಶುಭ ಮತ್ತು ಬಲಿಷ್ಠ: ಪರಿಹಾರ ಬೇಕಿಲ್ಲ', quiet: 'ಕಷ್ಟ ಗ್ರಹ, ಆದರೆ ಈ ದಿನಾಂಕದಂದು ಇದರಲ್ಲಿ ಸಕ್ರಿಯವಲ್ಲ', weakLink: 'ಈ ಸಮಸ್ಯೆಯೊಂದಿಗೆ ಕಡಿಮೆ ಸಂಬಂಧ', mixedOk: 'ಮಿಶ್ರ ಗ್ರಹ, ಇಲ್ಲಿ ಸ್ಥಿರ: ಪರಿಹಾರ ಬೇಕಿಲ್ಲ' },
     upNoneT: 'ಈ ಜಾತಕದಲ್ಲಿ ಈ ಸಮಸ್ಯೆಗೆ ವಿಶೇಷ ಪರಿಹಾರ ಬೇಕಿಲ್ಲ. ಒಳ್ಳೆಯ ನಡತೆ, ಬೇಕಾದರೆ ನಿತ್ಯ ಪ್ರಾರ್ಥನೆ ಸಾಕು.',
     upLimT: 'ಗಮನಿಸಿ', upLim: { edge: 'ಲಗ್ನ ರಾಶಿಯ ಅಂಚಿನ ಬಳಿ ಇದೆ: ಜನ್ಮ ಸಮಯ ಕೆಲವು ನಿಮಿಷ ಬದಲಾದರೂ ಲಗ್ನ ಮತ್ತು ಈ ಪರಿಹಾರಗಳು ಬದಲಾಗಬಹುದು. ಮೊದಲು ಜನ್ಮ ಸಮಯ ಪರಿಶೀಲಿಸಿ.', gen: 'ಇವು ಸಾಂಪ್ರದಾಯಿಕ ಸಲಹೆಗಳು, ಐಚ್ಛಿಕ. ಪರಿಹಾರಕ್ಕಾಗಿ ಔಷಧ, ಚಿಕಿತ್ಸೆ, ಕಾನೂನು ಅಥವಾ ಹಣಕಾಸು ಸಲಹೆ ನಿಲ್ಲಿಸಬೇಡಿ; ಶಕ್ತಿಗೆ ಮೀರಿ ಖರ್ಚು ಮಾಡಬೇಡಿ.' },
@@ -8203,7 +8247,7 @@ Object.assign(UP2, {
     upStrength: s => `ഈ ജാതകത്തിൽ ബലം: ${s}`, upAct: (p, h, area, act) => `${area}: ${act} (${p}, ഭാവം ${h})`,
     pAct: { Sun: ['രാവിലത്തെ ചിട്ട പാലിക്കുക, ഉത്തരവാദിത്തം ഏൽക്കുക, വാക്ക് പാലിക്കുക', 'അഹംഭാവ കലഹങ്ങളും കടുത്ത ആജ്ഞകളും ഒഴിവാക്കുക; മുതിർന്നവരെയും പിതാവിനെയും ബഹുമാനിക്കുക'], Moon: ['സമയത്ത് ഉറങ്ങുക, ശാന്തമായ ദിനചര്യ, അമ്മയെ പരിചരിക്കുക', 'മനോനില മാറുമ്പോൾ തീരുമാനം വേണ്ട; വലിയ തീരുമാനത്തിന് മുമ്പ് മനസ്സ് ശാന്തമാക്കുക'], Mars: ['ദിവസവും വ്യായാമം, തുടങ്ങിയത് പൂർത്തിയാക്കുക, ദുർബലരെ സംരക്ഷിക്കുക', 'ദേഷ്യവും തിടുക്കവും നിയന്ത്രിക്കുക; വാഹനവും ഉപകരണങ്ങളും ശ്രദ്ധയോടെ'], Mercury: ['ദിവസവും വായിക്കുക, എഴുതുക; കണക്കും രേഖകളും ക്രമത്തിൽ', 'കരാറുകൾ രണ്ടുതവണ വായിക്കുക; പരദൂഷണവും കുറുക്കുവഴികളും ഒഴിവാക്കുക'], Jupiter: ['ഗുരുവിൽ നിന്ന് പഠിക്കുക, മറ്റുള്ളവരെ പഠിപ്പിക്കുക, വാക്ക് പാലിക്കുക', 'അമിത വാഗ്ദാനവും അതിരുകടക്കലും ഒഴിവാക്കുക; ചോദിച്ചാൽ മാത്രം ഉപദേശം'], Venus: ['ബന്ധങ്ങളിൽ ബഹുമാനം, വീട് വൃത്തിയും ഭംഗിയും', 'ഭോഗത്തിലും ചെലവിലും മിതത്വം; വിശ്വസ്തരായിരിക്കുക'], Saturn: ['സ്ഥിരമായ അധ്വാനം, സമയനിഷ്ഠ, തൊഴിലാളികൾക്കും വൃദ്ധർക്കും സേവനം', 'ക്ഷമയും സത്യസന്ധതയും; മദ്യം ഒഴിവാക്കുക; ആരെയും ചൂഷണം ചെയ്യരുത്'], Rahu: ['കുറുക്കുവഴി, നുണ, ലഹരി, അപകടകരമായ ഊഹക്കച്ചവടം ഒഴിവാക്കുക; രേഖകൾ ശുദ്ധമായി', 'കുറുക്കുവഴി, നുണ, ലഹരി, അപകടകരമായ ഊഹക്കച്ചവടം ഒഴിവാക്കുക; രേഖകൾ ശുദ്ധമായി'], Ketu: ['ദിവസവും ധ്യാനം, തുടങ്ങിയത് പൂർത്തിയാക്കുക', 'ദിവസവും ധ്യാനം; പെട്ടെന്ന് എല്ലാം ഉപേക്ഷിക്കലും സംശയവും ഒഴിവാക്കുക; നായ്ക്കൾക്ക് ഭക്ഷണം'] },
     hArea: { 1: 'ആരോഗ്യം, പെരുമാറ്റം', 2: 'വാക്ക്, ഭക്ഷണം, കുടുംബ ധനം', 3: 'പരിശ്രമം, ധൈര്യം, സഹോദരങ്ങൾ', 4: 'വീട്, അമ്മ, സ്വത്ത്', 5: 'സന്താനം, പഠനം, തീരുമാനങ്ങൾ', 6: 'ജോലി, ആരോഗ്യ ചിട്ട, തർക്കങ്ങൾ', 7: 'പങ്കാളി, കൂട്ടാളികൾ', 8: 'ദീർഘകാല ധനം, ഗവേഷണം, സുരക്ഷ', 9: 'പിതാവ്, ഗുരു, ധർമ്മം', 10: 'തൊഴിൽ, പൊതു പെരുമാറ്റം', 11: 'സുഹൃത്തുക്കൾ, മൂത്ത സഹോദരങ്ങൾ, ലാഭം', 12: 'ചെലവ്, ഉറക്കം, വിദേശം' },
-    upGemT: 'രത്നം', gem: { consider: 'പരിഗണിക്കാം: ഈ ലഗ്നത്തിന് ശുഭ ഗ്രഹം, ഇവിടെ മതിയായ ബലമില്ല. അനുഭവസമ്പന്നനായ ജ്യോതിഷി മുഴുവൻ ജാതകം നോക്കിയ ശേഷം മാത്രം, 3 ദിവസത്തെ പരീക്ഷണത്തോടെ ധരിക്കുക.', notNeeded: 'ആവശ്യമില്ല: ഈ ജാതകത്തിൽ ഈ ഗ്രഹം ഇതിനകം ബലവാനാണ്.', expert: 'വിദഗ്ധ പരിശോധനയ്ക്ക് ശേഷം മാത്രം: മിശ്ര ആധിപത്യമോ പീഡയോ ഉണ്ട്.', no: 'ശുപാർശയില്ല: ഈ ലഗ്നത്തിന് ദുസ്ഥാനാധിപൻ; ബലപ്പെടുത്തിയാൽ പ്രശ്നം കൂടാം.', node: 'ഗോമേദകം അല്ലെങ്കിൽ വൈഡൂര്യം: മുഴുവൻ ജാതകം വിദഗ്ധൻ നോക്കിയ ശേഷം മാത്രം.' },
+    upGemT: 'രത്നം', gem: { consider: 'പരിഗണിക്കാം: ഈ ലഗ്നത്തിന് ശുഭ ഗ്രഹം, ഇവിടെ മതിയായ ബലമില്ല. അനുഭവസമ്പന്നനായ ജ്യോതിഷി മുഴുവൻ ജാതകം നോക്കിയ ശേഷം മാത്രം, 3 ദിവസത്തെ പരീക്ഷണത്തോടെ ധരിക്കുക.', notNeeded: 'ആവശ്യമില്ല: ഈ ജാതകത്തിൽ ഈ ഗ്രഹം ഇതിനകം നന്നായി പ്രവർത്തിക്കുന്നു.', expert: 'വിദഗ്ധ പരിശോധനയ്ക്ക് ശേഷം മാത്രം: മിശ്ര ആധിപത്യമോ പീഡയോ ഉണ്ട്.', no: 'ശുപാർശയില്ല: ഈ ലഗ്നത്തിന് ദുസ്ഥാനാധിപൻ; ബലപ്പെടുത്തിയാൽ പ്രശ്നം കൂടാം.', node: 'ഗോമേദകം അല്ലെങ്കിൽ വൈഡൂര്യം: മുഴുവൻ ജാതകം വിദഗ്ധൻ നോക്കിയ ശേഷം മാത്രം.' },
     upNotT: 'നോക്കിയിട്ടും തിരഞ്ഞെടുക്കാത്ത ഗ്രഹങ്ങൾ, എന്തുകൊണ്ട്', upNot: { strong: 'ഈ പ്രശ്നത്തിന് ശുഭവും ബലവും: പരിഹാരം വേണ്ട', quiet: 'പ്രയാസ ഗ്രഹം, എന്നാൽ ഈ തീയതിയിൽ ഇതിൽ സജീവമല്ല', weakLink: 'ഈ പ്രശ്നവുമായി കുറഞ്ഞ ബന്ധം', mixedOk: 'മിശ്ര ഗ്രഹം, ഇവിടെ സ്ഥിരം: പരിഹാരം വേണ്ട' },
     upNoneT: 'ഈ ജാതകത്തിൽ ഈ പ്രശ്നത്തിന് പ്രത്യേക പരിഹാരം ആവശ്യമില്ല. നല്ല പെരുമാറ്റവും വേണമെങ്കിൽ പതിവ് പ്രാർത്ഥനയും മതി.',
     upLimT: 'ശ്രദ്ധിക്കുക', upLim: { edge: 'ലഗ്നം രാശി അതിരിന് സമീപമാണ്: ജനന സമയം ഏതാനും മിനിറ്റ് മാറിയാലും ലഗ്നവും ഈ പരിഹാരങ്ങളും മാറാം. ആദ്യം ജനന സമയം പരിശോധിക്കുക.', gen: 'ഇവ പാരമ്പര്യ നിർദ്ദേശങ്ങളാണ്, ഐച്ഛികം. പരിഹാരത്തിനായി മരുന്ന്, ചികിത്സ, നിയമ അല്ലെങ്കിൽ സാമ്പത്തിക ഉപദേശം നിർത്തരുത്; കഴിവിനപ്പുറം ചെലവാക്കരുത്.' },
@@ -9362,19 +9406,19 @@ Object.assign(UI.en, {
   aiSetT: 'AI settings (use your own AI key)', aiSetNote: 'The full AI report and your own questions need an AI account. Paste an API key from any one company below. The key stays only in this browser on this device and goes straight to that company, nowhere else. Any charges are on that account.',
   aiSetFree: 'Easiest start: Google Gemini. Google AI Studio gives a key without a card, with daily limits.', aiProv: 'AI company', aiKey: 'API key', aiModel: 'Model', aiGetKey: 'Get a key', aiSave: 'Save and test', aiRemove: 'Remove key',
   aiOk: 'Working. Using {m}.', aiTesting: 'Checking the key…', aiBadKey: 'This key did not work. Check it or make a new one.', aiErr: 'The AI service returned an error:', aiNoKey: 'To use this, add your own AI key in "AI settings" on the Full report page.', aiNoKeyBtn: 'Open AI settings', aiRemoved: 'Key removed from this device.', aiNet: 'Could not reach the AI service. Check the internet connection.',
-  aiLoginT: 'Easiest: log in and use AI', aiLoginNote: 'One click: log in at OpenRouter (Google sign-in works), press Authorize, and you come straight back here, ready. One account gives Gemini, GPT and more; some models are free with daily limits, others need a little credit there. Nothing to copy or paste.', aiLoginBtn: 'Log in with OpenRouter', aiLoginBack: 'Logged in. Setting up…', aiLoginFail: 'Login did not complete. Please try again.', aiCredit: 'This account has no credit for the chosen model. Pick a model ending in ":free", or add credit on OpenRouter.', aiAdvT: 'Or paste an API key (advanced)', aiLoginNA: 'One-click login works on the website and in the installed app, not in an offline file.', aiLogout: 'Log out', aiLoginWait: 'Finish logging in in the browser window that opened; this page sets itself up when you are done…'
+  aiLoginT: 'Easiest: log in and use AI', aiLoginNote: 'One click: log in at OpenRouter (Google sign-in works), press Authorize, and the app is set up (in the phone app you paste the code OpenRouter shows). One account gives Gemini, GPT and more; some models are free with daily limits, others need a little credit there.', aiLoginBtn: 'Sign in with Google or email (OpenRouter)', aiPasteL: 'After you sign in and press Authorize, the browser shows a code. Copy it and paste it here:', aiPasteBtn: 'Connect', aiAuthTip: 'On the OpenRouter page you do not need to type anything: leave "Tags" and "Max value" empty, scroll down and press Authorize.', aiPasteWait: 'OpenRouter has opened in your browser: sign in (Google works), press Authorize, then copy the code it shows and paste it below.', aiLoginBack: 'Logged in. Setting up…', aiLoginFail: 'Login did not complete. Please try again.', aiCredit: 'This account has no credit for the chosen model. Pick a model ending in ":free", or add credit on OpenRouter.', aiAdvT: 'Or paste an API key (advanced)', aiLoginNA: 'One-click login works on the website and in the installed app, not in an offline file.', aiLogout: 'Log out', aiLoginWait: 'Finish logging in in the browser window that opened; this page sets itself up when you are done…'
 });
 Object.assign(UI.hn, {
   aiSetT: 'AI settings (apni AI key lagao)', aiSetNote: 'Poori AI report aur apne sawaal ke liye ek AI account chahiye. Neeche kisi bhi ek company ki API key daalo. Key sirf is device ke is browser mein rehti hai aur seedhe usi company ko jaati hai, kahin aur nahi. Koi kharcha ho to wo usi account par lagta hai.',
   aiSetFree: 'Sabse aasaan: Google Gemini. Google AI Studio se bina card ke key mil jaati hai, roz ki limit ke saath.', aiProv: 'AI company', aiKey: 'API key', aiModel: 'Model', aiGetKey: 'Key yahan se lo', aiSave: 'Save karo aur check karo', aiRemove: 'Key hatao',
   aiOk: 'Chal raha hai. Model: {m}.', aiTesting: 'Key check ho rahi hai…', aiBadKey: 'Ye key nahi chali. Dobara check karo ya nayi key banao.', aiErr: 'AI service ne error diya:', aiNoKey: 'Iske liye Poori report page par "AI settings" mein apni AI key daalo.', aiNoKeyBtn: 'AI settings kholo', aiRemoved: 'Key is device se hata di.', aiNet: 'AI service tak nahi pahunch paaye. Internet check karo.',
-  aiLoginT: 'Sabse aasaan: login karke AI chalao', aiLoginNote: 'Ek click: OpenRouter par login karo (Google se bhi ho jata hai), Authorize dabao, aur seedhe yahin wapas aa jaoge, sab taiyaar. Ek hi account se Gemini, GPT aur kai AI milte hain; kuch models roz ki limit ke saath free hain, baaki ke liye wahan thoda credit daalna hota hai. Kuch copy-paste nahi karna.', aiLoginBtn: 'OpenRouter se login karo', aiLoginBack: 'Login ho gaya. Set ho raha hai…', aiLoginFail: 'Login poora nahi hua. Dobara koshish karo.', aiCredit: 'Is account mein is model ke liye credit nahi hai. ":free" wala model chuno, ya OpenRouter par credit daalo.', aiAdvT: 'Ya API key daalo (advanced)', aiLoginNA: 'Ek-click login website aur installed app mein chalta hai, offline file mein nahi.', aiLogout: 'Logout', aiLoginWait: 'Jo browser khula hai usme login poora karo; ho jaane par yahan apne aap set ho jayega…'
+  aiLoginT: 'Sabse aasaan: login karke AI chalao', aiLoginNote: 'Ek click: OpenRouter par login karo (Google se bhi ho jata hai), Authorize dabao, aur app taiyaar (phone app mein OpenRouter jo code dikhaye use yahan paste karna hai). Ek hi account se Gemini, GPT aur kai AI milte hain; kuch models roz ki limit ke saath free hain, baaki ke liye wahan thoda credit daalna hota hai.', aiLoginBtn: 'Google ya email se login karein (OpenRouter)', aiPasteL: 'Login karke Authorize dabane par browser ek code dikhayega. Use copy karke yahan daalein:', aiPasteBtn: 'Jodein', aiAuthTip: 'OpenRouter page par kuch likhna nahi hai: "Tags" aur "Max value" khaali chhodein, neeche scroll karke Authorize dabayein.', aiPasteWait: 'Browser mein OpenRouter khul gaya hai: login karein (Google se bhi hota hai), Authorize dabayein, phir dikhaya gaya code copy karke neeche daalein.', aiLoginBack: 'Login ho gaya. Set ho raha hai…', aiLoginFail: 'Login poora nahi hua. Dobara koshish karo.', aiCredit: 'Is account mein is model ke liye credit nahi hai. ":free" wala model chuno, ya OpenRouter par credit daalo.', aiAdvT: 'Ya API key daalo (advanced)', aiLoginNA: 'Ek-click login website aur installed app mein chalta hai, offline file mein nahi.', aiLogout: 'Logout', aiLoginWait: 'Jo browser khula hai usme login poora karo; ho jaane par yahan apne aap set ho jayega…'
 });
 Object.assign(UI.hi, {
   aiSetT: 'AI सेटिंग (अपनी AI key लगाएँ)', aiSetNote: 'पूरी AI रिपोर्ट और अपने सवालों के लिए एक AI खाता चाहिए। नीचे किसी भी एक कंपनी की API key डालें। key सिर्फ़ इस डिवाइस के इस ब्राउज़र में रहती है और सीधे उसी कंपनी को जाती है, कहीं और नहीं। कोई शुल्क हो तो वह उसी खाते पर लगता है।',
   aiSetFree: 'सबसे आसान: Google Gemini। Google AI Studio से बिना कार्ड के key मिल जाती है, रोज़ की सीमा के साथ।', aiProv: 'AI कंपनी', aiKey: 'API key', aiModel: 'मॉडल', aiGetKey: 'key यहाँ से लें', aiSave: 'सेव करें और जाँचें', aiRemove: 'key हटाएँ',
   aiOk: 'चल रहा है। मॉडल: {m}।', aiTesting: 'key जाँची जा रही है…', aiBadKey: 'यह key नहीं चली। दोबारा जाँचें या नई key बनाएँ।', aiErr: 'AI सेवा ने त्रुटि दी:', aiNoKey: 'इसके लिए पूरी रिपोर्ट पेज पर "AI सेटिंग" में अपनी AI key डालें।', aiNoKeyBtn: 'AI सेटिंग खोलें', aiRemoved: 'key इस डिवाइस से हटा दी गई।', aiNet: 'AI सेवा तक नहीं पहुँच पाए। इंटरनेट जाँचें।',
-  aiLoginT: 'सबसे आसान: लॉगिन करके AI चलाएँ', aiLoginNote: 'एक क्लिक: OpenRouter पर लॉगिन करें (Google से भी हो जाता है), Authorize दबाएँ, और सीधे यहीं वापस आ जाएँगे, सब तैयार। एक ही खाते से Gemini, GPT और कई AI मिलते हैं; कुछ मॉडल रोज़ की सीमा के साथ मुफ़्त हैं, बाकी के लिए वहाँ थोड़ा क्रेडिट डालना होता है। कुछ कॉपी-पेस्ट नहीं करना।', aiLoginBtn: 'OpenRouter से लॉगिन करें', aiLoginBack: 'लॉगिन हो गया। सेट हो रहा है…', aiLoginFail: 'लॉगिन पूरा नहीं हुआ। दोबारा कोशिश करें।', aiCredit: 'इस खाते में इस मॉडल के लिए क्रेडिट नहीं है। ":free" वाला मॉडल चुनें, या OpenRouter पर क्रेडिट डालें।', aiAdvT: 'या API key डालें (advanced)', aiLoginNA: 'एक-क्लिक लॉगिन वेबसाइट और इंस्टॉल ऐप में चलता है, ऑफ़लाइन फ़ाइल में नहीं।', aiLogout: 'लॉगआउट', aiLoginWait: 'जो ब्राउज़र खुला है उसमें लॉगिन पूरा करें; हो जाने पर यहाँ अपने आप सेट हो जाएगा…'
+  aiLoginT: 'सबसे आसान: लॉगिन करके AI चलाएँ', aiLoginNote: 'एक क्लिक: OpenRouter पर लॉगिन करें (Google से भी हो जाता है), Authorize दबाएँ, और ऐप तैयार (फ़ोन ऐप में OpenRouter जो कोड दिखाए उसे यहाँ पेस्ट करना है)। एक ही खाते से Gemini, GPT और कई AI मिलते हैं; कुछ मॉडल रोज़ की सीमा के साथ मुफ़्त हैं, बाकी के लिए वहाँ थोड़ा क्रेडिट डालना होता है।', aiLoginBtn: 'Google या ईमेल से लॉगिन करें (OpenRouter)', aiPasteL: 'लॉगिन करके Authorize दबाने पर ब्राउज़र एक कोड दिखाएगा। उसे कॉपी करके यहाँ डालें:', aiPasteBtn: 'जोड़ें', aiAuthTip: 'OpenRouter पेज पर कुछ लिखना नहीं है: "Tags" और "Max value" खाली छोड़ें, नीचे स्क्रॉल करके Authorize दबाएँ।', aiPasteWait: 'ब्राउज़र में OpenRouter खुल गया है: लॉगिन करें (Google से भी होता है), Authorize दबाएँ, फिर दिखाया गया कोड कॉपी करके नीचे डालें।', aiLoginBack: 'लॉगिन हो गया। सेट हो रहा है…', aiLoginFail: 'लॉगिन पूरा नहीं हुआ। दोबारा कोशिश करें।', aiCredit: 'इस खाते में इस मॉडल के लिए क्रेडिट नहीं है। ":free" वाला मॉडल चुनें, या OpenRouter पर क्रेडिट डालें।', aiAdvT: 'या API key डालें (advanced)', aiLoginNA: 'एक-क्लिक लॉगिन वेबसाइट और इंस्टॉल ऐप में चलता है, ऑफ़लाइन फ़ाइल में नहीं।', aiLogout: 'लॉगआउट', aiLoginWait: 'जो ब्राउज़र खुला है उसमें लॉगिन पूरा करें; हो जाने पर यहाँ अपने आप सेट हो जाएगा…'
 });
 
 const BYOK_OK = !LITE && typeof window !== 'undefined' && typeof window.claude === 'undefined' && typeof fetch === 'function';
@@ -9503,15 +9547,46 @@ function syncAiUi() {
 // ---------- one-click login (OpenRouter OAuth PKCE): no key to copy ----------
 // inside the Android app the sign-in page cannot hand the key back, so only the own-key box is offered there
 const OR_CAN_LOGIN = () => !window.KundliAndroid && !window.KundliIOS && (/^https:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+// where the sign-in page cannot hand the code back (Android and iPhone apps, an offline file), OpenRouter shows the code
+// on its page instead and the person pastes it here (OpenRouter's flow without a callback address)
+const OR_PASTE = () => !window.__DESKTOP_APP__ && !OR_CAN_LOGIN();
+// SHA-256 for the sign-in challenge where the browser's own crypto.subtle is missing (pages that are not https)
+function sha256Bytes(msg) {
+  const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const l = msg.length, n = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(n); b.set(msg); b[l] = 0x80;
+  const bits = l * 8; for (let i = 0; i < 4; i++) b[n - 1 - i] = (bits >>> (8 * i)) & 255; b[n - 5] = Math.floor(bits / 2 ** 32) & 255;
+  const w = new Uint32Array(64), r = (x, k) => (x >>> k) | (x << (32 - k));
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];
+    for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0; }
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = bb; bb = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + bb) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0; H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  const out = new Uint8Array(32); H.forEach((x, i) => { out[4 * i] = x >>> 24; out[4 * i + 1] = (x >>> 16) & 255; out[4 * i + 2] = (x >>> 8) & 255; out[4 * i + 3] = x & 255; }); return out.buffer;
+}
+const sha256 = async s => { const d = new TextEncoder().encode(s); return window.crypto && crypto.subtle ? crypto.subtle.digest('SHA-256', d) : sha256Bytes(d); };
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const ssGet = k => { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch (e) { return null; } };
 const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { } try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } };
 const ssDel = k => { try { sessionStorage.removeItem(k); } catch (e) { } try { localStorage.removeItem(k); } catch (e) { } };
 async function orLogin() {
   const ver = b64url(crypto.getRandomValues(new Uint8Array(48))), st = b64url(crypto.getRandomValues(new Uint8Array(16)));
-  const ch = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)));
+  const ch = b64url(await sha256(ver));
   ssSet('kundli-or-ver', ver); ssSet('kundli-or-state', st);
   const authUrl = cb => `https://openrouter.ai/auth?callback_url=${encodeURIComponent(cb)}&code_challenge=${ch}&code_challenge_method=S256&state=${st}&key_label=${encodeURIComponent('Kundli Report Maker')}`;
+  if (OR_PASTE()) {
+    // no way back into this page: the sign-in opens in the phone's browser (Google sign-in is allowed there) and OpenRouter shows a code to paste here
+    const u = `https://openrouter.ai/auth?code_challenge=${ch}&code_challenge_method=S256&key_label=${encodeURIComponent('Kundli Report Maker')}`;
+    $('#orPaste').hidden = false; byokStatus(t('aiPasteWait'));
+    if (window.KundliAndroid || window.KundliIOS) location.href = u; else window.open(u, '_blank', 'noopener');
+    setTimeout(() => { try { $('#orCode').focus(); } catch (e) { } }, 300);
+    return;
+  }
   if (window.__DESKTOP_APP__) {
     // installed app: sign in happens in the normal browser (Google sign-in is blocked inside app windows); the local server catches the code
     window.open(authUrl(location.origin + '/oauth-cb'), '_blank');
@@ -9555,9 +9630,14 @@ function initByok() {
   $('#bAiDel').addEventListener('click', () => { aiSet(null); sampleFn = null; $('#aiKey').value = ''; byokStatus(t('aiRemoved')); syncAiUi(); });
   $('#bAiShow').addEventListener('click', () => { const k = $('#aiKey'); k.type = k.type === 'password' ? 'text' : 'password'; });
   $('#bAskSet').addEventListener('click', () => { go('s-report'); $('#aiSet').open = true; setTimeout(() => { try { $('#bOrLogin').focus(); } catch (e) { } }, 50); });
-  const can = OR_CAN_LOGIN() && !!(window.crypto && crypto.subtle);
+  const can = typeof fetch === 'function' && !!(window.crypto && crypto.getRandomValues);
   $('#bOrLogin').hidden = !can; $('#orNA').hidden = can;
   $('#bOrLogin').addEventListener('click', () => { orLogin().catch(() => byokStatus(t('aiLoginFail'), 'bad')); });
+  $('#bOrCode').addEventListener('click', () => {
+    const code = ($('#orCode').value || '').trim(), ver = ssGet('kundli-or-ver');
+    if (!code || !ver) { byokStatus(t('aiLoginFail'), 'bad'); return; }
+    $('#orCode').value = ''; orExchange(code, ver).then(() => { if (aiGet()) $('#orPaste').hidden = true; });
+  });
   if (aiGet()) $('#aiAdv').open = aiGet().p !== 'openrouter';
   orFinish();
 }
