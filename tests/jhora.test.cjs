@@ -5,7 +5,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a); assert.ok(i >= 0, 'missing ' + a); const j = html.indexOf(b, i); assert.ok(j > i, 'missing end ' + b); return html.slice(i, j); };
 const A = new Function(cut('const Astro = (() => {', "if (typeof module !== 'undefined') module.exports = Astro;") + '; return Astro;')();
-const X = new Function('A', cut('// ---------- calculations', 'function doshas(') + '\n' + cut('// Ashtottari (108 years)', '// South Indian ten porutham') + '; return { ashtottari, charaDasha, specialLagnas, arudhaPadas };')(A);
+const X = new Function('A', cut('// ---------- calculations', 'function doshas(') + '\n' + cut('// Ashtottari (108 years)', '// South Indian ten porutham') + '; return { ashtottari, shodashottari, dwadashottari, charaDasha, specialLagnas, arudhaPadas };')(A);
 const ref = JSON.parse(fs.readFileSync(path.join(__dirname, 'jhora-reference.json'), 'utf8')).checks;
 const PL = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
 const arcsec = (a, b) => Math.abs(((a - b + 540) % 360) - 180) * 3600;
@@ -66,6 +66,16 @@ test('Vimshottari antardashas, Yogini and Ashtottari mahadashas start within hal
         const hit = list.find(x => Math.abs(x.start - jd) < 3);
         assert.ok(hit && hit.lord === PL[mdI] && Math.abs(hit.start - jd) < 0.5, `${name} ${key} ${PL[mdI]} ${hit ? hit.lord + ' ' + (hit.start - jd).toFixed(2) + ' d' : 'missing'}`);
       }
+    }
+  }
+});
+test('Shodashottari and Dwadashottari: every mahadasha and antardasha with the same lords, starting within half a day', () => {
+  for (const { name, r, tz, c } of charts) for (const [key, fn] of [['sho', X.shodashottari], ['dwa', X.dwadashottari]]) {
+    const ads = []; for (const md of fn(c)) for (const ad of md.ads) ads.push([md.lord, ad.lord, ad.start]);
+    assert.ok(r[key].length >= 30, `${name} ${key} reference rows`);
+    for (const [[a, b], [Y, M, D, H]] of r[key].slice(0, 30)) {
+      const jd = local(Y, M, D, H, tz), hit = ads.find(x => x[0] === PL[a] && x[1] === PL[b] && Math.abs(x[2] - jd) < 400);
+      assert.ok(hit && Math.abs(hit[2] - jd) < 0.5, `${name} ${key} ${PL[a]}-${PL[b]} ${hit ? (hit[2] - jd).toFixed(2) + ' d' : 'missing'}`);
     }
   }
 });

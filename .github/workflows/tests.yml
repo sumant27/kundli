@@ -1,7 +1,7 @@
 name: Tests
 on:
   push:
-    branches: [main]
+    branches: [main, 'release-*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -22,3 +22,7 @@ jobs:
           /tmp/venv/bin/python tests/ppf_browser_test.py
       - name: Taps on a phone, chart styles, backup and restore
         run: /tmp/venv/bin/python tests/app_browser_test.py
+      - name: Remedies (upay) and the KP significator worksheet
+        run: /tmp/venv/bin/python tests/upay_kp_browser_test.py
+      - name: Privacy controls and births beyond the polar circles
+        run: /tmp/venv/bin/python tests/privacy_polar_browser_test.py

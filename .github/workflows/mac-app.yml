@@ -2,12 +2,12 @@ name: Build Mac app
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['desktop-mac/**', 'index.html', 'sw.js', 'manifest.webmanifest', '.github/workflows/mac-app.yml']
+    branches: [main, 'release-*']
+    paths: ['desktop-mac/**', 'index.html', 'sw.js', 'manifest.webmanifest', 'version.json', '.github/workflows/mac-app.yml']
 permissions:
   contents: write
 concurrency:
-  group: mac-app
+  group: mac-app-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   mac:
@@ -56,15 +56,39 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: other.example' http://localhost:47811/__kundli)" = 403
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:47811/)" = 405
           sleep 10
-      - name: Smoke test, app window starts
-        continue-on-error: true
+      - name: Version matches version.json
         run: |
+          V="$(python3 -c 'import json;print(json.load(open("version.json"))["version"])')"
+          B="$(python3 -c 'import json;print(json.load(open("version.json"))["build"])')"
+          plutil -extract CFBundleShortVersionString raw desktop-mac/Info.plist | grep -qx "$V"
+          plutil -extract CFBundleVersion raw desktop-mac/Info.plist | grep -qx "$B"
+      - name: Launch test, the app window starts and serves the page
+        run: |
+          set -euo pipefail
           APP="desktop-mac/build/Kundli Report Maker.app"
-          "$APP/Contents/MacOS/KundliReportMaker" & PID=$!
-          sleep 10
-          curl -fsS http://localhost:47811/__kundli && echo " app server up"
-          kill $PID || true
-      - name: Put the builds into downloads/
+          open "$APP"
+          ok=0; for i in $(seq 1 30); do curl -fsS http://localhost:47811/__kundli && ok=1 && break; sleep 1; done
+          test "$ok" = 1
+          pgrep -f "Kundli Report Maker.app/Contents/MacOS/KundliReportMaker"
+          sleep 5
+          screencapture -x desktop-mac/build/launch.png || true
+          pkill -f "Kundli Report Maker.app/Contents/MacOS/KundliReportMaker" || true
+      - name: Keep the launch screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-launch
+          path: desktop-mac/build/launch.png
+          if-no-files-found: ignore
+      - name: Keep the Mac builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-app
+          path: |
+            desktop-mac/build/Kundli-Report-Maker-Mac.dmg
+            desktop-mac/build/Kundli-Report-Maker-Mac.zip
+      - name: Put the builds into downloads/ (main only)
+        if: github.ref == 'refs/heads/main'
         run: |
           set -e
           cp desktop-mac/build/Kundli-Report-Maker-Mac.dmg downloads/

@@ -27,7 +27,7 @@ Settings used for the references: Lahiri ayanamsa; Swiss Ephemeris apparent geoc
 | File | Made by | Contents |
 |---|---|---|
 | `se-reference.json` | `tools/reference/make_se_reference.py` | 300 dates from 1900 to 2098: Sun to Saturn, mean node and true node |
-| `jhora-reference.json` | `tools/reference/make_jhora_reference.py` | 8 charts: positions, D2 to D60, panchang, sunrise and sunset, Ashtakavarga, Vimshottari, Yogini and Ashtottari, Chara dasha (two methods), chara karakas, arudha padas, special lagnas; 1,000 prana-level dasha rows (2 charts); 256 saham values (8 charts) |
+| `jhora-reference.json` | `tools/reference/make_jhora_reference.py` | 8 charts: positions, D2 to D60, panchang, sunrise and sunset, Ashtakavarga, Vimshottari, Yogini, Ashtottari, Shodashottari and Dwadashottari, Chara dasha (two methods), chara karakas, arudha padas, special lagnas; 1,000 prana-level dasha rows (2 charts); 256 saham values (8 charts) |
 
 The 8 charts are neutral (historic dates or made-up births), never anyone's private data: Delhi 15 Aug 1947 00:05, New York 10 Mar 1985 14:30, Sydney 1 Jan 2000 06:00, Oslo 20 Dec 1975 03:15, Chennai 15 May 2010 23:45, Kolkata 2 Apr 1935 23:40, Mumbai 12 Nov 2023 17:30, London 21 Jun 1962 12:00. They cover both hemispheres, a far-north latitude, births before sunrise, near midnight and in the day, and 1935 to 2023.
 
@@ -50,6 +50,7 @@ Running either script again with the same tool versions gives the same file (che
 | Vimshottari down to prana level | 1,000 rows | 1 s after aligning the start | below 0.001 s, see note 3 |
 | Yogini mahadasha starts | 40 | 0.5 day | 0.9 hours |
 | Ashtottari mahadasha starts | 35 | 0.5 day | 0.9 hours, see note 4 |
+| Shodashottari and Dwadashottari antardasha starts, same lords | 2 × 240 | 0.5 day | 3.4 hours, see note 3 |
 | Chara dasha, P.V.R. Narasimha Rao and K.N. Rao methods | 8 × 2 × 12 | same sign, years within 0.01 | none differ |
 | Chara karakas (8, with Rahu) and arudha padas A1 to A12 | 8 charts | same | none differ |
 | Sree lagna | 8 | 0.5° | within limit |
@@ -90,8 +91,17 @@ Planet events (rashi and nakshatra changes, retrograde and direct stations, comb
 - **Dasha structure** (`tests/dasha.test.cjs`): twelve charts, one for each lagna; mahadasha, antardasha, pratyantar, sookshma and prana periods are continuous and nested from birth to age 120; the dasha found for any date contains that date at every level; the balance at birth follows the Moon in its nakshatra.
 - **Engine** (`tests/engine.test.cjs`): KP day lord from local sunrise, Tara koota, Shadbala hora, Ashtottari with Abhijit, Tajik Panchavargiya Bala against Charak's worked example, Delta-T continuity.
 - **Features** (`tests/features.test.cjs`): numerology, Navagraha yantras, ghati-pal conversion, Lal Kitab rin.
+- **Varshphal** (`tests/varsha.test.cjs`): four births, every year of age 0 to 119: the year starts when the Sun is back at its birth longitude (within 0.1″), one sidereal year apart, and the Muntha moves one sign a year.
+- **Remedies and KP worksheet in a browser** (`tests/upay_kp_browser_test.py`): 24 charts covering all twelve lagnas, all eleven concerns (264 plans). A planet is strengthened only when it is a functional benefic for that lagna and calmed only when it is a functional malefic or a node; a gem is offered only for a strengthened benefic that owns no 6th, 8th or 12th house (the lagna lord excepted) and is not Saturn, and a strong lagna lord never gets one; the plan follows the concern and the dasha on either side of a boundary date; the same input gives the same plan; the screen, the HTML report and the Word report show the same planets and the same first action; a saved list warns when the birth details change; every remedy line exists in all eight languages; no remedy text uses frightening or absolute words. KP worksheet: each level is the right lord, planet and star-lord houses equal the KP "houses signified" table, event results follow their rule, and the screen fills in every language.
+- **Privacy and polar births in a browser** (`tests/privacy_polar_browser_test.py`): the Privacy screen in every language; a key kept "only for this session" never reaches localStorage; "Delete all data" asks first and then removes every saved kundli, setting and key; births in polar day or night (Tromsø, Svalbard, Alert, McMurdo, latitude 89.9°) make a chart, show the polar note, and every screen opens without errors.
 - **Prediction report in a browser** (`tests/ppf_browser_test.py`): twelve charts (all lagnas) and eight languages. Every section is present; all eight life areas show what supports, what holds back and, where they exist, the conflicting signs; the five running dasha levels; the pratyantar timeline; every antardasha from birth; every mahadasha to age 120; entered life events; no empty or broken values; the same input gives the same report; and the results differ from chart to chart. These checks test the software. They do not and cannot show whether a prediction comes true.
 - **Desktop copies** (`tests/desktop.test.cjs`): the Windows setup and the Mac app carry exactly the current `index.html`, `sw.js` and manifest. The Mac build also compares the files its built-in server delivers with the repository before it publishes.
+
+## Methods added in 2.0.0
+
+- **Shodashottari (116 years) and Dwadashottari (112 years)**, BPHS ch. 46: the 27 nakshatras are dealt to the eight lords in turn, from Pushya going forward (Shodashottari: Sun 11, Mars 12, Jupiter 13, Saturn 14, Ketu 15, Moon 16, Mercury 17, Venus 18) and from Revati going back (Dwadashottari: Sun 7, Jupiter 9, Ketu 11, Mercury 13, Rahu 15, Mars 17, Saturn 19, Moon 21). The screen says whether each applies: Shodashottari when the lagna is in the Sun's hora in Shukla paksha or the Moon's hora in Krishna paksha, Dwadashottari when the navamsa lagna is Taurus or Libra.
+- **KP significator worksheet**: houses of a planet are the house it occupies (Placidus cusps) and the houses it owns; Rahu and Ketu also carry their sign lord's houses, as the planet itself or as another planet's star lord. Levels shown: the planet, its star lord, its sub lord, the sub lord's star lord, its sub-sub lord. Event check: the sub lord of the event's main cusp, judged by its star lord's houses and confirmed by its own sub lord; event groups marriage 2-7-11, job 2-6-10-11, business 2-7-10-11, education 4-9-11, children 2-5-11, house 4-11-12, foreign 3-9-12 (K.S. Krishnamurti, KP Readers).
+- **Polar births**: where the Sun does not rise or set on the birth day, sunrise-based items (panchang day, hora, kaal, day or night birth) use the sunrise and sunset at latitude 65° on the same meridian, and the chart says so. KP cusps (Placidus) are not drawn beyond 66°.
 
 ## What these checks do not cover
 

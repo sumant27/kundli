@@ -9,7 +9,7 @@ import json, sys, datetime
 from jhora.panchanga import drik
 from jhora import utils, const
 from jhora.horoscope.chart import charts, house, ashtakavarga, arudhas
-from jhora.horoscope.dhasa.graha import vimsottari, yogini, ashtottari
+from jhora.horoscope.dhasa.graha import vimsottari, yogini, ashtottari, shodasottari, dwadasottari
 from jhora.horoscope.dhasa.raasi import chara
 from jhora.horoscope.transit import saham as S
 
@@ -49,6 +49,8 @@ for name, dob, tob, lat, lon, tz in CHARTS:
     r['vim'] = plain(vimsottari.get_dhasa_antardhasa(dob, tob, place, dhasa_duration_type=GY)[:40])
     r['yog'] = plain(yogini.get_dhasa_antardhasa(dob, tob, place, dhasa_duration_type=GY)[:40])
     r['ao'] = plain(ashtottari.get_dhasa_antardhasa(dob, tob, place, dhasa_duration_type=GY)[:40])
+    r['sho'] = plain(shodasottari.get_dhasa_antardhasa(dob, tob, place, dhasa_duration_type=GY)[:40])
+    r['dwa'] = plain(dwadasottari.get_dhasa_antardhasa(dob, tob, place, dhasa_duration_type=GY)[:40])
     r['chara'] = plain(chara.get_dhasa_antardhasa(dob, tob, place, chara_method=const.CHARA_TYPE.PVN_RAO, dhasa_duration_type=GY, dhasa_level_index=1)[:30])
     r['charaKn'] = plain(chara.get_dhasa_antardhasa(dob, tob, place, chara_method=const.CHARA_TYPE.KN_RAO, dhasa_duration_type=GY, dhasa_level_index=1)[:30])
     for key, fn in [('tithi', drik.tithi), ('nak', drik.nakshatra), ('yoga', drik.yogam), ('karana', drik.karana), ('vaara', drik.vaara), ('sunrise', drik.sunrise), ('sunset', drik.sunset)]:

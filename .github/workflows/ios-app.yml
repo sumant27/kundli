@@ -1,0 +1,93 @@
+name: iPhone app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'release-*']
+    paths: ['ios/**', 'index.html', 'manifest.webmanifest', 'version.json', '.github/workflows/ios-app.yml']
+permissions:
+  contents: write
+concurrency:
+  group: ios-app-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build for the simulator and for iPhone
+        run: |
+          set -euo pipefail
+          cd ios
+          V="$(python3 -c 'import json;print(json.load(open("../version.json"))["version"])')"
+          B="$(python3 -c 'import json;print(json.load(open("../version.json"))["build"])')"
+          plutil -extract CFBundleShortVersionString raw Info.plist | grep -qx "$V"
+          plutil -extract CFBundleVersion raw Info.plist | grep -qx "$B"
+          xcrun swiftc --version
+          build() {  # sdk, target, output folder, platform name
+            APP="$3/Kundli.app"; rm -rf "$3"; mkdir -p "$APP/www"
+            xcrun -sdk "$1" swiftc -parse-as-library -O -target "$2" -o "$APP/Kundli" App.swift
+            cp Info.plist "$APP/Info.plist"
+            cp ../index.html ../manifest.webmanifest ../*.png "$APP/www/"
+            # the app carries its own files: no service worker inside it
+            sed -i '' "s/if ('serviceWorker' in navigator \&\& /if (false \&\& /" "$APP/www/index.html"
+            grep -q "if (false && (location.protocol" "$APP/www/index.html"
+            xcrun actool Assets.xcassets --compile "$APP" --platform "$1" --minimum-deployment-target 15.0 --app-icon AppIcon \
+              --output-partial-info-plist "$3/icons.plist" --target-device iphone --target-device ipad > "$3/actool.txt"
+            /usr/libexec/PlistBuddy -c "Merge $3/icons.plist" "$APP/Info.plist"
+            /usr/libexec/PlistBuddy -c "Add :CFBundleSupportedPlatforms array" -c "Add :CFBundleSupportedPlatforms:0 string $4" "$APP/Info.plist"
+            /usr/libexec/PlistBuddy -c "Add :DTPlatformName string $1" -c "Add :DTSDKName string $1$(xcrun -sdk "$1" --show-sdk-version)" "$APP/Info.plist"
+            printf 'APPL????' > "$APP/PkgInfo"
+            plutil -lint "$APP/Info.plist"
+            ls -la "$APP"
+          }
+          build iphonesimulator "$(uname -m)-apple-ios15.0-simulator" build/sim iPhoneSimulator
+          codesign --force --sign - --timestamp=none build/sim/Kundli.app
+          build iphoneos arm64-apple-ios15.0 build/device iPhoneOS
+          # not signed: Sideloadly or AltStore sign it with the user's own Apple ID when installing
+          mkdir -p build/ipa/Payload && cp -R build/device/Kundli.app build/ipa/Payload/
+          (cd build/ipa && zip -qry ../Kundli-Report-Maker-iPhone.ipa Payload)
+          ls -la build
+      - name: Simulator test, the app installs, starts and its page comes up
+        run: |
+          set -euo pipefail
+          cd ios
+          UDID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; c=[x for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")]; print(c[-1]["udid"])')"
+          echo "simulator $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/sim/Kundli.app
+          xcrun simctl launch --stdout="$PWD/build/sim-stdout.txt" --stderr="$PWD/build/sim-stderr.txt" --terminate-running-process "$UDID" io.github.sumant27.kundli
+          ok=0; for i in $(seq 1 45); do if grep -q "KUNDLI_READY" build/sim-stdout.txt 2>/dev/null; then ok=1; break; fi; sleep 2; done
+          sleep 3
+          xcrun simctl io "$UDID" screenshot build/iphone.png || true
+          cat build/sim-stdout.txt || true
+          test "$ok" = 1
+          N="$(grep -o 'screens=[0-9-]*' build/sim-stdout.txt | head -1 | cut -d= -f2)"
+          echo "screens in the page: $N"
+          test "$N" -ge 30
+          xcrun simctl spawn "$UDID" launchctl list | grep -q io.github.sumant27.kundli
+          echo "iPhone simulator test passed"
+      - name: Keep the iPhone app and the simulator screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-app
+          path: |
+            ios/build/Kundli-Report-Maker-iPhone.ipa
+            ios/build/iphone.png
+            ios/build/sim-stdout.txt
+            ios/build/sim-stderr.txt
+          if-no-files-found: ignore
+      - name: Put the iPhone app into downloads/ (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -e
+          cp ios/build/Kundli-Report-Maker-iPhone.ipa downloads/
+          cp "ios/Pehle Ye Padhein - iPhone.txt" downloads/Pehle-Ye-Padhein-iPhone.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/Kundli-Report-Maker-iPhone.ipa downloads/Pehle-Ye-Padhein-iPhone.txt
+          git commit -m "iPhone app build" || exit 0
+          git pull --rebase
+          git push

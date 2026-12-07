@@ -1,0 +1,30 @@
+Kundli Report Maker - iPhone / iPad app (2.0.0)
+================================================
+
+SABSE AASAAN (koi install nahi):
+  Safari mein https://sumant27.github.io/kundli/ kholiye -> Share -> "Add to Home Screen".
+  App jaisa icon ban jaata hai, offline bhi chalta hai.
+
+ASLI iPhone APP (.ipa) - sideload karke:
+  Is .ipa par Apple ka sign nahi hai (Apple Developer account paid hota hai), isliye
+  ise App Store se nahi, apne computer se lagana padta hai:
+  1. Computer par Sideloadly (sideloadly.io) ya AltStore (altstore.io) install karein.
+  2. iPhone USB se jodein, .ipa ko Sideloadly mein daalein, apna Apple ID likhein, Start dabayein.
+  3. iPhone par: Settings -> General -> VPN & Device Management -> apne Apple ID par "Trust".
+  4. Free Apple ID se lagi app 7 din chalti hai; phir Sideloadly se dobara lagayein
+     (aapki saved kundliyan app ke andar rehti hain, par dobara lagane se pehle
+     app mein "Backup file banayein" zaroor kar lein).
+
+EASIEST (nothing to install):
+  Open https://sumant27.github.io/kundli/ in Safari -> Share -> "Add to Home Screen".
+
+REAL iPhone APP (.ipa), by sideloading:
+  This .ipa is not signed by Apple (that needs a paid Apple Developer account), so it is
+  installed from your own computer, not the App Store:
+  1. Install Sideloadly (sideloadly.io) or AltStore (altstore.io) on your computer.
+  2. Connect the iPhone by USB, drop the .ipa into Sideloadly, enter your Apple ID, press Start.
+  3. On the iPhone: Settings -> General -> VPN & Device Management -> Trust your Apple ID.
+  4. With a free Apple ID the app runs for 7 days; then install it again with Sideloadly
+     (make a backup file in the app first).
+
+Needs iOS 15 or newer.
