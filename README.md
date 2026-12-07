@@ -21,7 +21,7 @@ Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kanna
 - AI-written full report and your own questions, with one-click OpenRouter login or your own AI key (Google Gemini, OpenAI, Anthropic, OpenRouter); the key stays on your device
 - Works offline after the first visit; installs like an app
 
-Desktop apps: [Windows (.exe)](downloads/Kundli-Report-Maker-Setup.exe) · [Mac (.dmg)](downloads/Kundli-Report-Maker-Mac.dmg)
+Apps: [Windows (.exe)](downloads/Kundli-Report-Maker-Setup.exe) · [Mac (.dmg)](downloads/Kundli-Report-Maker-Mac.dmg) · [Android (.apk)](downloads/Kundli-Report-Maker.apk). On iPhone, open the link in Safari and use Share > Add to Home Screen.
 
 ## Languages
 
