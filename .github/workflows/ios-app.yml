@@ -19,6 +19,8 @@ jobs:
         run: |
           set -euo pipefail
           cd ios
+          mkdir -p build
+          exec > >(tee build/build-log.txt) 2>&1
           V="$(python3 -c 'import json;print(json.load(open("../version.json"))["version"])')"
           B="$(python3 -c 'import json;print(json.load(open("../version.json"))["build"])')"
           plutil -extract CFBundleShortVersionString raw Info.plist | grep -qx "$V"
@@ -52,6 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ios
+          exec > >(tee build/sim-log.txt) 2>&1
           UDID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; c=[x for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")]; print(c[-1]["udid"])')"
           echo "simulator $UDID"
           xcrun simctl boot "$UDID" || true
@@ -79,6 +82,18 @@ jobs:
             ios/build/sim-stdout.txt
             ios/build/sim-stderr.txt
           if-no-files-found: ignore
+      - name: Write the result into this branch (release branches; readable without the Actions page)
+        if: always() && github.ref != 'refs/heads/main'
+        run: |
+          set +e
+          mkdir -p ci/ios && rm -f ci/ios/*
+          cp ios/build/build-log.txt ios/build/sim-log.txt ios/build/sim-stdout.txt ios/build/sim-stderr.txt ios/build/iphone.png ci/ios/ 2>/dev/null
+          echo "${{ job.status }} ${GITHUB_SHA} $(date -u +%FT%TZ)" > ci/ios/result.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f ci/ios
+          git commit -q -m "CI result: iPhone [skip ci]" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
       - name: Put the iPhone app into downloads/ (main only)
         if: github.ref == 'refs/heads/main'
         run: |
