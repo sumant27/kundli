@@ -1,0 +1,7 @@
+4d3a9c2d420fdebbbf2b133c9b04e0c89af27dc1ca81fa04ad504f4e01c45e23  Kundli-Report-Maker-Mac.dmg
+24da28bb56c9c37a12ecd15ef2e9417f543b63981a42188b8db8ddaa8c622fb1  Kundli-Report-Maker-Mac.zip
+5e9e8a58dcd3fc36e1ac3e88d39ae48b14831e18d8b22259f455f2e22efaa312  Kundli-Report-Maker-Setup.exe
+b6e5e7623959003b5c637c2cff1954af77ebf603680d892e92a5bc7359eaf1dc  Kundli-Report-Maker-iPhone.ipa
+67b45e348cc3c0a2e616b9ed2260328612e1c1be133c16939addbbc54cb33bd5  Kundli-Report-Maker.apk
+622bbef4819eb64cda8ac5da48e86dead4f067d761cc3062c48e9ab4b74e7164  Pehle-Ye-Padhein-iPhone.txt
+ab080d7dafcf6285b3ad85091ae1c6567e8573420fe65999ae442ce1fee4f50b  Kundli-Report-Maker-2.0.0-offline.html
