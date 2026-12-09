@@ -13,7 +13,7 @@ Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kanna
 - Transit wheel with date slider and play, Ashtakavarga transit strength for the next 12 months, Sade Sati and ingress dates
 - Shadbala, Bhava bala, Ashtakavarga, Shodashvarga, KP system and horary with a significator worksheet (star lord, sub lord and sub-sub lord levels, and event checks), Jaimini (karakas, arudhas, argala), special lagnas, Sarvatobhadra chakra
 - Lal Kitab chart, dasha, pakka ghar and rin; Navagraha yantras
-- Remedies (upay) worked out for each kundli, concern and date: which planets to strengthen, calm or keep in balance and why (lordship for that lagna, dasha on that date, Sade Sati, doshas), a gem only where the chart allows one, and the same plan on screen, in print and in the Word report
+- Remedies (upay) worked out for each kundli, concern and date, from the easiest step to a full anushthan, with whom to give daan to, the planet's plant and its puja offering: which planets to strengthen, calm or keep in balance and why (lordship for that lagna, dasha on that date, Sade Sati, doshas), a gem only where the chart allows one, and the same plan on screen, in print and in the Word report
 - Life events with dasha links and double transit, and a birth-time rectification helper
 - Khagol-Bhugol: solar and lunar eclipses for any place (sparsh, sammilan, madhya, unmeelan, moksh, sutak, grastodaya and grastast, a table for India's main cities, the next eclipse seen there), tonight's sky (rising, setting, brightness, where and when to look, a sky map), the year's planet dates (rashi and nakshatra changes, vakri and margi, ast and uday, graha yuddha, sankranti, equinoxes and solstices, oppositions, the Moon nearest and farthest) and the place's own astronomy (akshansh and deshantar, local time, Ujjain deshantar, palabha, charakhanda, rising time of each rashi, lagna table, ritu, noon shadow and zero-shadow days)
 - Dosh check, Kundli milan (Ashtakoot, 10 porutham, and matching with every saved kundli), Muhurta, Panchang, Choghadiya, month calendar, ephemeris, numerology, biorhythm, ghati-pal and ishta kaal
@@ -27,7 +27,7 @@ Apps: [Windows (.exe)](downloads/Kundli-Report-Maker-Setup.exe) · [Mac (.dmg)](
 
 ## Languages
 
-Hinglish, Hindi and English cover every screen and the whole Word report. In Tamil, Telugu, Kannada and Malayalam the reading (past, present and future, life areas, dasha phal, yogas, life reading, remedies) and the report are in that language; some advanced screens and the technical tables still use English. Sanskrit shows the main screens in Sanskrit and the rest in Hindi; a full Sanskrit report, and reports in Punjabi, Gujarati, Marathi, Bengali, Odia, Nepali and Urdu, are written by the AI in Pro.
+Hinglish, Hindi and English cover every screen and the whole Word report. Tamil, Telugu, Kannada and Malayalam now cover every screen, table and reading as well (machine-checked; a native-speaker review is still welcome). Sanskrit shows the main screens in Sanskrit and the rest in Hindi; a full Sanskrit report, and reports in Punjabi, Gujarati, Marathi, Bengali, Odia, Nepali and Urdu, are written by the AI in Pro.
 
 ## Accuracy checks
 

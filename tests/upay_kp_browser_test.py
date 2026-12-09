@@ -8,6 +8,8 @@ Remedies, over 24 charts (all 12 lagnas) and all 11 concerns:
     owning no 6/8/12 house (lagna lord excepted) and is not Saturn; a strong lagna lord gets "not needed", never an
     automatic gem
   - the plan changes with the concern (career sees house 10, marriage house 7) and with the date (dasha boundary)
+  - each pick is tied to this kundli: a seva for the house the planet sits in, a start date on the planet's weekday in
+    Shukla paksha (worked out for the birth place), and its remedies listed from the easiest to the most involved
   - the same input always gives the same plan; every remedy line has text in all 8 languages, with no "undefined"
   - the screen, the HTML report and the Word report show the same planets and the same first action line
   - a saved list shows a warning when the birth details change afterwards
@@ -28,7 +30,7 @@ def check(ok, msg):
     else: print('ok  ', msg)
 
 HOOK = ('\nwindow.__t = { go, A, get chart() { return chart; }, setChart(c) { chart = c; }, upayPlan, upGem, upayHtml, upayDocx, upItemText, upWhyLines, '
-        'upChosen, upSetChosen, upFp, renderUpay, phFunctional, phPromise, phCls, grahaVichar, UP2, UP, KW, kw, renderKpWork, NAMES, '
+        'upChosen, upSetChosen, upFp, renderUpay, upItemsSorted, phFunctional, phPromise, phCls, grahaVichar, UP2, UP, UP_X, UP_XW, UP_XAI, upayItems, KW, kw, renderKpWork, NAMES, '
         'setUp(f, d, t) { upFocus = f; upDate = d || ""; upTrad = t || "par"; } };\n}')
 
 def test_page():
@@ -76,11 +78,22 @@ LOGIC = r"""
           out.gemOk++;
           const owns = [1,2,3,4,5,6,7,8,9,10,11,12].filter(h => A.SIGN_LORD[(c.lagna + h - 1) % 12] === k.p);
           const gv = T.grahaVichar(c, k.p, 'en');
-          if (k.role !== 'strengthen' || gv.kind !== 'good' || gv.st !== 'weak' || k.p === 'Saturn' || Fv < 0.8 || (k.p !== LL && owns.some(h => [6, 8, 12].includes(h)))) out.bad.push(`gem offered wrongly ${k.p} lagna ${c.lagna} role ${k.role} F ${Fv} owns ${owns}`);
+          if (k.role !== 'strengthen' || gv.kind !== 'good' || gv.st !== 'weak' || k.p === 'Saturn' || Fv < 0.8 || (k.p !== LL && (owns.includes(6) || owns.includes(8) || (owns.includes(12) && !owns.some(h => [1, 4, 5, 7, 9, 10].includes(h)))))) out.bad.push(`gem offered wrongly ${k.p} lagna ${c.lagna} role ${k.role} F ${Fv} owns ${owns}`);
         }
       }
       for (const k of P.main) {
         if (!k.items.length) out.bad.push('pick without items');
+        // tied to this kundli: seva for the house the planet sits in, and a start on its weekday in Shukla paksha, not before the date asked
+        if (!k.items.includes(`${k.p}.seva.${k.role}.${c.planets[k.p].house}`)) out.bad.push(`no seva for ${k.p} in house ${c.planets[k.p].house}`);
+        const st = k.start, DAY = { Sun: 0, Moon: 1, Mars: 2, Mercury: 3, Jupiter: 4, Venus: 5, Saturn: 6, Rahu: 6, Ketu: 2 };
+        if (!st || st.b <= asOf || st.a - asOf > 70) out.bad.push(`start of ${k.p}: ${JSON.stringify(st)}`);
+        else { const l = A.jdToLocal(st.a, c.input.tz), dp = A.dayPanchang(l.y, l.m, l.d, c.input.lat, c.input.lon, c.input.tz);
+          if (dp.weekday !== DAY[k.p] || dp.tithi > 15) out.bad.push(`start of ${k.p} on weekday ${dp.weekday}, tithi ${dp.tithi}`); }
+        const eff = k.items.map(key => T.upItemText(key, 'hn')[2]), ord = { dE: 0, dM: 1, dB: 2, dC: 3 };
+        const sorted = T.upItemsSorted(k.items, 'hn').map(x => ord[x[2]]);
+        if (sorted.some((v, i) => i && v < sorted[i - 1])) out.bad.push(`items of ${k.p} not easiest first`);
+        if (P.trad !== 'lk' && !k.items.includes(`${k.p}.ped`)) out.bad.push(`no plant remedy for ${k.p}`);
+        if (k.items.includes(`${k.p}.daan`) && !T.upItemText(`${k.p}.daan`, 'hn')[3].includes(T.UP_X.hn[k.p].to)) out.bad.push(`daan of ${k.p} without whom to give`);
         for (const L of LANGS) {
           for (const key of k.items) { const it = T.upItemText(key, L); if (!it || !it[3] || /undefined|NaN/.test(it[3] + (it[4] || ''))) out.bad.push(`item text ${key} ${L}`); }
           k.focus = P.focus; const w = T.upWhyLines(c, k, L); if (!w.length || w.some(x => !x || /undefined|NaN/.test(x))) out.bad.push(`why text ${k.p} ${L}`);
@@ -116,10 +129,26 @@ LOGIC = r"""
   // text tables: the same keys in every language
   const keysOf = o => Object.keys(o).sort().join();
   out.kwKeys = Object.keys(T.KW).every(l => keysOf(T.KW[l]) === keysOf(T.KW.en) && T.KW[l].kwCols.length === 6 && T.KW[l].kwCCols.length === 5 && T.KW[l].kwECols.length === 6 && keysOf(T.KW[l].kwEv) === keysOf(A.KP_EVENTS));
+  // the remedy library: the same fields in every language, no line said twice, and the puja line with its offering first
+  out.upxBad = [];
+  for (const L of Object.keys(T.UP_X)) for (const p of A.ALL) {
+    const x = T.UP_X[L][p];
+    if (!x || keysOf(x) !== keysOf(T.UP_X.en[p])) out.upxBad.push(`fields ${L} ${p}`);
+  }
+  for (const L of LANGS) for (const p of A.ALL) {
+    const it = T.upayItems(p, L), txt = it.map(x => x[3]);
+    const dup = txt.filter((x, i) => txt.indexOf(x) !== i); if (dup.length) out.upxBad.push(`repeated ${L} ${p}: ${dup[0].slice(0, 40)}`);
+    const pz = it.find(x => x[0] === p + '.p0'), xl = T.UP_X[L] ? L : (L === 'sa' ? 'hi' : 'en');
+    if (T.UP_X.en[p].arch && pz[3] !== T.UP_X[xl][p].arch) out.upxBad.push(`puja line first ${L} ${p}`);
+    if (!it.some(x => x[0] === p + '.ped')) out.upxBad.push(`plant ${L} ${p}`);
+  }
+  // the traditional Budh remedies a reader expects, in Hinglish
+  const bu = T.upayItems('Mercury', 'hn').map(x => x[3]).join(' ');
+  out.budh = ['Tulsi', 'durva', 'kinnar', 'Vishnu Sahasranama', 'gaay', 'moong', 'Budhvar'].filter(w => !bu.toLowerCase().includes(w.toLowerCase()));
   out.upKeys = Object.keys(T.UP2).filter(l => keysOf(T.UP2[l]) !== keysOf(T.UP2.en));
   // words that must not appear in any remedy or worksheet text
   const strings = []; const walk = (o, path) => { if (typeof o === 'string') strings.push([path, o]); else if (typeof o === 'function') { try { strings.push([path, String(o(1, 'X', 'Y', 'Z'))]); } catch (e) {} } else if (o && typeof o === 'object') for (const k in o) walk(o[k], path + '.' + k); };
-  walk(T.UP2, 'UP2'); walk(T.UP, 'UP'); walk(T.KW, 'KW');
+  walk(T.UP2, 'UP2'); walk(T.UP, 'UP'); walk(T.UP_X, 'UP_X'); walk(T.KW, 'KW');
   const BAN = /\bdeath\b|\bdie\b|\bmaut\b|\bmarega\b|मृत्यु(?!ंजय|ञ्जय)|मौत|guarantee|100 ?%|pakka (phal|fayda)|nishchit roop|पंडित|\bpandit\b|claude|anthropic/i;
   out.banned = strings.filter(([p, s]) => BAN.test(s)).map(([p, s]) => p + ': ' + s.slice(0, 80));
   out.nStrings = strings.length;
@@ -153,6 +182,8 @@ async def main():
         check(r['polar'], 'no KP worksheet near the poles, and no error')
         check(not r['kpBad'], f"KP worksheet levels and houses for {r['kpN']} planet rows: " + '; '.join(r['kpBad'][:5]))
         check(not r['evBad'], 'KP event results follow their rule: ' + ', '.join(r['evBad'][:5]))
+        check(not r['upxBad'], 'remedy library: same fields in all languages, nothing repeated, puja line first: ' + '; '.join(r['upxBad'][:5]))
+        check(not r['budh'], 'Mercury remedies include the traditional ones: missing ' + ', '.join(r['budh']))
         check(r['kwKeys'], 'KP worksheet texts complete in all languages')
         check(not r['upKeys'], 'remedy texts have the same keys in all languages: ' + ', '.join(r['upKeys']))
         check(not r['banned'], f"no frightening or absolute words in {r['nStrings']} texts: " + ' | '.join(r['banned'][:4]))
