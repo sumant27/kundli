@@ -66,12 +66,14 @@ jobs:
           xcrun simctl io "$UDID" screenshot build/iphone.png || true
           cat build/sim-stdout.txt || true
           test "$ok" = 1
-          N="$(grep -o 'screens=[0-9-]*' build/sim-stdout.txt | head -1 | cut -d= -f2)"
-          F="$(grep -o 'filled=[0-9]*' build/sim-stdout.txt | head -1 | cut -d= -f2)"
+          # no early-closing pipes here: with pipefail a reader that stops first (head, grep -q) fails the step
+          N="$(grep -o -m1 'screens=[0-9-]*' build/sim-stdout.txt | cut -d= -f2)"
+          F="$(grep -o -m1 'filled=[0-9]*' build/sim-stdout.txt | cut -d= -f2)"
           echo "screens in the page: $N, texts filled in by the app: ${F:-0}"
           test "$N" -ge 30
           test "${F:-0}" -ge 150
-          xcrun simctl spawn "$UDID" launchctl list | grep -q io.github.sumant27.kundli
+          xcrun simctl spawn "$UDID" launchctl list > build/launchctl.txt
+          grep -q io.github.sumant27.kundli build/launchctl.txt
           echo "iPhone simulator test passed"
       - name: Keep the iPhone app and the simulator screenshot
         if: always()
