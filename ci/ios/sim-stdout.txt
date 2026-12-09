@@ -1,1 +1,0 @@
-KUNDLI_READY screens=35 filled=315
