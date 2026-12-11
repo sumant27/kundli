@@ -79,8 +79,10 @@ test('Shodashottari and Dwadashottari: every mahadasha and antardasha with the s
     }
   }
 });
-test('Chara dasha (both P.V.R. Narasimha Rao and K.N. Rao methods): same signs and years', () => {
-  for (const { name, r, ct } of charts) for (const [rk, school] of [['chara', 'pvr'], ['charaKn', 'knrao']]) {
+// K.N. Rao (and P.V.R. Narasimha Rao) give no extra year for an exalted lord and take none for a debilitated one; PyJHora's
+// "KN_RAO" option does, so it is checked against the app's 'adj' method, which does the same
+test('Chara dasha: same signs and years as PyJHora (no adjustment; and with the exalted/debilitated year)', () => {
+  for (const { name, r, ct } of charts) for (const [rk, school] of [['chara', 'knrao'], ['charaKn', 'adj']]) {
     const mine = X.charaDasha(ct, school).filter(x => x.years > 0), theirs = r[rk].filter(x => x[2] > 0);
     theirs.slice(0, 12).forEach(([[s], , yrs], i) => assert.ok(mine[i] && mine[i].sign === s && Math.abs(mine[i].years - yrs) < 0.01, `${name} ${school} #${i}`));
   }

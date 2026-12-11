@@ -5,11 +5,17 @@ This file says what the app's calculations are checked against, how many samples
 Every check below runs automatically on GitHub after each change (the **Tests** workflow), and can be run on any computer:
 
 ```
-node --test tests/*.cjs                       # engine, dasha, reference data, sky engine, desktop copies
+node --test tests/*.cjs                       # engine, dasha, reference data (Shadbala and 240 charts against PyJHora, every
+                                              # difference explained), time zones, sky engine, desktop copies
+node tools/audit/se_compare.cjs               # 1000 moments against Swiss Ephemeris
 pip install playwright && python -m playwright install chromium
 python tests/ppf_browser_test.py              # the prediction report in a real browser
 python tests/app_browser_test.py              # taps on a phone, Khagol-Bhugol screen, Varga and Lal Kitab views in 8 languages, backup and restore
+python tests/ai_browser_test.py               # AI sign-in, own keys, answers and errors, against stand-ins for the AI companies
 ```
+
+The released app files have their own workflows (Android, Windows, Mac, iPhone) and the 200 charts run in every language
+(`full-audit.yml`); see "Changes and checks in 2.1.1".
 
 ## Reference tools and versions
 
@@ -52,7 +58,7 @@ Running either script again with the same tool versions gives the same file (che
 | Yogini mahadasha starts | 40 | 0.5 day | 0.9 hours |
 | Ashtottari mahadasha starts | 35 | 0.5 day | 0.9 hours, see note 4 |
 | Shodashottari and Dwadashottari antardasha starts, same lords | 2 × 240 | 0.5 day | 3.4 hours, see note 3 |
-| Chara dasha, P.V.R. Narasimha Rao and K.N. Rao methods | 8 × 2 × 12 | same sign, years within 0.01 | none differ |
+| Chara dasha: the app's K.N. Rao / P.V.R. method against PyJHora's PVN_RAO, the app's "±1 year" method against PyJHora's KN_RAO | 8 × 2 × 12 | same sign, years within 0.01 | none differ (240 more charts: see 2.1.1) |
 | Chara karakas (8, with Rahu) and arudha padas A1 to A12 | 8 charts | same | none differ |
 | Sree lagna | 8 | 0.5° | within limit |
 | Bhava, hora and ghati lagna | 8 × 3 | gap equals the Sun's motion since sunrise | see note 5 |
@@ -118,7 +124,7 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 - Fixed: Chesta bala averaged two longitudes the long way round when they lay on both sides of 0° Aries (wrong by up to 40 virupas in about one chart in ten).
 - Added: Yuddha bala (BPHS 27.20). When two of Mars, Mercury, Jupiter, Venus and Saturn are within 1°, the difference of their strength up to Hora bala, divided by the difference of their disc diameters (9.4, 6.6, 190.4, 16.6, 158.0), goes to the planet to the north and is taken from the other.
 - Kept: the minimum Shadbala of the Sun is 390 virupas (6.5 rupas, BPHS and Raman; PyJHora uses 300). Mars's Dig bala is 55.42 in the 1918 chart; the book prints 64.30, above the 60-virupa maximum, because an arc over 180° was not taken from 360°. Mean longitudes come from modern elements; Raman's tables (from Kedarnath Dutt's *Book of Fate*) put Mercury's seeghrocha about 12° and Venus's about 2° elsewhere in 1918, so their Chesta can differ by a few virupas from table-based software. No aspect counts more than 60 virupas.
-- 200 random charts against PyJHora (`tools/audit/jhora_shadbala_compare.cjs`): Uchcha, Saptavargaja, Oja-yugma, Kendradi, Drekkana, Dig, Paksha, Tribhaga, Abda, Vara, Ayana agree; the remaining differences are PyJHora's own (whole sign as moolatrikona, arcs over 180°, a weekday that changes at UT midnight for Hora bala, day and night split at 12:00 clock time for Nathonnatha, the long-way average in Chesta).
+- (Superseded in 2.1.1 by a check that explains every single difference, see below.) 200 random charts against PyJHora (`tools/audit/jhora_shadbala_compare.cjs`): Uchcha, Saptavargaja, Oja-yugma, Kendradi, Drekkana, Dig, Paksha, Tribhaga, Abda, Vara, Ayana agree; the remaining differences are PyJHora's own (whole sign as moolatrikona, arcs over 180°, a weekday that changes at UT midnight for Hora bala, day and night split at 12:00 clock time for Nathonnatha, the long-way average in Chesta).
 - Bhava bala stays lord's Shadbala + Bhava Dig bala + aspects on the bhava madhya (BPHS 27; Phaladeepika IV.24). Extra points for occupants or for day and night signs, which some authors add, are not included because no source for them could be checked.
 
 **Yogas**
@@ -137,10 +143,155 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 
 **Large-sample audit** (`tools/audit/`, logs in `tools/audit/logs/`):
 - `sample_audit.py`: 200 random charts (1900-2099, 55°S to 72°N, 20 beyond the polar circles, mean and true node, three ayanamsas), every screen in one of 8 languages each, a phone-sized window for every fifth chart; checks page errors, broken values, empty screens, card-dasha agreement, repeated sentences, Shadbala sums, Kemadruma on both pages, remedies for all eleven concerns, numerology. The Tests workflow runs it on every change, and 48 charts again in Firefox and in WebKit.
-- `se_sample.py` + `se_compare.cjs`: 200 random moments against Swiss Ephemeris: planets within 2", mean node 0.1", true node within 33", ascendant within 25" (93" at 66° latitude, where the ascendant moves fastest).
+- (Superseded in 2.1.1: that sample was made without Swiss Ephemeris's data files, see below.) `se_sample.py` + `se_compare.cjs`: 200 random moments against Swiss Ephemeris: planets within 2", mean node 0.1", true node within 33", ascendant within 25" (93" at 66° latitude, where the ascendant moves fastest).
+
+## Changes and checks in 2.1.1
+
+A second outside review (ChatGPT, of the public 2.1.0 files) asked for proof in place of statements. Each point is now a check
+that runs on GitHub with its log in this repository; what the review found that was wrong in the app was fixed.
+
+### Shadbala against PyJHora: every difference explained
+
+`tools/audit/jhora_shadbala_compare.cjs --strict`, run by `tests/shadbala_reference.test.cjs`; summary in
+`tools/audit/logs/jhora_shadbala_compare.txt`, every value that differs in `tools/audit/logs/jhora_shadbala_cases.csv`.
+
+200 random charts (1952-2049, 55°S to 60°N), 16 parts × 7 planets = 22,400 values. For each value the script redoes PyJHora's
+own arithmetic from PyJHora's own inputs (saved with the reference by `jhora_shadbala_ref.py`), which must give back PyJHora's
+number, and works out the classical rule (Raman, BPHS) from the same inputs without the app's code. A value that does not agree
+counts as explained only when the classical rule gives the app's number (within the measured difference of the two programs'
+inputs) and the step between the two is a named PyJHora convention. Anything else fails the test, and the test also checks that
+a deliberately wrong app (one Chesta, one Drik and one Nathonnatha value shifted) fails. Result: **0 unexplained**.
+
+| Part | Agree | Explained | Reasons (count) |
+|---|---|---|---|
+| Uchcha, Kendradi, Drekkana, Tribhaga, Abda, Vara, Ayana | all 1,400 each | 0 | |
+| Saptavargaja | 1,322 | 78 | PyJHora gives moolatrikona's 45 for the whole sign, not its degrees (75); PyJHora's geometric longitude falls across a division edge (3) |
+| Oja-yugma | 1,399 | 1 | division edge (1) |
+| Dig | 1,085 | 315 | PyJHora does not take an arc above 180° from 360° (315) |
+| Nathonnatha | 1,046 | 354 | PyJHora turns a local midnight before 0:00 by the clock into a time after 0:00 (348); splits forenoon and afternoon at 12:00 by the clock, not at local noon (6) |
+| Paksha | 1,028 | 372 | Sun-Moon distance above 180° not taken from 360° (288); waning Moon given the malefic value, where Raman gives the Moon the benefic value, doubled (100); Mercury's company, see below (12) |
+| Masa | 1,396 | 4 | birth before sunrise: the Vedic day is still the previous date (4) |
+| Hora | 1,064 | 336 | PyJHora's hora count does not start from the weekday lord (its first hora of a Sunday is Jupiter's) and its weekday changes at local noon (326); sunrise convention, see below (26) |
+| Chesta | 1,016 | 384 | Chesta kendra above 180° not taken from 360° (198); PyJHora's mean longitudes (153); mean and true longitude averaged straight across 0° Aries (33) |
+| Drik | 1,286 | 114 | special aspect added above the full 60 virupas (84); Mercury's company (37) |
+
+- Chesta. The 33 large differences, up to 52 virupas, are PyJHora averaging the mean and true longitude straight across 0° Aries;
+  the largest is also worked by hand in `tests/shadbala_reference.test.cjs` (22 Apr 2028 22:04, 7.95°N 166.77°W, Mars: PyJHora
+  55.86, the classical rule from PyJHora's own inputs 4.14, the app 3.84). PyJHora's mean longitudes come from its own Ujjain
+  1900 tables and differ from modern values by up to 13° for Mercury, 3.8° for Venus, 3.4° for Saturn, 3° for Mars, 1° for
+  Jupiter and 0.6° for the Sun. The app's agree with Meeus (*Astronomical Algorithms*, Table 31.A) within 0.02°. Raman's
+  worked example uses tables like PyJHora's, so for Mercury and Venus the app can differ from the book (up to about 4 virupas
+  for Mercury).
+- Mercury benefic or malefic agrees in 188 of 200 charts; PyJHora leaves Rahu or Ketu out of Mercury's company (10), counts the
+  ascendant as the nearest "planet" in a tie (1), and in one chart the app's mean Ketu (209.92°) and PyJHora's true Ketu
+  (210.22°) fall in different signs.
+- Sunrise: PyJHora uses the centre of the Sun's disc without refraction, the app by default the upper limb with refraction
+  (both are offered in the app's settings); births within a few minutes of an hora edge then get the next or previous hora.
+
+### 240 more charts against PyJHora
+
+`tools/audit/jhora_wide_compare.cjs --strict`, run by `tests/reference_wide.test.cjs`; data from `tools/audit/jhora_wide_ref.py`;
+log `tools/audit/logs/jhora_wide_compare.txt`. 200 random charts (1900-2099, 60°S to 60°N) and 40 picked at edges (the Moon
+0.01°-0.05° inside or past a nakshatra edge, the lagna inside or past a sign edge): all fifteen divisional charts (36,000
+placements), Vimshottari antardashas (7,200), Yogini, Ashtottari, Shodashottari and Dwadashottari dashas, Chara dasha in two
+methods, panchang, sunrise and sunset, Ashtakavarga, chara karakas and arudha padas. A deliberately wrong app fails it.
+**Every difference explained**: 75 divisional placements, 5 Ashtakavarga rows, 2 karaka orders and 2 arudhas where a body stands
+within a minute of arc of an edge (the app's own rule on PyJHora's longitude gives PyJHora's answer); Ashtottari with the Moon in
+Purva Ashadha, Uttara Ashadha or Shravana (the app gives Abhijit its own share; without it the app's arithmetic gives PyJHora's
+dates); one weekday for a birth between the two sunrise conventions; Chara dasha as below.
+
+### Chara dasha corrected
+
+K.N. Rao adds no year for an exalted lord and takes none for a debilitated one: "In calculating the periods I neither add one
+extra year for exalted planet nor deduct one extra for debilitated period" (K.N. Rao, *Predicting through Jaimini's Chara
+Dasha*), and P.V.R. Narasimha Rao's Parasara chara dasa makes no adjustment either. The app's K.N. Rao method added the year; it
+no longer does. The adjustment, found in some books, stays available as a separate method. Against PyJHora on 240 charts: its
+PVN_RAO years agree with the app's method; its KN_RAO option adds the year and agrees with the app's "±1 year" method, except that
+PyJHora counts Mercury in Virgo as its own sign, not exalted (30 values). For the stronger co-lord of Scorpio and Aquarius the
+two programs use different tie-break lists (the app: more planets with it, support from Jupiter, Mercury and the sign lord,
+exaltation, sign type, further advanced; PyJHora's list ends with the co-lord giving more years): 2 charts of 240 differ.
+
+### Swiss Ephemeris, with its own ephemeris files, and the ascendant
+
+`tools/audit/se_sample.py` now uses Swiss Ephemeris's data files (`sepl_18.se1`, `semo_18.se1`) and 1000 random moments
+(1900-2099, 60°S to 66°N); the 2.1.0 sample of 200 was made in Moshier mode (Swiss Ephemeris without its files), which is why the
+true node differed by up to 33″. Now (`se_compare.cjs`, in the Tests run; log `logs/se_compare.txt`): Sun to Saturn within
+2.2″ (limit 3″), mean node 0.1″, true node 3.0″ (limit 5″), ascendant 6.0″ up to 60° latitude (limit 10″) and 19.6″ near 66°
+(limit 30″).
+- Fixed: the ascendant, the MC and the KP cusps now use the apparent sidereal time and the true obliquity (nutation included),
+  given against the mean equinox of date like the planets and the ayanamsa, as Swiss Ephemeris does. Before, they used the mean
+  values: off by up to 25″ at Indian latitudes and 159″ near the polar circle.
+
+### Time zones
+
+`tests/timezones.test.cjs`, data `tests/tz-reference.json` made by `tools/audit/tz_ref.py` with Python's zoneinfo (IANA time zone
+database 2026e): 40 zones with eventful histories (war time, double summer time, zones that moved, half-hour and 45-minute
+zones, the date line), every change of offset from 1900 to 2030 with the clock times one hour before and after it, midnight on
+change days, and random times in every decade: 14,847 clock times, all equal to the IANA database. Left out, with the reason
+in the test: Kuala Lumpur before 1901 (the browser's time zone data starts it at Singapore Mean Time). India: local mean time
+of the birthplace before 1906, to the second; +6:30 war time from 1 Oct 1941 to 14 May 1942 and from 1 Sep 1942 to 14 Oct 1945.
+- Fixed: a clock time that came twice (clocks went back) or never (clocks went forward) got either offset depending on the case.
+  Now the first one (summer time) is used when it came twice, the offset from before the change when it never came, and the
+  place line says so in every language (1,606 and 1,630 such clock times checked).
+- Not modelled: Bombay Time (UTC+4:51) and Calcutta Time (UTC+5:53:20), kept for local use in those cities until 1955 and 1948.
+  The app follows the IANA database (Indian Standard Time from 1906); for a birth written down in that local time, type the time
+  zone by hand.
+
+### AI
+
+`tests/ai_browser_test.py` (in the Tests run), against stand-ins for the AI companies that check every request: OpenRouter
+sign-in as in its PKCE documentation (openrouter.ai/docs/guides/overview/auth/oauth: the sign-in address with an S256 challenge
+and a state that comes back unchanged; the code verifier must match the challenge; the key is saved; a wrong state, an expired
+sign-in and a refused exchange are each turned down, the first two without exchanging the code); own keys for Gemini, OpenAI,
+Claude and OpenRouter (their headers, the model list, a streamed answer, the chart details inside the question); the four error
+messages; "only for this session"; and the no-key ChatGPT button (copies, opens chatgpt.com, nothing in the address). A sign-in
+with a real account cannot be part of an automatic test. The privacy page now also says that the key is kept unencrypted in the
+browser, and the AI settings say that OpenAI and Claude keys need prepaid credit on their developer sites, apart from their app
+plans.
+
+### The released app files, tested as users get them
+
+- Android (`.github/workflows/android-release.yml`, logs in `ci/android-release/`): the released file's signing certificate is
+  the one of 1.5.0, 2.0.0 and 2.1.0 (SHA-256 `00dbb8e3…7a36a0e0`, kept in `tests/android/signing-cert-sha256.txt`); on Android 15
+  and Android 10 emulators it installs as an update over 1.5.0, 2.0.0 and 2.1.0 in turn, keeps the first-install time and a
+  marker left in the app's storage (where saved kundlis live), starts, and shows all its screens without errors. The app itself
+  is built in the private source repository, which this test does not need.
+- Windows (`.github/workflows/windows-release.yml`, logs in `ci/windows-release/`): on Windows the released exe serves exactly
+  this repository's files, to this computer only, and the app then works in a real browser (a kundli made, 14 screens filled,
+  the kundli still saved when opened again). The exe has no code-signing certificate, so Windows SmartScreen may ask before the
+  first start.
+- Mac (`mac-app.yml`): built, started, and now used in a real browser the same way. Signed ad hoc, not notarized by Apple (that
+  needs a paid Apple Developer account), so macOS asks once before opening it.
+- iPhone (`ios-app.yml`): built and started in the simulator. The IPA is unsigned; it is installed with the user's own Apple ID
+  (`downloads/Pehle-Ye-Padhein-iPhone.txt`).
+- 200 charts in every language (`.github/workflows/full-audit.yml`, summary in `ci/full-audit/summary.txt`): each of the 200
+  random charts of `sample_audit.py` goes through every screen in each of the eight languages, 1,600 runs. (The Tests run keeps
+  the shorter form: 200 charts, one language each.)
+- Before replacing an installed app, keep a backup file ("Save a backup file" in the app); an update normally keeps everything.
+
+### Life-area readings are an interpretive model
+
+The good / mixed / take-care labels of planets, dashas and life areas come from a scoring model written for this app from
+classical factors. No classical text gives one numeric formula; these weights are the app's own, and the tests check that the
+model is consistent (the same planet is not good on one screen and hard on another, readings and remedies agree), not that a
+prediction comes true. The weights (`src/phal.js`, `src/ppfx.js`):
+- Owning a house: 1st 2, 2nd 0.3, 3rd -0.8, 4th 0.7, 5th 2, 6th -1.5, 7th 0.4, 8th -2 (0 for the lagna lord), 9th 2.5, 10th 1,
+  11th -0.6, 12th -0.3 (kendra lordship counts less for natural benefics and more for natural malefics); weight 0.55.
+- Sitting in a house: 1st 0.8, 2nd 0.2, 3rd 0, 4th 0.6, 5th 0.8, 6th -0.6, 7th 0.6, 8th -0.9, 9th 0.9, 10th 0.8, 11th 0.6,
+  12th -0.7 (natural malefics in the 3rd and 6th 0.5, in the 11th 0.8; Venus in the 12th 0.3; vipareeta lords 0.5). Rahu and
+  Ketu: 1st -0.3, 2nd -0.4, 3rd 0.6, 4th -0.4, 5th -0.2, 6th 0.6, 7th -0.4, 8th -0.8, 9th -0.1, 10th 0.3, 11th 0.7, 12th -0.6,
+  plus 0.3 of their sign lord's value.
+- Dignity: exalted +1, moolatrikona +0.8, own +0.7, friend's sign +0.25, enemy's sign -0.35, debilitated -1 (-0.3 when the
+  debilitation is cancelled); combust -0.5 (Mercury -0.2); a raja or dharma-karma yoga up to +0.6.
+- Classical strength: Shadbala ratio multiplies the value (0.8 to 1.12); Ishta minus Kashta adds up to ±0.35; Vimshopaka ±0.15;
+  Navamsa dignity ±0.3; aspects and conjunctions up to ±0.4 each. The total is kept between -3 and 3.5.
+- Labels: good from 1.2, take care at 0.25 or below, mixed between. A dasha period is 0.55 × its mahadasha lord's value +
+  0.45 × its antardasha lord's value + their relation (5th/9th from each other +0.3, 6th/8th -0.4, 12th -0.3, and so on).
 
 ## What these checks do not cover
 
 - Interpretation is a matter of tradition and judgement. The report explains each statement with the chart factors behind it and shows conflicting signs, but no reference software can say whether a reading is right for a person.
-- Charts before 1900 and after 2099 use the same formulas, but the Swiss Ephemeris sample covers 1900 to 2098.
+- Charts before 1900 and after 2099 use the same formulas, but the Swiss Ephemeris samples cover 1900 to 2099.
+- Chara dasha and other Jaimini methods differ from school to school (the stronger co-lord, the adjustment for an exalted lord);
+  the app states which rule it follows, and PyJHora is a second program, not an authority.
 - The text in Tamil, Telugu, Kannada and Malayalam was translated without a native-speaker review. Since 2.0.0 every screen, table and reading in these languages is translated (checked by `tests/` and a screen-by-screen audit that flags any English heading or paragraph); brand names and the menu names of other programs stay as those programs show them.

@@ -74,6 +74,15 @@ jobs:
           sleep 5
           screencapture -x desktop-mac/build/launch.png || true
           pkill -f "Kundli Report Maker.app/Contents/MacOS/KundliReportMaker" || true
+      - name: The app works in a real browser as the Mac app serves it
+        run: |
+          set -euo pipefail
+          APP="desktop-mac/build/Kundli Report Maker.app"
+          (sleep 600 | "$APP/Contents/MacOS/kundli-server" --serve) &
+          for i in $(seq 1 20); do curl -fsS http://localhost:47811/__kundli && break; sleep 1; done
+          python3 -m venv /tmp/pw && /tmp/pw/bin/pip install -q playwright==1.49.1 && /tmp/pw/bin/python -m playwright install chromium > /dev/null
+          V="$(python3 -c 'import json;print(json.load(open("version.json"))["version"])')"
+          APP_URL=http://127.0.0.1:47811/ APP_VERSION="$V" /tmp/pw/bin/python tests/served_app_test.py
       - name: Keep the launch screenshot
         if: always()
         uses: actions/upload-artifact@v4

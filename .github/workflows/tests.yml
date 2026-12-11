@@ -12,8 +12,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Engine against Swiss Ephemeris and PyJHora, dasha boundaries, features, desktop copies
+      - name: Engine against Swiss Ephemeris and PyJHora (Shadbala and 240 charts, every difference explained), time zones, dasha boundaries, features, desktop copies
         run: node --test tests/*.cjs
+      - name: 1000 moments against Swiss Ephemeris (with its ephemeris files)
+        run: node tools/audit/se_compare.cjs
       - name: Prediction report in a real browser (12 lagnas, 8 languages)
         run: |
           python3 -m venv /tmp/venv
@@ -28,6 +30,8 @@ jobs:
         run: /tmp/venv/bin/python tests/privacy_polar_browser_test.py
       - name: Planet cards, readings and remedies agree with each other
         run: /tmp/venv/bin/python tests/consistency_browser_test.py
+      - name: AI sign-in, own keys, streamed answers and errors, against stand-ins for the AI companies
+        run: /tmp/venv/bin/python tests/ai_browser_test.py
       - name: 200 random charts (dates 1900-2099, 20 beyond the polar circles) through every screen in 8 languages
         run: /tmp/venv/bin/python tools/audit/sample_audit.py 200
   other-browsers:

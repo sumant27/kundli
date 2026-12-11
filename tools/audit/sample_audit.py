@@ -118,7 +118,9 @@ async def worker(b, url, jobs, res, phone_every=5):
 async def main():
     url = page_file(); cs = charts(N)
     langs = ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml']
-    jobs = [(i, v, langs[i % 8]) for i, v in enumerate(cs)]; res = []
+    # LANGS=hn,ta (for example) runs every chart in each of those languages; without it each chart gets one of the eight in turn
+    only = [l for l in os.environ.get('LANGS', '').split(',') if l]
+    jobs = [(i, v, l) for i, v in enumerate(cs) for l in only] if only else [(i, v, langs[i % 8]) for i, v in enumerate(cs)]; res = []
     async with async_playwright() as p:
         b = await getattr(p, os.environ.get('BROWSER', 'chromium')).launch(); b._pw = p
         await asyncio.gather(*[worker(b, url, jobs, res) for _ in range(4)])
@@ -134,7 +136,7 @@ async def main():
         if issues: probs += 1; print('FAIL', line, json.dumps(issues, ensure_ascii=False)[:600])
         else: print('ok  ', line, f"yogas {r.get('yogas')} war {r.get('war')} concerns-without-remedy {r.get('upNone', 0)}")
     polar = sum(1 for r in res if abs(r['in']['lat']) > 66.5)
-    print(f'\ncharts {len(res)}, polar {polar}, languages {len(set(r["lang"] for r in res))}, charts with problems {probs}')
+    print(f'\nruns {len(res)} ({len(set(r["i"] for r in res))} charts), polar {polar}, languages {",".join(sorted(set(r["lang"] for r in res)))}, runs with problems {probs}')
     sys.exit(1 if probs else 0)
 
 asyncio.run(main())

@@ -1,17 +1,842 @@
-uchcha    1400/1400 max 0.01 
-sapta     1229/1229 max 0.01 
-oja       1297/1297 max 0.00 
-kendradi  1400/1400 max 0.00 
-drekkana  1400/1400 max 0.00 
-dig       1400/1400 max 0.01 
-(info) natho     1046/1400 max 5.04 1980,10,20,17,26,35.09,17.12,1 Sun 30.84 vs 34.78 | 1980,10,20,17,26,35.09,17.12,1 Moon 29.16 vs 25.22 | 1980,10,20,17,26,35.09,17.12,1 Mars 29.16 vs 25.22
-paksha    921/921 max 0.01 
-tribhaga  1400/1400 max 0.00 
-abda      1400/1400 max 0.00 
-masa      1396/1400 max 30.00 1991,3,12,5,16,-1.65,178.73,12 Moon 30.00 vs 0 | 1991,3,12,5,16,-1.65,178.73,12 Mercury 0.00 vs 30 | 2026,5,7,5,40,-7.79,-5.42,-0.5 Mercury 30.00 vs 0
-vara      1400/1400 max 0.00 
-(info) hora      1064/1400 max 60.00 1967,6,17,16,41,43.9,-142.26,-9.5 Moon 0.00 vs 60 | 1967,6,17,16,41,43.9,-142.26,-9.5 Mercury 60.00 vs 0 | 1980,10,20,17,26,35.09,17.12,1 Sun 60.00 vs 0
-ayana     1400/1400 max 1.39 
-chesta    969/1000 max 52.02 1977,4,4,19,2,31.46,163.38,11 Mercury 24.66 vs 31.1 | 1977,7,1,3,24,47.09,-160.61,-10.5 Mars 23.71 vs 36.04 | 1990,8,11,3,31,54.11,25.64,1.5 Mars 38.68 vs 21.06
-(info) drik      1118/1176 max 26.82 1967,6,17,16,41,43.9,-142.26,-9.5 Sun -13.37 vs -17.09 | 2023,9,10,9,29,-38.8,51.84,3.5 Jupiter -41.45 vs -44.63 | 2024,8,17,16,51,-52.08,-98.62,-6.5 Jupiter -10.32 vs -17.71
-Mercury benefic agrees 199 / 200
+PyJHora (git 6fca1477) against the app on 200 random charts, 1952-2049, 55°S to 60°N; 7 planets each.
+A value agrees within the tolerance, or is explained (PyJHora's own arithmetic redone from its own inputs gives its number,
+the classical rule from the same inputs gives the app's number, and the step between them is named), or is UNEXPLAINED.
+
+uchcha    1400 values: 1400 agree, 0 explained, 0 unexplained (tolerance 0.3)
+sapta     1400 values: 1322 agree, 78 explained, 0 unexplained
+              75 × PyJHora: moolatrikona for the whole sign, not only its degrees
+               3 × input: PyJHora's geometric longitude lies across a division boundary from the app's apparent one
+oja       1400 values: 1399 agree, 1 explained, 0 unexplained
+               1 × input: PyJHora's geometric longitude lies across a division boundary from the app's apparent one
+kendradi  1400 values: 1400 agree, 0 explained, 0 unexplained
+drekkana  1400 values: 1400 agree, 0 explained, 0 unexplained
+dig       1400 values: 1085 agree, 315 explained, 0 unexplained (tolerance 1.5)
+             315 × PyJHora: arc above 180° not taken from 360°
+natho     1400 values: 1046 agree, 354 explained, 0 unexplained (tolerance 1.5)
+             348 × PyJHora: local midnight before 0:00 by the clock is turned into a time after 0:00
+               6 × PyJHora: forenoon and afternoon split at 12:00 by the clock, not at local noon
+paksha    1400 values: 1028 agree, 372 explained, 0 unexplained (tolerance 0.5)
+             260 × PyJHora: Sun-Moon distance above 180° not taken from 360°
+              74 × PyJHora: waning Moon given the malefic value (the app and Raman: the Moon always takes the benefic value, doubled)
+              26 × PyJHora: Sun-Moon distance above 180° not taken from 360° + PyJHora: waning Moon given the malefic value (the app and Raman: the Moon always takes the benefic value, doubled)
+               6 × PyJHora leaves Ketu out of Mercury's company
+               4 × PyJHora leaves Rahu out of Mercury's company
+               1 × PyJHora: Sun-Moon distance above 180° not taken from 360° + PyJHora's tie-break between Sun and Venus takes the ascendant, the nearest point to Mercury in its sign, as if it were a planet
+               1 × PyJHora: Sun-Moon distance above 180° not taken from 360° + input: Ketu at 209.92° in the app (mean node) and 210.22° in PyJHora fall in different signs, which changes Mercury's company
+tribhaga  1400 values: 1400 agree, 0 explained, 0 unexplained
+abda      1400 values: 1400 agree, 0 explained, 0 unexplained
+masa      1400 values: 1396 agree, 4 explained, 0 unexplained
+               4 × birth before sunrise: the Vedic day (app, Raman) is still the previous date; PyJHora counts the calendar date
+vara      1400 values: 1400 agree, 0 explained, 0 unexplained
+hora      1400 values: 1064 agree, 336 explained, 0 unexplained
+             170 × PyJHora: the hora count does not start from the lord of the weekday (its first hora of a Sunday is Jupiter's) + PyJHora: its weekday changes at local noon (Julian day number)
+             140 × PyJHora: the hora count does not start from the lord of the weekday (its first hora of a Sunday is Jupiter's)
+              10 × PyJHora: the hora count does not start from the lord of the weekday (its first hora of a Sunday is Jupiter's) + PyJHora: its weekday changes at local noon (Julian day number) + input: sunrise convention (PyJHora uses the disc centre without refraction, the app the upper limb with refraction by default) puts the birth in the neighbouring hora
+              10 × input: sunrise convention (PyJHora uses the disc centre without refraction, the app the upper limb with refraction by default) puts the birth in the neighbouring hora
+               6 × PyJHora: the hora count does not start from the lord of the weekday (its first hora of a Sunday is Jupiter's) + input: sunrise convention (PyJHora uses the disc centre without refraction, the app the upper limb with refraction by default) puts the birth in the neighbouring hora
+ayana     1400 values: 1400 agree, 0 explained, 0 unexplained (tolerance 1.5)
+chesta    1400 values: 1016 agree, 384 explained, 0 unexplained (tolerance 1.5)
+             198 × PyJHora: Chesta kendra above 180° not taken from 360°
+             153 × input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+              33 × PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+drik      1400 values: 1286 agree, 114 explained, 0 unexplained (tolerance 0.1)
+              77 × PyJHora: special aspect added above the full aspect of 60 virupas
+              14 × benefic or malefic: Mercury (PyJHora benefic, classical malefic) + PyJHora leaves Ketu out of Mercury's company
+              12 × benefic or malefic: Mercury (PyJHora benefic, classical malefic) + PyJHora leaves Rahu out of Mercury's company
+               4 × PyJHora: special aspect added above the full aspect of 60 virupas + benefic or malefic: Mercury (PyJHora benefic, classical malefic) + PyJHora leaves Ketu out of Mercury's company
+               3 × benefic or malefic: Mercury (PyJHora malefic, classical benefic) + PyJHora's tie-break between Sun and Venus takes the ascendant, the nearest point to Mercury in its sign, as if it were a planet
+               2 × PyJHora: special aspect added above the full aspect of 60 virupas + benefic or malefic: Mercury (PyJHora benefic, classical malefic) + PyJHora leaves Rahu out of Mercury's company
+               1 × input: Ketu at 209.92° in the app (mean node) and 210.22° in PyJHora fall in different signs, which changes Mercury's company
+               1 × PyJHora: special aspect added above the full aspect of 60 virupas + input: Ketu at 209.92° in the app (mean node) and 210.22° in PyJHora fall in different signs, which changes Mercury's company
+
+Mercury benefic or malefic, PyJHora against the app: 188/200 agree. The others:
+  2021,5,18,12,42,59.79,17.24,1: PyJHora benefic, app malefic (PyJHora leaves Rahu out of Mercury's company)
+  1956,5,11,14,58,38.37,-22.03,-1.5: PyJHora benefic, app malefic (PyJHora leaves Ketu out of Mercury's company)
+  1977,4,4,19,2,31.46,163.38,11: PyJHora benefic, app malefic (PyJHora leaves Ketu out of Mercury's company)
+  1987,9,16,13,16,55.23,-129.36,-8.5: PyJHora benefic, app malefic (PyJHora leaves Ketu out of Mercury's company)
+  2032,10,3,5,35,-50.63,131.07,8.5: PyJHora benefic, app malefic (PyJHora leaves Rahu out of Mercury's company)
+  2014,9,1,9,14,4.18,138.91,9.5: PyJHora benefic, app malefic (PyJHora leaves Rahu out of Mercury's company)
+  1997,8,13,19,40,13.2,154.2,10.5: PyJHora benefic, app malefic (PyJHora leaves Rahu out of Mercury's company)
+  2043,8,23,7,25,-27.58,129.3,8.5: PyJHora malefic, app benefic (PyJHora's tie-break between Sun and Venus takes the ascendant, the nearest point to Mercury in its sign, as if it were a planet)
+  1958,5,25,5,33,-24.37,-45.02,-3: PyJHora benefic, app malefic (PyJHora leaves Ketu out of Mercury's company)
+  2012,5,28,10,52,-35.66,40.24,2.5: PyJHora benefic, app malefic (PyJHora leaves Ketu out of Mercury's company)
+  2040,11,18,16,18,37.12,118.52,8: PyJHora benefic, app malefic (input: Ketu at 209.92° in the app (mean node) and 210.22° in PyJHora fall in different signs, which changes Mercury's company)
+  1984,12,18,16,15,-6.17,-53.67,-3.5: PyJHora benefic, app malefic (PyJHora leaves Ketu out of Mercury's company)
+
+Chesta inputs. The app's mean longitudes against Meeus (Astronomical Algorithms, Table 31.A), largest difference:
+  Mars 0.016°, Sun 0.001°, Mercury 0.001°, Jupiter 0.000°, Venus 0.001°, Saturn 0.003°
+PyJHora's mean longitudes minus the app's (both sidereal, Lahiri), range over the 200 charts:
+  Mars 1.84° to 3.01°, Sun 0.23° to 0.56°, Mercury -13.00° to -11.45°, Jupiter -0.95° to -0.61°, Venus -3.78° to -3.10°, Saturn 2.71° to 3.35°
+  (Raman's worked example uses tables like PyJHora's; the app keeps the modern values, so Mercury and Venus can differ from him.)
+
+Every Chesta value that does not agree (384):
+  1967-06-17 16:41 (UTC-9.5) 43.9,-142.26 Mercury app 38.38  PyJHora 42.66  redone 42.66  classical from PyJHora's inputs 42.66 (allowed for inputs ±4.31)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 201.994, mean 61.952, true 86.059; app (sidereal): 189.274, 62.242, 86.056; mean-table difference -12.72° / 0.29°
+  1967-06-17 16:41 (UTC-9.5) 43.9,-142.26 Saturn  app 24.67  PyJHora 94.96  redone 94.96  classical from PyJHora's inputs 25.04 (allowed for inputs ±0.59)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 61.952, mean 345.721, true 347.924; app (sidereal): 62.242, 348.536, 347.920; mean-table difference 0.29° / 2.82°
+  1980-10-20 17:26 (UTC+1) 35.09,17.12 Mercury app 45.94  PyJHora 50.16  redone 50.16  classical from PyJHora's inputs 50.16 (allowed for inputs ±4.24)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 346.163, mean 185.361, true 205.981; app (sidereal): 333.672, 185.700, 205.980; mean-table difference -12.49° / 0.34°
+  2045-08-25 18:28 (UTC+2.5) -27.41,40.89 Mercury app 20.56  PyJHora 16.64  redone 16.64  classical from PyJHora's inputs 16.64 (allowed for inputs ±3.94)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 72.108, mean 129.274, true 114.786; app (sidereal): 60.638, 129.833, 114.774; mean-table difference -11.47° / 0.56°
+  2045-08-25 18:28 (UTC+2.5) -27.41,40.89 Jupiter app 58.39  PyJHora  61.9  redone 61.90  classical from PyJHora's inputs 58.10 (allowed for inputs ±0.31)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 129.274, mean 316.511, true 313.439; app (sidereal): 129.833, 315.888, 313.442; mean-table difference 0.56° / -0.62°
+  1966-05-27 3:28 (UTC+9.5) -53.68,139.96 Mercury app  1.14  PyJHora  5.44  redone  5.44  classical from PyJHora's inputs  5.44 (allowed for inputs ±4.33)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 56.906, mean 40.195, true 41.005; app (sidereal): 44.138, 40.474, 40.988; mean-table difference -12.77° / 0.28°
+  1966-05-27 3:28 (UTC+9.5) -53.68,139.96 Venus   app 28.37  PyJHora 92.75  redone 92.75  classical from PyJHora's inputs 27.25 (allowed for inputs ±1.14)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 298.792, mean 40.195, true 0.884; app (sidereal): 295.574, 40.474, 0.877; mean-table difference -3.22° / 0.28°
+  1966-05-27 3:28 (UTC+9.5) -53.68,139.96 Saturn  app 21.79  PyJHora 97.83  redone 97.83  classical from PyJHora's inputs 22.17 (allowed for inputs ±0.58)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 40.195, mean 332.768, true 334.612; app (sidereal): 40.474, 335.575, 334.608; mean-table difference 0.28° / 2.81°
+  2014-11-11 6:25 (UTC+11.5) -26.08,171.81 Mercury app 26.18  PyJHora  22.1  redone 22.10  classical from PyJHora's inputs 22.10 (allowed for inputs ±4.09)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 130.693, mean 205.349, true 188.666; app (sidereal): 118.698, 205.794, 188.656; mean-table difference -11.99° / 0.45°
+  1997-07-24 16:40 (UTC-4) -46.22,-57.14 Mercury app 24.18  PyJHora 28.32  redone 28.32  classical from PyJHora's inputs 28.32 (allowed for inputs ±4.16)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 195.822, mean 98.391, true 123.327; app (sidereal): 183.600, 98.788, 123.319; mean-table difference -12.22° / 0.40°
+  1997-07-24 16:40 (UTC-4) -46.22,-57.14 Jupiter app 54.32  PyJHora 65.94  redone 65.94  classical from PyJHora's inputs 54.06 (allowed for inputs ±0.28)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 98.391, mean 297.281, true 295.162; app (sidereal): 98.788, 296.490, 295.165; mean-table difference 0.40° / -0.79°
+  1997-07-24 16:40 (UTC-4) -46.22,-57.14 Saturn  app 34.11  PyJHora 85.52  redone 85.52  classical from PyJHora's inputs 34.48 (allowed for inputs ±0.65)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 98.391, mean 353.404, true 356.486; app (sidereal): 98.788, 356.417, 356.485; mean-table difference 0.40° / 3.01°
+  2023-09-10 9:29 (UTC+3.5) -38.8,51.84 Mercury app 47.36  PyJHora 43.33  redone 43.33  classical from PyJHora's inputs 43.33 (allowed for inputs ±4.05)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 10.235, mean 144.364, true 136.075; app (sidereal): 358.378, 144.838, 136.078; mean-table difference -11.86° / 0.47°
+  2023-09-10 9:29 (UTC+3.5) -38.8,51.84 Venus   app 48.61  PyJHora 72.67  redone 72.67  classical from PyJHora's inputs 47.33 (allowed for inputs ±1.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 344.569, mean 144.364, true 108.744; app (sidereal): 340.957, 144.838, 108.744; mean-table difference -3.61° / 0.47°
+  2043-10-10 0:54 (UTC-3.5) 26.75,-48.85 Mercury app 12.00  PyJHora  8.08  redone  8.08  classical from PyJHora's inputs  8.08 (allowed for inputs ±3.95)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 146.910, mean 173.663, true 168.621; app (sidereal): 135.413, 174.216, 168.607; mean-table difference -11.50° / 0.55°
+  2006-02-13 18:35 (UTC-9) 2.32,-137.31 Mars    app 36.20  PyJHora 84.08  redone 84.08  classical from PyJHora's inputs 35.92 (allowed for inputs ±0.57)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 299.674, mean 60.652, true 34.201; app (sidereal): 300.086, 63.144, 34.197; mean-table difference 0.41° / 2.49°
+  2006-02-13 18:35 (UTC-9) 2.32,-137.31 Mercury app 23.28  PyJHora  92.6  redone 92.60  classical from PyJHora's inputs 27.40 (allowed for inputs ±4.14)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 29.578, mean 299.674, true 315.087; app (sidereal): 17.431, 300.086, 315.076; mean-table difference -12.15° / 0.41°
+  2006-02-13 18:35 (UTC-9) 2.32,-137.31 Saturn  app 53.90  PyJHora 66.47  redone 66.47  classical from PyJHora's inputs 53.53 (allowed for inputs ±0.67)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 299.674, mean 97.954, true 102.547; app (sidereal): 300.086, 101.022, 102.550; mean-table difference 0.41° / 3.07°
+  2016-10-16 12:58 (UTC+8) 5.34,123.32 Mercury app 16.86  PyJHora 12.81  redone 12.81  classical from PyJHora's inputs 12.81 (allowed for inputs ±4.07)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 137.430, mean 180.599, true 171.126; app (sidereal): 125.511, 181.061, 171.113; mean-table difference -11.92° / 0.46°
+  2024-08-17 16:51 (UTC-6.5) -52.08,-98.62 Mercury app 54.02  PyJHora 70.01  redone 70.01  classical from PyJHora's inputs 49.99 (allowed for inputs ±4.05)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 332.767, mean 122.153, true 123.341; app (sidereal): 320.919, 122.630, 123.344; mean-table difference -11.85° / 0.48°
+  2024-08-17 16:51 (UTC-6.5) -52.08,-98.62 Saturn  app 52.44  PyJHora 67.18  redone 67.18  classical from PyJHora's inputs 52.82 (allowed for inputs ±0.71)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 122.153, mean 324.014, true 323.386; app (sidereal): 122.630, 327.203, 323.389; mean-table difference 0.48° / 3.19°
+  1968-01-23 16:56 (UTC+5) 22.11,77.8 Mercury app 26.80  PyJHora 88.93  redone 88.93  classical from PyJHora's inputs 31.07 (allowed for inputs ±4.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 19.840, mean 278.192, true 295.040; app (sidereal): 7.159, 278.491, 295.029; mean-table difference -12.68° / 0.30°
+  2006-08-05 15:56 (UTC+9) -28.67,138.16 Mercury app 32.64  PyJHora 28.54  redone 28.54  classical from PyJHora's inputs 28.54 (allowed for inputs ±4.12)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 13.963, mean 109.320, true 89.853; app (sidereal): 1.884, 109.748, 89.849; mean-table difference -12.08° / 0.43°
+  2032-12-15 21:30 (UTC+11) 27.17,164.54 Mercury app 21.56  PyJHora 17.57  redone 17.57  classical from PyJHora's inputs 17.57 (allowed for inputs ±4.01)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 179.334, mean 239.819, true 224.267; app (sidereal): 167.623, 240.325, 224.257; mean-table difference -11.71° / 0.51°
+  2032-12-15 21:30 (UTC+11) 27.17,164.54 Venus   app 33.33  PyJHora 85.36  redone 85.36  classical from PyJHora's inputs 34.64 (allowed for inputs ±1.33)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 6.544, mean 239.819, true 285.412; app (sidereal): 2.868, 240.325, 285.407; mean-table difference -3.68° / 0.51°
+  2021-05-18 12:42 (UTC+1) 59.79,17.24 Mercury app 32.49  PyJHora 36.52  redone 36.52  classical from PyJHora's inputs 36.52 (allowed for inputs ±4.05)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 153.186, mean 31.758, true 55.465; app (sidereal): 141.327, 32.233, 55.461; mean-table difference -11.86° / 0.47°
+  2021-05-18 12:42 (UTC+1) 59.79,17.24 Jupiter app 29.81  PyJHora 90.47  redone 90.47  classical from PyJHora's inputs 29.53 (allowed for inputs ±0.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 31.758, mean 299.976, true 306.332; app (sidereal): 32.233, 299.270, 306.329; mean-table difference 0.47° / -0.71°
+  2021-05-18 12:42 (UTC+1) 59.79,17.24 Saturn  app 34.61  PyJHora 85.02  redone 85.02  classical from PyJHora's inputs 34.98 (allowed for inputs ±0.71)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 31.758, mean 284.302, true 289.347; app (sidereal): 32.233, 287.470, 289.347; mean-table difference 0.47° / 3.17°
+  2034-09-23 15:51 (UTC-1.5) 46.71,-23.96 Mercury app 42.17  PyJHora 46.16  redone 46.16  classical from PyJHora's inputs 46.16 (allowed for inputs ±4.00)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 308.229, mean 157.786, true 181.737; app (sidereal): 296.534, 158.295, 181.734; mean-table difference -11.70° / 0.51°
+  2034-09-23 15:51 (UTC-1.5) 46.71,-23.96 Jupiter app 57.74  PyJHora 62.54  redone 62.54  classical from PyJHora's inputs 57.46 (allowed for inputs ±0.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 157.786, mean 345.105, true 345.682; app (sidereal): 158.295, 344.442, 345.685; mean-table difference 0.51° / -0.66°
+  1989-05-01 1:09 (UTC+2.5) 20.4,34.82 Mercury app 30.66  PyJHora 34.86  redone 34.86  classical from PyJHora's inputs 34.86 (allowed for inputs ±4.22)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 130.688, mean 14.788, true 37.444; app (sidereal): 118.275, 15.142, 37.439; mean-table difference -12.41° / 0.35°
+  1989-05-01 1:09 (UTC+2.5) 20.4,34.82 Saturn  app 39.05  PyJHora 80.57  redone 80.57  classical from PyJHora's inputs 39.43 (allowed for inputs ±0.63)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 14.788, mean 252.849, true 260.165; app (sidereal): 15.142, 255.807, 260.166; mean-table difference 0.35° / 2.96°
+  2010-09-16 11:58 (UTC+4.5) -32.02,68.97 Mercury app 36.31  PyJHora 32.22  redone 32.22  classical from PyJHora's inputs 32.22 (allowed for inputs ±4.10)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 44.795, mean 150.703, true 132.222; app (sidereal): 32.760, 151.141, 132.219; mean-table difference -12.03° / 0.44°
+  2010-09-16 11:58 (UTC+4.5) -32.02,68.97 Jupiter app 58.63  PyJHora 61.64  redone 61.64  classical from PyJHora's inputs 58.36 (allowed for inputs ±0.29)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 150.703, mean 336.195, true 335.063; app (sidereal): 151.141, 335.449, 335.066; mean-table difference 0.44° / -0.75°
+  2011-09-25 15:51 (UTC+4) -5.06,58.68 Mercury app 11.19  PyJHora   7.1  redone  7.10  classical from PyJHora's inputs  7.10 (allowed for inputs ±4.11)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 136.093, mean 159.506, true 155.280; app (sidereal): 124.042, 159.938, 155.266; mean-table difference -12.05° / 0.43°
+  1956-05-11 14:58 (UTC-1.5) 38.37,-22.03 Mars    app 36.71  PyJHora 83.05  redone 83.05  classical from PyJHora's inputs 36.95 (allowed for inputs ±0.42)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 25.930, mean 256.705, true 293.481; app (sidereal): 26.183, 258.603, 293.478; mean-table difference 0.25° / 1.90°
+  1956-05-11 14:58 (UTC-1.5) 38.37,-22.03 Mercury app 40.51  PyJHora 44.85  redone 44.85  classical from PyJHora's inputs 44.85 (allowed for inputs ±4.36)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 170.165, mean 25.930, true 45.296; app (sidereal): 157.276, 26.183, 45.295; mean-table difference -12.89° / 0.25°
+  1956-05-11 14:58 (UTC-1.5) 38.37,-22.03 Saturn  app 57.09  PyJHora 62.53  redone 62.53  classical from PyJHora's inputs 57.47 (allowed for inputs ±0.56)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 25.930, mean 210.134, true 216.926; app (sidereal): 26.183, 212.877, 216.930; mean-table difference 0.25° / 2.74°
+  2043-09-09 14:59 (UTC+11) 56.01,167.28 Mercury app 42.72  PyJHora 38.79  redone 38.79  classical from PyJHora's inputs 38.79 (allowed for inputs ±3.95)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 19.993, mean 143.096, true 129.631; app (sidereal): 8.480, 143.645, 129.632; mean-table difference -11.51° / 0.55°
+  2045-08-03 20:17 (UTC-3) 48.88,-46.49 Mercury app 43.37  PyJHora 80.56  redone 80.56  classical from PyJHora's inputs 39.44 (allowed for inputs ±3.95)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 343.381, mean 107.905, true 95.482; app (sidereal): 331.854, 108.450, 95.483; mean-table difference -11.53° / 0.55°
+  2045-08-03 20:17 (UTC-3) 48.88,-46.49 Jupiter app 51.13  PyJHora 69.15  redone 69.15  classical from PyJHora's inputs 50.85 (allowed for inputs ±0.31)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 107.905, mean 314.710, true 316.017; app (sidereal): 108.450, 314.085, 316.020; mean-table difference 0.55° / -0.62°
+  1976-12-28 13:09 (UTC-11.5) -3.32,-173.98 Mercury app 45.55  PyJHora  70.2  redone 70.20  classical from PyJHora's inputs 49.80 (allowed for inputs ±4.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 51.129, mean 253.753, true 269.716; app (sidereal): 38.537, 254.070, 269.717; mean-table difference -12.59° / 0.32°
+  1976-12-28 13:09 (UTC-11.5) -3.32,-173.98 Jupiter app 45.38  PyJHora 74.37  redone 74.37  classical from PyJHora's inputs 45.63 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 253.753, mean 33.106, true 28.154; app (sidereal): 254.070, 32.240, 28.155; mean-table difference 0.32° / -0.87°
+  1976-12-28 13:09 (UTC-11.5) -3.32,-173.98 Venus   app 32.69  PyJHora 86.16  redone 86.16  classical from PyJHora's inputs 33.84 (allowed for inputs ±1.17)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 17.951, mean 253.753, true 299.115; app (sidereal): 14.663, 254.070, 299.109; mean-table difference -3.29° / 0.32°
+  1952-08-19 17:59 (UTC+2.5) 41.18,39.43 Mercury app 43.69  PyJHora 39.34  redone 39.34  classical from PyJHora's inputs 39.34 (allowed for inputs ±4.37)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 0.366, mean 124.484, true 112.263; app (sidereal): 347.435, 124.729, 112.264; mean-table difference -12.93° / 0.24°
+  1977-04-04 19:02 (UTC+11) 31.46,163.38 Mercury app 24.66  PyJHora  31.1  redone 31.10  classical from PyJHora's inputs 28.90 (allowed for inputs ±4.27)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 85.249, mean 348.674, true 8.399; app (sidereal): 72.661, 348.992, 8.390; mean-table difference -12.59° / 0.32°
+  1977-04-04 19:02 (UTC+11) 31.46,163.38 Jupiter app 16.48  PyJHora 103.27  redone 103.27  classical from PyJHora's inputs 16.73 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 348.674, mean 41.103, true 36.599; app (sidereal): 348.992, 40.242, 36.592; mean-table difference 0.32° / -0.86°
+  1977-04-04 19:02 (UTC+11) 31.46,163.38 Saturn  app 39.46  PyJHora 80.92  redone 80.92  classical from PyJHora's inputs 39.08 (allowed for inputs ±0.61)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 348.674, mean 105.384, true 106.453; app (sidereal): 348.992, 108.263, 106.453; mean-table difference 0.32° / 2.88°
+  2037-11-12 4:00 (UTC+2) -18.95,29.74 Mercury app 28.94  PyJHora  32.9  redone 32.90  classical from PyJHora's inputs 32.90 (allowed for inputs ±3.99)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 315.370, mean 206.650, true 226.696; app (sidereal): 303.737, 207.173, 226.688; mean-table difference -11.63° / 0.52°
+  2014-12-24 4:34 (UTC+2) -29.36,31.48 Mercury app 14.41  PyJHora 18.48  redone 18.48  classical from PyJHora's inputs 18.48 (allowed for inputs ±4.09)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 307.942, mean 248.038, true 256.990; app (sidereal): 295.973, 248.490, 256.978; mean-table difference -11.97° / 0.45°
+  2028-12-17 9:05 (UTC-8) -6.96,-121.68 Mercury app 22.74  PyJHora 26.75  redone 26.75  classical from PyJHora's inputs 26.75 (allowed for inputs ±4.03)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 329.810, mean 242.102, true 257.031; app (sidereal): 318.023, 242.591, 257.020; mean-table difference -11.79° / 0.49°
+  2028-12-17 9:05 (UTC-8) -6.96,-121.68 Saturn  app 44.24  PyJHora 76.13  redone 76.13  classical from PyJHora's inputs 43.87 (allowed for inputs ±0.72)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 242.102, mean 16.943, true 10.473; app (sidereal): 242.591, 20.161, 10.475; mean-table difference 0.49° / 3.22°
+  1969-10-10 16:26 (UTC-8.5) -10.1,-125.82 Mercury app 38.45  PyJHora 34.17  redone 34.17  classical from PyJHora's inputs 34.17 (allowed for inputs ±4.29)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 63.848, mean 175.715, true 157.025; app (sidereal): 51.180, 176.016, 157.022; mean-table difference -12.67° / 0.30°
+  1977-07-01 3:24 (UTC-10.5) 47.09,-160.61 Mars    app 23.71  PyJHora 36.04  redone 36.04  classical from PyJHora's inputs 23.96 (allowed for inputs ±0.48)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 75.652, mean 342.459, true 25.096; app (sidereal): 75.966, 344.605, 25.089; mean-table difference 0.31° / 2.15°
+  1977-07-01 3:24 (UTC-10.5) 47.09,-160.61 Mercury app  1.06  PyJHora  3.19  redone  3.19  classical from PyJHora's inputs  3.19 (allowed for inputs ±4.28)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 86.388, mean 75.652, true 77.984; app (sidereal): 73.787, 75.966, 77.967; mean-table difference -12.60° / 0.31°
+  1977-07-01 3:24 (UTC-10.5) 47.09,-160.61 Venus   app 34.40  PyJHora 86.75  redone 86.75  classical from PyJHora's inputs 33.25 (allowed for inputs ±1.17)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 313.638, mean 75.652, true 31.136; app (sidereal): 310.340, 75.966, 31.131; mean-table difference -3.30° / 0.31°
+  1996-11-12 0:01 (UTC-4) 3.69,-61.66 Mercury app  3.77  PyJHora  7.92  redone  7.92  classical from PyJHora's inputs  7.92 (allowed for inputs ±4.18)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 233.592, mean 207.377, true 212.264; app (sidereal): 221.307, 207.759, 212.251; mean-table difference -12.28° / 0.38°
+  1990-08-11 3:31 (UTC+1.5) 54.11,25.64 Mars    app 38.68  PyJHora 21.06  redone 21.06  classical from PyJHora's inputs 38.94 (allowed for inputs ±0.53)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 115.185, mean 331.626, true 25.077; app (sidereal): 115.560, 333.940, 25.074; mean-table difference 0.37° / 2.31°
+  1990-08-11 3:31 (UTC+1.5) 54.11,25.64 Mercury app 33.76  PyJHora 37.93  redone 37.93  classical from PyJHora's inputs 37.93 (allowed for inputs ±4.19)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 242.299, mean 115.185, true 141.805; app (sidereal): 229.971, 115.560, 141.800; mean-table difference -12.33° / 0.37°
+  1973-03-19 16:13 (UTC-4) -5.14,-58.56 Mercury app 59.56  PyJHora  55.3  redone 55.30  classical from PyJHora's inputs 55.30 (allowed for inputs ±4.28)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 162.970, mean 333.435, true 324.294; app (sidereal): 150.353, 333.747, 324.296; mean-table difference -12.62° / 0.31°
+  1973-03-19 16:13 (UTC-4) -5.14,-58.56 Saturn  app 27.10  PyJHora 93.27  redone 93.27  classical from PyJHora's inputs 26.73 (allowed for inputs ±0.60)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 333.435, mean 56.007, true 51.229; app (sidereal): 333.747, 58.860, 51.225; mean-table difference 0.31° / 2.85°
+  2028-04-22 22:04 (UTC-11) 7.95,-166.77 Mars    app  3.84  PyJHora 55.86  redone 55.86  classical from PyJHora's inputs  4.14 (allowed for inputs ±0.64)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 7.200, mean 347.267, true 2.319; app (sidereal): 7.687, 350.027, 2.308; mean-table difference 0.49° / 2.76°
+  2028-04-22 22:04 (UTC-11) 7.95,-166.77 Mercury app 15.94  PyJHora 19.95  redone 19.95  classical from PyJHora's inputs 19.95 (allowed for inputs ±4.04)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 74.477, mean 7.200, true 22.067; app (sidereal): 62.679, 7.687, 22.054; mean-table difference -11.80° / 0.49°
+  2034-03-02 20:34 (UTC-11) 52.06,-161.75 Mars    app 21.43  PyJHora 98.87  redone 98.87  classical from PyJHora's inputs 21.13 (allowed for inputs ±0.67)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 316.309, mean 28.587, true 10.799; app (sidereal): 316.829, 31.425, 10.791; mean-table difference 0.52° / 2.84°
+  2034-03-02 20:34 (UTC-11) 52.06,-161.75 Mercury app 41.47  PyJHora  37.5  redone 37.50  classical from PyJHora's inputs 37.50 (allowed for inputs ±3.99)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 191.678, mean 316.309, true 292.051; app (sidereal): 180.029, 316.829, 292.048; mean-table difference -11.65° / 0.52°
+  2034-03-02 20:34 (UTC-11) 52.06,-161.75 Saturn  app 41.72  PyJHora 78.65  redone 78.65  classical from PyJHora's inputs 41.35 (allowed for inputs ±0.74)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 316.309, mean 80.536, true 80.177; app (sidereal): 316.829, 83.788, 80.178; mean-table difference 0.52° / 3.25°
+  2048-11-07 15:45 (UTC-11.5) 23.04,-171.67 Mercury app 10.04  PyJHora  6.13  redone  6.13  classical from PyJHora's inputs  6.13 (allowed for inputs ±3.93)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 182.048, mean 202.897, true 198.009; app (sidereal): 170.598, 203.459, 197.995; mean-table difference -11.45° / 0.56°
+  2034-09-07 16:57 (UTC-8) 55.01,-121.58 Mercury app 25.95  PyJHora 29.93  redone 29.93  classical from PyJHora's inputs 29.93 (allowed for inputs ±4.01)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 244.050, mean 142.329, true 166.205; app (sidereal): 232.352, 142.838, 166.197; mean-table difference -11.70° / 0.51°
+  2034-09-07 16:57 (UTC-8) 55.01,-121.58 Jupiter app 52.49  PyJHora 67.79  redone 67.79  classical from PyJHora's inputs 52.21 (allowed for inputs ±0.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 142.329, mean 343.802, true 347.575; app (sidereal): 142.838, 343.139, 347.577; mean-table difference 0.51° / -0.66°
+  1975-07-09 13:34 (UTC-10) -7.38,-150.84 Mars    app 31.48  PyJHora 28.27  redone 28.27  classical from PyJHora's inputs 31.73 (allowed for inputs ±0.48)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 83.454, mean 323.814, true 12.713; app (sidereal): 83.768, 325.940, 12.707; mean-table difference 0.31° / 2.13°
+  1975-07-09 13:34 (UTC-10) -7.38,-150.84 Mercury app 25.60  PyJHora 21.34  redone 21.34  classical from PyJHora's inputs 21.34 (allowed for inputs ±4.28)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 9.281, mean 83.454, true 63.159; app (sidereal): 356.674, 83.768, 63.151; mean-table difference -12.61° / 0.31°
+  1975-07-09 13:34 (UTC-10) -7.38,-150.84 Jupiter app 30.14  PyJHora 90.11  redone 90.11  classical from PyJHora's inputs 29.89 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 83.454, mean 348.401, true 359.161; app (sidereal): 83.768, 347.533, 359.158; mean-table difference 0.31° / -0.87°
+  1991-03-12 5:16 (UTC+12) -1.65,178.73 Mars    app 35.01  PyJHora 85.26  redone 85.26  classical from PyJHora's inputs 34.74 (allowed for inputs ±0.53)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 324.771, mean 83.053, true 54.943; app (sidereal): 325.136, 85.367, 54.940; mean-table difference 0.36° / 2.31°
+  1991-03-12 5:16 (UTC+12) -1.65,178.73 Mercury app 16.56  PyJHora 99.26  redone 99.26  classical from PyJHora's inputs 20.74 (allowed for inputs ±4.21)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 32.515, mean 324.771, true 335.839; app (sidereal): 20.148, 325.136, 335.825; mean-table difference -12.37° / 0.36°
+  1991-03-12 5:16 (UTC+12) -1.65,178.73 Jupiter app 45.54  PyJHora 74.21  redone 74.21  classical from PyJHora's inputs 45.79 (allowed for inputs ±0.28)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 324.771, mean 103.937, true 100.374; app (sidereal): 325.136, 103.125, 100.375; mean-table difference 0.36° / -0.81°
+  1991-03-12 5:16 (UTC+12) -1.65,178.73 Venus   app 20.50  PyJHora 98.32  redone 98.32  classical from PyJHora's inputs 21.68 (allowed for inputs ±1.21)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 46.205, mean 324.771, true 357.538; app (sidereal): 42.819, 325.136, 357.529; mean-table difference -3.39° / 0.36°
+  2005-05-15 5:20 (UTC-1.5) 4.72,-19.84 Mars    app 30.49  PyJHora 89.24  redone 89.24  classical from PyJHora's inputs 30.76 (allowed for inputs ±0.58)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 28.754, mean 276.616, true 316.315; app (sidereal): 29.177, 279.106, 316.309; mean-table difference 0.42° / 2.49°
+  2005-05-15 5:20 (UTC-1.5) 4.72,-19.84 Mercury app 15.81  PyJHora 108.3  redone 108.30  classical from PyJHora's inputs 11.70 (allowed for inputs ±4.13)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 344.695, mean 28.754, true 10.854; app (sidereal): 332.592, 29.177, 10.843; mean-table difference -12.10° / 0.42°
+  2019-09-26 8:52 (UTC-7) -44.12,-102.27 Mercury app 12.70  PyJHora 16.74  redone 16.74  classical from PyJHora's inputs 16.74 (allowed for inputs ±4.06)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 218.514, mean 160.568, true 176.019; app (sidereal): 206.634, 161.039, 176.007; mean-table difference -11.88° / 0.47°
+  1952-02-15 20:21 (UTC+7) -8.08,101.43 Mercury app  2.16  PyJHora  6.53  redone  6.53  classical from PyJHora's inputs  6.53 (allowed for inputs ±4.39)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 318.897, mean 301.090, true 297.507; app (sidereal): 305.896, 301.318, 297.493; mean-table difference -13.00° / 0.23°
+  2037-03-01 11:54 (UTC+1.5) -36.97,22.2 Mercury app  7.31  PyJHora 11.27  redone 11.27  classical from PyJHora's inputs 11.27 (allowed for inputs ±3.99)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 349.174, mean 314.682, true 316.021; app (sidereal): 337.530, 315.202, 316.006; mean-table difference -11.64° / 0.52°
+  2037-03-01 11:54 (UTC+1.5) -36.97,22.2 Jupiter app 33.41  PyJHora 86.31  redone 86.31  classical from PyJHora's inputs 33.69 (allowed for inputs ±0.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 314.682, mean 59.020, true 52.471; app (sidereal): 315.202, 58.369, 52.470; mean-table difference 0.52° / -0.65°
+  2037-03-01 11:54 (UTC+1.5) -36.97,22.2 Saturn  app 55.69  PyJHora 64.68  redone 64.68  classical from PyJHora's inputs 55.32 (allowed for inputs ±0.74)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 314.682, mean 117.126, true 124.168; app (sidereal): 315.202, 120.396, 124.172; mean-table difference 0.52° / 3.27°
+  2025-09-07 3:39 (UTC+1.5) 27.34,19.98 Mercury app 13.81  PyJHora  9.78  redone  9.78  classical from PyJHora's inputs  9.78 (allowed for inputs ±4.05)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 108.794, mean 141.728, true 134.554; app (sidereal): 96.947, 142.204, 134.539; mean-table difference -11.85° / 0.48°
+  2025-09-07 3:39 (UTC+1.5) 27.34,19.98 Saturn  app 54.82  PyJHora  64.8  redone 64.80  classical from PyJHora's inputs 55.20 (allowed for inputs ±0.71)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 141.728, mean 336.893, true 335.368; app (sidereal): 142.204, 340.089, 335.371; mean-table difference 0.48° / 3.20°
+  2024-12-07 18:18 (UTC+4) 9.73,60.97 Mercury app 57.57  PyJHora 53.55  redone 53.55  classical from PyJHora's inputs 53.55 (allowed for inputs ±4.04)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 69.538, mean 232.163, true 228.192; app (sidereal): 57.718, 232.646, 228.197; mean-table difference -11.82° / 0.48°
+  2024-12-07 18:18 (UTC+4) 9.73,60.97 Jupiter app 59.00  PyJHora 60.72  redone 60.72  classical from PyJHora's inputs 59.28 (allowed for inputs ±0.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 232.163, mean 47.912, true 52.086; app (sidereal): 232.646, 47.214, 52.089; mean-table difference 0.48° / -0.70°
+  1968-02-26 8:06 (UTC-8) 54.81,-117.68 Mercury app 52.00  PyJHora 47.72  redone 47.72  classical from PyJHora's inputs 47.72 (allowed for inputs ±4.30)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 159.694, mean 311.875, true 293.845; app (sidereal): 147.009, 312.172, 293.846; mean-table difference -12.68° / 0.30°
+  1968-02-26 8:06 (UTC-8) 54.81,-117.68 Jupiter app 57.72  PyJHora 62.04  redone 62.04  classical from PyJHora's inputs 57.96 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 311.875, mean 124.882, true 126.648; app (sidereal): 312.172, 123.992, 126.651; mean-table difference 0.30° / -0.89°
+  2039-01-25 11:46 (UTC+3.5) 37.27,52.25 Mercury app  6.91  PyJHora 10.87  redone 10.87  classical from PyJHora's inputs 10.87 (allowed for inputs ±3.98)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 312.955, mean 279.586, true 281.097; app (sidereal): 301.342, 280.113, 281.084; mean-table difference -11.61° / 0.53°
+  1965-09-11 8:37 (UTC-5) 41.3,-74.81 Mercury app 22.51  PyJHora 18.22  redone 18.22  classical from PyJHora's inputs 18.22 (allowed for inputs ±4.32)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 84.413, mean 146.710, true 131.420; app (sidereal): 71.665, 146.993, 131.408; mean-table difference -12.75° / 0.28°
+  1992-03-09 8:04 (UTC+8.5) -53.4,131.2 Mercury app 31.21  PyJHora 84.63  redone 84.63  classical from PyJHora's inputs 35.37 (allowed for inputs ±4.18)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 79.037, mean 322.789, true 343.067; app (sidereal): 66.741, 323.170, 343.061; mean-table difference -12.30° / 0.38°
+  1992-03-09 8:04 (UTC+8.5) -53.4,131.2 Jupiter app 56.96  PyJHora 62.78  redone 62.78  classical from PyJHora's inputs 57.22 (allowed for inputs ±0.28)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 322.789, mean 134.116, true 134.760; app (sidereal): 323.170, 133.309, 134.763; mean-table difference 0.38° / -0.81°
+  1984-07-01 1:06 (UTC-4.5) -27.95,-68.05 Mercury app  5.27  PyJHora  9.48  redone  9.48  classical from PyJHora's inputs  9.48 (allowed for inputs ±4.23)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 108.946, mean 75.484, true 85.524; app (sidereal): 96.482, 75.828, 85.509; mean-table difference -12.46° / 0.34°
+  1964-11-18 18:59 (UTC-4.5) 43.61,-66.24 Mercury app 24.88  PyJHora 29.17  redone 29.17  classical from PyJHora's inputs 29.17 (allowed for inputs ±4.32)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 310.672, mean 214.389, true 231.912; app (sidereal): 297.923, 214.673, 231.902; mean-table difference -12.75° / 0.28°
+  1964-11-18 18:59 (UTC-4.5) 43.61,-66.24 Jupiter app 57.05  PyJHora  62.7  redone 62.70  classical from PyJHora's inputs 57.30 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 214.389, mean 25.630, true 26.926; app (sidereal): 214.673, 24.724, 26.929; mean-table difference 0.28° / -0.91°
+  2010-10-21 20:45 (UTC+10) 15.74,152.06 Mercury app  3.26  PyJHora  0.82  redone  0.82  classical from PyJHora's inputs  0.82 (allowed for inputs ±4.10)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 188.578, mean 185.333, true 186.926; app (sidereal): 176.552, 185.772, 186.912; mean-table difference -12.03° / 0.44°
+  2010-10-21 20:45 (UTC+10) 15.74,152.06 Venus   app 56.42  PyJHora 62.34  redone 62.34  classical from PyJHora's inputs 57.66 (allowed for inputs ±1.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 3.556, mean 185.333, true 195.830; app (sidereal): 0.047, 185.772, 195.831; mean-table difference -3.51° / 0.44°
+  1992-10-07 19:29 (UTC+4) -6,62.98 Mercury app 12.45  PyJHora 16.61  redone 16.61  classical from PyJHora's inputs 16.61 (allowed for inputs ±4.18)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 229.326, mean 172.392, true 186.584; app (sidereal): 217.031, 172.773, 186.573; mean-table difference -12.30° / 0.38°
+  1967-11-12 16:43 (UTC-6) 57.04,-88.94 Mercury app 41.30  PyJHora 37.01  redone 37.01  classical from PyJHora's inputs 37.01 (allowed for inputs ±4.30)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 87.054, mean 207.676, true 188.502; app (sidereal): 74.349, 207.970, 188.500; mean-table difference -12.70° / 0.29°
+  1989-06-02 23:45 (UTC-11.5) -4.77,-170.53 Mercury app 48.64  PyJHora 75.54  redone 75.54  classical from PyJHora's inputs 44.46 (allowed for inputs ±4.20)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 267.829, mean 47.817, true 34.572; app (sidereal): 255.471, 48.185, 34.572; mean-table difference -12.36° / 0.37°
+  1989-06-02 23:45 (UTC-11.5) -4.77,-170.53 Saturn  app 50.09  PyJHora 69.54  redone 69.54  classical from PyJHora's inputs 50.46 (allowed for inputs ±0.64)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 47.817, mean 253.969, true 258.904; app (sidereal): 48.185, 256.928, 258.908; mean-table difference 0.37° / 2.96°
+  2040-06-10 23:49 (UTC-9) 36.98,-135.21 Mercury app 44.81  PyJHora 48.76  redone 48.76  classical from PyJHora's inputs 48.76 (allowed for inputs ±3.97)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 211.474, mean 55.365, true 75.018; app (sidereal): 199.882, 55.897, 75.017; mean-table difference -11.59° / 0.53°
+  2005-06-19 0:34 (UTC-7) 55.03,-108.31 Mars    app 34.81  PyJHora 84.91  redone 84.91  classical from PyJHora's inputs 35.09 (allowed for inputs ±0.57)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 63.297, mean 294.981, true 341.058; app (sidereal): 63.703, 297.463, 341.054; mean-table difference 0.41° / 2.48°
+  2005-06-19 0:34 (UTC-7) 55.03,-108.31 Mercury app 14.42  PyJHora 18.54  redone 18.54  classical from PyJHora's inputs 18.54 (allowed for inputs ±4.15)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 128.118, mean 63.297, true 81.695; app (sidereal): 115.948, 63.703, 81.683; mean-table difference -12.17° / 0.41°
+  1959-12-04 5:39 (UTC-11) -40.89,-165.64 Mercury app 44.81  PyJHora 40.48  redone 40.48  classical from PyJHora's inputs 40.48 (allowed for inputs ±4.35)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 98.380, mean 229.192, true 210.455; app (sidereal): 85.532, 229.454, 210.454; mean-table difference -12.85° / 0.26°
+  2018-06-20 20:41 (UTC-2) -20.24,-26.93 Mars    app 49.77  PyJHora 69.94  redone 69.94  classical from PyJHora's inputs 50.06 (allowed for inputs ±0.62)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 64.514, mean 263.777, true 284.890; app (sidereal): 64.982, 266.426, 284.890; mean-table difference 0.47° / 2.65°
+  2018-06-20 20:41 (UTC-2) -20.24,-26.93 Mercury app 13.19  PyJHora 17.23  redone 17.23  classical from PyJHora's inputs 17.23 (allowed for inputs ±4.07)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 124.939, mean 64.514, true 81.988; app (sidereal): 113.043, 64.982, 81.975; mean-table difference -11.90° / 0.47°
+  2018-06-20 20:41 (UTC-2) -20.24,-26.93 Saturn  app 57.64  PyJHora 61.99  redone 61.99  classical from PyJHora's inputs 58.01 (allowed for inputs ±0.70)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 64.514, mean 248.768, true 252.226; app (sidereal): 64.982, 251.918, 252.230; mean-table difference 0.47° / 3.15°
+  1968-06-14 12:24 (UTC-2) -27.48,-28.29 Mercury app 56.63  PyJHora 60.91  redone 60.91  classical from PyJHora's inputs 59.09 (allowed for inputs ±4.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 245.472, mean 59.237, true 66.258; app (sidereal): 232.784, 59.534, 66.259; mean-table difference -12.69° / 0.30°
+  1968-06-14 12:24 (UTC-2) -27.48,-28.29 Saturn  app 19.77  PyJHora 99.86  redone 99.86  classical from PyJHora's inputs 20.14 (allowed for inputs ±0.59)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 59.237, mean 357.843, true 359.804; app (sidereal): 59.534, 0.665, 359.800; mean-table difference 0.30° / 2.82°
+  1980-03-06 17:01 (UTC+10.5) 21.08,155.61 Mars    app 57.44  PyJHora 62.81  redone 62.81  classical from PyJHora's inputs 57.19 (allowed for inputs ±0.49)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 320.248, mean 135.292, true 128.327; app (sidereal): 320.574, 137.472, 128.328; mean-table difference 0.33° / 2.18°
+  1980-03-06 17:01 (UTC+10.5) 21.08,155.61 Mercury app 52.51  PyJHora 63.25  redone 63.25  classical from PyJHora's inputs 56.75 (allowed for inputs ±4.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 131.473, mean 320.248, true 322.190; app (sidereal): 118.928, 320.574, 322.194; mean-table difference -12.55° / 0.33°
+  1980-03-06 17:01 (UTC+10.5) 21.08,155.61 Jupiter app 56.35  PyJHora  63.4  redone 63.40  classical from PyJHora's inputs 56.60 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 320.248, mean 129.745, true 130.343; app (sidereal): 320.574, 128.895, 130.346; mean-table difference 0.33° / -0.85°
+  1980-03-06 17:01 (UTC+10.5) 21.08,155.61 Venus   app 31.71  PyJHora 27.13  redone 27.13  classical from PyJHora's inputs 32.87 (allowed for inputs ±1.18)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 81.644, mean 320.248, true 5.846; app (sidereal): 78.332, 320.574, 5.839; mean-table difference -3.31° / 0.33°
+  2039-09-13 8:50 (UTC-11.5) -38.02,-170.64 Mercury app  5.10  PyJHora  9.05  redone  9.05  classical from PyJHora's inputs  9.05 (allowed for inputs ±3.97)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 180.310, mean 147.749, true 158.588; app (sidereal): 168.730, 148.284, 158.575; mean-table difference -11.58° / 0.53°
+  2039-09-13 8:50 (UTC-11.5) -38.02,-170.64 Venus   app 46.04  PyJHora 75.29  redone 75.29  classical from PyJHora's inputs 44.71 (allowed for inputs ±1.35)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 353.285, mean 147.749, true 107.095; app (sidereal): 349.572, 148.284, 107.094; mean-table difference -3.71° / 0.53°
+  1987-09-16 13:16 (UTC-8.5) 55.23,-129.36 Mercury app 18.11  PyJHora 22.31  redone 22.31  classical from PyJHora's inputs 22.31 (allowed for inputs ±4.22)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 227.889, mean 151.274, true 170.669; app (sidereal): 215.460, 151.626, 170.658; mean-table difference -12.43° / 0.35°
+  1987-09-16 13:16 (UTC-8.5) 55.23,-129.36 Jupiter app 50.17  PyJHora 10.08  redone 10.08  classical from PyJHora's inputs 49.92 (allowed for inputs ±0.28)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 151.274, mean 358.276, true 4.765; app (sidereal): 151.626, 357.449, 4.767; mean-table difference 0.35° / -0.83°
+  2032-10-03 5:35 (UTC+8.5) -50.63,131.07 Mercury app 16.77  PyJHora 20.74  redone 20.74  classical from PyJHora's inputs 20.74 (allowed for inputs ±4.00)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 238.263, mean 167.308, true 184.760; app (sidereal): 226.594, 167.824, 184.749; mean-table difference -11.67° / 0.52°
+  2017-05-11 20:33 (UTC-4.5) 31.77,-65.34 Mercury app 39.44  PyJHora 84.61  redone 84.61  classical from PyJHora's inputs 35.39 (allowed for inputs ±4.07)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 267.972, mean 25.446, true 2.835; app (sidereal): 256.049, 25.907, 2.832; mean-table difference -11.92° / 0.46°
+  2017-05-11 20:33 (UTC-4.5) 31.77,-65.34 Venus   app 42.80  PyJHora 18.46  redone 18.46  classical from PyJHora's inputs 41.54 (allowed for inputs ±1.28)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 240.057, mean 25.446, true 343.916; app (sidereal): 236.502, 25.907, 343.914; mean-table difference -3.55° / 0.46°
+  2017-05-11 20:33 (UTC-4.5) 31.77,-65.34 Saturn  app 48.46  PyJHora 71.17  redone 71.17  classical from PyJHora's inputs 48.83 (allowed for inputs ±0.70)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 25.446, mean 235.228, true 242.697; app (sidereal): 25.907, 238.370, 242.700; mean-table difference 0.46° / 3.14°
+  2036-01-21 7:30 (UTC-6.5) -48.3,-99.58 Mars    app 33.85  PyJHora 86.45  redone 86.45  classical from PyJHora's inputs 33.55 (allowed for inputs ±0.67)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 275.666, mean 29.771, true 2.840; app (sidereal): 276.178, 32.624, 2.836; mean-table difference 0.51° / 2.85°
+  2036-01-21 7:30 (UTC-6.5) -48.3,-99.58 Mercury app 48.51  PyJHora 44.53  redone 44.53  classical from PyJHora's inputs 44.53 (allowed for inputs ±4.00)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 132.428, mean 275.666, true 256.381; app (sidereal): 120.747, 276.178, 256.381; mean-table difference -11.68° / 0.51°
+  2036-01-21 7:30 (UTC-6.5) -48.3,-99.58 Jupiter app 34.86  PyJHora 84.86  redone 84.86  classical from PyJHora's inputs 35.14 (allowed for inputs ±0.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 275.666, mean 25.384, true 16.810; app (sidereal): 276.178, 24.729, 16.809; mean-table difference 0.51° / -0.65°
+  2036-01-21 7:30 (UTC-6.5) -48.3,-99.58 Venus   app 26.85  PyJHora 91.83  redone 91.83  classical from PyJHora's inputs 28.17 (allowed for inputs ±1.34)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 20.418, mean 275.666, true 316.171; app (sidereal): 16.713, 276.178, 316.163; mean-table difference -3.71° / 0.51°
+  2017-03-24 12:45 (UTC+11) 57.26,161.46 Mars    app 14.88  PyJHora 105.41  redone 105.41  classical from PyJHora's inputs 14.59 (allowed for inputs ±0.61)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 337.196, mean 25.958, true 15.992; app (sidereal): 337.641, 28.582, 15.983; mean-table difference 0.45° / 2.62°
+  2017-03-24 12:45 (UTC+11) 57.26,161.46 Mercury app 23.08  PyJHora 92.85  redone 92.85  classical from PyJHora's inputs 27.15 (allowed for inputs ±4.09)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 67.634, mean 337.196, true 355.197; app (sidereal): 55.644, 337.641, 355.186; mean-table difference -11.99° / 0.45°
+  1981-09-27 8:21 (UTC-3) 44.04,-44.85 Mercury app 39.30  PyJHora 43.52  redone 43.52  classical from PyJHora's inputs 43.52 (allowed for inputs ±4.24)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 304.884, mean 162.233, true 186.417; app (sidereal): 292.385, 162.570, 186.413; mean-table difference -12.50° / 0.34°
+  2010-11-15 17:51 (UTC+7) -0.48,103.33 Mercury app 20.30  PyJHora 24.39  redone 24.39  classical from PyJHora's inputs 24.39 (allowed for inputs ±4.12)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 290.945, mean 209.987, true 225.540; app (sidereal): 278.877, 210.416, 225.529; mean-table difference -12.07° / 0.43°
+  2026-05-07 5:40 (UTC-0.5) -7.79,-5.42 Mars    app 11.77  PyJHora 107.94  redone 107.94  classical from PyJHora's inputs 12.06 (allowed for inputs ±0.64)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 20.396, mean 331.490, true 356.937; app (sidereal): 20.886, 334.232, 356.927; mean-table difference 0.49° / 2.74°
+  2026-05-07 5:40 (UTC-0.5) -7.79,-5.42 Mercury app  3.15  PyJHora  0.85  redone  0.85  classical from PyJHora's inputs  0.85 (allowed for inputs ±4.03)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 19.762, mean 20.396, true 14.001; app (sidereal): 7.978, 20.886, 13.986; mean-table difference -11.78° / 0.49°
+  2026-05-07 5:40 (UTC-0.5) -7.79,-5.42 Saturn  app 11.33  PyJHora 108.3  redone 108.30  classical from PyJHora's inputs 11.70 (allowed for inputs ±0.72)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 20.396, mean 344.991, true 345.618; app (sidereal): 20.886, 348.192, 345.612; mean-table difference 0.49° / 3.20°
+  1952-06-27 16:44 (UTC-11) -8.04,-165.57 Mercury app 16.53  PyJHora 20.89  redone 20.89  classical from PyJHora's inputs 20.89 (allowed for inputs ±4.38)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 145.591, mean 72.757, true 93.074; app (sidereal): 132.630, 72.995, 93.063; mean-table difference -12.96° / 0.24°
+  1974-02-10 11:34 (UTC-8.5) 29.07,-129.61 Mars    app 35.01  PyJHora 85.24  redone 85.24  classical from PyJHora's inputs 34.76 (allowed for inputs ±0.47)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 296.716, mean 54.404, true 27.586; app (sidereal): 297.021, 56.511, 27.583; mean-table difference 0.31° / 2.11°
+  1974-02-10 11:34 (UTC-8.5) 29.07,-129.61 Mercury app 35.33  PyJHora 80.41  redone 80.41  classical from PyJHora's inputs 39.59 (allowed for inputs ±4.29)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 65.258, mean 296.716, true 316.251; app (sidereal): 52.615, 297.021, 316.247; mean-table difference -12.64° / 0.31°
+  1974-02-10 11:34 (UTC-8.5) 29.07,-129.61 Saturn  app 43.39  PyJHora 76.98  redone 76.98  classical from PyJHora's inputs 43.02 (allowed for inputs ±0.60)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 296.716, mean 66.976, true 64.554; app (sidereal): 297.021, 69.834, 64.555; mean-table difference 0.31° / 2.86°
+  2046-02-01 17:13 (UTC+4.5) 42.73,70.02 Mercury app 20.45  PyJHora 95.64  redone 95.64  classical from PyJHora's inputs 24.36 (allowed for inputs ±3.94)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 6.331, mean 286.839, true 299.658; app (sidereal): 354.858, 287.397, 299.646; mean-table difference -11.47° / 0.56°
+  1991-10-02 12:24 (UTC+11) 6.98,168.65 Mercury app  9.52  PyJHora  5.36  redone  5.36  classical from PyJHora's inputs  5.36 (allowed for inputs ±4.19)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 148.675, mean 166.154, true 163.340; app (sidereal): 136.372, 166.534, 163.326; mean-table difference -12.30° / 0.38°
+  2034-11-06 16:06 (UTC+5.5) -45.16,83.26 Mercury app 25.84  PyJHora 21.86  redone 21.86  classical from PyJHora's inputs 21.86 (allowed for inputs ±4.00)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 127.114, mean 200.869, true 184.542; app (sidereal): 115.446, 201.385, 184.532; mean-table difference -11.67° / 0.52°
+  1994-09-09 9:02 (UTC+4) 29.79,58.09 Mercury app 18.02  PyJHora 22.19  redone 22.19  classical from PyJHora's inputs 22.19 (allowed for inputs ±4.19)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 220.392, mean 143.867, true 163.787; app (sidereal): 208.071, 144.242, 163.777; mean-table difference -12.32° / 0.37°
+  1976-03-10 9:34 (UTC-8.5) -22.16,-131.03 Mars    app 37.89  PyJHora 82.36  redone 82.36  classical from PyJHora's inputs 37.64 (allowed for inputs ±0.48)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 324.708, mean 92.078, true 63.178; app (sidereal): 325.016, 94.208, 63.175; mean-table difference 0.31° / 2.13°
+  1976-03-10 9:34 (UTC-8.5) -22.16,-131.03 Mercury app 12.79  PyJHora  8.53  redone  8.53  classical from PyJHora's inputs  8.53 (allowed for inputs ±4.28)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 290.986, mean 324.708, true 308.473; app (sidereal): 278.359, 325.016, 308.461; mean-table difference -12.63° / 0.31°
+  1976-03-10 9:34 (UTC-8.5) -22.16,-131.03 Jupiter app 13.47  PyJHora 106.28  redone 106.28  classical from PyJHora's inputs 13.72 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 324.708, mean 8.735, true 2.972; app (sidereal): 325.016, 7.871, 2.965; mean-table difference 0.31° / -0.86°
+  1976-03-10 9:34 (UTC-8.5) -22.16,-131.03 Saturn  app 42.99  PyJHora 77.38  redone 77.38  classical from PyJHora's inputs 42.62 (allowed for inputs ±0.60)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 324.708, mean 92.356, true 92.762; app (sidereal): 325.016, 95.227, 92.764; mean-table difference 0.31° / 2.87°
+  2001-04-24 20:00 (UTC+3.5) 42.44,52.91 Mars    app 45.26  PyJHora 74.47  redone 74.47  classical from PyJHora's inputs 45.53 (allowed for inputs ±0.56)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 8.498, mean 220.262, true 243.527; app (sidereal): 8.901, 222.701, 243.527; mean-table difference 0.40° / 2.44°
+  2001-04-24 20:00 (UTC+3.5) 42.44,52.91 Mercury app  6.28  PyJHora 10.41  redone 10.41  classical from PyJHora's inputs 10.41 (allowed for inputs ±4.15)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 41.585, mean 8.498, true 12.195; app (sidereal): 29.394, 8.901, 12.178; mean-table difference -12.19° / 0.40°
+  2001-04-24 20:00 (UTC+3.5) 42.44,52.91 Venus   app 49.20  PyJHora 12.02  redone 12.02  classical from PyJHora's inputs 47.98 (allowed for inputs ±1.24)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 209.294, mean 8.498, true 337.974; app (sidereal): 205.844, 8.901, 337.974; mean-table difference -3.45° / 0.40°
+  2006-06-26 17:10 (UTC-11) 28.03,-168.43 Mercury app 39.54  PyJHora 43.66  redone 43.66  classical from PyJHora's inputs 43.66 (allowed for inputs ±4.14)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 213.966, mean 70.786, true 95.209; app (sidereal): 201.811, 71.196, 95.206; mean-table difference -12.16° / 0.41°
+  2006-06-26 17:10 (UTC-11) 28.03,-168.43 Venus   app 20.82  PyJHora 100.42  redone 100.42  classical from PyJHora's inputs 19.58 (allowed for inputs ±1.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 356.551, mean 70.786, true 39.807; app (sidereal): 353.048, 71.196, 39.798; mean-table difference -3.50° / 0.41°
+  1992-09-05 5:01 (UTC+0.5) 47.03,5.37 Mercury app 17.02  PyJHora 12.85  redone 12.85  classical from PyJHora's inputs 12.85 (allowed for inputs ±4.20)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 96.561, mean 140.416, true 129.782; app (sidereal): 84.206, 140.783, 129.768; mean-table difference -12.36° / 0.37°
+  2042-11-25 0:53 (UTC-3) -11.93,-47.26 Mercury app 14.86  PyJHora 18.81  redone 18.81  classical from PyJHora's inputs 18.81 (allowed for inputs ±3.97)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 281.447, mean 219.251, true 230.778; app (sidereal): 269.869, 219.785, 230.767; mean-table difference -11.58° / 0.53°
+  1979-09-05 19:39 (UTC-9.5) -26.46,-140.96 Mercury app 14.37  PyJHora 10.14  redone 10.14  classical from PyJHora's inputs 10.14 (allowed for inputs ±4.25)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 106.404, mean 140.803, true 132.854; app (sidereal): 93.889, 141.137, 132.839; mean-table difference -12.52° / 0.33°
+  1993-08-04 23:04 (UTC+3) -11.16,41.87 Mercury app 29.97  PyJHora 25.79  redone 25.79  classical from PyJHora's inputs 25.79 (allowed for inputs ±4.20)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 21.958, mean 109.262, true 89.418; app (sidereal): 9.606, 109.630, 89.412; mean-table difference -12.35° / 0.37°
+  1993-08-04 23:04 (UTC+3) -11.16,41.87 Saturn  app 54.51  PyJHora 65.11  redone 65.11  classical from PyJHora's inputs 54.89 (allowed for inputs ±0.64)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 109.262, mean 304.914, true 304.299; app (sidereal): 109.630, 307.900, 304.303; mean-table difference 0.37° / 2.99°
+  2034-02-12 15:58 (UTC+1.5) 2.36,19.9 Mars    app 23.75  PyJHora 36.55  redone 36.55  classical from PyJHora's inputs 23.45 (allowed for inputs ±0.66)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 297.882, mean 18.790, true 357.680; app (sidereal): 298.386, 21.619, 357.673; mean-table difference 0.50° / 2.83°
+  2034-02-12 15:58 (UTC+1.5) 2.36,19.9 Mercury app 55.26  PyJHora 60.75  redone 60.75  classical from PyJHora's inputs 59.25 (allowed for inputs ±4.01)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 115.168, mean 297.882, true 296.952; app (sidereal): 103.451, 298.386, 296.957; mean-table difference -11.72° / 0.50°
+  2034-02-12 15:58 (UTC+1.5) 2.36,19.9 Saturn  app 47.89  PyJHora 72.49  redone 72.49  classical from PyJHora's inputs 47.51 (allowed for inputs ±0.73)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 297.882, mean 79.911, true 80.918; app (sidereal): 298.386, 83.162, 80.921; mean-table difference 0.50° / 3.25°
+  1983-06-22 14:58 (UTC-10) 12.31,-149.45 Mercury app 17.71  PyJHora 13.49  redone 13.49  classical from PyJHora's inputs 13.49 (allowed for inputs ±4.23)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 17.625, mean 66.676, true 49.539; app (sidereal): 5.157, 67.020, 49.527; mean-table difference -12.47° / 0.34°
+  1963-08-25 9:16 (UTC-6.5) 31.63,-98.07 Mercury app 36.08  PyJHora 40.38  redone 40.38  classical from PyJHora's inputs 40.38 (allowed for inputs ±4.33)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 263.751, mean 129.572, true 155.623; app (sidereal): 250.962, 129.846, 155.618; mean-table difference -12.79° / 0.27°
+  1963-08-25 9:16 (UTC-6.5) 31.63,-98.07 Jupiter app 46.13  PyJHora 74.12  redone 74.12  classical from PyJHora's inputs 45.88 (allowed for inputs ±0.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 129.572, mean 348.133, true 355.712; app (sidereal): 129.846, 347.223, 355.713; mean-table difference 0.27° / -0.91°
+  1993-07-17 17:21 (UTC+9.5) -17.89,142.52 Mercury app 51.84  PyJHora 72.33  redone 72.33  classical from PyJHora's inputs 47.67 (allowed for inputs ±4.19)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 306.178, mean 91.011, true 87.350; app (sidereal): 293.861, 91.387, 87.352; mean-table difference -12.32° / 0.38°
+  1993-07-17 17:21 (UTC+9.5) -17.89,142.52 Venus   app 30.53  PyJHora 90.67  redone 90.67  classical from PyJHora's inputs 29.33 (allowed for inputs ±1.22)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 341.818, mean 91.011, true 48.621; app (sidereal): 338.421, 91.387, 48.614; mean-table difference -3.40° / 0.38°
+  1993-07-17 17:21 (UTC+9.5) -17.89,142.52 Saturn  app 48.33  PyJHora 71.29  redone 71.29  classical from PyJHora's inputs 48.71 (allowed for inputs ±0.64)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 91.011, mean 304.294, true 305.481; app (sidereal): 91.387, 307.280, 305.485; mean-table difference 0.38° / 2.99°
+  2036-08-13 10:11 (UTC-1) -32.4,-13.24 Mercury app 36.01  PyJHora 39.97  redone 39.97  classical from PyJHora's inputs 39.97 (allowed for inputs ±3.98)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 250.825, mean 117.588, true 144.237; app (sidereal): 239.196, 118.112, 144.232; mean-table difference -11.63° / 0.52°
+  2036-08-13 10:11 (UTC-1) -32.4,-13.24 Venus   app 36.58  PyJHora 84.73  redone 84.73  classical from PyJHora's inputs 35.27 (allowed for inputs ±1.34)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 348.654, mean 117.588, true 71.321; app (sidereal): 344.962, 118.112, 71.316; mean-table difference -3.69° / 0.52°
+  2040-06-25 11:26 (UTC+2) 40.64,32.17 Mercury app 57.61  PyJHora 66.34  redone 66.34  classical from PyJHora's inputs 53.66 (allowed for inputs ±3.96)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 268.845, mean 69.182, true 70.495; app (sidereal): 257.280, 69.720, 70.497; mean-table difference -11.56° / 0.54°
+  1979-03-15 23:36 (UTC-9) 20.54,-133.32 Mercury app 41.70  PyJHora 74.07  redone 74.07  classical from PyJHora's inputs 45.93 (allowed for inputs ±4.25)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 114.931, mean 329.450, true 344.836; app (sidereal): 102.410, 329.783, 344.836; mean-table difference -12.52° / 0.33°
+  1979-03-15 23:36 (UTC-9) 20.54,-133.32 Jupiter app 42.56  PyJHora 77.19  redone 77.19  classical from PyJHora's inputs 42.81 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 329.450, mean 100.174, true 95.590; app (sidereal): 329.783, 99.322, 95.590; mean-table difference 0.33° / -0.85°
+  1979-03-15 23:36 (UTC-9) 20.54,-133.32 Saturn  app 54.72  PyJHora 65.65  redone 65.65  classical from PyJHora's inputs 54.35 (allowed for inputs ±0.61)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 329.450, mean 129.161, true 135.828; app (sidereal): 329.783, 132.053, 135.832; mean-table difference 0.33° / 2.89°
+  1986-06-27 3:20 (UTC+9) -24.36,131.31 Mars    app 54.96  PyJHora 64.78  redone 64.78  classical from PyJHora's inputs 55.22 (allowed for inputs ±0.51)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 70.575, mean 262.324, true 267.516; app (sidereal): 70.917, 264.578, 267.517; mean-table difference 0.34° / 2.25°
+  1986-06-27 3:20 (UTC+9) -24.36,131.31 Mercury app 33.97  PyJHora 38.18  redone 38.18  classical from PyJHora's inputs 38.18 (allowed for inputs ±4.23)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 198.068, mean 70.575, true 96.493; app (sidereal): 185.599, 70.917, 96.488; mean-table difference -12.47° / 0.34°
+  1986-06-27 3:20 (UTC+9) -24.36,131.31 Jupiter app 35.46  PyJHora 84.79  redone 84.79  classical from PyJHora's inputs 35.21 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 70.575, mean 321.125, true 328.781; app (sidereal): 70.917, 320.295, 328.780; mean-table difference 0.34° / -0.83°
+  1985-03-18 20:17 (UTC+11.5) -28.06,169.07 Mars    app 14.15  PyJHora 106.11  redone 106.11  classical from PyJHora's inputs 13.89 (allowed for inputs ±0.51)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 331.878, mean 18.455, true 8.651; app (sidereal): 332.217, 20.694, 8.642; mean-table difference 0.34° / 2.24°
+  1985-03-18 20:17 (UTC+11.5) -28.06,169.07 Mercury app 32.93  PyJHora 82.86  redone 82.86  classical from PyJHora's inputs 37.14 (allowed for inputs ±4.24)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 93.518, mean 331.878, true 352.296; app (sidereal): 81.033, 332.217, 352.292; mean-table difference -12.49° / 0.34°
+  1985-03-18 20:17 (UTC+11.5) -28.06,169.07 Venus   app 52.66  PyJHora 66.16  redone 66.16  classical from PyJHora's inputs 53.84 (allowed for inputs ±1.19)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 146.554, mean 331.878, true 358.215; app (sidereal): 143.200, 332.217, 358.215; mean-table difference -3.35° / 0.34°
+  2023-02-09 9:36 (UTC-2.5) -2.32,-35.35 Mars    app 42.06  PyJHora 78.23  redone 78.23  classical from PyJHora's inputs 41.77 (allowed for inputs ±0.63)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 294.674, mean 71.728, true 48.216; app (sidereal): 295.155, 74.431, 48.215; mean-table difference 0.48° / 2.70°
+  2023-02-09 9:36 (UTC-2.5) -2.32,-35.35 Mercury app 25.47  PyJHora 21.44  redone 21.44  classical from PyJHora's inputs 21.44 (allowed for inputs ±4.05)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 219.586, mean 294.674, true 273.168; app (sidereal): 207.753, 295.155, 273.159; mean-table difference -11.83° / 0.48°
+  2023-02-09 9:36 (UTC-2.5) -2.32,-35.35 Venus   app 17.10  PyJHora 101.62  redone 101.62  classical from PyJHora's inputs 18.38 (allowed for inputs ±1.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 3.707, mean 294.674, true 322.469; app (sidereal): 0.111, 295.155, 322.459; mean-table difference -3.60° / 0.48°
+  1954-09-23 10:43 (UTC-9.5) -7.89,-144.99 Mercury app 23.15  PyJHora 27.51  redone 27.51  classical from PyJHora's inputs 27.51 (allowed for inputs ±4.38)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 251.830, mean 158.675, true 179.934; app (sidereal): 238.881, 158.914, 179.925; mean-table difference -12.95° / 0.24°
+  2015-11-28 20:53 (UTC+1) 21.78,16.62 Mercury app  6.78  PyJHora 10.84  redone 10.84  classical from PyJHora's inputs 10.84 (allowed for inputs ±4.08)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 258.181, mean 222.867, true 228.466; app (sidereal): 246.229, 223.322, 228.453; mean-table difference -11.95° / 0.45°
+  1978-07-12 20:21 (UTC-2.5) -48.1,-35.88 Mercury app 24.90  PyJHora 29.13  redone 29.13  classical from PyJHora's inputs 29.13 (allowed for inputs ±4.25)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 186.564, mean 86.592, true 111.753; app (sidereal): 174.032, 86.923, 111.745; mean-table difference -12.53° / 0.33°
+  1974-01-09 17:44 (UTC-4) -26,-59.42 Mars    app 40.19  PyJHora 80.05  redone 80.05  classical from PyJHora's inputs 39.95 (allowed for inputs ±0.48)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 265.237, mean 37.668, true 12.479; app (sidereal): 265.550, 39.778, 12.476; mean-table difference 0.31° / 2.11°
+  1974-01-09 17:44 (UTC-4) -26,-59.42 Mercury app  5.37  PyJHora  9.63  redone  9.63  classical from PyJHora's inputs  9.63 (allowed for inputs ±4.28)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 294.558, mean 265.237, true 266.120; app (sidereal): 281.944, 265.550, 266.106; mean-table difference -12.61° / 0.31°
+  1974-01-09 17:44 (UTC-4) -26,-59.42 Venus   app 53.84  PyJHora 65.03  redone 65.03  classical from PyJHora's inputs 54.97 (allowed for inputs ±1.16)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 81.016, mean 265.237, true 286.946; app (sidereal): 77.759, 265.550, 286.946; mean-table difference -3.26° / 0.31°
+  1974-01-09 17:44 (UTC-4) -26,-59.42 Saturn  app 54.00  PyJHora 66.37  redone 66.37  classical from PyJHora's inputs 53.63 (allowed for inputs ±0.60)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 265.237, mean 65.908, true 66.341; app (sidereal): 265.550, 68.766, 66.344; mean-table difference 0.31° / 2.86°
+  2034-10-14 15:54 (UTC-4) 47.26,-57.73 Mercury app 50.91  PyJHora 46.94  redone 46.94  classical from PyJHora's inputs 46.94 (allowed for inputs ±3.99)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 34.560, mean 178.578, true 172.190; app (sidereal): 22.908, 179.098, 172.194; mean-table difference -11.65° / 0.52°
+  1956-04-21 3:42 (UTC-5.5) 42.97,-82.83 Mars    app 33.93  PyJHora 85.84  redone 85.84  classical from PyJHora's inputs 34.16 (allowed for inputs ±0.42)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 5.922, mean 246.068, true 280.827; app (sidereal): 6.173, 247.963, 280.823; mean-table difference 0.25° / 1.90°
+  1956-04-21 3:42 (UTC-5.5) 42.97,-82.83 Mercury app 19.73  PyJHora 24.07  redone 24.07  classical from PyJHora's inputs 24.07 (allowed for inputs ±4.36)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 87.089, mean 5.922, true 23.831; app (sidereal): 74.190, 6.173, 23.820; mean-table difference -12.90° / 0.25°
+  1956-04-21 3:42 (UTC-5.5) 42.97,-82.83 Saturn  app 50.31  PyJHora 69.32  redone 69.32  classical from PyJHora's inputs 50.68 (allowed for inputs ±0.56)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 5.922, mean 209.456, true 218.290; app (sidereal): 6.173, 212.198, 218.293; mean-table difference 0.25° / 2.74°
+  1954-04-26 14:32 (UTC+3) -23.16,46.6 Mars    app 43.76  PyJHora 76.01  redone 76.01  classical from PyJHora's inputs 43.99 (allowed for inputs ±0.42)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 10.467, mean 225.692, true 251.279; app (sidereal): 10.716, 227.566, 251.278; mean-table difference 0.25° / 1.87°
+  1954-04-26 14:32 (UTC+3) -23.16,46.6 Mercury app  7.10  PyJHora 57.24  redone 57.24  classical from PyJHora's inputs  2.76 (allowed for inputs ±4.37)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 356.458, mean 10.467, true 359.016; app (sidereal): 343.550, 10.716, 359.002; mean-table difference -12.91° / 0.25°
+  1962-09-23 6:34 (UTC+11.5) 33.43,172.77 Mercury app 48.10  PyJHora 52.41  redone 52.41  classical from PyJHora's inputs 52.41 (allowed for inputs ±4.33)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 325.200, mean 157.558, true 178.354; app (sidereal): 312.407, 157.831, 178.353; mean-table difference -12.79° / 0.27°
+  1971-06-08 14:13 (UTC-8) 14.7,-117.86 Mars    app 44.97  PyJHora 74.79  redone 74.79  classical from PyJHora's inputs 45.21 (allowed for inputs ±0.47)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 52.875, mean 261.973, true 292.513; app (sidereal): 53.183, 264.054, 292.511; mean-table difference 0.31° / 2.08°
+  1971-06-08 14:13 (UTC-8) 14.7,-117.86 Mercury app 11.92  PyJHora  7.65  redone  7.65  classical from PyJHora's inputs  7.65 (allowed for inputs ±4.29)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 23.310, mean 52.875, true 39.669; app (sidereal): 10.674, 53.183, 39.655; mean-table difference -12.64° / 0.31°
+  1991-02-19 13:45 (UTC+2) 5.01,31.88 Mars    app 38.37  PyJHora 81.89  redone 81.89  classical from PyJHora's inputs 38.11 (allowed for inputs ±0.53)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 304.824, mean 72.448, true 45.858; app (sidereal): 305.197, 74.766, 45.855; mean-table difference 0.37° / 2.32°
+  1991-02-19 13:45 (UTC+2) 5.01,31.88 Jupiter app 52.20  PyJHora 67.54  redone 67.54  classical from PyJHora's inputs 52.46 (allowed for inputs ±0.28)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 304.824, mean 102.255, true 102.137; app (sidereal): 305.197, 101.444, 102.140; mean-table difference 0.37° / -0.81°
+  1991-02-19 13:45 (UTC+2) 5.01,31.88 Venus   app 17.15  PyJHora 101.66  redone 101.66  classical from PyJHora's inputs 18.34 (allowed for inputs ±1.21)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 13.780, mean 304.824, true 332.709; app (sidereal): 10.408, 305.197, 332.698; mean-table difference -3.37° / 0.37°
+  1969-02-01 8:26 (UTC+1) -49.88,17.98 Mercury app 58.64  PyJHora 57.08  redone 57.08  classical from PyJHora's inputs 57.08 (allowed for inputs ±4.29)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 113.682, mean 287.607, true 282.261; app (sidereal): 101.019, 287.909, 282.266; mean-table difference -12.66° / 0.30°
+  1969-02-01 8:26 (UTC+1) -49.88,17.98 Venus   app 38.78  PyJHora  80.1  redone 80.10  classical from PyJHora's inputs 39.90 (allowed for inputs ±1.14)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 71.375, mean 287.607, true 335.717; app (sidereal): 68.163, 287.909, 335.713; mean-table difference -3.21° / 0.30°
+  1969-02-01 8:26 (UTC+1) -49.88,17.98 Saturn  app 24.91  PyJHora 35.46  redone 35.46  classical from PyJHora's inputs 24.54 (allowed for inputs ±0.59)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 287.607, mean 5.592, true 356.835; app (sidereal): 287.909, 8.418, 356.831; mean-table difference 0.30° / 2.83°
+  2017-04-16 21:42 (UTC-3.5) -15.75,-54.63 Mercury app 49.65  PyJHora 53.71  redone 53.71  classical from PyJHora's inputs 53.71 (allowed for inputs ±4.09)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 165.739, mean 0.824, true 8.368; app (sidereal): 153.767, 1.273, 8.370; mean-table difference -11.97° / 0.45°
+  2017-04-16 21:42 (UTC-3.5) -15.75,-54.63 Venus   app 50.20  PyJHora 11.06  redone 11.06  classical from PyJHora's inputs 48.94 (allowed for inputs ±1.29)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 200.032, mean 0.824, true 332.865; app (sidereal): 196.459, 1.273, 332.865; mean-table difference -3.57° / 0.45°
+  2017-04-16 21:42 (UTC-3.5) -15.75,-54.63 Saturn  app 40.23  PyJHora 79.39  redone 79.39  classical from PyJHora's inputs 40.61 (allowed for inputs ±0.69)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 0.824, mean 234.393, true 243.602; app (sidereal): 1.273, 237.534, 243.603; mean-table difference 0.45° / 3.14°
+  2029-08-09 15:56 (UTC-6) -17.39,-89.46 Mercury app 24.65  PyJHora 28.65  redone 28.65  classical from PyJHora's inputs 28.65 (allowed for inputs ±4.02)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 212.301, mean 113.911, true 138.776; app (sidereal): 200.550, 114.409, 138.768; mean-table difference -11.75° / 0.50°
+  2034-08-05 0:30 (UTC-6) 38.03,-88.12 Mercury app  5.14  PyJHora  1.17  redone  1.17  classical from PyJHora's inputs  1.17 (allowed for inputs ±4.00)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 105.818, mean 109.037, true 109.636; app (sidereal): 94.159, 109.555, 109.620; mean-table difference -11.66° / 0.52°
+  2034-08-05 0:30 (UTC-6) 38.03,-88.12 Jupiter app 41.53  PyJHora 78.75  redone 78.75  classical from PyJHora's inputs 41.25 (allowed for inputs ±0.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 109.037, mean 340.995, true 349.603; app (sidereal): 109.555, 340.333, 349.603; mean-table difference 0.52° / -0.66°
+  2048-08-07 11:17 (UTC+5.5) 3.91,83.11 Mercury app 10.23  PyJHora 14.15  redone 14.15  classical from PyJHora's inputs 14.15 (allowed for inputs ±3.93)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 161.899, mean 111.341, true 127.587; app (sidereal): 150.442, 111.902, 127.574; mean-table difference -11.46° / 0.56°
+  1990-04-19 1:52 (UTC-10.5) -7.75,-155.89 Mars    app 24.60  PyJHora 95.14  redone 95.14  classical from PyJHora's inputs 24.86 (allowed for inputs ±0.53)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 3.256, mean 272.118, true 305.229; app (sidereal): 3.626, 274.426, 305.222; mean-table difference 0.37° / 2.31°
+  1990-04-19 1:52 (UTC-10.5) -7.75,-155.89 Mercury app 37.28  PyJHora 41.46  redone 41.46  classical from PyJHora's inputs 41.46 (allowed for inputs ±4.20)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 137.559, mean 3.256, true 23.103; app (sidereal): 125.210, 3.626, 23.101; mean-table difference -12.35° / 0.37°
+  1990-04-19 1:52 (UTC-10.5) -7.75,-155.89 Venus   app 33.89  PyJHora 27.29  redone 27.29  classical from PyJHora's inputs 32.71 (allowed for inputs ±1.20)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 243.565, mean 3.256, true 320.143; app (sidereal): 240.197, 3.626, 320.137; mean-table difference -3.37° / 0.37°
+  1990-04-19 1:52 (UTC-10.5) -7.75,-155.89 Saturn  app 31.37  PyJHora 88.26  redone 88.26  classical from PyJHora's inputs 31.74 (allowed for inputs ±0.64)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 3.256, mean 264.672, true 271.420; app (sidereal): 3.626, 267.637, 271.419; mean-table difference 0.37° / 2.96°
+  2044-11-22 16:43 (UTC+8.5) 6.21,128.17 Mercury app 48.01  PyJHora 68.06  redone 68.06  classical from PyJHora's inputs 51.94 (allowed for inputs ±3.95)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 21.344, mean 216.938, true 234.089; app (sidereal): 9.831, 217.487, 234.090; mean-table difference -11.51° / 0.55°
+  2013-10-03 16:33 (UTC-0.5) 13.52,-3.85 Mercury app 29.77  PyJHora 33.83  redone 33.83  classical from PyJHora's inputs 33.83 (allowed for inputs ±4.08)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 281.130, mean 168.064, true 191.198; app (sidereal): 269.167, 168.517, 191.191; mean-table difference -11.96° / 0.45°
+  2036-06-12 5:04 (UTC+8.5) 58.72,130.13 Mercury app 21.09  PyJHora 102.87  redone 102.87  classical from PyJHora's inputs 17.13 (allowed for inputs ±3.98)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 354.601, mean 55.878, true 36.122; app (sidereal): 342.979, 56.404, 36.113; mean-table difference -11.62° / 0.53°
+  2036-06-12 5:04 (UTC+8.5) 58.72,130.13 Venus   app 54.21  PyJHora 67.11  redone 67.11  classical from PyJHora's inputs 52.89 (allowed for inputs ±1.34)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 248.341, mean 55.878, true 38.172; app (sidereal): 244.654, 56.404, 38.172; mean-table difference -3.69° / 0.53°
+  1974-05-28 16:33 (UTC+3) 44.85,46.73 Mercury app 25.18  PyJHora 29.43  redone 29.43  classical from PyJHora's inputs 29.43 (allowed for inputs ±4.27)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 141.979, mean 41.897, true 65.473; app (sidereal): 129.384, 42.213, 65.465; mean-table difference -12.59° / 0.32°
+  1974-05-28 16:33 (UTC+3) 44.85,46.73 Jupiter app 28.14  PyJHora 92.11  redone 92.11  classical from PyJHora's inputs 27.89 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 41.897, mean 314.551, true 321.892; app (sidereal): 42.213, 313.680, 321.888; mean-table difference 0.32° / -0.87°
+  1974-05-28 16:33 (UTC+3) 44.85,46.73 Venus   app 27.62  PyJHora 93.51  redone 93.51  classical from PyJHora's inputs 26.49 (allowed for inputs ±1.16)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 303.164, mean 41.897, true 3.346; app (sidereal): 299.909, 42.213, 3.339; mean-table difference -3.26° / 0.32°
+  2029-04-01 14:15 (UTC+0) -30.89,2.88 Mars    app 59.31  PyJHora 60.99  redone 60.99  classical from PyJHora's inputs 59.01 (allowed for inputs ±0.65)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 345.461, mean 167.106, true 157.875; app (sidereal): 345.964, 169.883, 157.876; mean-table difference 0.50° / 2.78°
+  2029-04-01 14:15 (UTC+0) -30.89,2.88 Mercury app 12.40  PyJHora 103.6  redone 103.60  classical from PyJHora's inputs 16.40 (allowed for inputs ±4.02)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 38.966, mean 345.461, true 354.095; app (sidereal): 27.235, 345.964, 354.080; mean-table difference -11.73° / 0.50°
+  2029-04-01 14:15 (UTC+0) -30.89,2.88 Saturn  app 11.31  PyJHora 109.06  redone 109.06  classical from PyJHora's inputs 10.94 (allowed for inputs ±0.73)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 345.461, mean 20.451, true 16.097; app (sidereal): 345.964, 23.670, 16.090; mean-table difference 0.50° / 3.22°
+  2019-03-17 6:50 (UTC+6.5) 44.05,98.73 Mars    app 22.25  PyJHora 98.04  redone 98.04  classical from PyJHora's inputs 21.96 (allowed for inputs ±0.62)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 329.714, mean 44.772, true 26.420; app (sidereal): 330.178, 47.427, 26.412; mean-table difference 0.46° / 2.65°
+  2019-03-17 6:50 (UTC+6.5) 44.05,98.73 Mercury app 54.99  PyJHora 60.96  redone 60.96  classical from PyJHora's inputs 59.04 (allowed for inputs ±4.07)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 146.068, mean 329.714, true 328.210; app (sidereal): 134.164, 330.178, 328.213; mean-table difference -11.90° / 0.46°
+  2043-08-05 17:43 (UTC-4) 41.67,-62.38 Mercury app 35.08  PyJHora 39.02  redone 39.02  classical from PyJHora's inputs 39.02 (allowed for inputs ±3.97)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 239.840, mean 109.341, true 136.189; app (sidereal): 228.272, 109.877, 136.184; mean-table difference -11.57° / 0.54°
+  2035-07-18 19:46 (UTC-8.5) 7,-124.59 Mars    app 46.77  PyJHora 72.93  redone 72.93  classical from PyJHora's inputs 47.07 (allowed for inputs ±0.67)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 91.931, mean 292.088, true 329.364; app (sidereal): 92.455, 294.941, 329.362; mean-table difference 0.52° / 2.85°
+  2035-07-18 19:46 (UTC-8.5) 7,-124.59 Mercury app  4.70  PyJHora  0.74  redone  0.74  classical from PyJHora's inputs  0.74 (allowed for inputs ±3.99)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 89.545, mean 91.931, true 91.604; app (sidereal): 77.912, 92.455, 91.588; mean-table difference -11.63° / 0.52°
+  2022-12-05 23:09 (UTC+7.5) -39.91,113.09 Mars    app 58.72  PyJHora 61.57  redone 61.57  classical from PyJHora's inputs 58.43 (allowed for inputs ±0.63)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 229.775, mean 37.223, true 52.918; app (sidereal): 230.250, 39.922, 52.919; mean-table difference 0.48° / 2.70°
+  2022-12-05 23:09 (UTC+7.5) -39.91,113.09 Mercury app 20.39  PyJHora 24.42  redone 24.42  classical from PyJHora's inputs 24.42 (allowed for inputs ±4.05)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 310.119, mean 229.775, true 243.934; app (sidereal): 298.264, 230.250, 243.923; mean-table difference -11.86° / 0.48°
+  2036-10-02 21:55 (UTC+7) -51.03,103.65 Mercury app 24.95  PyJHora 20.98  redone 20.98  classical from PyJHora's inputs 20.98 (allowed for inputs ±4.00)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 96.112, mean 167.030, true 151.052; app (sidereal): 84.450, 167.546, 151.041; mean-table difference -11.66° / 0.52°
+  1974-03-09 17:44 (UTC-1) -13.99,-15.29 Mars    app 30.96  PyJHora 89.29  redone 89.29  classical from PyJHora's inputs 30.71 (allowed for inputs ±0.48)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 323.267, mean 68.520, true 42.292; app (sidereal): 323.578, 70.631, 42.287; mean-table difference 0.31° / 2.11°
+  1974-03-09 17:44 (UTC-1) -13.99,-15.29 Mercury app 50.24  PyJHora 45.98  redone 45.98  classical from PyJHora's inputs 45.98 (allowed for inputs ±4.28)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 175.502, mean 323.267, true 303.640; app (sidereal): 162.881, 323.578, 303.640; mean-table difference -12.62° / 0.31°
+  1974-03-09 17:44 (UTC-1) -13.99,-15.29 Saturn  app 34.66  PyJHora 85.71  redone 85.71  classical from PyJHora's inputs 34.29 (allowed for inputs ±0.60)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 323.267, mean 67.877, true 64.375; app (sidereal): 323.578, 70.736, 64.374; mean-table difference 0.31° / 2.86°
+  1975-12-02 5:43 (UTC+3.5) -37.3,50.56 Mercury app  1.12  PyJHora  5.37  redone  5.37  classical from PyJHora's inputs  5.37 (allowed for inputs ±4.28)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 243.129, mean 226.478, true 227.541; app (sidereal): 230.515, 226.790, 227.528; mean-table difference -12.61° / 0.31°
+  1975-12-02 5:43 (UTC+3.5) -37.3,50.56 Jupiter app 42.89  PyJHora 16.86  redone 16.86  classical from PyJHora's inputs 43.14 (allowed for inputs ±0.27)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 226.478, mean 0.460, true 351.346; app (sidereal): 226.790, 359.591, 351.347; mean-table difference 0.31° / -0.87°
+  2014-09-01 9:14 (UTC+9.5) 4.18,138.91 Mercury app 14.65  PyJHora 18.73  redone 18.73  classical from PyJHora's inputs 18.73 (allowed for inputs ±4.10)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 200.994, mean 135.577, true 154.042; app (sidereal): 188.964, 136.014, 154.031; mean-table difference -12.03° / 0.44°
+  1963-08-22 23:26 (UTC-4) -37.17,-62.83 Mercury app 33.46  PyJHora 37.78  redone 37.78  classical from PyJHora's inputs 37.78 (allowed for inputs ±4.34)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 253.489, mean 127.100, true 153.227; app (sidereal): 240.675, 127.368, 153.222; mean-table difference -12.81° / 0.27°
+  1963-08-22 23:26 (UTC-4) -37.17,-62.83 Jupiter app 45.31  PyJHora 74.93  redone 74.93  classical from PyJHora's inputs 45.07 (allowed for inputs ±0.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 127.100, mean 347.924, true 355.835; app (sidereal): 127.368, 347.014, 355.836; mean-table difference 0.27° / -0.91°
+  2043-09-02 15:00 (UTC-3.5) -48.31,-52.62 Mercury app 51.10  PyJHora 72.83  redone 72.83  classical from PyJHora's inputs 47.17 (allowed for inputs ±3.96)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 353.850, mean 136.799, true 133.891; app (sidereal): 342.309, 137.342, 133.894; mean-table difference -11.54° / 0.54°
+  2042-12-27 8:21 (UTC-8) 32.03,-120.36 Mercury app 48.15  PyJHora  67.9  redone 67.90  classical from PyJHora's inputs 52.10 (allowed for inputs ±3.96)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 54.505, mean 251.297, true 265.138; app (sidereal): 42.950, 251.837, 265.141; mean-table difference -11.55° / 0.54°
+  1976-02-14 21:27 (UTC+8) -32.06,122.37 Mars    app 42.54  PyJHora  77.7  redone 77.70  classical from PyJHora's inputs 42.30 (allowed for inputs ±0.48)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 299.862, mean 78.869, true 54.629; app (sidereal): 300.186, 81.007, 54.628; mean-table difference 0.32° / 2.14°
+  1976-02-14 21:27 (UTC+8) -32.06,122.37 Mercury app 37.50  PyJHora 33.26  redone 33.26  classical from PyJHora's inputs 33.26 (allowed for inputs ±4.26)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 187.824, mean 299.862, true 275.321; app (sidereal): 175.264, 300.186, 275.316; mean-table difference -12.56° / 0.32°
+  1976-02-14 21:27 (UTC+8) -32.06,122.37 Jupiter app 20.55  PyJHora 39.19  redone 39.19  classical from PyJHora's inputs 20.81 (allowed for inputs ±0.27)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 299.862, mean 6.641, true 357.913; app (sidereal): 300.186, 5.778, 357.908; mean-table difference 0.32° / -0.86°
+  1976-02-14 21:27 (UTC+8) -32.06,122.37 Saturn  app 51.34  PyJHora 69.03  redone 69.03  classical from PyJHora's inputs 50.97 (allowed for inputs ±0.61)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 299.862, mean 91.513, true 94.040; app (sidereal): 300.186, 94.384, 94.043; mean-table difference 0.32° / 2.87°
+  1982-04-22 15:13 (UTC+1) -12.18,12.84 Mercury app 15.46  PyJHora 19.69  redone 19.69  classical from PyJHora's inputs 19.69 (allowed for inputs ±4.25)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 72.504, mean 6.376, true 20.507; app (sidereal): 59.988, 6.709, 20.493; mean-table difference -12.52° / 0.33°
+  1982-04-22 15:13 (UTC+1) -12.18,12.84 Jupiter app 57.94  PyJHora 62.31  redone 62.31  classical from PyJHora's inputs 57.69 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 6.376, mean 194.327, true 192.288; app (sidereal): 6.709, 193.484, 192.291; mean-table difference 0.33° / -0.84°
+  1982-04-22 15:13 (UTC+1) -12.18,12.84 Venus   app 33.77  PyJHora  27.4  redone 27.40  classical from PyJHora's inputs 32.60 (allowed for inputs ±1.19)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 247.030, mean 6.376, true 323.294; app (sidereal): 243.702, 6.709, 323.289; mean-table difference -3.33° / 0.33°
+  2006-12-14 14:54 (UTC-7) -13.23,-104.11 Mercury app 17.41  PyJHora 13.31  redone 13.31  classical from PyJHora's inputs 13.31 (allowed for inputs ±4.13)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 192.632, mean 239.055, true 226.053; app (sidereal): 180.532, 239.478, 226.042; mean-table difference -12.10° / 0.42°
+  1991-11-24 14:59 (UTC+2.5) 54.01,38.17 Mercury app 41.99  PyJHora 73.84  redone 73.84  classical from PyJHora's inputs 46.16 (allowed for inputs ±4.19)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 7.491, mean 218.854, true 239.165; app (sidereal): 355.155, 219.226, 239.162; mean-table difference -12.34° / 0.37°
+  1963-04-24 6:07 (UTC-3.5) 31.95,-52.29 Mercury app 29.08  PyJHora 33.39  redone 33.39  classical from PyJHora's inputs 33.39 (allowed for inputs ±4.33)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 119.340, mean 8.088, true 30.266; app (sidereal): 106.556, 8.364, 30.260; mean-table difference -12.78° / 0.28°
+  1963-04-24 6:07 (UTC-3.5) 31.95,-52.29 Jupiter app  9.73  PyJHora 110.52  redone 110.52  classical from PyJHora's inputs  9.48 (allowed for inputs ±0.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 8.088, mean 337.890, true 341.397; app (sidereal): 8.364, 336.981, 341.389; mean-table difference 0.28° / -0.91°
+  1963-04-24 6:07 (UTC-3.5) 31.95,-52.29 Venus   app 21.62  PyJHora 39.49  redone 39.49  classical from PyJHora's inputs 20.51 (allowed for inputs ±1.13)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 290.997, mean 8.088, true 336.968; app (sidereal): 287.813, 8.364, 336.958; mean-table difference -3.18° / 0.28°
+  1963-04-24 6:07 (UTC-3.5) 31.95,-52.29 Saturn  app 23.40  PyJHora 96.23  redone 96.23  classical from PyJHora's inputs 23.77 (allowed for inputs ±0.58)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 8.088, mean 295.033, true 298.496; app (sidereal): 8.364, 297.821, 298.492; mean-table difference 0.28° / 2.79°
+  2038-10-23 5:07 (UTC+3.5) -35.21,50.52 Mercury app 26.12  PyJHora 30.09  redone 30.09  classical from PyJHora's inputs 30.09 (allowed for inputs ±3.99)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 287.166, mean 186.671, true 207.128; app (sidereal): 275.528, 187.192, 207.119; mean-table difference -11.64° / 0.52°
+  1976-07-01 17:09 (UTC+10) 19.54,148.09 Mercury app 16.38  PyJHora 12.13  redone 12.13  classical from PyJHora's inputs 12.13 (allowed for inputs ±4.28)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 31.536, mean 75.628, true 60.194; app (sidereal): 18.932, 75.942, 60.181; mean-table difference -12.60° / 0.31°
+  1986-05-24 11:25 (UTC+0.5) -53.91,7.52 Mars    app 46.84  PyJHora  72.9  redone 72.90  classical from PyJHora's inputs 47.10 (allowed for inputs ±0.51)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 37.736, mean 244.865, true 268.006; app (sidereal): 38.088, 247.123, 268.006; mean-table difference 0.35° / 2.26°
+  1986-05-24 11:25 (UTC+0.5) -53.91,7.52 Mercury app  3.24  PyJHora  7.44  redone  7.44  classical from PyJHora's inputs  7.44 (allowed for inputs ±4.22)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 61.715, mean 37.736, true 41.057; app (sidereal): 49.287, 38.088, 41.041; mean-table difference -12.43° / 0.35°
+  1986-05-24 11:25 (UTC+0.5) -53.91,7.52 Jupiter app 25.52  PyJHora 94.74  redone 94.74  classical from PyJHora's inputs 25.26 (allowed for inputs ±0.28)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 37.736, mean 318.357, true 325.528; app (sidereal): 38.088, 317.528, 325.524; mean-table difference 0.35° / -0.83°
+  1986-05-24 11:25 (UTC+0.5) -53.91,7.52 Saturn  app 58.87  PyJHora 60.75  redone 60.75  classical from PyJHora's inputs 59.25 (allowed for inputs ±0.63)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 37.736, mean 216.982, true 223.010; app (sidereal): 38.088, 219.922, 223.014; mean-table difference 0.35° / 2.94°
+  1986-06-16 4:06 (UTC+1.5) 36.23,21.35 Mars    app 52.12  PyJHora 67.62  redone 67.62  classical from PyJHora's inputs 52.38 (allowed for inputs ±0.51)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 60.066, mean 256.737, true 269.128; app (sidereal): 60.415, 258.994, 269.128; mean-table difference 0.35° / 2.26°
+  1986-06-16 4:06 (UTC+1.5) 36.23,21.35 Mercury app 23.28  PyJHora 27.48  redone 27.48  classical from PyJHora's inputs 27.48 (allowed for inputs ±4.23)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 154.433, mean 60.066, true 83.911; app (sidereal): 141.993, 60.415, 83.903; mean-table difference -12.44° / 0.35°
+  1986-06-16 4:06 (UTC+1.5) 36.23,21.35 Jupiter app 32.23  PyJHora 88.03  redone 88.03  classical from PyJHora's inputs 31.97 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 60.066, mean 320.239, true 328.070; app (sidereal): 60.415, 319.410, 328.068; mean-table difference 0.35° / -0.83°
+  1997-08-13 19:40 (UTC+10.5) 13.2,154.2 Mercury app 44.57  PyJHora 48.73  redone 48.73  classical from PyJHora's inputs 48.73 (allowed for inputs ±4.18)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 275.777, mean 117.647, true 141.550; app (sidereal): 263.486, 118.028, 141.548; mean-table difference -12.29° / 0.38°
+  1997-08-13 19:40 (UTC+10.5) 13.2,154.2 Saturn  app 40.43  PyJHora  79.2  redone 79.20  classical from PyJHora's inputs 40.80 (allowed for inputs ±0.65)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 117.647, mean 354.058, true 356.419; app (sidereal): 118.028, 357.070, 356.420; mean-table difference 0.38° / 3.01°
+  2037-09-11 8:43 (UTC-1) -45.93,-11.26 Mars    app 45.15  PyJHora 14.55  redone 14.55  classical from PyJHora's inputs 45.45 (allowed for inputs ±0.68)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 145.849, mean 343.545, true 35.456; app (sidereal): 146.382, 346.426, 35.454; mean-table difference 0.53° / 2.88°
+  2037-09-11 8:43 (UTC-1) -45.93,-11.26 Mercury app 28.50  PyJHora 24.55  redone 24.55  classical from PyJHora's inputs 24.55 (allowed for inputs ±3.97)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 62.918, mean 145.849, true 127.307; app (sidereal): 51.328, 146.382, 127.299; mean-table difference -11.59° / 0.53°
+  2021-09-27 16:06 (UTC-5) 38.56,-72.76 Mercury app 50.37  PyJHora  54.4  redone 54.40  classical from PyJHora's inputs 54.40 (allowed for inputs ±4.05)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 334.973, mean 162.244, true 181.292; app (sidereal): 323.118, 162.720, 181.292; mean-table difference -11.85° / 0.48°
+  1962-10-02 2:33 (UTC+1.5) 51.09,23.05 Mercury app 59.82  PyJHora 55.87  redone 55.87  classical from PyJHora's inputs 55.87 (allowed for inputs ±4.33)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 3.048, mean 166.673, true 174.647; app (sidereal): 350.258, 166.948, 174.650; mean-table difference -12.79° / 0.27°
+  2001-11-26 18:29 (UTC+1) 15.53,14.6 Mercury app  8.48  PyJHora  4.35  redone  4.35  classical from PyJHora's inputs  4.35 (allowed for inputs ±4.15)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 205.699, mean 221.430, true 216.075; app (sidereal): 193.507, 221.833, 216.062; mean-table difference -12.19° / 0.40°
+  1971-06-05 0:06 (UTC-8) -9.94,-118.79 Mars    app 44.31  PyJHora 75.44  redone 75.44  classical from PyJHora's inputs 44.56 (allowed for inputs ±0.47)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 49.341, mean 260.094, true 291.245; app (sidereal): 49.647, 262.173, 291.244; mean-table difference 0.31° / 2.08°
+  1971-06-05 0:06 (UTC-8) -9.94,-118.79 Mercury app 15.11  PyJHora 10.85  redone 10.85  classical from PyJHora's inputs 10.85 (allowed for inputs ±4.29)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 8.637, mean 49.341, true 33.005; app (sidereal): 355.990, 49.647, 32.994; mean-table difference -12.65° / 0.31°
+  1971-06-05 0:06 (UTC-8) -9.94,-118.79 Venus   app 14.15  PyJHora 106.98  redone 106.98  classical from PyJHora's inputs 13.02 (allowed for inputs ±1.15)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 359.664, mean 49.341, true 28.112; app (sidereal): 356.427, 49.647, 28.101; mean-table difference -3.24° / 0.31°
+  1984-01-02 23:04 (UTC+0.5) 31.55,7.45 Mercury app 58.79  PyJHora 54.58  redone 54.58  classical from PyJHora's inputs 54.58 (allowed for inputs ±4.23)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 91.127, mean 257.785, true 251.946; app (sidereal): 78.662, 258.129, 251.951; mean-table difference -12.47° / 0.34°
+  2045-06-23 4:19 (UTC-6) 55.19,-92.36 Mercury app 27.27  PyJHora 31.21  redone 31.21  classical from PyJHora's inputs 31.21 (allowed for inputs ±3.96)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 173.395, mean 66.965, true 92.584; app (sidereal): 161.857, 67.508, 92.577; mean-table difference -11.54° / 0.54°
+  2045-06-23 4:19 (UTC-6) 55.19,-92.36 Jupiter app 37.78  PyJHora 82.51  redone 82.51  classical from PyJHora's inputs 37.49 (allowed for inputs ±0.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 66.965, mean 311.258, true 317.719; app (sidereal): 67.508, 310.633, 317.718; mean-table difference 0.54° / -0.62°
+  2043-08-23 7:25 (UTC+8.5) -27.58,129.3 Mercury app 54.55  PyJHora 58.48  redone 58.48  classical from PyJHora's inputs 58.48 (allowed for inputs ±3.95)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 309.566, mean 126.134, true 142.135; app (sidereal): 298.046, 126.681, 142.137; mean-table difference -11.52° / 0.55°
+  1992-07-02 15:15 (UTC-1.5) 13.5,-22.01 Mars    app 26.45  PyJHora 33.29  redone 33.29  classical from PyJHora's inputs 26.71 (allowed for inputs ±0.53)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 76.847, mean 334.036, true 19.380; app (sidereal): 77.221, 336.368, 19.373; mean-table difference 0.37° / 2.33°
+  1992-07-02 15:15 (UTC-1.5) 13.5,-22.01 Mercury app 30.05  PyJHora 34.22  redone 34.22  classical from PyJHora's inputs 34.22 (allowed for inputs ±4.19)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 192.618, mean 76.847, true 103.081; app (sidereal): 180.290, 77.221, 103.075; mean-table difference -12.33° / 0.37°
+  1992-07-02 15:15 (UTC-1.5) 13.5,-22.01 Saturn  app 47.68  PyJHora 71.95  redone 71.95  classical from PyJHora's inputs 48.05 (allowed for inputs ±0.64)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 76.847, mean 291.599, true 293.770; app (sidereal): 77.221, 294.578, 293.773; mean-table difference 0.37° / 2.98°
+  1966-10-16 18:24 (UTC-11.5) 0.53,-173.15 Mercury app 26.41  PyJHora  30.7  redone 30.70  classical from PyJHora's inputs 30.70 (allowed for inputs ±4.32)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 284.118, mean 181.621, true 202.385; app (sidereal): 271.377, 181.906, 202.377; mean-table difference -12.74° / 0.28°
+  1979-07-24 1:33 (UTC-8.5) -1.48,-128.78 Mercury app 57.02  PyJHora 61.26  redone 61.26  classical from PyJHora's inputs 58.74 (allowed for inputs ±4.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 287.210, mean 97.646, true 109.216; app (sidereal): 274.661, 97.972, 109.218; mean-table difference -12.55° / 0.33°
+  1982-09-11 8:49 (UTC+5.5) -5.35,84.22 Mercury app 40.25  PyJHora 44.47  redone 44.47  classical from PyJHora's inputs 44.47 (allowed for inputs ±4.23)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 291.708, mean 145.873, true 170.746; app (sidereal): 279.241, 146.218, 170.743; mean-table difference -12.47° / 0.34°
+  1955-06-20 16:10 (UTC-9) 54.62,-135.26 Mercury app 52.42  PyJHora 71.93  redone 71.93  classical from PyJHora's inputs 48.07 (allowed for inputs ±4.37)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 277.568, mean 64.984, true 58.597; app (sidereal): 264.657, 65.232, 58.598; mean-table difference -12.91° / 0.25°
+  1999-04-19 2:35 (UTC-2.5) -35.44,-33.87 Mars    app 56.17  PyJHora 63.56  redone 63.56  classical from PyJHora's inputs 56.44 (allowed for inputs ±0.56)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 2.619, mean 194.344, true 192.271; app (sidereal): 3.024, 196.763, 192.272; mean-table difference 0.41° / 2.42°
+  1999-04-19 2:35 (UTC-2.5) -35.44,-33.87 Jupiter app  4.23  PyJHora 116.04  redone 116.04  classical from PyJHora's inputs  3.96 (allowed for inputs ±0.29)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 2.619, mean 349.899, true 351.563; app (sidereal): 3.024, 349.116, 351.555; mean-table difference 0.41° / -0.78°
+  1966-02-26 13:25 (UTC-6) 57.29,-91.53 Mercury app 26.17  PyJHora 89.53  redone 89.53  classical from PyJHora's inputs 30.47 (allowed for inputs ±4.32)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 52.927, mean 312.534, true 330.523; app (sidereal): 40.167, 312.814, 330.513; mean-table difference -12.76° / 0.28°
+  1966-02-26 13:25 (UTC-6) 57.29,-91.53 Jupiter app 35.97  PyJHora 83.79  redone 83.79  classical from PyJHora's inputs 36.21 (allowed for inputs ±0.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 312.534, mean 64.245, true 58.091; app (sidereal): 312.814, 63.347, 58.090; mean-table difference 0.28° / -0.90°
+  1958-05-25 5:33 (UTC-3) -24.37,-45.02 Mars    app 30.43  PyJHora 89.34  redone 89.34  classical from PyJHora's inputs 30.66 (allowed for inputs ±0.43)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 38.893, mean 286.389, true 327.423; app (sidereal): 39.151, 288.310, 327.417; mean-table difference 0.26° / 1.92°
+  1958-05-25 5:33 (UTC-3) -24.37,-45.02 Mercury app 22.53  PyJHora 101.8  redone 101.80  classical from PyJHora's inputs 18.20 (allowed for inputs ±4.35)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 333.489, mean 38.893, true 17.304; app (sidereal): 320.626, 39.151, 17.296; mean-table difference -12.86° / 0.26°
+  1958-05-25 5:33 (UTC-3) -24.37,-45.02 Venus   app 29.04  PyJHora 32.05  redone 32.05  classical from PyJHora's inputs 27.95 (allowed for inputs ±1.11)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 295.068, mean 38.893, true 358.942; app (sidereal): 291.918, 39.151, 358.935; mean-table difference -3.15° / 0.26°
+  1958-05-25 5:33 (UTC-3) -24.37,-45.02 Saturn  app 53.33  PyJHora 66.29  redone 66.29  classical from PyJHora's inputs 53.71 (allowed for inputs ±0.57)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 38.893, mean 235.004, true 240.539; app (sidereal): 39.151, 237.760, 240.543; mean-table difference 0.26° / 2.76°
+  1984-03-02 6:45 (UTC+7) 41.85,108.5 Mercury app  2.03  PyJHora  6.23  redone  6.23  classical from PyJHora's inputs  6.23 (allowed for inputs ±4.22)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 332.734, mean 315.975, true 312.143; app (sidereal): 320.312, 316.329, 312.128; mean-table difference -12.42° / 0.35°
+  2023-02-15 17:42 (UTC+11) -50.91,164.65 Mars    app 40.95  PyJHora 79.34  redone 79.34  classical from PyJHora's inputs 40.66 (allowed for inputs ±0.63)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 300.373, mean 74.757, true 49.963; app (sidereal): 300.846, 77.457, 49.961; mean-table difference 0.47° / 2.70°
+  2023-02-15 17:42 (UTC+11) -50.91,164.65 Mercury app 19.88  PyJHora 15.85  redone 15.85  classical from PyJHora's inputs 15.85 (allowed for inputs ±4.05)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 243.248, mean 300.373, true 281.193; app (sidereal): 231.386, 300.846, 281.182; mean-table difference -11.86° / 0.47°
+  2023-02-15 17:42 (UTC+11) -50.91,164.65 Venus   app 18.05  PyJHora 100.67  redone 100.67  classical from PyJHora's inputs 19.33 (allowed for inputs ±1.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 12.970, mean 300.373, true 329.607; app (sidereal): 9.364, 300.846, 329.597; mean-table difference -3.61° / 0.47°
+  2040-08-27 16:40 (UTC+11) 52.41,163.6 Mercury app  5.69  PyJHora  9.64  redone  9.64  classical from PyJHora's inputs  9.64 (allowed for inputs ±3.98)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 166.058, mean 131.130, true 143.134; app (sidereal): 154.455, 131.659, 143.120; mean-table difference -11.60° / 0.53°
+  1976-11-21 15:03 (UTC-8) -21.5,-118.73 Mercury app  8.61  PyJHora 12.85  redone 12.85  classical from PyJHora's inputs 12.85 (allowed for inputs ±4.26)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 259.410, mean 217.213, true 224.507; app (sidereal): 246.848, 217.537, 224.494; mean-table difference -12.56° / 0.32°
+  1976-11-21 15:03 (UTC-8) -21.5,-118.73 Jupiter app 57.70  PyJHora 62.05  redone 62.05  classical from PyJHora's inputs 57.95 (allowed for inputs ±0.27)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 217.213, mean 30.025, true 32.092; app (sidereal): 217.537, 29.160, 32.095; mean-table difference 0.32° / -0.87°
+  1960-05-07 0:18 (UTC-11) 16.04,-163.39 Mars    app 21.37  PyJHora  98.4  redone 98.40  classical from PyJHora's inputs 21.60 (allowed for inputs ±0.44)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 21.734, mean 300.059, true 333.779; app (sidereal): 22.004, 302.006, 333.772; mean-table difference 0.27° / 1.95°
+  1960-05-07 0:18 (UTC-11) 16.04,-163.39 Mercury app  6.03  PyJHora  1.72  redone  1.72  classical from PyJHora's inputs  1.72 (allowed for inputs ±4.34)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 11.747, mean 21.734, true 12.071; app (sidereal): 358.932, 22.004, 12.057; mean-table difference -12.81° / 0.27°
+  1960-05-07 0:18 (UTC-11) 16.04,-163.39 Jupiter app 44.51  PyJHora 75.73  redone 75.73  classical from PyJHora's inputs 44.27 (allowed for inputs ±0.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 21.734, mean 248.001, true 249.847; app (sidereal): 22.004, 247.082, 249.849; mean-table difference 0.27° / -0.92°
+  1960-05-07 0:18 (UTC-11) 16.04,-163.39 Venus   app  7.39  PyJHora 113.71  redone 113.71  classical from PyJHora's inputs  6.29 (allowed for inputs ±1.12)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 357.578, mean 21.734, true 11.183; app (sidereal): 354.420, 22.004, 11.171; mean-table difference -3.16° / 0.27°
+  1960-05-07 0:18 (UTC-11) 16.04,-163.39 Saturn  app 39.56  PyJHora 80.07  redone 80.07  classical from PyJHora's inputs 39.93 (allowed for inputs ±0.57)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 21.734, mean 258.852, true 265.047; app (sidereal): 22.004, 261.620, 265.048; mean-table difference 0.27° / 2.77°
+  1985-02-23 23:34 (UTC+3) -35.73,48.58 Mars    app 16.83  PyJHora 43.42  redone 43.42  classical from PyJHora's inputs 16.58 (allowed for inputs ±0.52)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 309.674, mean 6.650, true 352.156; app (sidereal): 310.032, 8.899, 352.147; mean-table difference 0.36° / 2.25°
+  1985-02-23 23:34 (UTC+3) -35.73,48.58 Mercury app 12.07  PyJHora 103.74  redone 103.74  classical from PyJHora's inputs 16.26 (allowed for inputs ±4.22)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 1.325, mean 309.674, true 315.394; app (sidereal): 348.918, 310.032, 315.379; mean-table difference -12.41° / 0.36°
+  1985-02-23 23:34 (UTC+3) -35.73,48.58 Venus   app 45.21  PyJHora 73.62  redone 73.62  classical from PyJHora's inputs 46.38 (allowed for inputs ±1.19)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 110.460, mean 309.674, true 352.989; app (sidereal): 107.137, 310.032, 352.987; mean-table difference -3.32° / 0.36°
+  2026-09-08 15:52 (UTC-3.5) -48.88,-52.98 Mercury app  3.19  PyJHora  7.21  redone  7.21  classical from PyJHora's inputs  7.21 (allowed for inputs ±4.04)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 169.487, mean 143.159, true 152.577; app (sidereal): 157.679, 143.644, 152.564; mean-table difference -11.81° / 0.48°
+  2026-09-08 15:52 (UTC-3.5) -48.88,-52.98 Saturn  app 50.99  PyJHora 68.63  redone 68.63  classical from PyJHora's inputs 51.37 (allowed for inputs ±0.72)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 143.159, mean 349.156, true 348.970; app (sidereal): 143.644, 352.359, 348.973; mean-table difference 0.48° / 3.20°
+  2020-07-15 2:15 (UTC-2) -51.38,-30.96 Mars    app 41.79  PyJHora 77.92  redone 77.92  classical from PyJHora's inputs 42.08 (allowed for inputs ±0.62)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 88.882, mean 299.525, true 345.731; app (sidereal): 89.345, 302.192, 345.729; mean-table difference 0.46° / 2.67°
+  2020-07-15 2:15 (UTC-2) -51.38,-30.96 Mercury app 38.94  PyJHora 85.11  redone 85.11  classical from PyJHora's inputs 34.89 (allowed for inputs ±4.07)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 335.617, mean 88.882, true 71.706; app (sidereal): 323.708, 89.345, 71.705; mean-table difference -11.91° / 0.46°
+  2020-07-15 2:15 (UTC-2) -51.38,-30.96 Venus   app 44.44  PyJHora 76.83  redone 76.83  classical from PyJHora's inputs 43.17 (allowed for inputs ±1.29)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 298.778, mean 88.882, true 47.691; app (sidereal): 295.187, 89.345, 47.689; mean-table difference -3.59° / 0.46°
+  2020-07-15 2:15 (UTC-2) -51.38,-30.96 Saturn  app 57.76  PyJHora 61.86  redone 61.86  classical from PyJHora's inputs 58.14 (allowed for inputs ±0.70)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 88.882, mean 274.025, true 274.923; app (sidereal): 89.345, 277.187, 274.927; mean-table difference 0.46° / 3.16°
+  2023-02-15 21:39 (UTC-6.5) -34.48,-94.19 Mars    app 40.79  PyJHora  79.5  redone 79.50  classical from PyJHora's inputs 40.50 (allowed for inputs ±0.63)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 301.244, mean 75.220, true 50.254; app (sidereal): 301.727, 77.925, 50.252; mean-table difference 0.48° / 2.70°
+  2023-02-15 21:39 (UTC-6.5) -34.48,-94.19 Mercury app 19.02  PyJHora    15  redone 15.00  classical from PyJHora's inputs 15.00 (allowed for inputs ±4.04)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 246.864, mean 301.244, true 282.489; app (sidereal): 235.044, 301.727, 282.479; mean-table difference -11.82° / 0.48°
+  2023-02-15 21:39 (UTC-6.5) -34.48,-94.19 Venus   app 18.19  PyJHora 100.53  redone 100.53  classical from PyJHora's inputs 19.47 (allowed for inputs ±1.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 14.386, mean 301.244, true 330.710; app (sidereal): 10.796, 301.727, 330.700; mean-table difference -3.59° / 0.48°
+  2023-04-17 10:25 (UTC+3.5) -22.92,52.32 Mercury app 36.75  PyJHora 40.79  redone 40.79  classical from PyJHora's inputs 40.79 (allowed for inputs ±4.05)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 132.913, mean 0.503, true 20.608; app (sidereal): 121.056, 0.977, 20.606; mean-table difference -11.86° / 0.47°
+  2023-04-17 10:25 (UTC+3.5) -22.92,52.32 Jupiter app  0.96  PyJHora 119.32  redone 119.32  classical from PyJHora's inputs  0.68 (allowed for inputs ±0.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 0.503, mean 358.034, true 358.877; app (sidereal): 0.977, 357.334, 358.869; mean-table difference 0.47° / -0.70°
+  2023-04-17 10:25 (UTC+3.5) -22.92,52.32 Saturn  app 16.83  PyJHora 102.8  redone 102.80  classical from PyJHora's inputs 17.20 (allowed for inputs ±0.71)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 0.503, mean 307.671, true 310.123; app (sidereal): 0.977, 310.852, 310.118; mean-table difference 0.47° / 3.18°
+  1973-08-03 0:22 (UTC+6) -46.45,90.53 Mars    app 42.95  PyJHora 16.81  redone 16.81  classical from PyJHora's inputs 43.19 (allowed for inputs ±0.47)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 107.403, mean 313.755, true 1.899; app (sidereal): 107.714, 315.860, 1.896; mean-table difference 0.31° / 2.10°
+  1973-08-03 0:22 (UTC+6) -46.45,90.53 Mercury app 37.39  PyJHora 86.87  redone 86.87  classical from PyJHora's inputs 33.13 (allowed for inputs ±4.28)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 359.217, mean 107.403, true 89.793; app (sidereal): 346.596, 107.714, 89.792; mean-table difference -12.62° / 0.31°
+  2024-09-25 7:52 (UTC+9) 39.08,132.66 Mercury app 13.44  PyJHora  9.41  redone  9.41  classical from PyJHora's inputs  9.41 (allowed for inputs ±4.05)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 128.206, mean 159.590, true 153.265; app (sidereal): 116.346, 160.063, 153.251; mean-table difference -11.86° / 0.47°
+  1971-11-26 10:11 (UTC-9) 1.92,-137.7 Mercury app 39.38  PyJHora 76.34  redone 76.34  classical from PyJHora's inputs 43.66 (allowed for inputs ±4.30)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 2.631, mean 221.302, true 242.004; app (sidereal): 349.947, 221.598, 242.000; mean-table difference -12.68° / 0.30°
+  1952-07-03 22:31 (UTC+4) 17.37,61.16 Mercury app 21.79  PyJHora 26.15  redone 26.15  classical from PyJHora's inputs 26.15 (allowed for inputs ±4.38)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 168.554, mean 78.288, true 101.935; app (sidereal): 155.612, 78.530, 101.926; mean-table difference -12.94° / 0.24°
+  1995-09-12 2:47 (UTC-11.5) 23.39,-171.48 Mercury app 38.64  PyJHora 42.79  redone 42.79  classical from PyJHora's inputs 42.79 (allowed for inputs ±4.18)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 287.901, mean 146.940, true 172.096; app (sidereal): 275.629, 147.326, 172.092; mean-table difference -12.27° / 0.39°
+  1995-09-12 2:47 (UTC-11.5) 23.39,-171.48 Saturn  app 58.89  PyJHora 60.74  redone 60.74  classical from PyJHora's inputs 59.26 (allowed for inputs ±0.65)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 146.940, mean 330.622, true 327.693; app (sidereal): 147.326, 333.622, 327.697; mean-table difference 0.39° / 3.00°
+  1984-04-04 12:56 (UTC-4.5) -26.85,-70.26 Mercury app 32.82  PyJHora 22.96  redone 22.96  classical from PyJHora's inputs 37.04 (allowed for inputs ±4.24)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 110.866, mean 349.243, true 10.251; app (sidereal): 98.374, 349.580, 10.248; mean-table difference -12.49° / 0.34°
+  2038-10-22 18:11 (UTC+0.5) -19.71,11.19 Mercury app 25.80  PyJHora 29.75  redone 29.75  classical from PyJHora's inputs 29.75 (allowed for inputs ±3.97)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 285.749, mean 186.330, true 206.695; app (sidereal): 274.176, 186.866, 206.686; mean-table difference -11.57° / 0.54°
+  1955-06-24 5:45 (UTC-9.5) -2.31,-144.24 Mercury app 47.90  PyJHora 76.45  redone 76.45  classical from PyJHora's inputs 43.55 (allowed for inputs ±4.37)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 292.263, mean 68.523, true 57.330; app (sidereal): 279.335, 68.767, 57.331; mean-table difference -12.93° / 0.24°
+  2037-08-25 5:38 (UTC+10.5) 54.77,154.92 Mars    app 42.19  PyJHora  17.5  redone 17.50  classical from PyJHora's inputs 42.50 (allowed for inputs ±0.67)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 128.512, mean 334.328, true 27.714; app (sidereal): 129.028, 337.199, 27.711; mean-table difference 0.52° / 2.87°
+  2037-08-25 5:38 (UTC+10.5) 54.77,154.92 Mercury app 48.87  PyJHora  75.1  redone 75.10  classical from PyJHora's inputs 44.90 (allowed for inputs ±3.99)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 350.934, mean 128.512, true 122.746; app (sidereal): 339.271, 129.028, 122.749; mean-table difference -11.66° / 0.52°
+  2013-02-03 4:00 (UTC-4.5) 15.49,-67.63 Mercury app 20.51  PyJHora 95.41  redone 95.41  classical from PyJHora's inputs 24.59 (allowed for inputs ±4.10)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 9.378, mean 289.208, true 302.026; app (sidereal): 357.364, 289.649, 302.013; mean-table difference -12.01° / 0.44°
+  2013-02-03 4:00 (UTC-4.5) 15.49,-67.63 Jupiter app 38.47  PyJHora 81.26  redone 81.26  classical from PyJHora's inputs 38.74 (allowed for inputs ±0.29)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 289.208, mean 48.559, true 42.309; app (sidereal): 289.649, 47.825, 42.309; mean-table difference 0.44° / -0.73°
+  2004-05-01 14:38 (UTC-8.5) -21.02,-125.1 Mercury app 47.47  PyJHora 16.64  redone 16.64  classical from PyJHora's inputs 43.36 (allowed for inputs ±4.13)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 236.497, mean 15.882, true 357.284; app (sidereal): 224.374, 16.300, 357.283; mean-table difference -12.12° / 0.42°
+  2033-11-01 14:37 (UTC-6.5) -41.03,-97.58 Mercury app 49.53  PyJHora 45.55  redone 45.55  classical from PyJHora's inputs 45.55 (allowed for inputs ±4.00)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 54.767, mean 196.631, true 186.176; app (sidereal): 43.074, 197.141, 186.180; mean-table difference -11.69° / 0.51°
+  1993-08-26 2:54 (UTC-5.5) -10.7,-81.01 Mercury app 10.31  PyJHora  6.15  redone  6.15  classical from PyJHora's inputs  6.15 (allowed for inputs ±4.19)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 109.947, mean 130.454, true 126.350; app (sidereal): 97.648, 130.834, 126.335; mean-table difference -12.30° / 0.38°
+  2008-12-27 9:16 (UTC+3) -3.72,43.7 Mercury app 27.35  PyJHora 31.45  redone 31.45  classical from PyJHora's inputs 31.45 (allowed for inputs ±4.12)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 354.660, mean 251.705, true 268.910; app (sidereal): 342.567, 252.129, 268.901; mean-table difference -12.09° / 0.42°
+  2008-12-27 9:16 (UTC+3) -3.72,43.7 Venus   app 34.15  PyJHora 84.61  redone 84.61  classical from PyJHora's inputs 35.39 (allowed for inputs ±1.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 21.047, mean 251.705, true 298.032; app (sidereal): 17.535, 252.129, 298.027; mean-table difference -3.51° / 0.42°
+  2012-05-28 10:52 (UTC+2.5) -35.66,40.24 Mercury app  2.27  PyJHora  6.34  redone  6.34  classical from PyJHora's inputs  6.34 (allowed for inputs ±4.09)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 62.157, mean 41.809, true 44.482; app (sidereal): 50.164, 42.255, 44.465; mean-table difference -11.99° / 0.45°
+  1955-04-07 22:18 (UTC+6) 26.95,93.06 Mars    app 16.61  PyJHora 103.62  redone 103.62  classical from PyJHora's inputs 16.38 (allowed for inputs ±0.42)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 351.676, mean 47.098, true 34.545; app (sidereal): 351.933, 48.986, 34.536; mean-table difference 0.26° / 1.89°
+  1955-04-07 22:18 (UTC+6) 26.95,93.06 Mercury app  8.31  PyJHora  3.97  redone  3.97  classical from PyJHora's inputs  3.97 (allowed for inputs ±4.36)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 333.189, mean 351.676, true 338.547; app (sidereal): 320.312, 351.933, 338.534; mean-table difference -12.88° / 0.26°
+  1955-04-07 22:18 (UTC+6) 26.95,93.06 Jupiter app 32.72  PyJHora 87.04  redone 87.04  classical from PyJHora's inputs 32.96 (allowed for inputs ±0.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 351.676, mean 93.735, true 87.398; app (sidereal): 351.933, 92.799, 87.395; mean-table difference 0.26° / -0.94°
+  2003-04-28 22:42 (UTC+7) -17.58,107.43 Mars    app 36.20  PyJHora 83.53  redone 83.53  classical from PyJHora's inputs 36.47 (allowed for inputs ±0.57)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 11.890, mean 244.858, true 280.085; app (sidereal): 12.305, 247.323, 280.082; mean-table difference 0.42° / 2.47°
+  2003-04-28 22:42 (UTC+7) -17.58,107.43 Mercury app 44.55  PyJHora 48.67  redone 48.67  classical from PyJHora's inputs 48.67 (allowed for inputs ±4.14)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 165.171, mean 11.890, true 26.444; app (sidereal): 153.034, 12.305, 26.445; mean-table difference -12.14° / 0.42°
+  2003-04-28 22:42 (UTC+7) -17.58,107.43 Venus   app 18.89  PyJHora 42.33  redone 42.33  classical from PyJHora's inputs 17.67 (allowed for inputs ±1.24)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 305.210, mean 11.890, true 344.545; app (sidereal): 301.755, 12.305, 344.535; mean-table difference -3.46° / 0.42°
+  1981-07-05 19:21 (UTC-2.5) 19.12,-37.73 Mercury app 40.39  PyJHora 83.83  redone 83.83  classical from PyJHora's inputs 36.17 (allowed for inputs ±4.24)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 322.926, mean 79.875, true 62.971; app (sidereal): 310.419, 80.210, 62.970; mean-table difference -12.51° / 0.34°
+  2030-09-10 17:34 (UTC+4.5) 56.64,69.31 Mercury app 37.52  PyJHora 33.53  redone 33.53  classical from PyJHora's inputs 33.53 (allowed for inputs ±4.01)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 35.417, mean 144.827, true 127.164; app (sidereal): 23.696, 145.331, 127.163; mean-table difference -11.72° / 0.50°
+  1996-08-08 5:32 (UTC+5.5) -20.27,84.11 Mercury app 21.12  PyJHora 25.27  redone 25.27  classical from PyJHora's inputs 25.27 (allowed for inputs ±4.17)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 200.015, mean 112.587, true 135.832; app (sidereal): 187.763, 112.977, 135.823; mean-table difference -12.25° / 0.39°
+  1996-08-08 5:32 (UTC+5.5) -20.27,84.11 Venus   app 40.27  PyJHora 80.93  redone 80.93  classical from PyJHora's inputs 39.07 (allowed for inputs ±1.22)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 332.492, mean 112.587, true 66.819; app (sidereal): 329.081, 112.977, 66.815; mean-table difference -3.41° / 0.39°
+  1996-08-08 5:32 (UTC+5.5) -20.27,84.11 Saturn  app 43.00  PyJHora 76.62  redone 76.62  classical from PyJHora's inputs 43.38 (allowed for inputs ±0.65)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 112.587, mean 341.671, true 343.250; app (sidereal): 112.977, 344.677, 343.251; mean-table difference 0.39° / 3.01°
+  1977-05-06 13:42 (UTC-1.5) 11.75,-19.75 Mars    app 17.17  PyJHora 102.59  redone 102.59  classical from PyJHora's inputs 17.41 (allowed for inputs ±0.49)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 20.496, mean 313.134, true 343.378; app (sidereal): 20.825, 315.288, 343.369; mean-table difference 0.33° / 2.15°
+  1977-05-06 13:42 (UTC-1.5) 11.75,-19.75 Mercury app 57.37  PyJHora 66.86  redone 66.86  classical from PyJHora's inputs 53.14 (allowed for inputs ±4.25)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 217.375, mean 20.496, true 13.083; app (sidereal): 204.837, 20.825, 13.085; mean-table difference -12.54° / 0.33°
+  1977-05-06 13:42 (UTC-1.5) 11.75,-19.75 Venus   app 47.61  PyJHora 13.53  redone 13.53  classical from PyJHora's inputs 46.47 (allowed for inputs ±1.17)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 223.978, mean 20.496, true 346.272; app (sidereal): 220.707, 20.825, 346.271; mean-table difference -3.27° / 0.33°
+  2000-11-16 21:03 (UTC+5.5) 15.36,85.17 Mercury app 34.44  PyJHora 30.32  redone 30.32  classical from PyJHora's inputs 30.32 (allowed for inputs ±4.15)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 110.723, mean 211.743, true 191.607; app (sidereal): 98.550, 212.150, 191.600; mean-table difference -12.17° / 0.41°
+  2028-09-11 17:19 (UTC-6.5) 41.19,-98.15 Mercury app 40.93  PyJHora 44.94  redone 44.94  classical from PyJHora's inputs 44.94 (allowed for inputs ±4.03)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 293.994, mean 146.773, true 171.586; app (sidereal): 282.214, 147.264, 171.583; mean-table difference -11.78° / 0.49°
+  2040-11-18 16:18 (UTC+8) 37.12,118.52 Mercury app 23.69  PyJHora 19.74  redone 19.74  classical from PyJHora's inputs 19.74 (allowed for inputs ±3.98)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 146.169, mean 213.043, true 197.718; app (sidereal): 134.568, 213.573, 197.707; mean-table difference -11.60° / 0.53°
+  2030-09-12 11:48 (UTC-6.5) -10.2,-100.04 Mercury app 35.04  PyJHora 31.03  redone 31.03  classical from PyJHora's inputs 31.03 (allowed for inputs ±4.03)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 44.543, mean 147.025, true 128.243; app (sidereal): 32.773, 147.518, 128.240; mean-table difference -11.77° / 0.49°
+  2005-09-14 12:39 (UTC-3) 47.61,-48.61 Mars    app 48.17  PyJHora 11.56  redone 11.56  classical from PyJHora's inputs 48.44 (allowed for inputs ±0.57)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 149.377, mean 340.746, true 27.343; app (sidereal): 149.783, 343.231, 27.342; mean-table difference 0.41° / 2.49°
+  2005-09-14 12:39 (UTC-3) 47.61,-48.61 Mercury app 11.33  PyJHora   7.2  redone  7.20  classical from PyJHora's inputs  7.20 (allowed for inputs ±4.15)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 125.530, mean 149.377, true 144.909; app (sidereal): 113.360, 149.783, 144.894; mean-table difference -12.17° / 0.41°
+  1983-09-19 12:22 (UTC+8.5) 44.31,130.68 Mercury app 47.93  PyJHora 43.73  redone 43.73  classical from PyJHora's inputs 43.73 (allowed for inputs ±4.22)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 18.212, mean 153.521, true 145.277; app (sidereal): 5.778, 153.872, 145.280; mean-table difference -12.43° / 0.35°
+  1983-09-19 12:22 (UTC+8.5) 44.31,130.68 Venus   app 49.58  PyJHora 71.59  redone 71.59  classical from PyJHora's inputs 48.41 (allowed for inputs ±1.18)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 351.422, mean 153.521, true 119.799; app (sidereal): 348.108, 153.872, 119.799; mean-table difference -3.31° / 0.35°
+  1955-02-08 6:11 (UTC-2.5) 1.41,-38.09 Mars    app 23.92  PyJHora 36.31  redone 36.31  classical from PyJHora's inputs 23.69 (allowed for inputs ±0.42)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 294.209, mean 16.545, true 354.027; app (sidereal): 294.455, 18.426, 354.020; mean-table difference 0.25° / 1.88°
+  1955-02-08 6:11 (UTC-2.5) 1.41,-38.09 Mercury app 47.38  PyJHora 68.27  redone 68.27  classical from PyJHora's inputs 51.73 (allowed for inputs ±4.37)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 94.578, mean 294.209, true 304.597; app (sidereal): 81.657, 294.455, 304.600; mean-table difference -12.92° / 0.25°
+  1955-02-08 6:11 (UTC-2.5) 1.41,-38.09 Jupiter app 51.29  PyJHora 68.47  redone 68.47  classical from PyJHora's inputs 51.53 (allowed for inputs ±0.26)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 294.209, mean 88.890, true 88.721; app (sidereal): 294.455, 87.954, 88.724; mean-table difference 0.25° / -0.94°
+  1972-07-17 6:23 (UTC-10) -51.43,-148.72 Mercury app 40.88  PyJHora 45.14  redone 45.14  classical from PyJHora's inputs 45.14 (allowed for inputs ±4.28)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 239.706, mean 91.806, true 116.788; app (sidereal): 227.077, 92.116, 116.785; mean-table difference -12.63° / 0.31°
+  1972-07-17 6:23 (UTC-10) -51.43,-148.72 Venus   app 47.81  PyJHora 73.32  redone 73.32  classical from PyJHora's inputs 46.68 (allowed for inputs ±1.15)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 293.893, mean 91.806, true 56.045; app (sidereal): 290.649, 92.116, 56.044; mean-table difference -3.24° / 0.31°
+  1964-02-07 12:07 (UTC-3.5) -2.4,-54.77 Mercury app 24.18  PyJHora 19.87  redone 19.87  classical from PyJHora's inputs 19.87 (allowed for inputs ±4.33)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 223.065, mean 293.180, true 272.141; app (sidereal): 210.265, 293.451, 272.132; mean-table difference -12.80° / 0.27°
+  1964-02-07 12:07 (UTC-3.5) -2.4,-54.77 Jupiter app 21.11  PyJHora 38.65  redone 38.65  classical from PyJHora's inputs 21.35 (allowed for inputs ±0.26)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 293.180, mean 1.921, true 352.564; app (sidereal): 293.451, 1.015, 352.559; mean-table difference 0.27° / -0.91°
+  1964-02-07 12:07 (UTC-3.5) -2.4,-54.77 Venus   app 26.04  PyJHora 92.85  redone 92.85  classical from PyJHora's inputs 27.15 (allowed for inputs ±1.13)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 34.430, mean 293.180, true 332.787; app (sidereal): 31.230, 293.451, 332.779; mean-table difference -3.20° / 0.27°
+  2018-11-04 13:15 (UTC+9.5) -18.06,142.3 Mercury app 33.52  PyJHora 37.57  redone 37.57  classical from PyJHora's inputs 37.57 (allowed for inputs ±4.07)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 322.392, mean 198.773, true 220.570; app (sidereal): 310.465, 199.233, 220.563; mean-table difference -11.93° / 0.46°
+  1964-02-25 10:42 (UTC+3) -37.67,45.59 Mercury app  7.42  PyJHora  3.12  redone  3.12  classical from PyJHora's inputs  3.12 (allowed for inputs ±4.32)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 295.344, mean 310.587, true 298.837; app (sidereal): 282.577, 310.867, 298.824; mean-table difference -12.77° / 0.28°
+  1964-02-25 10:42 (UTC+3) -37.67,45.59 Jupiter app 16.12  PyJHora 43.63  redone 43.63  classical from PyJHora's inputs 16.37 (allowed for inputs ±0.27)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 310.587, mean 3.388, true 355.985; app (sidereal): 310.867, 2.484, 355.978; mean-table difference 0.28° / -0.90°
+  1964-02-25 10:42 (UTC+3) -37.67,45.59 Venus   app 29.08  PyJHora 89.81  redone 89.81  classical from PyJHora's inputs 30.19 (allowed for inputs ±1.13)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 62.728, mean 310.587, true 353.729; app (sidereal): 59.539, 310.867, 353.722; mean-table difference -3.19° / 0.28°
+  1964-11-04 6:55 (UTC+8.5) 36.74,128.83 Mercury app 10.51  PyJHora 14.81  redone 14.81  classical from PyJHora's inputs 14.81 (allowed for inputs ±4.32)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 249.105, mean 199.561, true 209.817; app (sidereal): 236.356, 199.845, 209.805; mean-table difference -12.75° / 0.28°
+  1995-10-06 3:05 (UTC-8.5) -15.16,-125.52 Mercury app 51.67  PyJHora 47.52  redone 47.52  classical from PyJHora's inputs 47.52 (allowed for inputs ±4.17)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 25.645, mean 170.481, true 165.917; app (sidereal): 13.384, 170.869, 165.922; mean-table difference -12.26° / 0.39°
+  2011-02-18 13:48 (UTC-10) 53.93,-146.36 Mercury app  2.38  PyJHora  6.45  redone  6.45  classical from PyJHora's inputs  6.45 (allowed for inputs ±4.10)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 321.860, mean 304.136, true 300.872; app (sidereal): 309.858, 304.581, 300.858; mean-table difference -12.00° / 0.44°
+  2039-08-14 2:28 (UTC-1) 2.26,-18.32 Mars    app 32.88  PyJHora 26.81  redone 26.81  classical from PyJHora's inputs 33.19 (allowed for inputs ±0.68)  PyJHora: mean and true longitude averaged straight across 0° Aries (the shorter arc gives the other side of the circle)
+      PyJHora inputs: seeghrochcha 117.503, mean 351.267, true 44.617; app (sidereal): 118.023, 354.161, 44.612; mean-table difference 0.52° / 2.89°
+  2039-08-14 2:28 (UTC-1) 2.26,-18.32 Mercury app 22.13  PyJHora 18.17  redone 18.17  classical from PyJHora's inputs 18.17 (allowed for inputs ±3.99)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 54.724, mean 117.503, true 100.944; app (sidereal): 43.084, 118.023, 100.933; mean-table difference -11.64° / 0.52°
+  2039-08-14 2:28 (UTC-1) 2.26,-18.32 Venus   app 57.62  PyJHora 63.71  redone 63.71  classical from PyJHora's inputs 56.29 (allowed for inputs ±1.35)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 304.118, mean 117.503, true 108.459; app (sidereal): 300.382, 118.023, 108.460; mean-table difference -3.74° / 0.52°
+  1996-12-04 1:26 (UTC+3.5) -34.14,50.23 Mercury app 24.36  PyJHora 28.52  redone 28.52  classical from PyJHora's inputs 28.52 (allowed for inputs ±4.18)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 322.592, mean 228.812, true 245.241; app (sidereal): 310.301, 229.193, 245.231; mean-table difference -12.29° / 0.38°
+  1984-12-18 16:15 (UTC-3.5) -6.17,-53.67 Mercury app 54.77  PyJHora 50.56  redone 50.56  classical from PyJHora's inputs 50.56 (allowed for inputs ±4.23)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 87.057, mean 243.618, true 233.831; app (sidereal): 74.592, 243.962, 233.835; mean-table difference -12.46° / 0.34°
+  1984-12-18 16:15 (UTC-3.5) -6.17,-53.67 Venus   app 31.31  PyJHora 87.52  redone 87.52  classical from PyJHora's inputs 32.48 (allowed for inputs ±1.19)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 3.082, mean 243.618, true 287.670; app (sidereal): 359.740, 243.962, 287.664; mean-table difference -3.34° / 0.34°
+  1973-01-28 4:38 (UTC-4.5) 14.73,-68.9 Mercury app  6.53  PyJHora  10.8  redone 10.80  classical from PyJHora's inputs 10.80 (allowed for inputs ±4.29)  input: PyJHora's mean longitudes (its Ujjain 1900 epoch tables) differ from the modern mean longitudes the app uses
+      PyJHora inputs: seeghrochcha 316.497, mean 283.708, true 284.515; app (sidereal): 303.847, 284.012, 284.502; mean-table difference -12.65° / 0.30°
+  1973-01-28 4:38 (UTC-4.5) 14.73,-68.9 Saturn  app 43.26  PyJHora 77.12  redone 77.12  classical from PyJHora's inputs 42.88 (allowed for inputs ±0.60)  PyJHora: Chesta kendra above 180° not taken from 360°
+      PyJHora inputs: seeghrochcha 283.708, mean 54.320, true 50.392; app (sidereal): 284.012, 57.171, 50.393; mean-table difference 0.30° / 2.85°
+
+Every difference explained. Full list: logs/jhora_shadbala_cases.csv

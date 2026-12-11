@@ -1,0 +1,72 @@
+name: Windows app (the released file)
+# Tests downloads/Kundli-Report-Maker-Setup.exe exactly as users download it, on Windows: it starts, serves exactly this
+# site's files on 127.0.0.1 only, and the app then works in a real browser (a kundli made, a dozen screens filled, the kundli
+# still saved when opened again). Also records the file's version and its Authenticode signature status.
+# (The app is built in the private source repository; this test needs only the released file.)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'release-*']
+    paths: ['downloads/Kundli-Report-Maker-Setup.exe', 'tests/served_app_test.py', '.github/workflows/windows-release.yml']
+permissions:
+  contents: write
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Keep files byte for byte (no CRLF line endings on Windows)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7.0.1
+      - name: The released file starts and serves exactly this site's files, on this computer only
+        run: |
+          set -euo pipefail
+          mkdir -p ci/windows-release; exec > >(tee ci/windows-release/serve.txt) 2>&1
+          EXE="downloads/Kundli-Report-Maker-Setup.exe"
+          ls -la "$EXE"; sha256sum "$EXE"; grep "Kundli-Report-Maker-Setup.exe" downloads/SHA256SUMS.txt
+          (cd downloads && sha256sum -c --ignore-missing SHA256SUMS.txt | grep Setup.exe)
+          (sleep 1500 | "./$EXE" --serve > serve-port.txt) &
+          ok=0; for i in $(seq 1 30); do curl -fsS http://127.0.0.1:47811/__kundli && ok=1 && break; sleep 1; done; echo
+          test "$ok" = 1
+          curl -fsS -o got-index.html http://127.0.0.1:47811/
+          curl -fsS http://127.0.0.1:47811/sw.js | cmp - sw.js
+          curl -fsS http://127.0.0.1:47811/manifest.webmanifest | cmp - manifest.webmanifest
+          grep -v '^<script>window.__DESKTOP_APP__=1;' got-index.html | cmp - index.html
+          echo "index.html, sw.js and manifest served byte for byte as in this repository"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: other.example' http://127.0.0.1:47811/__kundli)" = 403
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:47811/)" = 405
+          echo "requests for another host name and POST requests are refused"
+      - name: File version and signature status
+        shell: pwsh
+        run: |
+          $f = Get-Item "downloads/Kundli-Report-Maker-Setup.exe"
+          $v = (Get-Content version.json | ConvertFrom-Json).version
+          "File version: $($f.VersionInfo.FileVersion), product version: $($f.VersionInfo.ProductVersion), version.json: $v" | Tee-Object -FilePath ci/windows-release/version.txt
+          $s = Get-AuthenticodeSignature $f.FullName
+          "Authenticode signature: $($s.Status) (no code-signing certificate is used, so Windows SmartScreen may ask before the first start)" | Tee-Object -FilePath ci/windows-release/version.txt -Append
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: The app works in a real browser as the Windows app serves it
+        run: |
+          set -euo pipefail
+          python -m pip install -q playwright==1.49.1
+          python -m playwright install chromium > /dev/null
+          V="$(python -c 'import json;print(json.load(open("version.json"))["version"])')"
+          APP_URL=http://127.0.0.1:47811/ APP_VERSION="$V" python tests/served_app_test.py 2>&1 | tee ci/windows-release/app.txt
+      - name: Write the result into this branch (readable without the Actions page)
+        if: always()
+        run: |
+          set +e
+          echo "${{ job.status }} ${GITHUB_SHA} $(date -u +%FT%TZ) $(cat version.json)" > ci/windows-release/result.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f ci/windows-release
+          git commit -q -m "CI result: Windows release file [skip ci]" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

@@ -965,7 +965,7 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
   <div id="pvOut"></div>
 </section>
 
-<footer class="foot"><span data-t="disclaimer"></span> · <a href="#" id="lPrivacy" data-t="secPrivacy"></a> · <span class="muted">v2.1.0</span></footer>
+<footer class="foot"><span data-t="disclaimer"></span> · <a href="#" id="lPrivacy" data-t="secPrivacy"></a> · <span class="muted">v2.1.1</span></footer>
 </main>
 
 <nav class="bottombar" id="bottom" aria-label="Quick menu"></nav>
@@ -1132,11 +1132,14 @@ const Astro = (() => {
     const T = (jd - 2451545) / 36525;
     return rev(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T + lonE);
   }
+  // The horizon belongs to the Earth's true axis, so the ascendant and MC are worked out with the apparent sidereal time and the
+  // true obliquity (nutation included), then given against the mean equinox of date, the frame of the planets and the ayanamsa
+  // (as Swiss Ephemeris does). The mean values alone are off by up to about 25" in India and a few arc minutes near the polar circle.
   function ascendant(jd, lat, lonE) {
-    const ramc = ramcOf(jd, lonE), eps = obliquity(jd);
-    const asc = rev(atan2d(cosd(ramc), -(sind(ramc) * cosd(eps) + Math.tan(lat * D2R) * sind(eps))));
-    const mc = rev(atan2d(sind(ramc), cosd(ramc) * cosd(eps)));
-    return { asc, mc, ramc, eps };
+    const n = nutation(tt(jd)), ramc = rev(gast(jd) + lonE), eps = n.eps;
+    const asc = rev(atan2d(cosd(ramc), -(sind(ramc) * cosd(eps) + Math.tan(lat * D2R) * sind(eps))) - n.dpsi);
+    const mc = rev(atan2d(sind(ramc), cosd(ramc) * cosd(eps)) - n.dpsi);
+    return { asc, mc, ramc, eps, dpsi: n.dpsi };
   }
   const sgn = L => Math.floor(rev(L) / 30);
   function dignity(p, s) {
@@ -1595,7 +1598,7 @@ const Astro = (() => {
     if (Math.abs(chart.input.lat) > 66) return null;
     const A0 = ascendant(chart.jd, chart.input.lat, chart.input.lon), ay = lahiriBase(chart.jd) - KP_OFFSET;
     const ct = placidus(A0.ramc, A0.eps, chart.input.lat), cusps = {};
-    for (let h = 1; h <= 12; h++) cusps[h] = rev(ct[h] - ay);
+    for (let h = 1; h <= 12; h++) cusps[h] = rev(ct[h] - A0.dpsi - ay);   // true equinox to mean, as the ascendant
     const sid = {}; for (const p of ALL) sid[p] = rev(chart.sid[p] + toKP(chart.jd));
     const houseOf = L => { for (let h = 1; h <= 12; h++) { const a = cusps[h], b = cusps[h % 12 + 1]; if (rev(L - a) < rev(b - a)) return h; } return 1; };
     const occ = {}, own = {}; for (const p of ALL) { occ[p] = houseOf(sid[p]); own[p] = []; }
@@ -1850,18 +1853,19 @@ const Astro = (() => {
       const kala = natho + paksha + tribhaga + abda + masa + vara + hora + ayana;
       // chesta. For the Sun and the Moon it is already inside Kala bala: the Sun's Ayana bala and the Moon's Paksha bala are
       // doubled (B.V. Raman's worked example), so their Chesta row is 0 and is not added again. ck keeps the value used for Ishta-Kashta.
-      let chesta, ck0;
+      let chesta, ck0, ckIn = null;
       if (p === 'Sun') { chesta = 0; ck0 = ayana; }
       else if (p === 'Moon') { chesta = 0; ck0 = pakshaRaw; }
       else {
         const lp = planetMeanLon(p, d0), lt = trop[p];
         // the average of two longitudes is taken along the shorter arc, so it stays right when they lie on both sides of 0 Aries
         const mid = (x, y) => rev(y + angd(x, y) / 2);
-        let ck = ['Mercury', 'Venus'].includes(p) ? lp - mid(ls, lt) : ls - mid(lp, lt);
+        const inner = ['Mercury', 'Venus'].includes(p), seeg = inner ? lp : ls, mean = inner ? ls : lp;
+        let ck = seeg - mid(mean, lt);
         ck = rev(ck); if (ck > 180) ck = 360 - ck;
-        chesta = ck / 3; ck0 = chesta;
+        chesta = ck / 3; ck0 = chesta; ckIn = { seeg, mean, true: lt };   // tropical; kept for the reference audit
       }
-      out[p] = { uchcha, sapta, oja, kendradi, drekkana, sthana, dig, natho, paksha, tribhaga, abda, masa, vara, hora, ayana, yuddha: 0, kala, chesta, ck0, naisargika: NAIS[p] };
+      out[p] = { uchcha, sapta, oja, kendradi, drekkana, sthana, dig, natho, paksha, tribhaga, abda, masa, vara, hora, ayana, yuddha: 0, kala, chesta, ck0, ckIn, naisargika: NAIS[p] };
     }
     // Yuddha bala (BPHS 27.20, B.V. Raman): two of Mars, Mercury, Jupiter, Venus and Saturn within 1 degree are at war. The difference of
     // their strength up to Hora bala, divided by the difference of their disc diameters, is added to the victor (the one to the north,
@@ -2017,13 +2021,13 @@ const Astro = (() => {
   }
   function kpHorary(num, jd, lat, lon, nodeMode, tz) {
     if (num < 1 || num > 249 || Math.abs(lat) > 66) return null;
-    const seg = KP249[num - 1], eps = obliquity(jd), ayKP = lahiriBase(jd) - KP_OFFSET, target = rev(seg.start + ayKP + 1e-6);
+    const nu = nutation(tt(jd)), seg = KP249[num - 1], eps = nu.eps, ayKP = lahiriBase(jd) - KP_OFFSET, target = rev(seg.start + ayKP + nu.dpsi + 1e-6);
     const ascOf = ramc => rev(atan2d(cosd(ramc), -(sind(ramc) * cosd(eps) + Math.tan(lat * D2R) * sind(eps))));
     let lo = 0, hi = 0, prev = angd(ascOf(0), target);
     for (let r = 1; r <= 360; r++) { const v = angd(ascOf(r), target); if (prev < 0 && v >= 0 && v - prev < 90) { lo = r - 1; hi = r; break; } prev = v; }
     for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (angd(ascOf(mid), target) < 0) lo = mid; else hi = mid; }
     const ramc = (lo + hi) / 2, ct = placidus(ramc, eps, lat), cusps = {};
-    for (let h = 1; h <= 12; h++) cusps[h] = rev(ct[h] - ayKP);
+    for (let h = 1; h <= 12; h++) cusps[h] = rev(ct[h] - nu.dpsi - ayKP);
     const pos = positions(jd, nodeMode || 'mean'), sid = {}; for (const p of ALL) sid[p] = rev(pos.sid[p] + toKP(jd));
     const res = kpFrom(cusps, sid);
     // ruling planets at the moment of judgement
@@ -2386,7 +2390,7 @@ const Astro = (() => {
   // tropical (sayana) longitude of the Sun with nutation, for equinoxes and solstices
   const sunTrue = jd => geoPlace('Sun', jd).lam;
 
-  return { ASPECT, geoPlace, topoPlace, riseTransitSet, twilight, moonPhase, planetInfo, syzygy, lunarEclipse, solarEclipse, solarLocal, solarAt, eclipsesBetween, shadowAxis, gast, nutation, refraction, crossings, rootIn, minIn, ingresses, sunTrue, deltaT, julianDay, moonDist, KM_AU, KARAKA8, AYAN, setAyanamsa, setRiseMode, getAyanMode: () => ayanMode, lahiriBase, signSegments, dayFrame, localDay, upagrahas, bhavaBala, KP249, kpHorary, muhurtaScan, karanaIdx, SBC, sbcNak, sbcVedha, bodySid, ascSidAt, shadbala, vimshopak, prastara, muhurtaTables, VIMSHOPAK, proDetails, MOOLA, KARAKA, VARGAS, varga, vargaTable, chalit, kp, kpLords, kpWork, KP_EVENTS, avakhada, milan, dayPanchang, YONI_NAMES, GANA_NAMES, NADI_NAMES, VARNA_NAMES, VASHYA_NAMES, NAMAKSHAR, makeChart, transitsNow, currentDasha, varshphal, positions, ascendant, localToJd, jdToLocal, iso, rev, sgn, PLANETS, ALL, SIGN_LORD, NAKS, DASHA_ORDER, DASHA_YEARS, dateToJd, jdToDate, lahiri, YR, FRIEND };
+  return { vimshottari, yogini, ashtakavarga, panchang, ASPECT, geoPlace, topoPlace, riseTransitSet, twilight, moonPhase, planetInfo, syzygy, lunarEclipse, solarEclipse, solarLocal, solarAt, eclipsesBetween, shadowAxis, gast, nutation, refraction, crossings, rootIn, minIn, ingresses, sunTrue, deltaT, julianDay, moonDist, KM_AU, KARAKA8, AYAN, setAyanamsa, setRiseMode, getAyanMode: () => ayanMode, lahiriBase, signSegments, dayFrame, localDay, upagrahas, bhavaBala, KP249, kpHorary, muhurtaScan, karanaIdx, SBC, sbcNak, sbcVedha, bodySid, ascSidAt, shadbala, vimshopak, prastara, muhurtaTables, VIMSHOPAK, proDetails, MOOLA, KARAKA, VARGAS, varga, vargaTable, chalit, kp, kpLords, kpWork, KP_EVENTS, avakhada, milan, dayPanchang, YONI_NAMES, GANA_NAMES, NADI_NAMES, VARNA_NAMES, VASHYA_NAMES, NAMAKSHAR, makeChart, transitsNow, currentDasha, varshphal, positions, ascendant, localToJd, jdToLocal, iso, rev, sgn, PLANETS, ALL, SIGN_LORD, NAKS, DASHA_ORDER, DASHA_YEARS, dateToJd, jdToDate, lahiri, YR, FRIEND };
 })();
 if (typeof module !== 'undefined') module.exports = Astro;
 
@@ -4900,10 +4904,10 @@ Object.assign(UI.en, {
   dwaL: 'Dwadashottari dasha (112 years)', dwaNote: 'Sun 7, Jupiter 9, Ketu 11, Mercury 13, Rahu 15, Mars 17, Saturn 19, Moon 21 years. The nakshatras go to these lords in turn, counting back from Revati. The first balance comes from the part of the Moon\'s nakshatra still to run. Antardashas start with the mahadasha lord.',
   dwaUse: 'When Dwadashottari applies (BPHS): navamsa lagna in Taurus or Libra: {a}. Here the navamsa lagna is {s}.',
   secJaimini: 'Jaimini, special lagnas', jmTitle: 'Jaimini and special lagnas', karakaL: 'Chara karakas', karakaFull: { AK: 'Atmakaraka (self)', AmK: 'Amatyakaraka (career)', BK: 'Bhratrikaraka (siblings)', MK: 'Matrikaraka (mother)', PiK: 'Pitrikaraka (father)', PK: 'Putrakaraka (children)', GK: 'Gnatikaraka (rivals)', DK: 'Darakaraka (spouse)' },
-  jmSchoolL: 'Method', jmKn: 'K.N. Rao', jmPvr: 'P.V.R. Narasimha Rao (Jagannatha Hora)', jmKarL: 'Chara karakas', jmK7: '7 (Jaimini sutra)', jmK8: '8 (BPHS, with Rahu)', argL: 'Argala (intervention) on the lagna and Arudha lagna', argNote: 'Planets in the 2nd, 4th and 11th (and 5th) from a sign intervene for it; planets in the 12th, 10th and 3rd (and 9th) obstruct them. The intervention holds when it has more planets than its obstruction.', argCols: ['From', 'Intervening (house)', 'Obstructing (house)', 'Result'], argRes: { holds: 'holds', blocked: 'obstructed', equal: 'equal: the stronger side decides', none: '–' }, arChart: 'Arudha chart',
+  jmSchoolL: 'Method', jmKn: 'K.N. Rao and P.V.R. Narasimha Rao', jmAdj: 'Some books: exalted lord +1 year, debilitated −1', jmKarL: 'Chara karakas', jmK7: '7 (Jaimini sutra)', jmK8: '8 (BPHS, with Rahu)', argL: 'Argala (intervention) on the lagna and Arudha lagna', argNote: 'Planets in the 2nd, 4th and 11th (and 5th) from a sign intervene for it; planets in the 12th, 10th and 3rd (and 9th) obstruct them. The intervention holds when it has more planets than its obstruction.', argCols: ['From', 'Intervening (house)', 'Obstructing (house)', 'Result'], argRes: { holds: 'holds', blocked: 'obstructed', equal: 'equal: the stronger side decides', none: '–' }, arChart: 'Arudha chart',
   arudhaL: 'Arudha padas', arudhaNote: 'For Scorpio and Aquarius the stronger of the two lords (Mars or Ketu, Saturn or Rahu) is used. If the pada falls in the house itself or the 7th from it, the 10th from there is taken. A1 = Arudha lagna (AL), A12 = Upapada (UL).',
   kkL: 'Karakamsha', kkLine: 'Atmakaraka {p} is in {s} in the Navamsa: this sign is the Karakamsha.', kkIn: 'Planets in the Karakamsha sign (rasi chart)', rdL: 'Rashi drishti (Jaimini sign aspects)', rdNote: 'Movable signs aspect the fixed signs except the next one, fixed signs aspect the movable signs except the one before, dual signs aspect the other dual signs.',
-  cdL: 'Chara dasha', cdNote: 'Starts from the lagna sign; it runs forward if the 9th house is Aries, Taurus, Gemini, Libra, Scorpio or Sagittarius, otherwise backward. Years = count from the sign to its lord (12 if the lord sits in the sign); for Scorpio and Aquarius the stronger co-lord is used. K.N. Rao adds a year for an exalted lord and removes one for a debilitated lord. The second cycle gives 12 minus the first.', cycleL: 'Cycle',
+  cdL: 'Chara dasha', cdNote: 'Starts from the lagna sign; it runs forward if the 9th house is Aries, Taurus, Gemini, Libra, Scorpio or Sagittarius, otherwise backward. Years = count from the sign to its lord (12 if the lord sits in the sign); for Scorpio and Aquarius the stronger co-lord is used. No year is added for an exalted lord or taken away for a debilitated one (K.N. Rao, P.V.R. Narasimha Rao); the other method in the list does that, as some books do. The second cycle gives 12 minus the first.', cycleL: 'Cycle',
   slL: 'Special lagnas', slN: { bhava: 'Bhava lagna', hora: 'Hora lagna', ghati: 'Ghati lagna', sree: 'Sree lagna', indu: 'Indu lagna (wealth)' }, slNote: 'Bhava, Hora and Ghati lagna move from the Sun at sunrise by 1 sign per 2 hours, 1 hour and 24 minutes. Sree lagna adds the part of the Moon\'s nakshatra already run. Indu lagna uses the kalas of the 9th lords from the lagna and the Moon.',
   gapL: (d, w) => `${d}° apart, ${w}`, gapS: 'works strongly', gapM: 'works moderately', gapW: 'works mildly',
   secDosh: 'Dosh check', doshTitle: 'Dosh check', doshNote: 'A dosh only points to an area that needs care. Its effect is judged from the whole chart and is often reduced or cancelled by other factors, so please do not be afraid of a name. For any big decision, talk to an experienced astrologer.', doshYes: 'Present', doshNo: 'Not present', doshPart: 'Partly', doshBhang: 'Present, but cancelled', dhaiyaL: 'Dhaiya now', bhangL: 'Cancelled because', bhangR: { own: 'Mars is in its own or exalted sign', jup: 'Jupiter is with Mars or aspects it', leoaq: 'Mars is in Leo or Aquarius', house: 'the sign of that house cancels it (classical exception)', kendra: 'planets in a kendra from the Moon or lagna' }, mgFrom: 'Counted from', mgL: { lagna: 'Lagna', moon: 'Moon', venus: 'Venus' },
@@ -4925,10 +4929,10 @@ Object.assign(UI.hn, {
   dwaL: 'Dwadashottari dasha (112 saal)', dwaNote: 'Surya 7, Guru 9, Ketu 11, Budh 13, Rahu 15, Mangal 17, Shani 19, Chandra 21 saal. Revati se ulti ginti mein nakshatra baari-baari in swamiyon ko milte hain. Pehli dasha ka shesh Chandra ke nakshatra ke bache hisse se. Antardasha mahadasha swami se shuru hoti hai.',
   dwaUse: 'Dwadashottari kab lagti hai (BPHS): navamsha lagna Vrishabh ya Tula ho: {a}. Yahan navamsha lagna {s} hai.',
   secJaimini: 'Jaimini, vishesh lagna', jmTitle: 'Jaimini aur vishesh lagna', karakaL: 'Chara karak', karakaFull: { AK: 'Atmakarak (khud)', AmK: 'Amatyakarak (career)', BK: 'Bhratrikarak (bhai-behen)', MK: 'Matrikarak (maa)', PiK: 'Pitrikarak (pita)', PK: 'Putrakarak (santaan)', GK: 'Gnatikarak (virodhi)', DK: 'Darakarak (jeevansathi)' },
-  jmSchoolL: 'Vidhi', jmKn: 'K.N. Rao', jmPvr: 'P.V.R. Narasimha Rao (Jagannatha Hora)', jmKarL: 'Chara karak', jmK7: '7 (Jaimini sutra)', jmK8: '8 (BPHS, Rahu sahit)', argL: 'Lagna aur Arudha lagna par Argala', argNote: 'Kisi rashi se 2, 4 aur 11 (aur 5) mein baithe grah uske liye argala (dakhal) dete hain; 12, 10 aur 3 (aur 9) wale unhe rokte hain. Argala tab tikti hai jab usme rokne walon se zyada grah hon.', argCols: ['Kahan se', 'Argala (bhav)', 'Rok (bhav)', 'Natija'], argRes: { holds: 'tikti hai', blocked: 'ruk gayi', equal: 'barabar: balwaan paksh jeetega', none: '–' }, arChart: 'Arudha chakra',
+  jmSchoolL: 'Vidhi', jmKn: 'K.N. Rao aur P.V.R. Narasimha Rao', jmAdj: 'Kuch kitaabein: uchcha swami +1 saal, neech −1', jmKarL: 'Chara karak', jmK7: '7 (Jaimini sutra)', jmK8: '8 (BPHS, Rahu sahit)', argL: 'Lagna aur Arudha lagna par Argala', argNote: 'Kisi rashi se 2, 4 aur 11 (aur 5) mein baithe grah uske liye argala (dakhal) dete hain; 12, 10 aur 3 (aur 9) wale unhe rokte hain. Argala tab tikti hai jab usme rokne walon se zyada grah hon.', argCols: ['Kahan se', 'Argala (bhav)', 'Rok (bhav)', 'Natija'], argRes: { holds: 'tikti hai', blocked: 'ruk gayi', equal: 'barabar: balwaan paksh jeetega', none: '–' }, arChart: 'Arudha chakra',
   arudhaL: 'Arudha pad', arudhaNote: 'Vrishchik aur Kumbh ke liye do swamiyon (Mangal ya Ketu, Shani ya Rahu) mein se balwaan liya jata hai. Pad agar usi bhav mein ya usse 7ve mein gire to wahan se 10va liya jaata hai. A1 = Arudha lagna (AL), A12 = Upapad (UL).',
   kkL: 'Karakamsha', kkLine: 'Atmakarak {p} Navamsa mein {s} mein hai: yahi rashi Karakamsha hai.', kkIn: 'Karakamsha rashi mein grah (lagna kundli)', rdL: 'Rashi drishti (Jaimini)', rdNote: 'Char rashi agli rashi chhodkar sthir rashiyon ko dekhti hai, sthir rashi pichhli chhodkar char rashiyon ko, aur dvisvabhav rashi baaki dvisvabhav rashiyon ko.',
-  cdL: 'Chara dasha', cdNote: 'Lagna rashi se shuru; 9va bhav Mesh, Vrishabh, Mithun, Tula, Vrishchik ya Dhanu ho to aage, warna peeche chalti hai. Saal = rashi se uske swami tak ginti (swami usi rashi mein ho to 12); Vrishchik aur Kumbh ke liye balwaan swami. K.N. Rao vidhi mein uchcha swami par 1 saal zyada, neech par 1 kam. Doosre chakra mein 12 minus pehla.', cycleL: 'Chakra',
+  cdL: 'Chara dasha', cdNote: 'Lagna rashi se shuru; 9va bhav Mesh, Vrishabh, Mithun, Tula, Vrishchik ya Dhanu ho to aage, warna peeche chalti hai. Saal = rashi se uske swami tak ginti (swami usi rashi mein ho to 12); Vrishchik aur Kumbh ke liye balwaan swami. Uchcha ya neech swami par saal nahi badhte-ghatte (K.N. Rao, P.V.R. Narasimha Rao); list ki doosri vidhi kuch kitaabon ki tarah 1 saal jodti-ghatati hai. Doosre chakra mein 12 minus pehla.', cycleL: 'Chakra',
   slL: 'Vishesh lagna', slN: { bhava: 'Bhav lagna', hora: 'Hora lagna', ghati: 'Ghati lagna', sree: 'Shree lagna', indu: 'Indu lagna (dhan)' }, slNote: 'Bhav, Hora aur Ghati lagna suryoday ke Surya se har 2 ghante, 1 ghante aur 24 minute mein 1 rashi badhte hain. Shree lagna mein Chandra ke nakshatra ka beeta hissa joda jaata hai. Indu lagna lagna aur Chandra se 9ve bhav ke swamiyon ki kala se.',
   gapL: (d, w) => `${d}° ki doori, ${w}`, gapS: 'asar tez', gapM: 'asar madhyam', gapW: 'asar halka',
   secDosh: 'Dosh vichar', doshTitle: 'Dosh vichar', doshNote: 'Dosh sirf ye batata hai ki kis cheez mein dhyan dena hai. Uska asar poori kundli se dekha jaata hai aur aksar doosre yogon se kam ya bhang ho jaata hai, isliye sirf naam se ghabrana nahi chahiye. Bade faisle se pehle anubhavi jyotishacharya se baat karein.', doshYes: 'Hai', doshNo: 'Nahi hai', doshPart: 'Aanshik', doshBhang: 'Hai, par bhang ho gaya', dhaiyaL: 'Abhi Dhaiya', bhangL: 'Bhang ka kaaran', bhangR: { own: 'Mangal apni ya ucch rashi mein hai', jup: 'Guru Mangal ke saath hai ya use dekh raha hai', leoaq: 'Mangal Singh ya Kumbh mein hai', house: 'us bhav ki rashi se bhang (shastriya niyam)', kendra: 'Chandra ya lagna se kendra mein grah' }, mgFrom: 'Kahan se', mgL: { lagna: 'Lagna', moon: 'Chandra', venus: 'Shukra' },
@@ -4948,10 +4952,10 @@ Object.assign(UI.hi, {
   dwaL: 'द्वादशोत्तरी दशा (112 वर्ष)', dwaNote: 'सूर्य 7, गुरु 9, केतु 11, बुध 13, राहु 15, मंगल 17, शनि 19, चंद्र 21 वर्ष। रेवती से उल्टी गिनती में नक्षत्र बारी-बारी इन स्वामियों को मिलते हैं। पहली दशा का शेष चंद्र के नक्षत्र के बचे हिस्से से। अंतर्दशा महादशा स्वामी से शुरू होती है।',
   dwaUse: 'द्वादशोत्तरी कब लागू होती है (बृहत् पाराशर): नवांश लग्न वृषभ या तुला हो: {a}। यहाँ नवांश लग्न {s} है।',
   secJaimini: 'जैमिनी, विशेष लग्न', jmTitle: 'जैमिनी और विशेष लग्न', karakaL: 'चर कारक', karakaFull: { AK: 'आत्मकारक (स्वयं)', AmK: 'अमात्यकारक (करियर)', BK: 'भ्रातृकारक (भाई-बहन)', MK: 'मातृकारक (माता)', PiK: 'पितृकारक (पिता)', PK: 'पुत्रकारक (संतान)', GK: 'ज्ञातिकारक (विरोधी)', DK: 'दाराकारक (जीवनसाथी)' },
-  jmSchoolL: 'विधि', jmKn: 'के.एन. राव', jmPvr: 'पी.वी.आर. नरसिंह राव (जगन्नाथ होरा)', jmKarL: 'चर कारक', jmK7: '7 (जैमिनी सूत्र)', jmK8: '8 (बृहत् पाराशर, राहु सहित)', argL: 'लग्न और आरूढ़ लग्न पर अर्गला', argNote: 'किसी राशि से 2, 4 और 11 (और 5) में बैठे ग्रह उसके लिए अर्गला देते हैं; 12, 10 और 3 (और 9) वाले उन्हें रोकते हैं। अर्गला तब टिकती है जब उसमें रोकने वालों से अधिक ग्रह हों।', argCols: ['कहाँ से', 'अर्गला (भाव)', 'रोक (भाव)', 'परिणाम'], argRes: { holds: 'टिकती है', blocked: 'रुकी', equal: 'बराबर: बली पक्ष निर्णय करेगा', none: '–' }, arChart: 'आरूढ़ चक्र',
+  jmSchoolL: 'विधि', jmKn: 'के.एन. राव और पी.वी.आर. नरसिंह राव', jmAdj: 'कुछ ग्रंथ: उच्च स्वामी +1 वर्ष, नीच −1', jmKarL: 'चर कारक', jmK7: '7 (जैमिनी सूत्र)', jmK8: '8 (बृहत् पाराशर, राहु सहित)', argL: 'लग्न और आरूढ़ लग्न पर अर्गला', argNote: 'किसी राशि से 2, 4 और 11 (और 5) में बैठे ग्रह उसके लिए अर्गला देते हैं; 12, 10 और 3 (और 9) वाले उन्हें रोकते हैं। अर्गला तब टिकती है जब उसमें रोकने वालों से अधिक ग्रह हों।', argCols: ['कहाँ से', 'अर्गला (भाव)', 'रोक (भाव)', 'परिणाम'], argRes: { holds: 'टिकती है', blocked: 'रुकी', equal: 'बराबर: बली पक्ष निर्णय करेगा', none: '–' }, arChart: 'आरूढ़ चक्र',
   arudhaL: 'आरूढ़ पद', arudhaNote: 'वृश्चिक और कुंभ के लिए दो स्वामियों (मंगल या केतु, शनि या राहु) में से बली लिया जाता है। पद यदि उसी भाव या उससे सातवें में गिरे तो वहाँ से दसवाँ लिया जाता है। A1 = आरूढ़ लग्न (AL), A12 = उपपद (UL)।',
   kkL: 'कारकांश', kkLine: 'आत्मकारक {p} नवांश में {s} में है: यही राशि कारकांश है।', kkIn: 'कारकांश राशि में ग्रह (लग्न कुंडली)', rdL: 'राशि दृष्टि (जैमिनी)', rdNote: 'चर राशि अगली राशि छोड़कर स्थिर राशियों को देखती है, स्थिर राशि पिछली छोड़कर चर राशियों को, और द्विस्वभाव राशि बाकी द्विस्वभाव राशियों को।',
-  cdL: 'चर दशा', cdNote: 'लग्न राशि से आरंभ; 9वाँ भाव मेष, वृषभ, मिथुन, तुला, वृश्चिक या धनु हो तो आगे, अन्यथा पीछे चलती है। वर्ष = राशि से उसके स्वामी तक गिनती (स्वामी उसी राशि में हो तो 12); वृश्चिक और कुंभ के लिए बली स्वामी। के.एन. राव विधि में उच्च स्वामी पर 1 वर्ष अधिक, नीच पर 1 कम। दूसरे चक्र में 12 घटा पहला।', cycleL: 'चक्र',
+  cdL: 'चर दशा', cdNote: 'लग्न राशि से आरंभ; 9वाँ भाव मेष, वृषभ, मिथुन, तुला, वृश्चिक या धनु हो तो आगे, अन्यथा पीछे चलती है। वर्ष = राशि से उसके स्वामी तक गिनती (स्वामी उसी राशि में हो तो 12); वृश्चिक और कुंभ के लिए बली स्वामी। उच्च या नीच स्वामी पर वर्ष नहीं बदलते (के.एन. राव, पी.वी.आर. नरसिंह राव); सूची की दूसरी विधि कुछ ग्रंथों की तरह 1 वर्ष जोड़ती-घटाती है। दूसरे चक्र में 12 घटा पहला।', cycleL: 'चक्र',
   slL: 'विशेष लग्न', slN: { bhava: 'भाव लग्न', hora: 'होरा लग्न', ghati: 'घटी लग्न', sree: 'श्री लग्न', indu: 'इंदु लग्न (धन)' }, slNote: 'भाव, होरा और घटी लग्न सूर्योदय के सूर्य से हर 2 घंटे, 1 घंटे और 24 मिनट में 1 राशि बढ़ते हैं। श्री लग्न में चंद्र के नक्षत्र का बीता भाग जोड़ा जाता है। इंदु लग्न लग्न और चंद्र से नवम स्वामियों की कला से।',
   gapL: (d, w) => `${d}° की दूरी, ${w}`, gapS: 'असर तेज़', gapM: 'असर मध्यम', gapW: 'असर हल्का',
   secDosh: 'दोष विचार', doshTitle: 'दोष विचार', doshNote: 'दोष केवल यह बताता है कि किस बात पर ध्यान देना है। उसका प्रभाव पूरी कुंडली से देखा जाता है और अक्सर दूसरे योगों से कम या भंग हो जाता है, इसलिए केवल नाम से घबराना नहीं चाहिए। बड़े निर्णय से पहले अनुभवी ज्योतिषाचार्य से बात करें।', doshYes: 'है', doshNo: 'नहीं है', doshPart: 'आंशिक', doshBhang: 'है, पर भंग हो गया', dhaiyaL: 'अभी ढैय्या', bhangL: 'भंग का कारण', bhangR: { own: 'मंगल अपनी या उच्च राशि में है', jup: 'गुरु मंगल के साथ है या उसे देख रहा है', leoaq: 'मंगल सिंह या कुंभ में है', house: 'उस भाव की राशि से भंग (शास्त्रीय नियम)', kendra: 'चंद्र या लग्न से केंद्र में ग्रह' }, mgFrom: 'कहाँ से', mgL: { lagna: 'लग्न', moon: 'चंद्र', venus: 'शुक्र' },
@@ -4985,8 +4989,8 @@ function rashiDrishti(s) {
   if (FIXED.includes(s)) return MOVABLE.filter(x => x !== (s + 11) % 12);
   return [2, 5, 8, 11].filter(x => x !== s);
 }
-// which Jaimini school to follow: K.N. Rao (Mars and Saturn rule Scorpio and Aquarius; exalted lord +1 year, debilitated -1)
-// or P.V.R. Narasimha Rao / Jagannatha Hora (the stronger of the two co-lords); and 7 or 8 chara karakas
+// Chara dasha method: 'knrao' (K.N. Rao and P.V.R. Narasimha Rao: no year added or taken away for an exalted or debilitated
+// lord; an older saved 'pvr' works the same) or 'adj' (some books: exalted lord +1 year, debilitated -1); and 7 or 8 chara karakas
 let jmOpt = (() => { try { return { chara: 'knrao', kar: 7, ...JSON.parse(localStorage.getItem('kundli.jm') || '{}') }; } catch (e) { return { chara: 'knrao', kar: 7 }; } })();
 function setJmOpt(k, v) { jmOpt = { ...jmOpt, [k]: v }; try { localStorage.setItem('kundli.jm', JSON.stringify(jmOpt)); } catch (e) { } }
 const DUAL_S = [2, 5, 8, 11], FIXED_S = [1, 4, 7, 10];
@@ -5024,7 +5028,7 @@ function arudhaPadas(c, school) {
 }
 // Chara dasha from the lagna sign; forward when the 9th house is an odd-footed sign (Aries, Taurus, Gemini, Libra, Scorpio,
 // Sagittarius), else backward. Years = signs from the dasha sign to its lord (backwards for even-footed signs), 12 if the lord
-// is in the sign; K.N. Rao adds a year for an exalted lord and takes one for a debilitated lord. The second cycle gives 12 minus the first.
+// is in the sign; no year is added or taken away for an exalted or debilitated lord unless the 'adj' method is chosen. The second cycle gives 12 minus the first.
 // dignity used in Jaimini year counts; Rahu is taken as exalted in Taurus/Gemini and fallen in Scorpio/Sagittarius, Ketu the reverse
 function jmDignity(c, p) { const sg = c.planets[p].sign; if (p === 'Rahu') return [1, 2].includes(sg) ? 'exalted' : [7, 8].includes(sg) ? 'debilitated' : ''; if (p === 'Ketu') return [7, 8].includes(sg) ? 'exalted' : [1, 2].includes(sg) ? 'debilitated' : ''; return c.planets[p].dignity; }
 function charaDasha(c, school) {
@@ -5033,7 +5037,9 @@ function charaDasha(c, school) {
     if (s === 7 || s === 10) { const [a, b] = s === 7 ? ['Mars', 'Ketu'] : ['Saturn', 'Rahu']; if (c.planets[a].sign === s && c.planets[b].sign === s) return 12; }
     const L = jaiminiLord(s, c, sc), ls = c.planets[L].sign;
     let y = ls === s ? 12 : SAVYA.includes(s) ? (ls - s + 12) % 12 : (s - ls + 12) % 12;
-    if (sc === 'knrao') { const dg = jmDignity(c, L); if (dg === 'exalted') y += 1; else if (dg === 'debilitated') y -= 1; }
+    // K.N. Rao (Predicting through Jaimini's Chara Dasha) and P.V.R. Narasimha Rao add or take away nothing for an exalted or
+    // debilitated lord (12 years is the most a sign can give); some books do, and the Method list offers that as 'adj'
+    if (sc === 'adj') { const dg = jmDignity(c, L); if (dg === 'exalted') y += 1; else if (dg === 'debilitated') y -= 1; }
     return y;
   };
   let t0 = c.jd;
@@ -5171,7 +5177,7 @@ function porutham(boy, girl, koots) {
 // ---------- rendering ----------
 function renderJaimini() {
   const c = chart, nm = N(), d = proD || A.proDetails(c), K = t('karakaFull'), kk8 = jmOpt.kar === 8, KL = kk8 ? A.KARAKA8 : A.KARAKA, kf = p => kk8 ? d.planets[p].karaka8 : d.planets[p].karaka;
-  { const o = $('#jmOpts'); if (o) o.innerHTML = `<label class="small">${esc(t('jmSchoolL'))} <select id="jmSchool"><option value="knrao"${jmOpt.chara === 'knrao' ? ' selected' : ''}>${esc(t('jmKn'))}</option><option value="pvr"${jmOpt.chara === 'pvr' ? ' selected' : ''}>${esc(t('jmPvr'))}</option></select></label> <label class="small">${esc(t('jmKarL'))} <select id="jmKar"><option value="7"${!kk8 ? ' selected' : ''}>${esc(t('jmK7'))}</option><option value="8"${kk8 ? ' selected' : ''}>${esc(t('jmK8'))}</option></select></label>`; }
+  { const o = $('#jmOpts'); if (o) o.innerHTML = `<label class="small">${esc(t('jmSchoolL'))} <select id="jmSchool"><option value="knrao"${jmOpt.chara === 'knrao' ? ' selected' : ''}>${esc(t('jmKn'))}</option><option value="adj"${jmOpt.chara === 'adj' ? ' selected' : ''}>${esc(t('jmAdj'))}</option></select></label> <label class="small">${esc(t('jmKarL'))} <select id="jmKar"><option value="7"${!kk8 ? ' selected' : ''}>${esc(t('jmK7'))}</option><option value="8"${kk8 ? ' selected' : ''}>${esc(t('jmK8'))}</option></select></label>`; }
   const kar = (kk8 ? [...A.PLANETS, 'Rahu'] : A.PLANETS).slice().sort((a, b) => KL.indexOf(kf(a)) - KL.indexOf(kf(b)));
   $('#jmKarak').innerHTML = `<tbody>${kar.map(p => `<tr><th scope="row">${esc(K[kf(p)])}</th><td><span class="dot pc-${p}"></span>${esc(nm.planets[p])} · ${esc(nm.signs[c.planets[p].sign])} ${dm(c.planets[p].deg)}</td></tr>`).join('')}</tbody>`;
   const ar = arudhaPadas(c);
@@ -5281,9 +5287,9 @@ document.addEventListener('change', e => {
 });
 
 // ---------- place search: suggestions while typing, from the built-in list and (where the page may reach the internet) a worldwide search ----------
-Object.assign(UI.en, { plLmt: 'before 1906: local time of the birthplace', plOnline: 'More places (internet search)', plSearching: 'Searching more places…', plNone: 'Not in the built-in list. With internet on, more places show here in a moment; otherwise pick the nearest town or type latitude and longitude below.', plNoneOff: 'Not in the built-in list. Pick the nearest town, or type latitude and longitude below.', plWar: 'War time (+6:30) applied, as in India 1942–45', plDst: 'summer time included', plHint: 'Type 2–3 letters and pick from the list' });
-Object.assign(UI.hn, { plLmt: '1906 se pehle: janm-sthan ka sthaniya samay', plOnline: 'Aur jagah (internet se)', plSearching: 'Aur jagah dhoondh rahe hain…', plNone: 'Ye jagah list mein nahi mili. Internet chalu ho to thodi der mein aur jagah yahan aa jayengi; warna sabse paas ka shehar chuno ya neeche latitude-longitude bhar do.', plNoneOff: 'Ye jagah list mein nahi mili. Sabse paas ka shehar chuno ya neeche latitude-longitude bhar do.', plWar: 'War time (+6:30) lagaya gaya, jaise Bharat mein 1942–45 mein tha', plDst: 'summer time shamil', plHint: '2–3 akshar likho aur list se chuno' });
-Object.assign(UI.hi, { plLmt: '1906 से पहले: जन्म-स्थान का स्थानीय समय', plOnline: 'और जगहें (इंटरनेट से)', plSearching: 'और जगहें खोज रहे हैं…', plNone: 'यह जगह सूची में नहीं मिली। इंटरनेट चालू हो तो थोड़ी देर में और जगहें यहाँ आ जाएँगी; नहीं तो सबसे पास का शहर चुनें या नीचे अक्षांश-देशांतर भरें।', plNoneOff: 'यह जगह सूची में नहीं मिली। सबसे पास का शहर चुनें या नीचे अक्षांश-देशांतर भरें।', plWar: 'युद्धकालीन समय (+6:30) लगाया गया, जैसे भारत में 1942–45 में था', plDst: 'ग्रीष्मकालीन समय शामिल', plHint: '2–3 अक्षर लिखें और सूची से चुनें' });
+Object.assign(UI.en, { plTwice: 'clocks went back that night, so this time came twice: the first one (summer time) is used; change the time zone if the birth was in the second', plNever: 'clocks went forward that night and skipped this time: it is read as the time before the change; check the birth time', plLmt: 'before 1906: local time of the birthplace', plOnline: 'More places (internet search)', plSearching: 'Searching more places…', plNone: 'Not in the built-in list. With internet on, more places show here in a moment; otherwise pick the nearest town or type latitude and longitude below.', plNoneOff: 'Not in the built-in list. Pick the nearest town, or type latitude and longitude below.', plWar: 'War time (+6:30) applied, as in India 1942–45', plDst: 'summer time included', plHint: 'Type 2–3 letters and pick from the list' });
+Object.assign(UI.hn, { plTwice: 'us raat ghadi peeche hui thi, isliye ye samay do baar aaya: pehla (summer time) liya gaya hai; janm doosre mein hua ho to time zone badlo', plNever: 'us raat ghadi aage hui thi aur ye samay aaya hi nahi: ise badlaav se pehle ka samay maana gaya hai; janm samay jaanch lo', plLmt: '1906 se pehle: janm-sthan ka sthaniya samay', plOnline: 'Aur jagah (internet se)', plSearching: 'Aur jagah dhoondh rahe hain…', plNone: 'Ye jagah list mein nahi mili. Internet chalu ho to thodi der mein aur jagah yahan aa jayengi; warna sabse paas ka shehar chuno ya neeche latitude-longitude bhar do.', plNoneOff: 'Ye jagah list mein nahi mili. Sabse paas ka shehar chuno ya neeche latitude-longitude bhar do.', plWar: 'War time (+6:30) lagaya gaya, jaise Bharat mein 1942–45 mein tha', plDst: 'summer time shamil', plHint: '2–3 akshar likho aur list se chuno' });
+Object.assign(UI.hi, { plTwice: 'उस रात घड़ी पीछे हुई थी, इसलिए यह समय दो बार आया: पहला (ग्रीष्म समय) लिया गया है; जन्म दूसरे में हुआ हो तो समय क्षेत्र बदलें', plNever: 'उस रात घड़ी आगे हुई थी और यह समय आया ही नहीं: इसे बदलाव से पहले का समय माना गया है; जन्म समय जाँच लें', plLmt: '1906 से पहले: जन्म-स्थान का स्थानीय समय', plOnline: 'और जगहें (इंटरनेट से)', plSearching: 'और जगहें खोज रहे हैं…', plNone: 'यह जगह सूची में नहीं मिली। इंटरनेट चालू हो तो थोड़ी देर में और जगहें यहाँ आ जाएँगी; नहीं तो सबसे पास का शहर चुनें या नीचे अक्षांश-देशांतर भरें।', plNoneOff: 'यह जगह सूची में नहीं मिली। सबसे पास का शहर चुनें या नीचे अक्षांश-देशांतर भरें।', plWar: 'युद्धकालीन समय (+6:30) लगाया गया, जैसे भारत में 1942–45 में था', plDst: 'ग्रीष्मकालीन समय शामिल', plHint: '2–3 अक्षर लिखें और सूची से चुनें' });
 
 const plNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ऀ-෿]+/g, ' ').trim();
 const PLACES = (() => {
@@ -5324,12 +5330,20 @@ function zoneOffset(zone, date, time, lon) {
     if ((zone === 'Asia/Kolkata' || zone === 'Asia/Calcutta') && y < 1906 && isFinite(lon)) return Math.round(lon / 15 * 3600) / 3600;
     const f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
     const offAt = tms => { const p = {}; for (const x of f.formatToParts(new Date(tms))) if (x.type !== 'literal') p[x.type] = +x.value; return (Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - tms) / 3600e3; };
-    const L = Date.UTC(y, m - 1, d, hh, mm); let o = offAt(L); o = offAt(L - o * 3600e3);
+    // the offsets in force a day before and a day after; a clock time fits an offset when that offset was in force at the
+    // moment it names. When clocks went back, a time fits both: the first one (the larger offset) is taken. When clocks went
+    // forward, it fits neither: it is read with the offset from before the change (as most software does). zoneClock says which.
+    const L = Date.UTC(y, m - 1, d, hh, mm), oB = offAt(L - 864e5), oA = offAt(L + 864e5);
+    const fits = [...new Set([oB, oA])].filter(x => isFinite(x) && Math.abs(offAt(L - x * 3600e3) - x) < 1e-9);
+    const o = fits.length ? Math.max(...fits) : oB;
+    zoneClock.last = fits.length > 1 ? 'twice' : fits.length ? '' : 'never';
     if (!isFinite(o)) return null;
     if (zone === 'Asia/Kolkata' || zone === 'Asia/Calcutta') return Math.abs(o - 6.5) < 0.01 ? 6.5 : 5.5;
     return Math.round(o * 3600) / 3600;
   } catch (e) { return null; }
 }
+// 'twice' (clocks went back: this clock time came twice), 'never' (clocks went forward over it) or '' for a date and time
+function zoneClock(zone, date, time, lon) { zoneClock.last = ''; zoneOffset(zone, date, time, lon); return zoneClock.last || ''; }
 const fmtOff = o => { const sg = o < 0 ? '-' : '+', t = Math.round(Math.abs(o) * 3600), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return `UTC${sg}${h}:${String(m).padStart(2, '0')}${sec ? ':' + String(sec).padStart(2, '0') : ''}`; };
 const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
 
@@ -5385,6 +5399,8 @@ function attachPlace(inp, f) {
     if (!inp.dataset.lat || inp.value.trim() !== inp.dataset.label) { info.textContent = ''; return; }
     const o = f.tz ? parseFloat(f.tz.value) : zoneOffset(z, val(f.date) || isoToday(), val(f.time), lon);
     const notes = [];
+    const zc = z && f.date && val(f.date) && val(f.time) ? zoneClock(z, val(f.date), val(f.time), lon) : '';
+    if (zc) notes.push(t(zc === 'twice' ? 'plTwice' : 'plNever'));
     if (z === 'Asia/Kolkata' && o === 6.5) notes.push(t('plWar'));
     else if (z === 'Asia/Kolkata' && f.date && +String(val(f.date)).slice(0, 4) < 1906) notes.push(t('plLmt'));
     else if (z && z !== 'Asia/Kolkata' && f.date && val(f.date)) { const w = zoneOffset(z, val(f.date).slice(0, 4) + '-01-15', '12:00'), s = zoneOffset(z, val(f.date).slice(0, 4) + '-07-15', '12:00'); if (w !== s && o === Math.max(w, s)) notes.push(t('plDst')); }
@@ -8727,7 +8743,7 @@ const PV = {
     pvItems: [
       ['What stays on this device', 'Names, birth dates, times and places of saved kundlis, their events, chosen remedies and settings are stored only in this browser or app on this device. They are not sent to us.'],
       ['Place search', 'When you type a birth place, only the typed place name is sent to the Open-Meteo place search, to find its latitude, longitude and time zone. Your birth date and time are not sent.'],
-      ['AI report (only if you turn it on)', 'The AI-written report works only after you add your own AI key or sign in with OpenRouter. Then the chart details the report needs go straight from your device to the AI company you chose, under that company\'s privacy policy. Your key stays on this device; tick "only for this session" to have it forgotten when the app or tab closes. The ChatGPT, Gemini and Claude buttons only copy the question and chart details on this device and open that app: the details reach it only if you paste and send them there.'],
+      ['AI report (only if you turn it on)', 'The AI-written report works only after you add your own AI key or sign in with OpenRouter. Then the chart details the report needs go straight from your device to the AI company you chose, under that company\'s privacy policy. Your key stays on this device; tick "only for this session" to have it forgotten when the app or tab closes. The ChatGPT, Gemini and Claude buttons only copy the question and chart details on this device and open that app: the details reach it only if you paste and send them there. The key is kept as plain text, not encrypted: anything that can read this browser\'s storage (another person on a shared device, a browser extension) can read it, so on a shared device use "only for this session".'],
       ['Fonts and hosting', 'The website is hosted on GitHub Pages, and the website and apps load their fonts from Google Fonts when online. Like any website, these services can see your IP address. All calculations run on your device.'],
       ['No ads, no tracking', 'There are no ads, no analytics and no tracking cookies.'],
       ['Android app', 'The Android app asks only for internet access (and, on Android 9 and older, storage to save your reports). Its data is not copied into Android cloud backup.'],
@@ -8746,7 +8762,7 @@ const PV = {
     pvItems: [
       ['Kya is device par hi rehta hai', 'Saved kundliyon ke naam, janm tithi, samay aur sthaan, unki ghatnayein, chune hue upay aur settings sirf isi browser ya app mein, isi device par rehte hain. Yeh humein nahi bheje jaate.'],
       ['Sthaan khojna', 'Janm sthaan likhne par sirf likha hua jagah ka naam Open-Meteo place search ko jaata hai, taaki akshansh, deshantar aur time zone mil sake. Janm tithi aur samay nahi bheje jaate.'],
-      ['AI report (sirf agar aap chalu karein)', 'AI se likhi report tabhi chalti hai jab aap apni AI key daalein ya OpenRouter se sign in karein. Tab report ke liye zaroori kundli details aapke device se seedhe aapki chuni AI company ko jaati hain, us company ki privacy policy ke saath. Aapki key isi device par rehti hai; "sirf is session ke liye" chunein to app ya tab band hote hi key mit jaati hai. ChatGPT, Gemini aur Claude ke button sirf sawaal aur kundli details isi device par copy karke wo app kholte hain: details us app tak tabhi pahunchti hain jab aap wahan paste karke bhejein.'],
+      ['AI report (sirf agar aap chalu karein)', 'AI se likhi report tabhi chalti hai jab aap apni AI key daalein ya OpenRouter se sign in karein. Tab report ke liye zaroori kundli details aapke device se seedhe aapki chuni AI company ko jaati hain, us company ki privacy policy ke saath. Aapki key isi device par rehti hai; "sirf is session ke liye" chunein to app ya tab band hote hi key mit jaati hai. ChatGPT, Gemini aur Claude ke button sirf sawaal aur kundli details isi device par copy karke wo app kholte hain: details us app tak tabhi pahunchti hain jab aap wahan paste karke bhejein. Key is browser mein saade text ki tarah rehti hai, encrypt nahi hoti: jo bhi is browser ki storage padh sake (shared device par koi aur, koi browser extension) wo ise padh sakta hai, isliye shared device par "sirf is session ke liye" chuno.'],
       ['Font aur hosting', 'Website GitHub Pages par hai, aur website va apps online hone par font Google Fonts se laate hain. Har website ki tarah ye sevayein aapka IP address dekh sakti hain. Saari ganana aapke device par hi hoti hai.'],
       ['Koi ad nahi, koi tracking nahi', 'Na koi ad, na analytics, na tracking cookies.'],
       ['Android app', 'Android app sirf internet ki anumati maangta hai (aur Android 9 ya purane par report save karne ke liye storage). Iska data Android cloud backup mein copy nahi hota.'],
@@ -8765,7 +8781,7 @@ const PV = {
     pvItems: [
       ['क्या इसी डिवाइस पर रहता है', 'सहेजी गई कुंडलियों के नाम, जन्म तिथि, समय और स्थान, उनकी घटनाएँ, चुने हुए उपाय और सेटिंग्स केवल इसी ब्राउज़र या ऐप में, इसी डिवाइस पर रहते हैं। ये हमें नहीं भेजे जाते।'],
       ['स्थान खोजना', 'जन्म स्थान लिखने पर केवल लिखा हुआ जगह का नाम Open-Meteo स्थान खोज को जाता है, ताकि अक्षांश, देशांतर और टाइम ज़ोन मिल सके। जन्म तिथि और समय नहीं भेजे जाते।'],
-      ['AI रिपोर्ट (केवल अगर आप चालू करें)', 'AI से लिखी रिपोर्ट तभी चलती है जब आप अपनी AI key डालें या OpenRouter से साइन इन करें। तब रिपोर्ट के लिए ज़रूरी कुंडली विवरण आपके डिवाइस से सीधे आपकी चुनी AI कंपनी को जाते हैं, उस कंपनी की गोपनीयता नीति के साथ। आपकी key इसी डिवाइस पर रहती है; "केवल इस सत्र के लिए" चुनें तो ऐप या टैब बंद होते ही key मिट जाती है। ChatGPT, Gemini और Claude के बटन केवल प्रश्न और कुंडली विवरण इसी डिवाइस पर कॉपी करके वह ऐप खोलते हैं: विवरण उस ऐप तक तभी पहुँचता है जब आप वहाँ पेस्ट करके भेजें।'],
+      ['AI रिपोर्ट (केवल अगर आप चालू करें)', 'AI से लिखी रिपोर्ट तभी चलती है जब आप अपनी AI key डालें या OpenRouter से साइन इन करें। तब रिपोर्ट के लिए ज़रूरी कुंडली विवरण आपके डिवाइस से सीधे आपकी चुनी AI कंपनी को जाते हैं, उस कंपनी की गोपनीयता नीति के साथ। आपकी key इसी डिवाइस पर रहती है; "केवल इस सत्र के लिए" चुनें तो ऐप या टैब बंद होते ही key मिट जाती है। ChatGPT, Gemini और Claude के बटन केवल प्रश्न और कुंडली विवरण इसी डिवाइस पर कॉपी करके वह ऐप खोलते हैं: विवरण उस ऐप तक तभी पहुँचता है जब आप वहाँ पेस्ट करके भेजें। Key इस ब्राउज़र में सादे टेक्स्ट की तरह रहती है, एन्क्रिप्ट नहीं होती: जो भी इस ब्राउज़र की स्टोरेज पढ़ सके (साझा डिवाइस पर कोई और, कोई ब्राउज़र एक्सटेंशन) वह इसे पढ़ सकता है, इसलिए साझा डिवाइस पर "केवल इस सत्र के लिए" चुनें।'],
       ['फ़ॉन्ट और होस्टिंग', 'वेबसाइट GitHub Pages पर है, और वेबसाइट व ऐप ऑनलाइन होने पर फ़ॉन्ट Google Fonts से लाते हैं। हर वेबसाइट की तरह ये सेवाएँ आपका IP पता देख सकती हैं। सारी गणना आपके डिवाइस पर ही होती है।'],
       ['न विज्ञापन, न ट्रैकिंग', 'न कोई विज्ञापन, न एनालिटिक्स, न ट्रैकिंग कुकीज़।'],
       ['एंड्रॉइड ऐप', 'एंड्रॉइड ऐप केवल इंटरनेट की अनुमति माँगता है (और एंड्रॉइड 9 या पुराने पर रिपोर्ट सहेजने के लिए स्टोरेज)। इसका डेटा एंड्रॉइड क्लाउड बैकअप में कॉपी नहीं होता।'],
@@ -8784,7 +8800,7 @@ const PV = {
     pvItems: [
       ['இந்தச் சாதனத்திலேயே இருப்பவை', 'சேமித்த ஜாதகங்களின் பெயர், பிறந்த தேதி, நேரம், இடம், நிகழ்வுகள், தேர்ந்த பரிகாரங்கள், அமைப்புகள் இந்த உலாவி அல்லது செயலியில் மட்டுமே இருக்கும். அவை எங்களுக்கு அனுப்பப்படுவதில்லை.'],
       ['இடம் தேடல்', 'பிறந்த இடத்தைத் தட்டச்சு செய்யும்போது, தட்டச்சு செய்த இடப்பெயர் மட்டுமே Open-Meteo இடத் தேடலுக்குச் செல்லும். பிறந்த தேதியும் நேரமும் அனுப்பப்படுவதில்லை.'],
-      ['AI அறிக்கை (நீங்கள் இயக்கினால் மட்டும்)', 'உங்கள் AI key சேர்த்தாலோ OpenRouter-இல் உள்நுழைந்தாலோ மட்டுமே AI அறிக்கை வேலை செய்யும். அப்போது தேவையான ஜாதக விவரங்கள் உங்கள் சாதனத்திலிருந்து நேரடியாக நீங்கள் தேர்ந்த AI நிறுவனத்திற்குச் செல்லும். Key இந்தச் சாதனத்திலேயே இருக்கும்; "இந்த அமர்வுக்கு மட்டும்" தேர்ந்தால் மூடியதும் அழியும். ChatGPT, Gemini, Claude பொத்தான்கள் கேள்வியையும் ஜாதக விவரங்களையும் இந்தச் சாதனத்தில் நகலெடுத்து அந்தச் செயலியைத் திறக்கும் மட்டுமே: நீங்கள் அங்கே ஒட்டி அனுப்பினால் மட்டுமே விவரங்கள் அதற்குச் செல்லும்.'],
+      ['AI அறிக்கை (நீங்கள் இயக்கினால் மட்டும்)', 'உங்கள் AI key சேர்த்தாலோ OpenRouter-இல் உள்நுழைந்தாலோ மட்டுமே AI அறிக்கை வேலை செய்யும். அப்போது தேவையான ஜாதக விவரங்கள் உங்கள் சாதனத்திலிருந்து நேரடியாக நீங்கள் தேர்ந்த AI நிறுவனத்திற்குச் செல்லும். Key இந்தச் சாதனத்திலேயே இருக்கும்; "இந்த அமர்வுக்கு மட்டும்" தேர்ந்தால் மூடியதும் அழியும். ChatGPT, Gemini, Claude பொத்தான்கள் கேள்வியையும் ஜாதக விவரங்களையும் இந்தச் சாதனத்தில் நகலெடுத்து அந்தச் செயலியைத் திறக்கும் மட்டுமே: நீங்கள் அங்கே ஒட்டி அனுப்பினால் மட்டுமே விவரங்கள் அதற்குச் செல்லும். Key இந்த உலாவியில் சாதாரண உரையாக வைக்கப்படுகிறது, குறியாக்கம் செய்யப்படவில்லை: இந்த உலாவியின் சேமிப்பைப் படிக்கக்கூடிய எவரும் (பகிர்ந்த சாதனத்தில் மற்றொருவர், ஒரு உலாவி நீட்டிப்பு) அதைப் படிக்கலாம்; எனவே பகிர்ந்த சாதனத்தில் "இந்த அமர்வுக்கு மட்டும்" என்பதைத் தேர்ந்தெடுக்கவும்.'],
       ['எழுத்துருக்களும் ஹோஸ்டிங்கும்', 'இணையதளம் GitHub Pages-இல் உள்ளது; இணையதளமும் செயலிகளும் இணைப்பில் இருக்கும்போது Google Fonts-இலிருந்து எழுத்துருக்களை ஏற்றும். இவை உங்கள் IP முகவரியைப் பார்க்கலாம். எல்லாக் கணக்கீடுகளும் உங்கள் சாதனத்திலேயே நடக்கும்.'],
       ['விளம்பரம் இல்லை, கண்காணிப்பு இல்லை', 'விளம்பரங்கள், பகுப்பாய்வு, கண்காணிப்பு குக்கீகள் எதுவும் இல்லை.'],
       ['ஆண்ட்ராய்டு செயலி', 'ஆண்ட்ராய்டு செயலி இணைய அனுமதி மட்டுமே கேட்கும் (ஆண்ட்ராய்டு 9 அல்லது பழையதில் அறிக்கைகளைச் சேமிக்க சேமிப்பகம்). அதன் தரவு ஆண்ட்ராய்டு கிளவுட் காப்பில் நகலெடுக்கப்படாது.'],
@@ -8803,7 +8819,7 @@ const PV = {
     pvItems: [
       ['ఈ పరికరంలోనే ఉండేవి', 'సేవ్ చేసిన జాతకాల పేర్లు, పుట్టిన తేదీ, సమయం, స్థలం, సంఘటనలు, ఎంచుకున్న పరిహారాలు, సెట్టింగులు ఈ బ్రౌజర్ లేదా యాప్‌లో మాత్రమే ఉంటాయి. అవి మాకు పంపబడవు.'],
       ['స్థలం వెతుకులాట', 'పుట్టిన స్థలం టైప్ చేసినప్పుడు, టైప్ చేసిన స్థలం పేరు మాత్రమే Open-Meteo స్థల శోధనకు వెళ్తుంది. పుట్టిన తేదీ, సమయం పంపబడవు.'],
-      ['AI నివేదిక (మీరు ఆన్ చేస్తేనే)', 'మీ AI key చేర్చినా లేదా OpenRouter‌తో సైన్ ఇన్ చేసినా మాత్రమే AI నివేదిక పనిచేస్తుంది. అప్పుడు అవసరమైన జాతక వివరాలు మీ పరికరం నుండి నేరుగా మీరు ఎంచుకున్న AI సంస్థకు వెళ్తాయి. Key ఈ పరికరంలోనే ఉంటుంది; "ఈ సెషన్‌కు మాత్రమే" ఎంచుకుంటే మూసిన వెంటనే చెరిగిపోతుంది. ChatGPT, Gemini, Claude బటన్లు ప్రశ్నను, జాతక వివరాలను ఈ పరికరంలో కాపీ చేసి ఆ యాప్‌ను తెరుస్తాయి మాత్రమే: మీరు అక్కడ పేస్ట్ చేసి పంపితేనే వివరాలు దానికి చేరతాయి.'],
+      ['AI నివేదిక (మీరు ఆన్ చేస్తేనే)', 'మీ AI key చేర్చినా లేదా OpenRouter‌తో సైన్ ఇన్ చేసినా మాత్రమే AI నివేదిక పనిచేస్తుంది. అప్పుడు అవసరమైన జాతక వివరాలు మీ పరికరం నుండి నేరుగా మీరు ఎంచుకున్న AI సంస్థకు వెళ్తాయి. Key ఈ పరికరంలోనే ఉంటుంది; "ఈ సెషన్‌కు మాత్రమే" ఎంచుకుంటే మూసిన వెంటనే చెరిగిపోతుంది. ChatGPT, Gemini, Claude బటన్లు ప్రశ్నను, జాతక వివరాలను ఈ పరికరంలో కాపీ చేసి ఆ యాప్‌ను తెరుస్తాయి మాత్రమే: మీరు అక్కడ పేస్ట్ చేసి పంపితేనే వివరాలు దానికి చేరతాయి. Key ఈ బ్రౌజర్‌లో సాధారణ టెక్స్ట్‌గా ఉంటుంది, ఎన్‌క్రిప్ట్ కాదు: ఈ బ్రౌజర్ నిల్వను చదవగలిగే ఎవరైనా (పంచుకున్న పరికరంలో మరొకరు, ఒక బ్రౌజర్ ఎక్స్‌టెన్షన్) దాన్ని చదవగలరు; అందుకే పంచుకున్న పరికరంలో "ఈ సెషన్‌కు మాత్రమే" ఎంచుకోండి.'],
       ['ఫాంట్లు, హోస్టింగ్', 'వెబ్‌సైట్ GitHub Pages‌లో ఉంది; వెబ్‌సైట్, యాప్‌లు ఆన్‌లైన్‌లో ఉన్నప్పుడు Google Fonts నుండి ఫాంట్లు తెస్తాయి. ఇవి మీ IP చిరునామాను చూడవచ్చు. అన్ని లెక్కలు మీ పరికరంలోనే జరుగుతాయి.'],
       ['ప్రకటనలు లేవు, ట్రాకింగ్ లేదు', 'ప్రకటనలు, విశ్లేషణలు, ట్రాకింగ్ కుకీలు ఏవీ లేవు.'],
       ['ఆండ్రాయిడ్ యాప్', 'ఆండ్రాయిడ్ యాప్ ఇంటర్నెట్ అనుమతి మాత్రమే అడుగుతుంది (ఆండ్రాయిడ్ 9 లేదా పాతదానిలో నివేదికలు సేవ్ చేయడానికి నిల్వ). దాని డేటా ఆండ్రాయిడ్ క్లౌడ్ బ్యాకప్‌లోకి కాపీ కాదు.'],
@@ -8822,7 +8838,7 @@ const PV = {
     pvItems: [
       ['ಈ ಸಾಧನದಲ್ಲೇ ಇರುವುದು', 'ಉಳಿಸಿದ ಜಾತಕಗಳ ಹೆಸರು, ಹುಟ್ಟಿದ ದಿನಾಂಕ, ಸಮಯ, ಸ್ಥಳ, ಘಟನೆಗಳು, ಆರಿಸಿದ ಪರಿಹಾರಗಳು, ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಈ ಬ್ರೌಸರ್ ಅಥವಾ ಆ್ಯಪ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ. ಅವು ನಮಗೆ ಕಳುಹಿಸಲ್ಪಡುವುದಿಲ್ಲ.'],
       ['ಸ್ಥಳ ಹುಡುಕಾಟ', 'ಹುಟ್ಟಿದ ಸ್ಥಳ ಟೈಪ್ ಮಾಡಿದಾಗ, ಟೈಪ್ ಮಾಡಿದ ಸ್ಥಳದ ಹೆಸರು ಮಾತ್ರ Open-Meteo ಸ್ಥಳ ಹುಡುಕಾಟಕ್ಕೆ ಹೋಗುತ್ತದೆ. ಹುಟ್ಟಿದ ದಿನಾಂಕ, ಸಮಯ ಕಳುಹಿಸಲ್ಪಡುವುದಿಲ್ಲ.'],
-      ['AI ವರದಿ (ನೀವು ಆನ್ ಮಾಡಿದರೆ ಮಾತ್ರ)', 'ನಿಮ್ಮ AI key ಸೇರಿಸಿದರೆ ಅಥವಾ OpenRouter ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿದರೆ ಮಾತ್ರ AI ವರದಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಆಗ ಬೇಕಾದ ಜಾತಕ ವಿವರಗಳು ನಿಮ್ಮ ಸಾಧನದಿಂದ ನೇರವಾಗಿ ನೀವು ಆರಿಸಿದ AI ಸಂಸ್ಥೆಗೆ ಹೋಗುತ್ತವೆ. Key ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತದೆ; "ಈ ಸೆಷನ್‌ಗೆ ಮಾತ್ರ" ಆರಿಸಿದರೆ ಮುಚ್ಚಿದ ಕೂಡಲೇ ಅಳಿಸಲ್ಪಡುತ್ತದೆ. ChatGPT, Gemini, Claude ಬಟನ್‌ಗಳು ಪ್ರಶ್ನೆ ಮತ್ತು ಜಾತಕ ವಿವರಗಳನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ನಕಲಿಸಿ ಆ ಆಪ್ ತೆರೆಯುತ್ತವೆ ಮಾತ್ರ: ನೀವು ಅಲ್ಲಿ ಅಂಟಿಸಿ ಕಳುಹಿಸಿದರೆ ಮಾತ್ರ ವಿವರಗಳು ಅದಕ್ಕೆ ತಲುಪುತ್ತವೆ.'],
+      ['AI ವರದಿ (ನೀವು ಆನ್ ಮಾಡಿದರೆ ಮಾತ್ರ)', 'ನಿಮ್ಮ AI key ಸೇರಿಸಿದರೆ ಅಥವಾ OpenRouter ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿದರೆ ಮಾತ್ರ AI ವರದಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಆಗ ಬೇಕಾದ ಜಾತಕ ವಿವರಗಳು ನಿಮ್ಮ ಸಾಧನದಿಂದ ನೇರವಾಗಿ ನೀವು ಆರಿಸಿದ AI ಸಂಸ್ಥೆಗೆ ಹೋಗುತ್ತವೆ. Key ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತದೆ; "ಈ ಸೆಷನ್‌ಗೆ ಮಾತ್ರ" ಆರಿಸಿದರೆ ಮುಚ್ಚಿದ ಕೂಡಲೇ ಅಳಿಸಲ್ಪಡುತ್ತದೆ. ChatGPT, Gemini, Claude ಬಟನ್‌ಗಳು ಪ್ರಶ್ನೆ ಮತ್ತು ಜಾತಕ ವಿವರಗಳನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ನಕಲಿಸಿ ಆ ಆಪ್ ತೆರೆಯುತ್ತವೆ ಮಾತ್ರ: ನೀವು ಅಲ್ಲಿ ಅಂಟಿಸಿ ಕಳುಹಿಸಿದರೆ ಮಾತ್ರ ವಿವರಗಳು ಅದಕ್ಕೆ ತಲುಪುತ್ತವೆ. Key ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸಾಮಾನ್ಯ ಪಠ್ಯವಾಗಿ ಇರುತ್ತದೆ, ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿಲ್ಲ: ಈ ಬ್ರೌಸರ್‌ನ ಸಂಗ್ರಹವನ್ನು ಓದಬಲ್ಲ ಯಾರಾದರೂ (ಹಂಚಿಕೊಂಡ ಸಾಧನದಲ್ಲಿ ಇನ್ನೊಬ್ಬರು, ಒಂದು ಬ್ರೌಸರ್ ವಿಸ್ತರಣೆ) ಅದನ್ನು ಓದಬಹುದು; ಆದ್ದರಿಂದ ಹಂಚಿಕೊಂಡ ಸಾಧನದಲ್ಲಿ "ಈ ಸೆಷನ್‌ಗೆ ಮಾತ್ರ" ಆರಿಸಿ.'],
       ['ಫಾಂಟ್ ಮತ್ತು ಹೋಸ್ಟಿಂಗ್', 'ವೆಬ್‌ಸೈಟ್ GitHub Pages ನಲ್ಲಿದೆ; ವೆಬ್‌ಸೈಟ್ ಮತ್ತು ಆ್ಯಪ್‌ಗಳು ಆನ್‌ಲೈನ್ ಇದ್ದಾಗ Google Fonts ನಿಂದ ಫಾಂಟ್ ತರುತ್ತವೆ. ಇವು ನಿಮ್ಮ IP ವಿಳಾಸ ನೋಡಬಹುದು. ಎಲ್ಲಾ ಲೆಕ್ಕಗಳು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ನಡೆಯುತ್ತವೆ.'],
       ['ಜಾಹೀರಾತು ಇಲ್ಲ, ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ', 'ಜಾಹೀರಾತುಗಳು, ವಿಶ್ಲೇಷಣೆ, ಟ್ರ್ಯಾಕಿಂಗ್ ಕುಕೀಗಳು ಯಾವುದೂ ಇಲ್ಲ.'],
       ['ಆಂಡ್ರಾಯ್ಡ್ ಆ್ಯಪ್', 'ಆಂಡ್ರಾಯ್ಡ್ ಆ್ಯಪ್ ಇಂಟರ್ನೆಟ್ ಅನುಮತಿ ಮಾತ್ರ ಕೇಳುತ್ತದೆ (ಆಂಡ್ರಾಯ್ಡ್ 9 ಅಥವಾ ಹಳೆಯದರಲ್ಲಿ ವರದಿ ಉಳಿಸಲು ಸಂಗ್ರಹಣೆ). ಅದರ ಡೇಟಾ ಆಂಡ್ರಾಯ್ಡ್ ಕ್ಲೌಡ್ ಬ್ಯಾಕಪ್‌ಗೆ ನಕಲಾಗುವುದಿಲ್ಲ.'],
@@ -8841,7 +8857,7 @@ const PV = {
     pvItems: [
       ['ഈ ഉപകരണത്തിൽ തന്നെ ഉള്ളവ', 'സേവ് ചെയ്ത ജാതകങ്ങളുടെ പേര്, ജനന തീയതി, സമയം, സ്ഥലം, സംഭവങ്ങൾ, തിരഞ്ഞെടുത്ത പരിഹാരങ്ങൾ, ക്രമീകരണങ്ങൾ ഈ ബ്രൗസറിലോ ആപ്പിലോ മാത്രം. അവ ഞങ്ങൾക്ക് അയയ്ക്കുന്നില്ല.'],
       ['സ്ഥലം തിരയൽ', 'ജനന സ്ഥലം ടൈപ്പ് ചെയ്യുമ്പോൾ ടൈപ്പ് ചെയ്ത സ്ഥലപ്പേര് മാത്രം Open-Meteo സ്ഥല തിരയലിലേക്ക് പോകുന്നു. ജനന തീയതിയും സമയവും അയയ്ക്കുന്നില്ല.'],
-      ['AI റിപ്പോർട്ട് (നിങ്ങൾ ഓൺ ചെയ്താൽ മാത്രം)', 'നിങ്ങളുടെ AI key ചേർത്താലോ OpenRouter-ൽ സൈൻ ഇൻ ചെയ്താലോ മാത്രമേ AI റിപ്പോർട്ട് പ്രവർത്തിക്കൂ. അപ്പോൾ ആവശ്യമായ ജാതക വിവരങ്ങൾ നിങ്ങളുടെ ഉപകരണത്തിൽ നിന്ന് നേരിട്ട് നിങ്ങൾ തിരഞ്ഞെടുത്ത AI കമ്പനിയിലേക്ക് പോകും. Key ഈ ഉപകരണത്തിൽ തന്നെ; "ഈ സെഷനിൽ മാത്രം" തിരഞ്ഞെടുത്താൽ അടച്ചാലുടൻ മായും. ChatGPT, Gemini, Claude ബട്ടണുകൾ ചോദ്യവും ജാതക വിവരങ്ങളും ഈ ഉപകരണത്തിൽ പകർത്തി ആ ആപ്പ് തുറക്കുക മാത്രം ചെയ്യും: നിങ്ങൾ അവിടെ പേസ്റ്റ് ചെയ്ത് അയച്ചാൽ മാത്രമേ വിവരങ്ങൾ അതിലെത്തൂ.'],
+      ['AI റിപ്പോർട്ട് (നിങ്ങൾ ഓൺ ചെയ്താൽ മാത്രം)', 'നിങ്ങളുടെ AI key ചേർത്താലോ OpenRouter-ൽ സൈൻ ഇൻ ചെയ്താലോ മാത്രമേ AI റിപ്പോർട്ട് പ്രവർത്തിക്കൂ. അപ്പോൾ ആവശ്യമായ ജാതക വിവരങ്ങൾ നിങ്ങളുടെ ഉപകരണത്തിൽ നിന്ന് നേരിട്ട് നിങ്ങൾ തിരഞ്ഞെടുത്ത AI കമ്പനിയിലേക്ക് പോകും. Key ഈ ഉപകരണത്തിൽ തന്നെ; "ഈ സെഷനിൽ മാത്രം" തിരഞ്ഞെടുത്താൽ അടച്ചാലുടൻ മായും. ChatGPT, Gemini, Claude ബട്ടണുകൾ ചോദ്യവും ജാതക വിവരങ്ങളും ഈ ഉപകരണത്തിൽ പകർത്തി ആ ആപ്പ് തുറക്കുക മാത്രം ചെയ്യും: നിങ്ങൾ അവിടെ പേസ്റ്റ് ചെയ്ത് അയച്ചാൽ മാത്രമേ വിവരങ്ങൾ അതിലെത്തൂ. Key ഈ ബ്രൗസറിൽ സാധാരണ ടെക്സ്റ്റായി സൂക്ഷിക്കുന്നു, എൻക്രിപ്റ്റ് ചെയ്യുന്നില്ല: ഈ ബ്രൗസറിന്റെ സംഭരണം വായിക്കാൻ കഴിയുന്ന ആർക്കും (പങ്കിട്ട ഉപകരണത്തിൽ മറ്റൊരാൾ, ഒരു ബ്രൗസർ എക്സ്റ്റൻഷൻ) അത് വായിക്കാം; അതിനാൽ പങ്കിട്ട ഉപകരണത്തിൽ "ഈ സെഷനിൽ മാത്രം" തിരഞ്ഞെടുക്കുക.'],
       ['ഫോണ്ടുകളും ഹോസ്റ്റിംഗും', 'വെബ്സൈറ്റ് GitHub Pages-ൽ ആണ്; വെബ്സൈറ്റും ആപ്പുകളും ഓൺലൈനായിരിക്കുമ്പോൾ Google Fonts-ൽ നിന്ന് ഫോണ്ടുകൾ എടുക്കുന്നു. ഇവയ്ക്ക് നിങ്ങളുടെ IP വിലാസം കാണാം. എല്ലാ കണക്കുകൂട്ടലുകളും നിങ്ങളുടെ ഉപകരണത്തിൽ തന്നെ.'],
       ['പരസ്യമില്ല, ട്രാക്കിംഗില്ല', 'പരസ്യങ്ങളോ അനലിറ്റിക്സോ ട്രാക്കിംഗ് കുക്കികളോ ഇല്ല.'],
       ['ആൻഡ്രോയിഡ് ആപ്പ്', 'ആൻഡ്രോയിഡ് ആപ്പ് ഇന്റർനെറ്റ് അനുമതി മാത്രം ചോദിക്കുന്നു (ആൻഡ്രോയിഡ് 9 അല്ലെങ്കിൽ പഴയതിൽ റിപ്പോർട്ടുകൾ സേവ് ചെയ്യാൻ സ്റ്റോറേജ്). അതിന്റെ ഡാറ്റ ആൻഡ്രോയിഡ് ക്ലൗഡ് ബാക്കപ്പിലേക്ക് പകർത്തുന്നില്ല.'],
@@ -10204,7 +10220,7 @@ southApply('ta', {
     dwaUse: 'துவாதசோத்தரி எப்போது பொருந்தும் (BPHS): நவாம்ச லக்னம் ரிஷபம் அல்லது துலாம்: {a}. இங்கே நவாம்ச லக்னம் {s}.',
     jmTitle: 'ஜைமினி மற்றும் சிறப்பு லக்னங்கள்', karakaL: 'சர காரகங்கள்',
     karakaFull: { AK: 'ஆத்மகாரகன் (தான்)', AmK: 'அமாத்யகாரகன் (தொழில்)', BK: 'பிராத்ருகாரகன் (உடன்பிறப்பு)', MK: 'மாத்ருகாரகன் (தாய்)', PiK: 'பித்ருகாரகன் (தந்தை)', PK: 'புத்ரகாரகன் (குழந்தைகள்)', GK: 'ஞாதிகாரகன் (எதிரிகள்)', DK: 'தாரகாரகன் (வாழ்க்கைத் துணை)' },
-    jmSchoolL: 'முறை', jmKn: 'கே.என். ராவ்', jmPvr: 'பி.வி.ஆர். நரசிம்ம ராவ் (ஜகன்னாத ஹோரா)', jmKarL: 'சர காரகங்கள்', jmK7: '7 (ஜைமினி சூத்திரம்)', jmK8: '8 (BPHS, ராகுவுடன்)',
+    jmSchoolL: 'முறை', jmKn: 'கே.என். ராவ், பி.வி.ஆர். நரசிம்ம ராவ்', jmAdj: 'சில நூல்கள்: உச்ச அதிபதி +1 ஆண்டு, நீசம் −1', jmKarL: 'சர காரகங்கள்', jmK7: '7 (ஜைமினி சூத்திரம்)', jmK8: '8 (BPHS, ராகுவுடன்)',
     argL: 'லக்னம் மற்றும் ஆரூட லக்னத்தின் மீது அர்கலம் (தலையீடு)',
     argNote: 'ஒரு ராசியிலிருந்து 2, 4, 11 (மற்றும் 5) இல் உள்ள கிரகங்கள் அதற்காகத் தலையிடுகின்றன; 12, 10, 3 (மற்றும் 9) இல் உள்ளவை அவற்றைத் தடுக்கின்றன. தடையை விட அதிகக் கிரகங்கள் இருந்தால் தலையீடு நிலைக்கும்.',
     argCols: ['இருந்து', 'தலையிடுபவை (பாவம்)', 'தடுப்பவை (பாவம்)', 'முடிவு'],
@@ -10214,7 +10230,7 @@ southApply('ta', {
     kkL: 'காரகாம்சம்', kkLine: 'ஆத்மகாரகன் {p} நவாம்சத்தில் {s}-இல் உள்ளார்: இந்த ராசியே காரகாம்சம்.', kkIn: 'காரகாம்ச ராசியில் உள்ள கிரகங்கள் (ராசி சக்கரம்)',
     rdL: 'ராசி திருஷ்டி (ஜைமினி ராசிப் பார்வை)', rdNote: 'சர ராசிகள் அடுத்ததைத் தவிர ஸ்திர ராசிகளைப் பார்க்கும்; ஸ்திர ராசிகள் முந்தையதைத் தவிர சர ராசிகளைப் பார்க்கும்; உபய ராசிகள் மற்ற உபய ராசிகளைப் பார்க்கும்.',
     cdL: 'சர தசை',
-    cdNote: 'லக்ன ராசியிலிருந்து தொடங்கும்; 9-ஆம் பாவம் மேஷம், ரிஷபம், மிதுனம், துலாம், விருச்சிகம் அல்லது தனுசு எனில் முன்னோக்கி, இல்லையெனில் பின்னோக்கி. ஆண்டுகள் = ராசியிலிருந்து அதன் அதிபதி வரை எண்ணிக்கை (அதிபதி அதே ராசியில் இருந்தால் 12); விருச்சிகம், கும்பத்துக்கு வலுவான இணை அதிபதி எடுக்கப்படும். கே.என். ராவ் உச்ச அதிபதிக்கு ஒரு ஆண்டு கூட்டி, நீச அதிபதிக்கு ஒன்று குறைக்கிறார். இரண்டாம் சுற்று 12 கழித்து முதல் சுற்றைத் தரும்.',
+    cdNote: 'லக்ன ராசியிலிருந்து தொடங்கும்; 9-ஆம் பாவம் மேஷம், ரிஷபம், மிதுனம், துலாம், விருச்சிகம் அல்லது தனுசு எனில் முன்னோக்கி, இல்லையெனில் பின்னோக்கி. ஆண்டுகள் = ராசியிலிருந்து அதன் அதிபதி வரை எண்ணிக்கை (அதிபதி அதே ராசியில் இருந்தால் 12); விருச்சிகம், கும்பத்துக்கு வலுவான இணை அதிபதி எடுக்கப்படும். உச்ச அல்லது நீச அதிபதிக்காக ஆண்டு கூட்டப்படுவதோ குறைக்கப்படுவதோ இல்லை (கே.என். ராவ், பி.வி.ஆர். நரசிம்ம ராவ்); சில நூல்களைப் போல ஒரு ஆண்டு கூட்டிக் குறைக்கும் முறை பட்டியலில் உள்ளது. இரண்டாம் சுற்று 12 கழித்து முதல் சுற்றைத் தரும்.',
     cycleL: 'சுற்று', slL: 'சிறப்பு லக்னங்கள்', slN: { bhava: 'பாவ லக்னம்', hora: 'ஹோரா லக்னம்', ghati: 'கடி லக்னம்', sree: 'ஸ்ரீ லக்னம்', indu: 'இந்து லக்னம் (செல்வம்)' },
     slNote: 'பாவ, ஹோரா, கடி லக்னங்கள் சூரிய உதயத்தில் சூரியனிலிருந்து முறையே 2 மணி, 1 மணி, 24 நிமிடத்துக்கு 1 ராசி நகரும். ஸ்ரீ லக்னம் சந்திரனின் நட்சத்திரத்தில் ஏற்கனவே கடந்த பகுதியைச் சேர்க்கும். இந்து லக்னம் லக்னம், சந்திரனிலிருந்து 9-ஆம் அதிபதிகளின் கலைகளைப் பயன்படுத்தும்.',
     gapL: (d, w) => `${d}° இடைவெளி, ${w}`, gapS: 'வலுவாகச் செயல்படும்', gapM: 'மிதமாகச் செயல்படும்', gapW: 'லேசாகச் செயல்படும்',
@@ -10237,7 +10253,7 @@ southApply('ta', {
     plLmt: '1906-க்கு முன்: பிறந்த இடத்தின் உள்ளூர் நேரம்', plOnline: 'மேலும் இடங்கள் (இணையத் தேடல்)', plSearching: 'மேலும் இடங்களைத் தேடுகிறது…',
     plNone: 'உள்ளமைந்த பட்டியலில் இல்லை. இணையம் இருந்தால் சில நொடிகளில் மேலும் இடங்கள் இங்கே தோன்றும்; இல்லையெனில் அருகிலுள்ள ஊரைத் தேர்ந்தெடுங்கள் அல்லது கீழே அட்சரேகை, தீர்க்கரேகையை உள்ளிடுங்கள்.',
     plNoneOff: 'உள்ளமைந்த பட்டியலில் இல்லை. அருகிலுள்ள ஊரைத் தேர்ந்தெடுங்கள், அல்லது கீழே அட்சரேகை, தீர்க்கரேகையை உள்ளிடுங்கள்.',
-    plWar: 'போர்க்கால நேரம் (+6:30) சேர்க்கப்பட்டது, இந்தியாவில் 1942–45 போல', plDst: 'கோடை நேரம் உட்பட', plHint: '2–3 எழுத்துகளை எழுதிப் பட்டியலிலிருந்து தேர்ந்தெடுங்கள்',
+    plTwice: 'அன்றிரவு கடிகாரம் பின்னோக்கி வைக்கப்பட்டதால் இந்த நேரம் இருமுறை வந்தது: முதலாவது (கோடை நேரம்) எடுக்கப்பட்டது; பிறப்பு இரண்டாவதில் என்றால் நேர மண்டலத்தை மாற்றவும்', plNever: 'அன்றிரவு கடிகாரம் முன்னோக்கி வைக்கப்பட்டு இந்த நேரம் வரவே இல்லை: மாற்றத்துக்கு முந்தைய நேரமாக எடுக்கப்பட்டது; பிறந்த நேரத்தைச் சரிபார்க்கவும்', plWar: 'போர்க்கால நேரம் (+6:30) சேர்க்கப்பட்டது, இந்தியாவில் 1942–45 போல', plDst: 'கோடை நேரம் உட்பட', plHint: '2–3 எழுத்துகளை எழுதிப் பட்டியலிலிருந்து தேர்ந்தெடுங்கள்',
     pvT: 'ஒவ்வொரு கிரகத்தின் தாஜிக பலம் (பஞ்சவர்க்கீய பலம்)',
     pvNote: 'ஐந்து பகுதிகள்: க்ஷேத்ர (ராசி, 30), உச்ச (20), ஹுத்தா (15), திரேக்காண (10), நவாம்ச (5). விஸ்வ பலம் = மொத்தம் ÷ 4, 20-இல்: 5-க்குக் கீழ் பலவீனம், 5-10 நடுத்தரம், 10-15 வலுவானது, 15-க்கு மேல் மிக வலுவானது. வருஷ லக்னத்தைப் பார்க்கும் வலுவான பதவிக் கிரகமே ஆண்டு அதிபதி.',
     pvCols: ['கிரகம்', 'க்ஷேத்ர', 'உச்ச', 'ஹுத்தா', 'திரேக்காண', 'நவாம்ச', 'விஸ்வ'], pvLevel: { weak: 'பலவீனம்', mid: 'நடுத்தரம்', strong: 'வலுவானது', vstrong: 'மிக வலுவானது' },
@@ -10504,7 +10520,7 @@ southApply('te', {
     dwaUse: 'ద్వాదశోత్తరి ఎప్పుడు వర్తిస్తుంది (BPHS): నవాంశ లగ్నం వృషభం లేదా తుల: {a}. ఇక్కడ నవాంశ లగ్నం {s}.',
     jmTitle: 'జైమిని మరియు ప్రత్యేక లగ్నాలు', karakaL: 'చర కారకాలు',
     karakaFull: { AK: 'ఆత్మకారకుడు (స్వయం)', AmK: 'అమాత్యకారకుడు (వృత్తి)', BK: 'భ్రాతృకారకుడు (తోబుట్టువులు)', MK: 'మాతృకారకుడు (తల్లి)', PiK: 'పితృకారకుడు (తండ్రి)', PK: 'పుత్రకారకుడు (సంతానం)', GK: 'జ్ఞాతికారకుడు (ప్రత్యర్థులు)', DK: 'దారకారకుడు (జీవిత భాగస్వామి)' },
-    jmSchoolL: 'పద్ధతి', jmKn: 'కె.ఎన్. రావు', jmPvr: 'పి.వి.ఆర్. నరసింహారావు (జగన్నాథ హోర)', jmKarL: 'చర కారకాలు', jmK7: '7 (జైమిని సూత్రం)', jmK8: '8 (BPHS, రాహువుతో)',
+    jmSchoolL: 'పద్ధతి', jmKn: 'కె.ఎన్. రావు, పి.వి.ఆర్. నరసింహారావు', jmAdj: 'కొన్ని గ్రంథాలు: ఉచ్చ అధిపతి +1 సంవత్సరం, నీచం −1', jmKarL: 'చర కారకాలు', jmK7: '7 (జైమిని సూత్రం)', jmK8: '8 (BPHS, రాహువుతో)',
     argL: 'లగ్నం, ఆరూఢ లగ్నంపై అర్గళం (జోక్యం)',
     argNote: 'ఒక రాశి నుండి 2, 4, 11 (మరియు 5)లో ఉన్న గ్రహాలు దాని కోసం జోక్యం చేసుకుంటాయి; 12, 10, 3 (మరియు 9)లో ఉన్నవి వాటిని అడ్డుకుంటాయి. అడ్డంకి కంటే ఎక్కువ గ్రహాలు ఉంటే జోక్యం నిలుస్తుంది.',
     argCols: ['నుండి', 'జోక్యం చేసేవి (భావం)', 'అడ్డుకునేవి (భావం)', 'ఫలితం'],
@@ -10514,7 +10530,7 @@ southApply('te', {
     kkL: 'కారకాంశ', kkLine: 'ఆత్మకారకుడు {p} నవాంశలో {s}లో ఉన్నాడు: ఈ రాశే కారకాంశ.', kkIn: 'కారకాంశ రాశిలోని గ్రహాలు (రాశి చక్రం)',
     rdL: 'రాశి దృష్టి (జైమిని రాశి దృష్టులు)', rdNote: 'చర రాశులు పక్కదాన్ని తప్ప స్థిర రాశులను చూస్తాయి; స్థిర రాశులు ముందుదాన్ని తప్ప చర రాశులను చూస్తాయి; ద్విస్వభావ రాశులు మిగతా ద్విస్వభావ రాశులను చూస్తాయి.',
     cdL: 'చర దశ',
-    cdNote: 'లగ్న రాశి నుండి మొదలవుతుంది; 9వ భావం మేషం, వృషభం, మిథునం, తుల, వృశ్చికం లేదా ధనుస్సు అయితే ముందుకు, లేకపోతే వెనక్కి. సంవత్సరాలు = రాశి నుండి దాని అధిపతి వరకు లెక్క (అధిపతి అదే రాశిలో ఉంటే 12); వృశ్చికం, కుంభాలకు బలమైన సహ అధిపతిని తీసుకుంటారు. కె.ఎన్. రావు ఉచ్చ అధిపతికి ఒక సంవత్సరం కలిపి, నీచ అధిపతికి ఒకటి తీసివేస్తారు. రెండో చక్రం 12 నుండి మొదటిది తీసివేసినంత.',
+    cdNote: 'లగ్న రాశి నుండి మొదలవుతుంది; 9వ భావం మేషం, వృషభం, మిథునం, తుల, వృశ్చికం లేదా ధనుస్సు అయితే ముందుకు, లేకపోతే వెనక్కి. సంవత్సరాలు = రాశి నుండి దాని అధిపతి వరకు లెక్క (అధిపతి అదే రాశిలో ఉంటే 12); వృశ్చికం, కుంభాలకు బలమైన సహ అధిపతిని తీసుకుంటారు. ఉచ్చ లేదా నీచ అధిపతి వల్ల సంవత్సరాలు పెరగవు, తగ్గవు (కె.ఎన్. రావు, పి.వి.ఆర్. నరసింహారావు); కొన్ని గ్రంథాల్లాగా ఒక సంవత్సరం కలిపే/తీసివేసే పద్ధతి జాబితాలో ఉంది. రెండో చక్రం 12 నుండి మొదటిది తీసివేసినంత.',
     cycleL: 'చక్రం', slL: 'ప్రత్యేక లగ్నాలు', slN: { bhava: 'భావ లగ్నం', hora: 'హోర లగ్నం', ghati: 'ఘటి లగ్నం', sree: 'శ్రీ లగ్నం', indu: 'ఇందు లగ్నం (ధనం)' },
     slNote: 'భావ, హోర, ఘటి లగ్నాలు సూర్యోదయాన సూర్యుని నుండి వరుసగా 2 గంటలు, 1 గంట, 24 నిమిషాలకు 1 రాశి కదులుతాయి. శ్రీ లగ్నం చంద్ర నక్షత్రంలో ఇప్పటికే నడిచిన భాగాన్ని కలుపుతుంది. ఇందు లగ్నం లగ్నం, చంద్రుని నుండి 9వ అధిపతుల కళలను వాడుతుంది.',
     gapL: (d, w) => `${d}° దూరం, ${w}`, gapS: 'బలంగా పనిచేస్తుంది', gapM: 'మధ్యస్థంగా పనిచేస్తుంది', gapW: 'తేలికగా పనిచేస్తుంది',
@@ -10537,7 +10553,7 @@ southApply('te', {
     plLmt: '1906కి ముందు: పుట్టిన ఊరి స్థానిక సమయం', plOnline: 'మరిన్ని స్థలాలు (ఇంటర్నెట్ శోధన)', plSearching: 'మరిన్ని స్థలాలు వెతుకుతోంది…',
     plNone: 'అంతర్గత జాబితాలో లేదు. ఇంటర్నెట్ ఉంటే కొద్ది క్షణాల్లో మరిన్ని స్థలాలు ఇక్కడ కనిపిస్తాయి; లేకపోతే దగ్గరి ఊరిని ఎంచుకోండి లేదా కింద అక్షాంశం, రేఖాంశం నమోదు చేయండి.',
     plNoneOff: 'అంతర్గత జాబితాలో లేదు. దగ్గరి ఊరిని ఎంచుకోండి, లేదా కింద అక్షాంశం, రేఖాంశం నమోదు చేయండి.',
-    plWar: 'యుద్ధకాల సమయం (+6:30) వర్తించింది, భారతదేశంలో 1942–45 లాగా', plDst: 'వేసవి సమయం సహా', plHint: '2–3 అక్షరాలు టైప్ చేసి జాబితా నుండి ఎంచుకోండి',
+    plTwice: 'ఆ రాత్రి గడియారం వెనక్కి తిప్పడంతో ఈ సమయం రెండుసార్లు వచ్చింది: మొదటిది (వేసవి సమయం) తీసుకున్నాం; పుట్టుక రెండోదానిలో అయితే టైమ్ జోన్ మార్చండి', plNever: 'ఆ రాత్రి గడియారం ముందుకు తిప్పడంతో ఈ సమయం రానే లేదు: మార్పుకు ముందు సమయంగా తీసుకున్నాం; పుట్టిన సమయాన్ని సరిచూడండి', plWar: 'యుద్ధకాల సమయం (+6:30) వర్తించింది, భారతదేశంలో 1942–45 లాగా', plDst: 'వేసవి సమయం సహా', plHint: '2–3 అక్షరాలు టైప్ చేసి జాబితా నుండి ఎంచుకోండి',
     pvT: 'ప్రతి గ్రహం తాజిక బలం (పంచవర్గీయ బలం)',
     pvNote: 'ఐదు భాగాలు: క్షేత్ర (రాశి, 30), ఉచ్చ (20), హుద్దా (15), ద్రేక్కాణ (10), నవాంశ (5). విశ్వ బలం = మొత్తం ÷ 4, 20లో: 5 కంటే తక్కువ బలహీనం, 5-10 మధ్యస్థం, 10-15 బలమైనది, 15 పైన చాలా బలమైనది. వర్ష లగ్నాన్ని చూసే బలమైన అధికార గ్రహమే సంవత్సర అధిపతి.',
     pvCols: ['గ్రహం', 'క్షేత్ర', 'ఉచ్చ', 'హుద్దా', 'ద్రేక్కాణ', 'నవాంశ', 'విశ్వ'], pvLevel: { weak: 'బలహీనం', mid: 'మధ్యస్థం', strong: 'బలమైనది', vstrong: 'చాలా బలమైనది' },
@@ -10804,7 +10820,7 @@ southApply('kn', {
     dwaUse: 'ದ್ವಾದಶೋತ್ತರಿ ಯಾವಾಗ ಅನ್ವಯ (BPHS): ನವಾಂಶ ಲಗ್ನ ವೃಷಭ ಅಥವಾ ತುಲಾ: {a}. ಇಲ್ಲಿ ನವಾಂಶ ಲಗ್ನ {s}.',
     jmTitle: 'ಜೈಮಿನಿ ಮತ್ತು ವಿಶೇಷ ಲಗ್ನಗಳು', karakaL: 'ಚರ ಕಾರಕಗಳು',
     karakaFull: { AK: 'ಆತ್ಮಕಾರಕ (ಸ್ವಯಂ)', AmK: 'ಅಮಾತ್ಯಕಾರಕ (ವೃತ್ತಿ)', BK: 'ಭ್ರಾತೃಕಾರಕ (ಒಡಹುಟ್ಟಿದವರು)', MK: 'ಮಾತೃಕಾರಕ (ತಾಯಿ)', PiK: 'ಪಿತೃಕಾರಕ (ತಂದೆ)', PK: 'ಪುತ್ರಕಾರಕ (ಸಂತಾನ)', GK: 'ಜ್ಞಾತಿಕಾರಕ (ಪ್ರತಿಸ್ಪರ್ಧಿಗಳು)', DK: 'ದಾರಕಾರಕ (ಸಂಗಾತಿ)' },
-    jmSchoolL: 'ಪದ್ಧತಿ', jmKn: 'ಕೆ.ಎನ್. ರಾವ್', jmPvr: 'ಪಿ.ವಿ.ಆರ್. ನರಸಿಂಹ ರಾವ್ (ಜಗನ್ನಾಥ ಹೋರಾ)', jmKarL: 'ಚರ ಕಾರಕಗಳು', jmK7: '7 (ಜೈಮಿನಿ ಸೂತ್ರ)', jmK8: '8 (BPHS, ರಾಹುವಿನೊಂದಿಗೆ)',
+    jmSchoolL: 'ಪದ್ಧತಿ', jmKn: 'ಕೆ.ಎನ್. ರಾವ್, ಪಿ.ವಿ.ಆರ್. ನರಸಿಂಹ ರಾವ್', jmAdj: 'ಕೆಲವು ಗ್ರಂಥಗಳು: ಉಚ್ಚ ಅಧಿಪತಿ +1 ವರ್ಷ, ನೀಚ −1', jmKarL: 'ಚರ ಕಾರಕಗಳು', jmK7: '7 (ಜೈಮಿನಿ ಸೂತ್ರ)', jmK8: '8 (BPHS, ರಾಹುವಿನೊಂದಿಗೆ)',
     argL: 'ಲಗ್ನ ಮತ್ತು ಆರೂಢ ಲಗ್ನದ ಮೇಲೆ ಅರ್ಗಲ (ಹಸ್ತಕ್ಷೇಪ)',
     argNote: 'ಒಂದು ರಾಶಿಯಿಂದ 2, 4, 11 (ಮತ್ತು 5)ರಲ್ಲಿರುವ ಗ್ರಹಗಳು ಅದಕ್ಕಾಗಿ ಹಸ್ತಕ್ಷೇಪ ಮಾಡುತ್ತವೆ; 12, 10, 3 (ಮತ್ತು 9)ರಲ್ಲಿರುವವು ಅವನ್ನು ತಡೆಯುತ್ತವೆ. ತಡೆಗಿಂತ ಹೆಚ್ಚು ಗ್ರಹಗಳಿದ್ದರೆ ಹಸ್ತಕ್ಷೇಪ ನಿಲ್ಲುತ್ತದೆ.',
     argCols: ['ಇಂದ', 'ಹಸ್ತಕ್ಷೇಪ ಮಾಡುವವು (ಭಾವ)', 'ತಡೆಯುವವು (ಭಾವ)', 'ಫಲಿತಾಂಶ'],
@@ -10814,7 +10830,7 @@ southApply('kn', {
     kkL: 'ಕಾರಕಾಂಶ', kkLine: 'ಆತ್ಮಕಾರಕ {p} ನವಾಂಶದಲ್ಲಿ {s}ಯಲ್ಲಿದ್ದಾನೆ: ಈ ರಾಶಿಯೇ ಕಾರಕಾಂಶ.', kkIn: 'ಕಾರಕಾಂಶ ರಾಶಿಯಲ್ಲಿರುವ ಗ್ರಹಗಳು (ರಾಶಿ ಚಕ್ರ)',
     rdL: 'ರಾಶಿ ದೃಷ್ಟಿ (ಜೈಮಿನಿ ರಾಶಿ ದೃಷ್ಟಿಗಳು)', rdNote: 'ಚರ ರಾಶಿಗಳು ಪಕ್ಕದ್ದನ್ನು ಬಿಟ್ಟು ಸ್ಥಿರ ರಾಶಿಗಳನ್ನು ನೋಡುತ್ತವೆ; ಸ್ಥಿರ ರಾಶಿಗಳು ಹಿಂದಿನದನ್ನು ಬಿಟ್ಟು ಚರ ರಾಶಿಗಳನ್ನು ನೋಡುತ್ತವೆ; ದ್ವಿಸ್ವಭಾವ ರಾಶಿಗಳು ಉಳಿದ ದ್ವಿಸ್ವಭಾವ ರಾಶಿಗಳನ್ನು ನೋಡುತ್ತವೆ.',
     cdL: 'ಚರ ದಶೆ',
-    cdNote: 'ಲಗ್ನ ರಾಶಿಯಿಂದ ಆರಂಭ; 9ನೇ ಭಾವ ಮೇಷ, ವೃಷಭ, ಮಿಥುನ, ತುಲಾ, ವೃಶ್ಚಿಕ ಅಥವಾ ಧನು ಆದರೆ ಮುಂದಕ್ಕೆ, ಇಲ್ಲದಿದ್ದರೆ ಹಿಂದಕ್ಕೆ. ವರ್ಷಗಳು = ರಾಶಿಯಿಂದ ಅದರ ಅಧಿಪತಿಯವರೆಗೆ ಎಣಿಕೆ (ಅಧಿಪತಿ ಅದೇ ರಾಶಿಯಲ್ಲಿದ್ದರೆ 12); ವೃಶ್ಚಿಕ, ಕುಂಭಕ್ಕೆ ಬಲಿಷ್ಠ ಸಹ ಅಧಿಪತಿ. ಕೆ.ಎನ್. ರಾವ್ ಉಚ್ಚ ಅಧಿಪತಿಗೆ ಒಂದು ವರ್ಷ ಸೇರಿಸಿ, ನೀಚ ಅಧಿಪತಿಗೆ ಒಂದು ಕಳೆಯುತ್ತಾರೆ. ಎರಡನೇ ಸುತ್ತು 12ರಿಂದ ಮೊದಲನೆಯದನ್ನು ಕಳೆದಷ್ಟು.',
+    cdNote: 'ಲಗ್ನ ರಾಶಿಯಿಂದ ಆರಂಭ; 9ನೇ ಭಾವ ಮೇಷ, ವೃಷಭ, ಮಿಥುನ, ತುಲಾ, ವೃಶ್ಚಿಕ ಅಥವಾ ಧನು ಆದರೆ ಮುಂದಕ್ಕೆ, ಇಲ್ಲದಿದ್ದರೆ ಹಿಂದಕ್ಕೆ. ವರ್ಷಗಳು = ರಾಶಿಯಿಂದ ಅದರ ಅಧಿಪತಿಯವರೆಗೆ ಎಣಿಕೆ (ಅಧಿಪತಿ ಅದೇ ರಾಶಿಯಲ್ಲಿದ್ದರೆ 12); ವೃಶ್ಚಿಕ, ಕುಂಭಕ್ಕೆ ಬಲಿಷ್ಠ ಸಹ ಅಧಿಪತಿ. ಉಚ್ಚ ಅಥವಾ ನೀಚ ಅಧಿಪತಿಗಾಗಿ ವರ್ಷ ಸೇರಿಸುವುದಿಲ್ಲ, ಕಳೆಯುವುದಿಲ್ಲ (ಕೆ.ಎನ್. ರಾವ್, ಪಿ.ವಿ.ಆರ್. ನರಸಿಂಹ ರಾವ್); ಕೆಲವು ಗ್ರಂಥಗಳಂತೆ ಒಂದು ವರ್ಷ ಸೇರಿಸುವ/ಕಳೆಯುವ ಪದ್ಧತಿ ಪಟ್ಟಿಯಲ್ಲಿದೆ. ಎರಡನೇ ಸುತ್ತು 12ರಿಂದ ಮೊದಲನೆಯದನ್ನು ಕಳೆದಷ್ಟು.',
     cycleL: 'ಸುತ್ತು', slL: 'ವಿಶೇಷ ಲಗ್ನಗಳು', slN: { bhava: 'ಭಾವ ಲಗ್ನ', hora: 'ಹೋರಾ ಲಗ್ನ', ghati: 'ಘಟಿ ಲಗ್ನ', sree: 'ಶ್ರೀ ಲಗ್ನ', indu: 'ಇಂದು ಲಗ್ನ (ಸಂಪತ್ತು)' },
     slNote: 'ಭಾವ, ಹೋರಾ, ಘಟಿ ಲಗ್ನಗಳು ಸೂರ್ಯೋದಯದಲ್ಲಿ ಸೂರ್ಯನಿಂದ ಕ್ರಮವಾಗಿ 2 ಗಂಟೆ, 1 ಗಂಟೆ, 24 ನಿಮಿಷಕ್ಕೆ 1 ರಾಶಿ ಚಲಿಸುತ್ತವೆ. ಶ್ರೀ ಲಗ್ನ ಚಂದ್ರನ ನಕ್ಷತ್ರದಲ್ಲಿ ಈಗಾಗಲೇ ನಡೆದ ಭಾಗವನ್ನು ಸೇರಿಸುತ್ತದೆ. ಇಂದು ಲಗ್ನ ಲಗ್ನ ಮತ್ತು ಚಂದ್ರನಿಂದ 9ನೇ ಅಧಿಪತಿಗಳ ಕಲೆಗಳನ್ನು ಬಳಸುತ್ತದೆ.',
     gapL: (d, w) => `${d}° ಅಂತರ, ${w}`, gapS: 'ಬಲವಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ', gapM: 'ಮಧ್ಯಮವಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ', gapW: 'ಸೌಮ್ಯವಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
@@ -10837,7 +10853,7 @@ southApply('kn', {
     plLmt: '1906ಕ್ಕೆ ಮೊದಲು: ಹುಟ್ಟಿದ ಊರಿನ ಸ್ಥಳೀಯ ಸಮಯ', plOnline: 'ಇನ್ನಷ್ಟು ಸ್ಥಳಗಳು (ಇಂಟರ್ನೆಟ್ ಹುಡುಕಾಟ)', plSearching: 'ಇನ್ನಷ್ಟು ಸ್ಥಳಗಳನ್ನು ಹುಡುಕುತ್ತಿದೆ…',
     plNone: 'ಅಂತರ್ಗತ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಇದ್ದರೆ ಕ್ಷಣದಲ್ಲಿ ಇನ್ನಷ್ಟು ಸ್ಥಳಗಳು ಇಲ್ಲಿ ಕಾಣುತ್ತವೆ; ಇಲ್ಲದಿದ್ದರೆ ಹತ್ತಿರದ ಊರನ್ನು ಆರಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಅಕ್ಷಾಂಶ, ರೇಖಾಂಶ ನಮೂದಿಸಿ.',
     plNoneOff: 'ಅಂತರ್ಗತ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ. ಹತ್ತಿರದ ಊರನ್ನು ಆರಿಸಿ, ಅಥವಾ ಕೆಳಗೆ ಅಕ್ಷಾಂಶ, ರೇಖಾಂಶ ನಮೂದಿಸಿ.',
-    plWar: 'ಯುದ್ಧಕಾಲದ ಸಮಯ (+6:30) ಅನ್ವಯಿಸಲಾಗಿದೆ, ಭಾರತದಲ್ಲಿ 1942–45ರಂತೆ', plDst: 'ಬೇಸಿಗೆ ಸಮಯ ಸೇರಿ', plHint: '2–3 ಅಕ್ಷರ ಟೈಪ್ ಮಾಡಿ ಪಟ್ಟಿಯಿಂದ ಆರಿಸಿ',
+    plTwice: 'ಆ ರಾತ್ರಿ ಗಡಿಯಾರ ಹಿಂದಕ್ಕೆ ಸರಿದ ಕಾರಣ ಈ ಸಮಯ ಎರಡು ಬಾರಿ ಬಂತು: ಮೊದಲನೆಯದು (ಬೇಸಿಗೆ ಸಮಯ) ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ; ಜನನ ಎರಡನೆಯದರಲ್ಲಿ ಆಗಿದ್ದರೆ ಸಮಯ ವಲಯ ಬದಲಿಸಿ', plNever: 'ಆ ರಾತ್ರಿ ಗಡಿಯಾರ ಮುಂದಕ್ಕೆ ಸರಿದು ಈ ಸಮಯ ಬರಲೇ ಇಲ್ಲ: ಬದಲಾವಣೆಗೆ ಮುಂಚಿನ ಸಮಯವೆಂದು ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ; ಜನನ ಸಮಯ ಪರಿಶೀಲಿಸಿ', plWar: 'ಯುದ್ಧಕಾಲದ ಸಮಯ (+6:30) ಅನ್ವಯಿಸಲಾಗಿದೆ, ಭಾರತದಲ್ಲಿ 1942–45ರಂತೆ', plDst: 'ಬೇಸಿಗೆ ಸಮಯ ಸೇರಿ', plHint: '2–3 ಅಕ್ಷರ ಟೈಪ್ ಮಾಡಿ ಪಟ್ಟಿಯಿಂದ ಆರಿಸಿ',
     pvT: 'ಪ್ರತಿ ಗ್ರಹದ ತಾಜಿಕ ಬಲ (ಪಂಚವರ್ಗೀಯ ಬಲ)',
     pvNote: 'ಐದು ಭಾಗಗಳು: ಕ್ಷೇತ್ರ (ರಾಶಿ, 30), ಉಚ್ಚ (20), ಹುದ್ದಾ (15), ದ್ರೇಕ್ಕಾಣ (10), ನವಾಂಶ (5). ವಿಶ್ವ ಬಲ = ಒಟ್ಟು ÷ 4, 20ರಲ್ಲಿ: 5ಕ್ಕಿಂತ ಕಡಿಮೆ ದುರ್ಬಲ, 5-10 ಮಧ್ಯಮ, 10-15 ಬಲಿಷ್ಠ, 15ಕ್ಕಿಂತ ಹೆಚ್ಚು ಅತಿ ಬಲಿಷ್ಠ. ವರ್ಷ ಲಗ್ನವನ್ನು ನೋಡುವ ಬಲಿಷ್ಠ ಅಧಿಕಾರಿ ಗ್ರಹವೇ ವರ್ಷಾಧಿಪತಿ.',
     pvCols: ['ಗ್ರಹ', 'ಕ್ಷೇತ್ರ', 'ಉಚ್ಚ', 'ಹುದ್ದಾ', 'ದ್ರೇಕ್ಕಾಣ', 'ನವಾಂಶ', 'ವಿಶ್ವ'], pvLevel: { weak: 'ದುರ್ಬಲ', mid: 'ಮಧ್ಯಮ', strong: 'ಬಲಿಷ್ಠ', vstrong: 'ಅತಿ ಬಲಿಷ್ಠ' },
@@ -11104,7 +11120,7 @@ southApply('ml', {
     dwaUse: 'ദ്വാദശോത്തരി എപ്പോൾ ബാധകം (BPHS): നവാംശ ലഗ്നം ഇടവം അല്ലെങ്കിൽ തുലാം: {a}. ഇവിടെ നവാംശ ലഗ്നം {s}.',
     jmTitle: 'ജൈമിനിയും പ്രത്യേക ലഗ്നങ്ങളും', karakaL: 'ചര കാരകങ്ങൾ',
     karakaFull: { AK: 'ആത്മകാരകൻ (സ്വയം)', AmK: 'അമാത്യകാരകൻ (തൊഴിൽ)', BK: 'ഭ്രാതൃകാരകൻ (സഹോദരങ്ങൾ)', MK: 'മാതൃകാരകൻ (അമ്മ)', PiK: 'പിതൃകാരകൻ (അച്ഛൻ)', PK: 'പുത്രകാരകൻ (സന്താനം)', GK: 'ജ്ഞാതികാരകൻ (എതിരാളികൾ)', DK: 'ദാരകാരകൻ (ജീവിതപങ്കാളി)' },
-    jmSchoolL: 'രീതി', jmKn: 'കെ.എൻ. റാവു', jmPvr: 'പി.വി.ആർ. നരസിംഹ റാവു (ജഗന്നാഥ ഹോര)', jmKarL: 'ചര കാരകങ്ങൾ', jmK7: '7 (ജൈമിനി സൂത്രം)', jmK8: '8 (BPHS, രാഹുവോടെ)',
+    jmSchoolL: 'രീതി', jmKn: 'കെ.എൻ. റാവു, പി.വി.ആർ. നരസിംഹ റാവു', jmAdj: 'ചില ഗ്രന്ഥങ്ങൾ: ഉച്ച അധിപൻ +1 വർഷം, നീചം −1', jmKarL: 'ചര കാരകങ്ങൾ', jmK7: '7 (ജൈമിനി സൂത്രം)', jmK8: '8 (BPHS, രാഹുവോടെ)',
     argL: 'ലഗ്നത്തിലും ആരൂഢ ലഗ്നത്തിലും അർഗ്ഗളം (ഇടപെടൽ)',
     argNote: 'ഒരു രാശിയിൽ നിന്ന് 2, 4, 11 (5) എന്നിവയിലുള്ള ഗ്രഹങ്ങൾ അതിനായി ഇടപെടുന്നു; 12, 10, 3 (9) എന്നിവയിലുള്ളവ അവയെ തടയുന്നു. തടസ്സത്തെക്കാൾ കൂടുതൽ ഗ്രഹങ്ങൾ ഉണ്ടെങ്കിൽ ഇടപെടൽ നിലനിൽക്കും.',
     argCols: ['മുതൽ', 'ഇടപെടുന്നവ (ഭാവം)', 'തടയുന്നവ (ഭാവം)', 'ഫലം'],
@@ -11114,7 +11130,7 @@ southApply('ml', {
     kkL: 'കാരകാംശം', kkLine: 'ആത്മകാരകൻ {p} നവാംശത്തിൽ {s}-ൽ ആണ്: ഈ രാശിയാണ് കാരകാംശം.', kkIn: 'കാരകാംശ രാശിയിലെ ഗ്രഹങ്ങൾ (രാശി ചക്രം)',
     rdL: 'രാശി ദൃഷ്ടി (ജൈമിനി രാശി ദൃഷ്ടികൾ)', rdNote: 'ചര രാശികൾ അടുത്തതൊഴികെ സ്ഥിര രാശികളെ നോക്കുന്നു; സ്ഥിര രാശികൾ മുമ്പത്തേതൊഴികെ ചര രാശികളെ നോക്കുന്നു; ഉഭയ രാശികൾ മറ്റ് ഉഭയ രാശികളെ നോക്കുന്നു.',
     cdL: 'ചര ദശ',
-    cdNote: 'ലഗ്ന രാശിയിൽ നിന്ന് തുടങ്ങുന്നു; 9-ാം ഭാവം മേടം, ഇടവം, മിഥുനം, തുലാം, വൃശ്ചികം അല്ലെങ്കിൽ ധനു ആണെങ്കിൽ മുന്നോട്ട്, അല്ലെങ്കിൽ പിന്നോട്ട്. വർഷങ്ങൾ = രാശിയിൽ നിന്ന് അതിന്റെ അധിപൻ വരെ എണ്ണം (അധിപൻ അതേ രാശിയിലെങ്കിൽ 12); വൃശ്ചികം, കുംഭം എന്നിവയ്ക്ക് ശക്തനായ സഹ അധിപൻ. കെ.എൻ. റാവു ഉച്ച അധിപന് ഒരു വർഷം കൂട്ടുകയും നീച അധിപന് ഒന്ന് കുറയ്ക്കുകയും ചെയ്യുന്നു. രണ്ടാം ചുറ്റ് 12-ൽ നിന്ന് ആദ്യത്തേത് കുറച്ചത്.',
+    cdNote: 'ലഗ്ന രാശിയിൽ നിന്ന് തുടങ്ങുന്നു; 9-ാം ഭാവം മേടം, ഇടവം, മിഥുനം, തുലാം, വൃശ്ചികം അല്ലെങ്കിൽ ധനു ആണെങ്കിൽ മുന്നോട്ട്, അല്ലെങ്കിൽ പിന്നോട്ട്. വർഷങ്ങൾ = രാശിയിൽ നിന്ന് അതിന്റെ അധിപൻ വരെ എണ്ണം (അധിപൻ അതേ രാശിയിലെങ്കിൽ 12); വൃശ്ചികം, കുംഭം എന്നിവയ്ക്ക് ശക്തനായ സഹ അധിപൻ. ഉച്ച അല്ലെങ്കിൽ നീച അധിപന് വേണ്ടി വർഷം കൂട്ടുകയോ കുറയ്ക്കുകയോ ഇല്ല (കെ.എൻ. റാവു, പി.വി.ആർ. നരസിംഹ റാവു); ചില ഗ്രന്ഥങ്ങളെപ്പോലെ ഒരു വർഷം കൂട്ടുന്ന/കുറയ്ക്കുന്ന രീതി പട്ടികയിലുണ്ട്. രണ്ടാം ചുറ്റ് 12-ൽ നിന്ന് ആദ്യത്തേത് കുറച്ചത്.',
     cycleL: 'ചുറ്റ്', slL: 'പ്രത്യേക ലഗ്നങ്ങൾ', slN: { bhava: 'ഭാവ ലഗ്നം', hora: 'ഹോര ലഗ്നം', ghati: 'ഘടി ലഗ്നം', sree: 'ശ്രീ ലഗ്നം', indu: 'ഇന്ദു ലഗ്നം (സമ്പത്ത്)' },
     slNote: 'ഭാവ, ഹോര, ഘടി ലഗ്നങ്ങൾ സൂര്യോദയത്തിൽ സൂര്യനിൽ നിന്ന് യഥാക്രമം 2 മണിക്കൂർ, 1 മണിക്കൂർ, 24 മിനിറ്റിന് 1 രാശി നീങ്ങുന്നു. ശ്രീ ലഗ്നം ചന്ദ്രന്റെ നക്ഷത്രത്തിൽ ഇതിനകം നടന്ന ഭാഗം ചേർക്കുന്നു. ഇന്ദു ലഗ്നം ലഗ്നത്തിൽ നിന്നും ചന്ദ്രനിൽ നിന്നും 9-ാം അധിപന്മാരുടെ കലകൾ ഉപയോഗിക്കുന്നു.',
     gapL: (d, w) => `${d}° അകലം, ${w}`, gapS: 'ശക്തമായി പ്രവർത്തിക്കും', gapM: 'മിതമായി പ്രവർത്തിക്കും', gapW: 'നേരിയതായി പ്രവർത്തിക്കും',
@@ -11137,7 +11153,7 @@ southApply('ml', {
     plLmt: '1906-ന് മുമ്പ്: ജന്മസ്ഥലത്തെ പ്രാദേശിക സമയം', plOnline: 'കൂടുതൽ സ്ഥലങ്ങൾ (ഇന്റർനെറ്റ് തിരച്ചിൽ)', plSearching: 'കൂടുതൽ സ്ഥലങ്ങൾ തിരയുന്നു…',
     plNone: 'അന്തർനിർമ്മിത പട്ടികയിൽ ഇല്ല. ഇന്റർനെറ്റ് ഉണ്ടെങ്കിൽ നിമിഷങ്ങൾക്കകം കൂടുതൽ സ്ഥലങ്ങൾ ഇവിടെ കാണാം; അല്ലെങ്കിൽ അടുത്തുള്ള പട്ടണം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ താഴെ അക്ഷാംശവും രേഖാംശവും നൽകുക.',
     plNoneOff: 'അന്തർനിർമ്മിത പട്ടികയിൽ ഇല്ല. അടുത്തുള്ള പട്ടണം തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ താഴെ അക്ഷാംശവും രേഖാംശവും നൽകുക.',
-    plWar: 'യുദ്ധകാല സമയം (+6:30) ചേർത്തു, ഇന്ത്യയിൽ 1942–45 പോലെ', plDst: 'വേനൽ സമയം ഉൾപ്പെടെ', plHint: '2–3 അക്ഷരങ്ങൾ ടൈപ്പ് ചെയ്ത് പട്ടികയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക',
+    plTwice: 'ആ രാത്രി ഘടികാരം പിന്നോട്ട് മാറ്റിയതിനാൽ ഈ സമയം രണ്ടുതവണ വന്നു: ആദ്യത്തേത് (വേനൽ സമയം) എടുത്തു; ജനനം രണ്ടാമത്തേതിലാണെങ്കിൽ സമയ മേഖല മാറ്റുക', plNever: 'ആ രാത്രി ഘടികാരം മുന്നോട്ട് മാറ്റിയതിനാൽ ഈ സമയം വന്നതേയില്ല: മാറ്റത്തിന് മുമ്പുള്ള സമയമായി എടുത്തു; ജനന സമയം പരിശോധിക്കുക', plWar: 'യുദ്ധകാല സമയം (+6:30) ചേർത്തു, ഇന്ത്യയിൽ 1942–45 പോലെ', plDst: 'വേനൽ സമയം ഉൾപ്പെടെ', plHint: '2–3 അക്ഷരങ്ങൾ ടൈപ്പ് ചെയ്ത് പട്ടികയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക',
     pvT: 'ഓരോ ഗ്രഹത്തിന്റെയും താജിക ബലം (പഞ്ചവർഗ്ഗീയ ബലം)',
     pvNote: 'അഞ്ച് ഭാഗങ്ങൾ: ക്ഷേത്ര (രാശി, 30), ഉച്ച (20), ഹുദ്ദ (15), ദ്രേക്കാണ (10), നവാംശ (5). വിശ്വ ബലം = ആകെ ÷ 4, 20-ൽ: 5-ന് താഴെ ബലഹീനം, 5-10 ഇടത്തരം, 10-15 ബലവാൻ, 15-ന് മുകളിൽ അതിബലവാൻ. വർഷ ലഗ്നത്തെ ദൃഷ്ടി ചെയ്യുന്ന ഏറ്റവും ശക്തനായ അധികാര ഗ്രഹമാണ് വർഷാധിപൻ.',
     pvCols: ['ഗ്രഹം', 'ക്ഷേത്ര', 'ഉച്ച', 'ഹുദ്ദ', 'ദ്രേക്കാണ', 'നവാംശ', 'വിശ്വ'], pvLevel: { weak: 'ബലഹീനം', mid: 'ഇടത്തരം', strong: 'ബലവാൻ', vstrong: 'അതിബലവാൻ' },

@@ -1,0 +1,79 @@
+name: Android app (the released file)
+# Tests downloads/Kundli-Report-Maker.apk exactly as users download it: its signing key against every earlier release, an
+# update over 1.5.0, 2.0.0 and 2.1.0 that keeps the app's storage, and a start on Android 15 and Android 10.
+# (The app is built in the private source repository; this test needs only the released file.)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'release-*']
+    paths: ['downloads/Kundli-Report-Maker.apk', 'tests/android/**', '.github/workflows/android-release.yml']
+permissions:
+  contents: write
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: The earlier releases, from this repository's history
+        run: |
+          set -euo pipefail
+          mkdir -p old
+          for pair in 1.5.0:abc474d3630393962fcf9302f4ba5f901c179918 2.0.0:d4482979d3f37f06ae0508cfb3258b4593ccd2cb 2.1.0:7d87a5f6d4bf1fc5a294f3b75aad5f52415a334a; do
+            v="${pair%%:*}"; c="${pair#*:}"
+            git fetch -q --depth=1 origin "$c"
+            git show "$c:downloads/Kundli-Report-Maker.apk" > "old/$v.apk"
+            ls -la "old/$v.apk"
+          done
+      - name: Same signing key as every earlier release
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+          mkdir -p ci/android-release
+          bash tests/android/signing_check.sh | tee ci/android-release/signing.txt
+      - name: Free disk space for two emulators
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk /usr/local/share/boost || true
+          df -h / | tail -1
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Update and start on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-boot-timeout: 900
+          disk-size: 3000M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tests/android/release_test.sh api35
+      - name: Remove the first emulator's disk
+        run: rm -rf ~/.android/avd/test.avd ~/.android/avd/test.ini; df -h / | tail -1
+      - name: Update and start on Android 10
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          emulator-boot-timeout: 900
+          disk-size: 3000M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tests/android/release_test.sh api29
+      - name: Write the result into this branch (readable without the Actions page)
+        if: always()
+        run: |
+          set +e
+          for f in ci/android-release/*logcat.txt; do [ -f "$f" ] && tail -c 300000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
+          echo "${{ job.status }} ${GITHUB_SHA} $(date -u +%FT%TZ) $(cat version.json)" > ci/android-release/result.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f ci/android-release
+          git commit -q -m "CI result: Android release file [skip ci]" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

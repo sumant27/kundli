@@ -1,6 +1,6 @@
 # Kundli Report Maker
 
-Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kannada and Malayalam. Version 2.1.0.
+Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kannada and Malayalam. Version 2.1.1.
 
 **Open the app:** https://sumant27.github.io/kundli/
 
@@ -23,7 +23,7 @@ Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kanna
 - Works offline after the first visit; installs like an app
 - Private by design: no account, no ads, no tracking; saved kundlis stay on your device, a key can be kept for one session only, and one button deletes everything ([privacy](privacy.html))
 
-Apps: [Windows (.exe)](downloads/Kundli-Report-Maker-Setup.exe) · [Mac (.dmg)](downloads/Kundli-Report-Maker-Mac.dmg) · [Android (.apk)](downloads/Kundli-Report-Maker.apk) · [iPhone (.ipa)](downloads/Kundli-Report-Maker-iPhone.ipa) ([how to install](downloads/Pehle-Ye-Padhein-iPhone.txt)). On iPhone the simplest way is Safari > Share > Add to Home Screen. Checksums: [SHA256SUMS.txt](downloads/SHA256SUMS.txt).
+Apps: [Windows (.exe)](downloads/Kundli-Report-Maker-Setup.exe) · [Mac (.dmg)](downloads/Kundli-Report-Maker-Mac.dmg) · [Android (.apk)](downloads/Kundli-Report-Maker.apk) · [iPhone (.ipa)](downloads/Kundli-Report-Maker-iPhone.ipa) ([how to install](downloads/Pehle-Ye-Padhein-iPhone.txt)). On iPhone the simplest way is Safari > Share > Add to Home Screen. Checksums: [SHA256SUMS.txt](downloads/SHA256SUMS.txt). The Windows app has no code-signing certificate (SmartScreen may ask once) and the Mac app is not notarized by Apple (macOS asks once); the Android app keeps one signing key from version to version, so an update keeps your saved kundlis. Before replacing an installed app, save a backup file from the app anyway. Each released file is tested as you get it: see the Android, Windows, Mac and iPhone workflows and [REFERENCE.md](REFERENCE.md).
 
 ## Languages
 
@@ -31,7 +31,9 @@ Hinglish, Hindi and English cover every screen and the whole Word report. Tamil,
 
 ## Accuracy checks
 
-Planet positions, the mean node and the true node match Swiss Ephemeris (Lahiri) to within about 2.5 arcseconds on 300 dates from 1900 to 2098.
+Planet positions, the mean node and the true node match Swiss Ephemeris (Lahiri, with its own ephemeris files) to within about 3 arcseconds on 1000 random moments from 1900 to 2099, and the ascendant to within 6 arcseconds up to 60° latitude.
+Shadbala is compared with PyJHora on 200 random charts and 240 more charts cover the divisional charts and the dashas: every value either agrees or has a reason that the test itself checks ([REFERENCE.md](REFERENCE.md), "Changes and checks in 2.1.1").
+Birth time zones match the IANA time zone database on 14,847 clock times in 40 zones from 1900 to 2030 (India's war time and its local time before 1906 included).
 Divisional charts D2 to D60, panchang, sunrise, Ashtakavarga, Vimshottari to prana level, Yogini, Ashtottari, Shodashottari, Dwadashottari, Chara dasha, chara karakas, arudhas, special lagnas and Tajika sahams are compared with PyJHora (the open Python port of Jagannatha Hora) on eight charts.
 Eclipses agree with NASA's canon (2018 to 2030: greatest eclipse within 3 seconds, magnitudes within 0.0006) and with the Government of India table for the eclipse of 21 June 2020 (local times within a minute); moonrise and moonset agree with published times to the minute.
 [REFERENCE.md](REFERENCE.md) lists the tools, versions, sample sizes, tolerances and the few known differences of method.

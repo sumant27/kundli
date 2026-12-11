@@ -25,8 +25,27 @@ while len(out) < 200:
         b, mm = charts.benefics_and_malefics(jd, pl, exclude_rahu_ketu=True); r['mercBen'] = 3 in b
     except Exception as e:
         continue
+    # PyJHora's own inputs to each part, so the compare script can redo PyJHora's arithmetic and name the cause of every
+    # difference (a separate try: an error here must not change which 200 charts are drawn)
+    try:
+        dv = drik.dhasavarga(jd, pl, divisional_chart_factor=1)
+        x = {'pos': [round(dv[i][1][0] * 30 + dv[i][1][1], 6) for i in range(7)], 'asc': round(pp[0][1][0] * 30 + pp[0][1][1], 6),
+             'rasi': [round(pp[i + 1][1][0] * 30 + pp[i + 1][1][1], 6) for i in range(9)], 'ben': b, 'mal': mm}
+        x['sunMean'] = round(strength.get_planet_mean_longitude(jd, pl, const._SUN), 6)
+        x['mean'] = {}
+        for q in [const._MARS, const._MERCURY, const._JUPITER, const._VENUS, const._SATURN]:
+            pid = drik.planet_list[q]; x['mean'][pid] = round(strength.get_planet_mean_longitude(jd, pl, pid), 6)
+        x['tobh'] = utils.jd_to_gregorian(jd)[3]
+        x['srise'] = drik.sunrise(jd, pl)[0]; x['pset'] = drik.sunset(jd - 1, pl)[0]; x['mnhl'] = drik.midnight(jd, pl)
+        x['vaara'] = drik.vaara_from_ahargana(jd); x['tithi'] = drik.tithi(jd, pl)[0]
+        ay = utils.jd_to_gregorian(jd)[0]; el = int(jd - utils.gregorian_to_jd(drik.Date(ay, 1, 1)) + 1)
+        x['ahar'] = strength._days_elapsed_since_base(ay - 1) + el
+        x['bm'] = [round(v, 6) for v in drik.bhaava_madhya(jd, pl)]
+        r['x'] = x
+    except Exception as e:
+        r['x'] = {'error': repr(e)}
     out.append(r)
 import os
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logs'); os.makedirs(d, exist_ok=True)
-json.dump(out, open(os.path.join(d, 'jhora_shadbala.json'), 'w'))
+json.dump(out, open(os.path.join(d, 'jhora_shadbala.json'), 'w'))  # with 'x': PyJHora's inputs to each part
 print(len(out))
