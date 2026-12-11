@@ -16,7 +16,7 @@ def test_page():
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
-    js = js[:-1] + '\nwindow.__t = { get profiles() { return profiles; }, go };\n}'
+    js = js[:-1] + '\nwindow.__t = { get profiles() { return profiles; }, go, t };\n}'
     d = tempfile.mkdtemp(prefix='kundli-test-'); f = os.path.join(d, 'index.html')
     open(f, 'w', encoding='utf-8').write(html[:m.start(1)] + js + html[m.end(1):])
     return 'file://' + f
@@ -68,6 +68,25 @@ async def main():
             check(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), f'{label}: khagol fits the screen')
             check(not errs, f'{label}: page errors {errs[:2]}')
             await ctx.close()
+        # Varga and Lal Kitab: the heading, introduction, picker and panels follow the chosen chart, in every language
+        ctx = await new_ctx(b, viewport={'width': 1280, 'height': 900}); pg = await ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto(page); await pg.wait_for_timeout(700); await make_chart(pg, 'Varga', '1991-08-27', '08:05', False)
+        for lang in await pg.evaluate("[...document.querySelectorAll('#uiSel option')].map(o => o.value)"):
+            await pg.select_option('#uiSel', lang); await pg.wait_for_timeout(150)
+            want = await pg.evaluate("({ lk: __t.t('lalkitabName'), v: __t.t('vargaTitle'), lkN: __t.t('lkScreenNote'), vN: __t.t('vargaNote') })")
+            for sel, isLk in [('lk', True), ('9', False), ('chalit', False), ('lk', True), ('1', False)]:
+                await pg.evaluate("__t.go('s-vargas')"); await pg.select_option('#iVarga', sel); await pg.wait_for_timeout(120)
+                st = await pg.evaluate("({ h: document.querySelector('#vargaH2').textContent, i: document.querySelector('#vargaIntro').textContent, all: document.querySelector('#vargaAll').hidden, lkd: document.querySelector('#lkdBox').hidden, v: document.querySelector('#iVarga').value })")
+                ok = st['h'] == (want['lk'] if isLk else want['v']) and st['i'] == (want['lkN'] if isLk else want['vN']) and st['all'] == isLk and st['lkd'] == (not isLk) and st['v'] == sel
+                if not ok: check(False, f'varga view {lang} {sel}: {st}')
+            await pg.evaluate("__t.go('lk')"); await pg.wait_for_timeout(120)
+            check(await pg.evaluate("document.querySelector('#iVarga').value === 'lk' && !document.querySelector('#s-vargas').hidden"), f'{lang}: the Lal Kitab menu opens the Lal Kitab view')
+            await pg.evaluate("__t.go('s-vargas')"); await pg.wait_for_timeout(120)
+            check(await pg.evaluate("document.querySelector('#iVarga').value === '9'"), f'{lang}: the Varga menu after Lal Kitab shows D9 again')
+        print('varga and Lal Kitab views checked in', len(await pg.evaluate("[...document.querySelectorAll('#uiSel option')]")), 'languages')
+        check(not errs, f'varga views: page errors {errs[:2]}')
+        await ctx.close()
         # backup: two kundlis with an event go into a file and come back in a new browser
         ctx = await new_ctx(b, accept_downloads=True); pg = await ctx.new_page()
         await pg.goto(page); await pg.wait_for_timeout(700)

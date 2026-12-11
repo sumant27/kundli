@@ -8,7 +8,7 @@ Every check below runs automatically on GitHub after each change (the **Tests** 
 node --test tests/*.cjs                       # engine, dasha, reference data, sky engine, desktop copies
 pip install playwright && python -m playwright install chromium
 python tests/ppf_browser_test.py              # the prediction report in a real browser
-python tests/app_browser_test.py              # taps on a phone, Khagol-Bhugol screen, backup and restore
+python tests/app_browser_test.py              # taps on a phone, Khagol-Bhugol screen, Varga and Lal Kitab views in 8 languages, backup and restore
 ```
 
 ## Reference tools and versions
