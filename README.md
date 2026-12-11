@@ -33,7 +33,7 @@ Hinglish, Hindi and English cover every screen and the whole Word report. Tamil,
 
 Planet positions, the mean node and the true node match Swiss Ephemeris (Lahiri, with its own ephemeris files) to within about 3 arcseconds on 1000 random moments from 1900 to 2099, and the ascendant to within 6 arcseconds up to 60° latitude.
 Shadbala is compared with PyJHora on 200 random charts and 240 more charts cover the divisional charts and the dashas: every value either agrees or has a reason that the test itself checks ([REFERENCE.md](REFERENCE.md), "Changes and checks in 2.1.1").
-Birth time zones match the IANA time zone database on 14,847 clock times in 40 zones from 1900 to 2030 (India's war time and its local time before 1906 included).
+Birth time zones match the IANA time zone database on 14,844 clock times in 40 zones from 1900 to 2030 (India's war time and its local time before 1906 included).
 Divisional charts D2 to D60, panchang, sunrise, Ashtakavarga, Vimshottari to prana level, Yogini, Ashtottari, Shodashottari, Dwadashottari, Chara dasha, chara karakas, arudhas, special lagnas and Tajika sahams are compared with PyJHora (the open Python port of Jagannatha Hora) on eight charts.
 Eclipses agree with NASA's canon (2018 to 2030: greatest eclipse within 3 seconds, magnitudes within 0.0006) and with the Government of India table for the eclipse of 21 June 2020 (local times within a minute); moonrise and moonset agree with published times to the minute.
 [REFERENCE.md](REFERENCE.md) lists the tools, versions, sample sizes, tolerances and the few known differences of method.

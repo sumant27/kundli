@@ -220,14 +220,15 @@ true node differed by up to 33″. Now (`se_compare.cjs`, in the Tests run; log 
 (limit 30″).
 - Fixed: the ascendant, the MC and the KP cusps now use the apparent sidereal time and the true obliquity (nutation included),
   given against the mean equinox of date like the planets and the ayanamsa, as Swiss Ephemeris does. Before, they used the mean
-  values: off by up to 25″ at Indian latitudes and 159″ near the polar circle.
+  values: on the same 1000 moments off by up to 11.6″ at Indian latitudes (now 3.2″), 39″ elsewhere up to 60° and 159″ near
+  the polar circle.
 
 ### Time zones
 
 `tests/timezones.test.cjs`, data `tests/tz-reference.json` made by `tools/audit/tz_ref.py` with Python's zoneinfo (IANA time zone
 database 2026e): 40 zones with eventful histories (war time, double summer time, zones that moved, half-hour and 45-minute
 zones, the date line), every change of offset from 1900 to 2030 with the clock times one hour before and after it, midnight on
-change days, and random times in every decade: 14,847 clock times, all equal to the IANA database. Left out, with the reason
+change days, and random times in every decade: 14,844 clock times, all equal to the IANA database. Left out, with the reason
 in the test: Kuala Lumpur before 1901 (the browser's time zone data starts it at Singapore Mean Time). India: local mean time
 of the birthplace before 1906, to the second; +6:30 war time from 1 Oct 1941 to 14 May 1942 and from 1 Sep 1942 to 14 Oct 1945.
 - Fixed: a clock time that came twice (clocks went back) or never (clocks went forward) got either offset depending on the case.
