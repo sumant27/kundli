@@ -1,0 +1,4 @@
+versionCode=21100 minSdk=24 targetSdk=36
+versionName=2.1.1
+firstInstallTime=2026-12-11 14:27:51
+lastUpdateTime=2026-12-11 14:28:23
