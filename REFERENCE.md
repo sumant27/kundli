@@ -195,7 +195,7 @@ log `tools/audit/logs/jhora_wide_compare.txt`. 200 random charts (1900-2099, 60�
 0.01°-0.05° inside or past a nakshatra edge, the lagna inside or past a sign edge): all fifteen divisional charts (36,000
 placements), Vimshottari antardashas (7,200), Yogini, Ashtottari, Shodashottari and Dwadashottari dashas, Chara dasha in two
 methods, panchang, sunrise and sunset, Ashtakavarga, chara karakas and arudha padas. A deliberately wrong app fails it.
-**Every difference explained**: 75 divisional placements, 5 Ashtakavarga rows, 2 karaka orders and 2 arudhas where a body stands
+**Every difference explained** (236 of 74,618 values differ): 72 divisional placements, 5 Ashtakavarga rows, 2 karaka orders and 2 arudhas where a body stands
 within a minute of arc of an edge (the app's own rule on PyJHora's longitude gives PyJHora's answer); Ashtottari with the Moon in
 Purva Ashadha, Uttara Ashadha or Shravana (the app gives Abhijit its own share; without it the app's arithmetic gives PyJHora's
 dates); one weekday for a birth between the two sunrise conventions; Chara dasha as below.

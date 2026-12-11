@@ -69,4 +69,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f ci/windows-release
           git commit -q -m "CI result: Windows release file [skip ci]" || exit 0
+          git stash -u -q || true   # files the test left behind would stop the rebase
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
