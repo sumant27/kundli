@@ -36,8 +36,11 @@ async def make_chart(pg, name, date, time, touch):
 async def main():
     page = test_page()
     async with async_playwright() as p:
-        b = await p.chromium.launch()
-        for label, kw, touch in [('phone', dict(p.devices['Pixel 7']), True), ('desktop', {'viewport': {'width': 1366, 'height': 900}}, False)]:
+        # BROWSER=firefox or webkit runs the same checks in those engines (the Tests workflow does both)
+        kind = os.environ.get('BROWSER', 'chromium'); b = await getattr(p, kind).launch()
+        phone = dict(p.devices['iPhone 13' if kind == 'webkit' else 'Pixel 7'])
+        if kind == 'firefox': phone.pop('is_mobile', None)
+        for label, kw, touch in [('phone', phone, True), ('desktop', {'viewport': {'width': 1366, 'height': 900}}, False)]:
             ctx = await new_ctx(b, **kw); errs = []
             pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(page); await pg.wait_for_timeout(800)

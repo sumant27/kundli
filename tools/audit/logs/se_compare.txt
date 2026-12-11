@@ -1,0 +1,12 @@
+reference: pyswisseph 2.10.04 (Moshier), 200 moments 1900-2099
+Sun       largest difference 0.45" (limit 5")  at JD 2486695.528
+Moon      largest difference 1.74" (limit 10")  at JD 2431699.911
+Mercury   largest difference 0.83" (limit 5")  at JD 2423200.033
+Venus     largest difference 1.21" (limit 5")  at JD 2453773.767
+Mars      largest difference 1.79" (limit 5")  at JD 2420934.220
+Jupiter   largest difference 1.43" (limit 5")  at JD 2485362.799
+Saturn    largest difference 1.27" (limit 5")  at JD 2457889.570
+MeanRahu  largest difference 0.10" (limit 5")  at JD 2415479.944
+TrueRahu  largest difference 32.06" (limit 40")  at JD 2422240.933
+Asc       largest difference 93.15" (limit 30")  at JD 2433761.105
+all within the limits

@@ -1,6 +1,6 @@
 # Kundli Report Maker
 
-Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kannada and Malayalam. Version 2.0.0.
+Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kannada and Malayalam. Version 2.1.0.
 
 **Open the app:** https://sumant27.github.io/kundli/
 
@@ -11,7 +11,7 @@ Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kanna
 - Vimshottari down to prana dasha with a "dasha on any date" lookup, 120-year dasha phal, Yogini, Ashtottari (with Abhijit), Shodashottari, Dwadashottari, Chara dasha (K.N. Rao or PVR school)
 - Varshphal for every year of life (1 to 120) from the exact solar return, with the Tajik year lord, Mudda dasha, Panchavargiya Bala, Itthasala / Ishrafa and 32 sahams
 - Transit wheel with date slider and play, Ashtakavarga transit strength for the next 12 months, Sade Sati and ingress dates
-- Shadbala, Bhava bala, Ashtakavarga, Shodashvarga, KP system and horary with a significator worksheet (star lord, sub lord and sub-sub lord levels, and event checks), Jaimini (karakas, arudhas, argala), special lagnas, Sarvatobhadra chakra
+- Shadbala (checked part by part against B.V. Raman's worked example, with Yuddha bala), Bhava bala, Ashtakavarga, Shodashvarga, KP system and horary with a significator worksheet (star lord, sub lord and sub-sub lord levels, and event checks), Jaimini (karakas, arudhas, argala), special lagnas, Sarvatobhadra chakra
 - Lal Kitab chart, dasha, pakka ghar and rin; Navagraha yantras
 - Remedies (upay) worked out for each kundli, concern and date, from the easiest step to a full anushthan, with whom to give daan to, the planet's plant and its puja offering: which planets to strengthen, calm or keep in balance and why (lordship for that lagna, dasha on that date, Sade Sati, doshas), a gem only where the chart allows one, and the same plan on screen, in print and in the Word report
 - Life events with dasha links and double transit, and a birth-time rectification helper
@@ -19,7 +19,7 @@ Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kanna
 - Dosh check, Kundli milan (Ashtakoot, 10 porutham, and matching with every saved kundli), Muhurta, Panchang, Choghadiya, month calendar, ephemeris, numerology, biorhythm, ghati-pal and ishta kaal
 - Six ayanamsas (Lahiri, Raman, KP, Yukteshwar, Fagan-Bradley, Sayana) and two sunrise conventions; births anywhere on Earth, including polar day and polar night
 - Full Word report download and print / PDF of any page
-- AI-written full report and your own questions, with one-click OpenRouter login or your own AI key (Google Gemini, OpenAI, Anthropic, OpenRouter); the key stays on your device
+- AI-written full report and your own questions: log in at OpenRouter (Google or email, free models available), or make a key with your own Google account (free Gemini), OpenAI or Anthropic account and paste it once; the key stays on your device
 - Works offline after the first visit; installs like an app
 - Private by design: no account, no ads, no tracking; saved kundlis stay on your device, a key can be kept for one session only, and one button deletes everything ([privacy](privacy.html))
 

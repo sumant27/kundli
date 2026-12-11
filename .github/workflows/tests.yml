@@ -9,7 +9,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Engine against Swiss Ephemeris and PyJHora, dasha boundaries, features, desktop copies
@@ -28,3 +28,26 @@ jobs:
         run: /tmp/venv/bin/python tests/privacy_polar_browser_test.py
       - name: Planet cards, readings and remedies agree with each other
         run: /tmp/venv/bin/python tests/consistency_browser_test.py
+      - name: 200 random charts (dates 1900-2099, 20 beyond the polar circles) through every screen in 8 languages
+        run: /tmp/venv/bin/python tools/audit/sample_audit.py 200
+  other-browsers:
+    # the same app checks in Firefox and in WebKit (the engine of Safari on iPhone, iPad and Mac)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install ${{ matrix.browser }}
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet playwright
+          /tmp/venv/bin/python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Taps, chart styles, backup and restore in ${{ matrix.browser }}
+        env: { BROWSER: '${{ matrix.browser }}' }
+        run: /tmp/venv/bin/python tests/app_browser_test.py
+      - name: 48 random charts through every screen in ${{ matrix.browser }}
+        env: { BROWSER: '${{ matrix.browser }}' }
+        run: /tmp/venv/bin/python tools/audit/sample_audit.py 48
