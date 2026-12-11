@@ -56,7 +56,7 @@ jobs:
       - name: The app works in a real browser as the Windows app serves it
         run: |
           set -euo pipefail
-          python -m pip install -q playwright==1.49.1
+          python -m pip install -q playwright
           python -m playwright install chromium > /dev/null
           V="$(python -c 'import json;print(json.load(open("version.json"))["version"])')"
           APP_URL=http://127.0.0.1:47811/ APP_VERSION="$V" python tests/served_app_test.py 2>&1 | tee ci/windows-release/app.txt
