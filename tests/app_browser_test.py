@@ -46,8 +46,10 @@ async def main():
             await pg.goto(page); await pg.wait_for_timeout(800)
             await make_chart(pg, 'Touch', '1990-05-10', '10:30', touch)
             svg = pg.locator('.screen:not([hidden]) .chartbox svg').first
-            lab = svg.locator('[data-p="Saturn"]').first; await lab.scroll_into_view_if_needed()
-            await (lab.tap() if touch else lab.click()); await pg.wait_for_timeout(700)
+            lab = svg.locator('[data-p="Saturn"]').first; await lab.evaluate("e => e.scrollIntoView({ block: 'center' })"); await pg.wait_for_timeout(200)
+            # force: WebKit reports the house shape under a label as the hit element; the app then picks the planet within
+            # 9 px (nearPlanet), which is what this checks. A tap without force would be refused by the test tool itself.
+            await (lab.tap(force=True) if touch else lab.click(force=True)); await pg.wait_for_timeout(700)
             if not touch: await pg.mouse.move(3, 3); await pg.wait_for_timeout(400)
             check(await svg.locator('g.asp line').count() >= 3 and await pg.locator('#ctip').is_visible(), f'{label}: planet box and drishti arrows stay after a {"tap" if touch else "click"}')
             hz = svg.locator('.hz').nth(3); await (hz.tap(force=True) if touch else hz.click(force=True)); await pg.wait_for_timeout(500)
