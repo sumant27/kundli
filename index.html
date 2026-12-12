@@ -1290,15 +1290,22 @@ const Astro = (() => {
 
   // scan a body's sidereal sign over time with the quick series, then refine each change with the full series to ~0.05 day
   function ingresses(body, jd0, jd1, step, nodeMode) {
+    // the true node wobbles back and forth over a sign edge within days: a finer step finds every crossing whatever the start
+    if ((body === 'Rahu' || body === 'Ketu') && nodeMode === 'true') step = Math.min(step, 0.5);
     const f = jd => sgn(bodySid(body, jd, nodeMode, true)), s = jd => sgn(bodySid(body, jd, nodeMode));
-    const out = []; let prev = f(jd0);
-    for (let jd = jd0 + step; jd <= jd1; jd += step) {
-      const cur = f(jd);
+    // the samples lie on a fixed grid (whole multiples of the step), so the same ingress is found the same way whatever moment
+    // the search starts from (today's date changes the start; the answer must not change with it)
+    const out = []; let prev = f(jd0), last = jd0;
+    for (let jd = (Math.floor(jd0 / step) + 1) * step; jd <= jd1; jd += step) {
+      const cur = f(jd), from = last; last = jd;
       if (cur !== prev) {
-        let a = jd - step, b = jd;
+        let a = from, b = jd;
         while (b - a > 0.5) { const mid = (a + b) / 2; if (f(mid) === prev) a = mid; else b = mid; }
+        // the exact moment to about a minute with full positions, so the date shown does not depend on where the search began
+        // (it was 1.2 hours, which could move an ingress near midnight to the next or the previous day)
         const A0 = a - 1.5, B0 = b + 1.5;
-        if (s(A0) === prev && s(B0) === cur) { a = A0; b = B0; while (b - a > 0.05) { const mid = (a + b) / 2; if (s(mid) === prev) a = mid; else b = mid; } }
+        if (s(A0) === prev && s(B0) === cur) { a = A0; b = B0; }
+        if (s(a) === prev && s(b) === cur) while (b - a > 0.0007) { const mid = (a + b) / 2; if (s(mid) === prev) a = mid; else b = mid; }
         out.push({ jd: b, from: prev, to: cur }); prev = cur;
       }
     }

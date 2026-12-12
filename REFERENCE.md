@@ -196,6 +196,11 @@ every screen found more of the same kind. Each fault below has a check in a real
   the report language. Everything is now in the report language.
 - **Milan download**: the milan can be saved as Word or HTML (and is in the full report) with both births, the eight koots with
   each person's value, Manglik with reasons, the ten poruthams and the tables used.
+- **Ingress dates** (found by the switch test below, which failed once on GitHub): the search for the next sign changes of
+  Saturn, Jupiter and Rahu started at the present moment and stopped at 1.2 hours, so an ingress near midnight could show a day
+  earlier or later depending on when the app was opened, and the true node's quick back-and-forth crossings could be found
+  differently. The search now samples a fixed grid (half a day for the true node) and finds each moment to about a minute:
+  25 start times over nine days give identical lists.
 
 `tests/switch_browser_test.py` (68 checks): every screen, after switching from one kundli to another, must show exactly what it
 shows when the second kundli is opened fresh, once untouched and once after its dates and selects were changed. On 2.1.1 eight
