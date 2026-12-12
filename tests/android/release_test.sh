@@ -75,7 +75,11 @@ awk -v p="$APP_PID" '/KundliApp.*page error/ || (p != "" && $3 == p && /Uncaught
 if [ -s "$O-errors.txt" ]; then cat "$O-errors.txt"; say "FAIL: the page has script errors"; exit 1; fi
 [ "$N" -ge 30 ] && [ "${F:-0}" -ge 150 ] || { say "FAIL: too few screens or texts"; exit 1; }
 adb shell pidof "$PKG" > /dev/null || { say "FAIL: the app is not running"; exit 1; }
-if grep -E "FATAL EXCEPTION|Process: $PKG" "$O-logcat.txt"; then say "FAIL: the app crashed"; exit 1; fi
+# a crash or a freeze of this app only: the emulator's own services (Google Play services) sometimes run out of memory and
+# crash on their own, which says nothing about this app
+if grep -A1 "FATAL EXCEPTION" "$O-logcat.txt" | grep -q "Process: $PKG,"; then say "FAIL: the app crashed"; exit 1; fi
+if grep -q "ANR in $PKG" "$O-logcat.txt"; then say "FAIL: the app stopped responding"; exit 1; fi
+if grep -A1 "FATAL EXCEPTION" "$O-logcat.txt" | grep -q "Process: "; then say "note: another process crashed on the emulator: $(grep -A1 'FATAL EXCEPTION' "$O-logcat.txt" | grep -o 'Process: [^,]*' | sort -u | tr '\n' ' ')"; fi
 if [ -f "$O-ui.xml" ]; then
   TOP="$(grep -o 'class="android.webkit.WebView"[^>]*bounds="\[[0-9]*,[0-9]*\]' "$O-ui.xml" | head -1 | sed 's/.*bounds="\[[0-9]*,\([0-9]*\)\]/\1/')"
   say "WebView top: ${TOP:-?} px"
