@@ -4,7 +4,8 @@ marker written into the app's storage; page storage present
 installed 2.0.0.apk: versionName=2.0.0
 installed 2.1.0.apk: versionName=2.1.0
 installed 2.1.1.apk: versionName=2.1.1
-updated in place from 1.5.0 to 2.1.2: firstInstallTime=2026-12-12 18:11:09 kept
+updated in place from 1.5.0 to 2.1.2: firstInstallTime=2026-12-12 18:16:54 kept
 the app's storage and page storage survived the update
 screens in the page: 35, texts filled in by the app: 336
-FAIL: the app crashed
+WebView top: 24 px
+Android release test passed (api29)
