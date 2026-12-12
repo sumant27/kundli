@@ -1,1 +1,1 @@
-success 655a28b6f556d9a9e2177091113d43594f647224 2026-12-12T17:07:31Z {"version": "2.1.2", "build": 21200}
+success 83ddccf42e18034f4ff6a425f0994a68bfe99c79 2026-12-12T17:25:52Z {"version": "2.1.2", "build": 21200}
