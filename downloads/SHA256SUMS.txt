@@ -1,4 +1,4 @@
-2654657fbca3fca93490e3ac8ad3fad296023e77e30aafc88d96a7d5928fc78f  Kundli-Report-Maker-Setup.exe
+3cef54b36b1b330a355d88c9aa6b2ef62fef3148631616203dd687fc2a86425c  Kundli-Report-Maker-Setup.exe
 c2617d56030196e43a80bd9447dbc3a9670d714f83f427e3b515203d8203db96  Kundli-Report-Maker.apk
 c76e1456f31ccd53861f7bf49f421cb39d50bfd267bd9d3f03cbb0bdfd64f3b5  Kundli-Report-Maker-iPhone.ipa
 8598fb470d8a57e4b3c0abc3e4ca6612ad38a61f9aa42f507fc446c6f1a9b812  Kundli-Report-Maker-Mac.dmg
