@@ -1,0 +1,345 @@
+Kundli milan: app against PyJHora (compatibility.py), 11664 ordered groom/bride pairs of Moon nakshatra-padas
+Checks on every pair: eight scores add up to the total (11664/11664), every score within its range (11664/11664), Gana with the bride's gana as the row (11664/11664)
+Total (36 points) the same as PyJHora: 2571 of 11664
+
+North (Ashtakoota): same score / different
+  varna     10206 / 1458
+  vashya     5061 / 6603
+  tara       7776 / 3888
+  yoni      11536 / 128
+  maitri    11664 / 0
+  gana      11664 / 0
+  bhakoot   11583 / 81
+  nadi      11664 / 0
+
+South (ten poruthams): same verdict / different / app says madhyam (PyJHora has no middle verdict)
+  dina       4358 / 6874 / 432
+  gana       8496 / 576 / 2592
+  mahendra  11664 / 0 / 0
+  stree      9072 / 0 / 2592
+  yoni       3600 / 3072 / 4992
+  rasi       5832 / 5832 / 0
+  rasiAdhi   4536 / 5508 / 1620
+  vasya     11664 / 0 / 0
+  rajju     10640 / 1024 / 0
+  vedha     11136 / 528 / 0
+
+Every kind of difference, with the number of pairs (each kind is one cell of a table that the two programs take from different published sources):
+  tara:
+       16  groom Ashwini / bride Ashwini: app 3, PyJHora 0
+       16  groom Ashwini / bride Bharani: app 3, PyJHora 0
+       16  groom Ashwini / bride Ashlesha: app 3, PyJHora 0
+       16  groom Ashwini / bride Magha: app 3, PyJHora 0
+       16  groom Ashwini / bride Purva Phalguni: app 3, PyJHora 0
+       16  groom Ashwini / bride Jyeshtha: app 3, PyJHora 0
+       16  groom Ashwini / bride Mula: app 3, PyJHora 0
+       16  groom Ashwini / bride Purva Ashadha: app 3, PyJHora 0
+       16  groom Ashwini / bride Revati: app 3, PyJHora 0
+       16  groom Bharani / bride Ashwini: app 3, PyJHora 0
+       16  groom Bharani / bride Bharani: app 3, PyJHora 0
+       16  groom Bharani / bride Krittika: app 3, PyJHora 0
+       16  groom Bharani / bride Magha: app 3, PyJHora 0
+       16  groom Bharani / bride Purva Phalguni: app 3, PyJHora 0
+       16  groom Bharani / bride Uttara Phalguni: app 3, PyJHora 0
+       16  groom Bharani / bride Mula: app 3, PyJHora 0
+       16  groom Bharani / bride Purva Ashadha: app 3, PyJHora 0
+       16  groom Bharani / bride Uttara Ashadha: app 3, PyJHora 0
+       16  groom Krittika / bride Bharani: app 3, PyJHora 0
+       16  groom Krittika / bride Krittika: app 3, PyJHora 0
+       16  groom Krittika / bride Rohini: app 3, PyJHora 0
+       16  groom Krittika / bride Purva Phalguni: app 3, PyJHora 0
+       16  groom Krittika / bride Uttara Phalguni: app 3, PyJHora 0
+       16  groom Krittika / bride Hasta: app 3, PyJHora 0
+       16  groom Krittika / bride Purva Ashadha: app 3, PyJHora 0
+       16  groom Krittika / bride Uttara Ashadha: app 3, PyJHora 0
+       16  groom Krittika / bride Shravana: app 3, PyJHora 0
+       16  groom Rohini / bride Krittika: app 3, PyJHora 0
+       16  groom Rohini / bride Rohini: app 3, PyJHora 0
+       16  groom Rohini / bride Mrigashira: app 3, PyJHora 0
+       16  groom Rohini / bride Uttara Phalguni: app 3, PyJHora 0
+       16  groom Rohini / bride Hasta: app 3, PyJHora 0
+       16  groom Rohini / bride Chitra: app 3, PyJHora 0
+       16  groom Rohini / bride Uttara Ashadha: app 3, PyJHora 0
+       16  groom Rohini / bride Shravana: app 3, PyJHora 0
+       16  groom Rohini / bride Dhanishta: app 3, PyJHora 0
+       16  groom Mrigashira / bride Rohini: app 3, PyJHora 0
+       16  groom Mrigashira / bride Mrigashira: app 3, PyJHora 0
+       16  groom Mrigashira / bride Ardra: app 3, PyJHora 0
+       16  groom Mrigashira / bride Hasta: app 3, PyJHora 0
+       16  groom Mrigashira / bride Chitra: app 3, PyJHora 0
+       16  groom Mrigashira / bride Swati: app 3, PyJHora 0
+       16  groom Mrigashira / bride Shravana: app 3, PyJHora 0
+       16  groom Mrigashira / bride Dhanishta: app 3, PyJHora 0
+       16  groom Mrigashira / bride Shatabhisha: app 3, PyJHora 0
+       16  groom Ardra / bride Mrigashira: app 3, PyJHora 0
+       16  groom Ardra / bride Ardra: app 3, PyJHora 0
+       16  groom Ardra / bride Punarvasu: app 3, PyJHora 0
+       16  groom Ardra / bride Chitra: app 3, PyJHora 0
+       16  groom Ardra / bride Swati: app 3, PyJHora 0
+       16  groom Ardra / bride Vishakha: app 3, PyJHora 0
+       16  groom Ardra / bride Dhanishta: app 3, PyJHora 0
+       16  groom Ardra / bride Shatabhisha: app 3, PyJHora 0
+       16  groom Ardra / bride Purva Bhadrapada: app 3, PyJHora 0
+       16  groom Punarvasu / bride Ardra: app 3, PyJHora 0
+       16  groom Punarvasu / bride Punarvasu: app 3, PyJHora 0
+       16  groom Punarvasu / bride Pushya: app 3, PyJHora 0
+       16  groom Punarvasu / bride Swati: app 3, PyJHora 0
+       16  groom Punarvasu / bride Vishakha: app 3, PyJHora 0
+       16  groom Punarvasu / bride Anuradha: app 3, PyJHora 0
+       16  groom Punarvasu / bride Shatabhisha: app 3, PyJHora 0
+       16  groom Punarvasu / bride Purva Bhadrapada: app 3, PyJHora 0
+       16  groom Punarvasu / bride Uttara Bhadrapada: app 3, PyJHora 0
+       16  groom Pushya / bride Punarvasu: app 3, PyJHora 0
+       16  groom Pushya / bride Pushya: app 3, PyJHora 0
+       16  groom Pushya / bride Ashlesha: app 3, PyJHora 0
+       16  groom Pushya / bride Vishakha: app 3, PyJHora 0
+       16  groom Pushya / bride Anuradha: app 3, PyJHora 0
+       16  groom Pushya / bride Jyeshtha: app 3, PyJHora 0
+       16  groom Pushya / bride Purva Bhadrapada: app 3, PyJHora 0
+       16  groom Pushya / bride Uttara Bhadrapada: app 3, PyJHora 0
+       16  groom Pushya / bride Revati: app 3, PyJHora 0
+       16  groom Ashlesha / bride Ashwini: app 3, PyJHora 0
+       16  groom Ashlesha / bride Pushya: app 3, PyJHora 0
+       16  groom Ashlesha / bride Ashlesha: app 3, PyJHora 0
+       16  groom Ashlesha / bride Magha: app 3, PyJHora 0
+       16  groom Ashlesha / bride Anuradha: app 3, PyJHora 0
+       16  groom Ashlesha / bride Jyeshtha: app 3, PyJHora 0
+       16  groom Ashlesha / bride Mula: app 3, PyJHora 0
+       16  groom Ashlesha / bride Uttara Bhadrapada: app 3, PyJHora 0
+       16  groom Ashlesha / bride Revati: app 3, PyJHora 0
+       16  groom Magha / bride Ashwini: app 3, PyJHora 0
+       16  groom Magha / bride Bharani: app 3, PyJHora 0
+       16  groom Magha / bride Ashlesha: app 3, PyJHora 0
+       16  groom Magha / bride Magha: app 3, PyJHora 0
+       16  groom Magha / bride Purva Phalguni: app 3, PyJHora 0
+       16  groom Magha / bride Jyeshtha: app 3, PyJHora 0
+       16  groom Magha / bride Mula: app 3, PyJHora 0
+       16  groom Magha / bride Purva Ashadha: app 3, PyJHora 0
+       16  groom Magha / bride Revati: app 3, PyJHora 0
+       16  groom Purva Phalguni / bride Ashwini: app 3, PyJHora 0
+       16  groom Purva Phalguni / bride Bharani: app 3, PyJHora 0
+       16  groom Purva Phalguni / bride Krittika: app 3, PyJHora 0
+       16  groom Purva Phalguni / bride Magha: app 3, PyJHora 0
+       16  groom Purva Phalguni / bride Purva Phalguni: app 3, PyJHora 0
+       16  groom Purva Phalguni / bride Uttara Phalguni: app 3, PyJHora 0
+       16  groom Purva Phalguni / bride Mula: app 3, PyJHora 0
+       16  groom Purva Phalguni / bride Purva Ashadha: app 3, PyJHora 0
+       16  groom Purva Phalguni / bride Uttara Ashadha: app 3, PyJHora 0
+       16  groom Uttara Phalguni / bride Bharani: app 3, PyJHora 0
+       16  groom Uttara Phalguni / bride Krittika: app 3, PyJHora 0
+       16  groom Uttara Phalguni / bride Rohini: app 3, PyJHora 0
+       16  groom Uttara Phalguni / bride Purva Phalguni: app 3, PyJHora 0
+       16  groom Uttara Phalguni / bride Uttara Phalguni: app 3, PyJHora 0
+       16  groom Uttara Phalguni / bride Hasta: app 3, PyJHora 0
+       16  groom Uttara Phalguni / bride Purva Ashadha: app 3, PyJHora 0
+       16  groom Uttara Phalguni / bride Uttara Ashadha: app 3, PyJHora 0
+       16  groom Uttara Phalguni / bride Shravana: app 3, PyJHora 0
+       16  groom Hasta / bride Krittika: app 3, PyJHora 0
+       16  groom Hasta / bride Rohini: app 3, PyJHora 0
+       16  groom Hasta / bride Mrigashira: app 3, PyJHora 0
+       16  groom Hasta / bride Uttara Phalguni: app 3, PyJHora 0
+       16  groom Hasta / bride Hasta: app 3, PyJHora 0
+       16  groom Hasta / bride Chitra: app 3, PyJHora 0
+       16  groom Hasta / bride Uttara Ashadha: app 3, PyJHora 0
+       16  groom Hasta / bride Shravana: app 3, PyJHora 0
+       16  groom Hasta / bride Dhanishta: app 3, PyJHora 0
+       16  groom Chitra / bride Rohini: app 3, PyJHora 0
+       16  groom Chitra / bride Mrigashira: app 3, PyJHora 0
+       16  groom Chitra / bride Ardra: app 3, PyJHora 0
+       16  groom Chitra / bride Hasta: app 3, PyJHora 0
+       16  groom Chitra / bride Chitra: app 3, PyJHora 0
+       16  groom Chitra / bride Swati: app 3, PyJHora 0
+       16  groom Chitra / bride Shravana: app 3, PyJHora 0
+       16  groom Chitra / bride Dhanishta: app 3, PyJHora 0
+       16  groom Chitra / bride Shatabhisha: app 3, PyJHora 0
+       16  groom Swati / bride Mrigashira: app 3, PyJHora 0
+       16  groom Swati / bride Ardra: app 3, PyJHora 0
+       16  groom Swati / bride Punarvasu: app 3, PyJHora 0
+       16  groom Swati / bride Chitra: app 3, PyJHora 0
+       16  groom Swati / bride Swati: app 3, PyJHora 0
+       16  groom Swati / bride Vishakha: app 3, PyJHora 0
+       16  groom Swati / bride Dhanishta: app 3, PyJHora 0
+       16  groom Swati / bride Shatabhisha: app 3, PyJHora 0
+       16  groom Swati / bride Purva Bhadrapada: app 3, PyJHora 0
+       16  groom Vishakha / bride Ardra: app 3, PyJHora 0
+       16  groom Vishakha / bride Punarvasu: app 3, PyJHora 0
+       16  groom Vishakha / bride Pushya: app 3, PyJHora 0
+       16  groom Vishakha / bride Swati: app 3, PyJHora 0
+       16  groom Vishakha / bride Vishakha: app 3, PyJHora 0
+       16  groom Vishakha / bride Anuradha: app 3, PyJHora 0
+       16  groom Vishakha / bride Shatabhisha: app 3, PyJHora 0
+       16  groom Vishakha / bride Purva Bhadrapada: app 3, PyJHora 0
+       16  groom Vishakha / bride Uttara Bhadrapada: app 3, PyJHora 0
+       16  groom Anuradha / bride Punarvasu: app 3, PyJHora 0
+       16  groom Anuradha / bride Pushya: app 3, PyJHora 0
+       16  groom Anuradha / bride Ashlesha: app 3, PyJHora 0
+       16  groom Anuradha / bride Vishakha: app 3, PyJHora 0
+       16  groom Anuradha / bride Anuradha: app 3, PyJHora 0
+       16  groom Anuradha / bride Jyeshtha: app 3, PyJHora 0
+       16  groom Anuradha / bride Purva Bhadrapada: app 3, PyJHora 0
+       16  groom Anuradha / bride Uttara Bhadrapada: app 3, PyJHora 0
+       16  groom Anuradha / bride Revati: app 3, PyJHora 0
+       16  groom Jyeshtha / bride Ashwini: app 3, PyJHora 0
+       16  groom Jyeshtha / bride Pushya: app 3, PyJHora 0
+       16  groom Jyeshtha / bride Ashlesha: app 3, PyJHora 0
+       16  groom Jyeshtha / bride Magha: app 3, PyJHora 0
+       16  groom Jyeshtha / bride Anuradha: app 3, PyJHora 0
+       16  groom Jyeshtha / bride Jyeshtha: app 3, PyJHora 0
+       16  groom Jyeshtha / bride Mula: app 3, PyJHora 0
+       16  groom Jyeshtha / bride Uttara Bhadrapada: app 3, PyJHora 0
+       16  groom Jyeshtha / bride Revati: app 3, PyJHora 0
+       16  groom Mula / bride Ashwini: app 3, PyJHora 0
+       16  groom Mula / bride Bharani: app 3, PyJHora 0
+       16  groom Mula / bride Ashlesha: app 3, PyJHora 0
+       16  groom Mula / bride Magha: app 3, PyJHora 0
+       16  groom Mula / bride Purva Phalguni: app 3, PyJHora 0
+       16  groom Mula / bride Jyeshtha: app 3, PyJHora 0
+       16  groom Mula / bride Mula: app 3, PyJHora 0
+       16  groom Mula / bride Purva Ashadha: app 3, PyJHora 0
+       16  groom Mula / bride Revati: app 3, PyJHora 0
+       16  groom Purva Ashadha / bride Ashwini: app 3, PyJHora 0
+       16  groom Purva Ashadha / bride Bharani: app 3, PyJHora 0
+       16  groom Purva Ashadha / bride Krittika: app 3, PyJHora 0
+       16  groom Purva Ashadha / bride Magha: app 3, PyJHora 0
+       16  groom Purva Ashadha / bride Purva Phalguni: app 3, PyJHora 0
+       16  groom Purva Ashadha / bride Uttara Phalguni: app 3, PyJHora 0
+       16  groom Purva Ashadha / bride Mula: app 3, PyJHora 0
+       16  groom Purva Ashadha / bride Purva Ashadha: app 3, PyJHora 0
+       16  groom Purva Ashadha / bride Uttara Ashadha: app 3, PyJHora 0
+       16  groom Uttara Ashadha / bride Bharani: app 3, PyJHora 0
+       16  groom Uttara Ashadha / bride Krittika: app 3, PyJHora 0
+       16  groom Uttara Ashadha / bride Rohini: app 3, PyJHora 0
+       16  groom Uttara Ashadha / bride Purva Phalguni: app 3, PyJHora 0
+       16  groom Uttara Ashadha / bride Uttara Phalguni: app 3, PyJHora 0
+       16  groom Uttara Ashadha / bride Hasta: app 3, PyJHora 0
+       16  groom Uttara Ashadha / bride Purva Ashadha: app 3, PyJHora 0
+       16  groom Uttara Ashadha / bride Uttara Ashadha: app 3, PyJHora 0
+       16  groom Uttara Ashadha / bride Shravana: app 3, PyJHora 0
+       16  groom Shravana / bride Krittika: app 3, PyJHora 0
+       16  groom Shravana / bride Rohini: app 3, PyJHora 0
+       16  groom Shravana / bride Mrigashira: app 3, PyJHora 0
+       16  groom Shravana / bride Uttara Phalguni: app 3, PyJHora 0
+       16  groom Shravana / bride Hasta: app 3, PyJHora 0
+       16  groom Shravana / bride Chitra: app 3, PyJHora 0
+       16  groom Shravana / bride Uttara Ashadha: app 3, PyJHora 0
+       16  groom Shravana / bride Shravana: app 3, PyJHora 0
+       16  groom Shravana / bride Dhanishta: app 3, PyJHora 0
+       16  groom Dhanishta / bride Rohini: app 3, PyJHora 0
+       16  groom Dhanishta / bride Mrigashira: app 3, PyJHora 0
+       16  groom Dhanishta / bride Ardra: app 3, PyJHora 0
+       16  groom Dhanishta / bride Hasta: app 3, PyJHora 0
+       16  groom Dhanishta / bride Chitra: app 3, PyJHora 0
+       16  groom Dhanishta / bride Swati: app 3, PyJHora 0
+       16  groom Dhanishta / bride Shravana: app 3, PyJHora 0
+       16  groom Dhanishta / bride Dhanishta: app 3, PyJHora 0
+       16  groom Dhanishta / bride Shatabhisha: app 3, PyJHora 0
+       16  groom Shatabhisha / bride Mrigashira: app 3, PyJHora 0
+       16  groom Shatabhisha / bride Ardra: app 3, PyJHora 0
+       16  groom Shatabhisha / bride Punarvasu: app 3, PyJHora 0
+       16  groom Shatabhisha / bride Chitra: app 3, PyJHora 0
+       16  groom Shatabhisha / bride Swati: app 3, PyJHora 0
+       16  groom Shatabhisha / bride Vishakha: app 3, PyJHora 0
+       16  groom Shatabhisha / bride Dhanishta: app 3, PyJHora 0
+       16  groom Shatabhisha / bride Shatabhisha: app 3, PyJHora 0
+       16  groom Shatabhisha / bride Purva Bhadrapada: app 3, PyJHora 0
+       16  groom Purva Bhadrapada / bride Ardra: app 3, PyJHora 0
+       16  groom Purva Bhadrapada / bride Punarvasu: app 3, PyJHora 0
+       16  groom Purva Bhadrapada / bride Pushya: app 3, PyJHora 0
+       16  groom Purva Bhadrapada / bride Swati: app 3, PyJHora 0
+       16  groom Purva Bhadrapada / bride Vishakha: app 3, PyJHora 0
+       16  groom Purva Bhadrapada / bride Anuradha: app 3, PyJHora 0
+       16  groom Purva Bhadrapada / bride Shatabhisha: app 3, PyJHora 0
+       16  groom Purva Bhadrapada / bride Purva Bhadrapada: app 3, PyJHora 0
+       16  groom Purva Bhadrapada / bride Uttara Bhadrapada: app 3, PyJHora 0
+       16  groom Uttara Bhadrapada / bride Punarvasu: app 3, PyJHora 0
+       16  groom Uttara Bhadrapada / bride Pushya: app 3, PyJHora 0
+       16  groom Uttara Bhadrapada / bride Ashlesha: app 3, PyJHora 0
+       16  groom Uttara Bhadrapada / bride Vishakha: app 3, PyJHora 0
+       16  groom Uttara Bhadrapada / bride Anuradha: app 3, PyJHora 0
+       16  groom Uttara Bhadrapada / bride Jyeshtha: app 3, PyJHora 0
+       16  groom Uttara Bhadrapada / bride Purva Bhadrapada: app 3, PyJHora 0
+       16  groom Uttara Bhadrapada / bride Uttara Bhadrapada: app 3, PyJHora 0
+       16  groom Uttara Bhadrapada / bride Revati: app 3, PyJHora 0
+       16  groom Revati / bride Ashwini: app 3, PyJHora 0
+       16  groom Revati / bride Pushya: app 3, PyJHora 0
+       16  groom Revati / bride Ashlesha: app 3, PyJHora 0
+       16  groom Revati / bride Magha: app 3, PyJHora 0
+       16  groom Revati / bride Anuradha: app 3, PyJHora 0
+       16  groom Revati / bride Jyeshtha: app 3, PyJHora 0
+       16  groom Revati / bride Mula: app 3, PyJHora 0
+       16  groom Revati / bride Uttara Bhadrapada: app 3, PyJHora 0
+       16  groom Revati / bride Revati: app 3, PyJHora 0
+  S-dina:
+     3756  app no, PyJHora yes
+     3118  app yes, PyJHora no
+      326  app madhyam, PyJHora no
+      106  app madhyam, PyJHora yes
+  S-rasi:
+     3888  app yes, PyJHora no
+     1944  app no, PyJHora yes
+  S-rasiAdhi:
+     3564  app yes, PyJHora no
+     1944  app no, PyJHora yes
+     1620  app madhyam, PyJHora yes
+  S-gana:
+     2592  app madhyam, PyJHora yes
+      576  app yes, PyJHora no
+  S-yoni:
+     4992  app madhyam, PyJHora yes
+     3072  app no, PyJHora yes
+  vashya:
+      901  groom Chatushpad / bride Manav: app 1, PyJHora 0.5
+      901  groom Manav / bride Chatushpad: app 1, PyJHora 0.5
+      780  groom Manav / bride Jalchar: app 0.5, PyJHora 0
+      780  groom Jalchar / bride Manav: app 0.5, PyJHora 0
+      351  groom Manav / bride Keet: app 1, PyJHora 0
+      351  groom Keet / bride Manav: app 1, PyJHora 0
+      225  groom Chatushpad / bride Vanchar: app 0.5, PyJHora 0
+      225  groom Vanchar / bride Chatushpad: app 0.5, PyJHora 0
+      225  groom Keet / bride Chatushpad: app 1, PyJHora 2
+      198  groom Keet / bride Jalchar: app 1, PyJHora 2
+      180  groom Jalchar / bride Vanchar: app 1, PyJHora 2
+      180  groom Vanchar / bride Jalchar: app 1, PyJHora 2
+      156  groom Manav / bride Manav: app 2, PyJHora 0.5
+      124  groom Chatushpad / bride Manav: app 1, PyJHora 2
+      124  groom Manav / bride Chatushpad: app 1, PyJHora 2
+       92  groom Chatushpad / bride Chatushpad: app 2, PyJHora 0.5
+       92  groom Chatushpad / bride Chatushpad: app 2, PyJHora 1
+       86  groom Chatushpad / bride Jalchar: app 1, PyJHora 2
+       86  groom Jalchar / bride Chatushpad: app 1, PyJHora 2
+       80  groom Jalchar / bride Jalchar: app 2, PyJHora 1
+       78  groom Manav / bride Chatushpad: app 1, PyJHora 0
+       78  groom Chatushpad / bride Manav: app 1, PyJHora 0
+       40  groom Jalchar / bride Manav: app 0.5, PyJHora 1
+       40  groom Jalchar / bride Chatushpad: app 1, PyJHora 0
+       40  groom Manav / bride Jalchar: app 0.5, PyJHora 1
+       40  groom Chatushpad / bride Jalchar: app 1, PyJHora 0
+       18  groom Vanchar / bride Chatushpad: app 0.5, PyJHora 2
+       18  groom Vanchar / bride Jalchar: app 1, PyJHora 0
+       18  groom Keet / bride Manav: app 1, PyJHora 2
+       18  groom Keet / bride Chatushpad: app 1, PyJHora 0
+       18  groom Chatushpad / bride Keet: app 1, PyJHora 0
+       18  groom Chatushpad / bride Vanchar: app 0.5, PyJHora 2
+       18  groom Jalchar / bride Vanchar: app 1, PyJHora 0
+        8  groom Chatushpad / bride Chatushpad: app 2, PyJHora 0
+        4  groom Manav / bride Jalchar: app 0.5, PyJHora 2
+        4  groom Chatushpad / bride Jalchar: app 1, PyJHora 0.5
+        4  groom Jalchar / bride Manav: app 0.5, PyJHora 2
+        4  groom Jalchar / bride Chatushpad: app 1, PyJHora 0.5
+  S-rajju:
+     1024  app no, PyJHora yes
+  yoni:
+       64  groom Horse / bride Deer: app 3, PyJHora 1
+       64  groom Deer / bride Horse: app 3, PyJHora 1
+  S-stree:
+     2160  app madhyam, PyJHora yes
+      432  app madhyam, PyJHora no
+  S-vedha:
+      528  app yes, PyJHora no
+  varna:
+      729  groom Vaishya / bride Shudra: app 1, PyJHora 0
+      729  groom Shudra / bride Vaishya: app 0, PyJHora 1
+  bhakoot:
+       81  groom 3 / bride 10: app 0, PyJHora 7
+
+Unexplained differences: 0

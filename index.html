@@ -746,6 +746,10 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
       <label><span data-t="lon"></span><input id="pLon" type="number" step="0.0001" inputmode="decimal"></label>
       <label><span data-t="tz"></span><input id="pTz" type="number" step="any" inputmode="decimal" value="5.5"></label>
     </div>
+    <div class="row2">
+      <label><span data-t="mrPGender"></span><select id="pGender"><option value="" data-t="mrGNone"></option><option value="male" data-t="male"></option><option value="female" data-t="female"></option><option value="other" data-t="other"></option></select></label>
+      <label><span data-t="mrRole"></span><select id="pRole"><option value="auto" data-t="mrAuto"></option><option value="meBoy" data-t="mrMeBoy"></option><option value="meGirl" data-t="mrMeGirl"></option></select></label>
+    </div>
     <p class="hint" id="milanErr" role="alert" style="color:var(--red)"></p>
     <div class="btns"><button class="btn" type="submit" data-t="milanBtn"></button></div>
   </form>
@@ -965,7 +969,7 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
   <div id="pvOut"></div>
 </section>
 
-<footer class="foot"><span data-t="disclaimer"></span> · <a href="#" id="lPrivacy" data-t="secPrivacy"></a> · <span class="muted">v2.1.1</span></footer>
+<footer class="foot"><span data-t="disclaimer"></span> · <a href="#" id="lPrivacy" data-t="secPrivacy"></a> · <span class="muted">v2.1.2</span></footer>
 </main>
 
 <nav class="bottombar" id="bottom" aria-label="Quick menu"></nav>
@@ -1496,7 +1500,8 @@ const Astro = (() => {
       }
       planets[p] = {
         lon: L, sign: s, deg: L % 30, house: (s - lagna + 12) % 12 + 1, nak: nk.name, pada: nk.pada, nakLord: nk.lord,
-        retro: p === 'Rahu' || p === 'Ketu' ? true : sp[p] < 0, combust, dignity: p in EXALT ? dignity(p, s) : '',
+        // the mean nodes always move backwards; the true nodes sometimes move forwards for a while, so they follow their speed
+        retro: (p === 'Rahu' || p === 'Ketu') && nodeMode !== 'true' ? true : sp[p] < 0, combust, dignity: p in EXALT ? dignity(p, s) : '',
         d9: d9(L), d10: d10(L), d7: d7(L)
       };
     }
@@ -1520,7 +1525,7 @@ const Astro = (() => {
 
   function transitsNow(chart, nowJd, years) {
     const pos = positions(nowJd, chart.input.nodeMode), sp = speeds(nowJd, chart.input.nodeMode), cur = {};
-    for (const p of ALL) { const s = sgn(pos.sid[p]); cur[p] = { sign: s, deg: pos.sid[p] % 30, fromLagna: (s - chart.lagna + 12) % 12 + 1, fromMoon: (s - chart.moonSign + 12) % 12 + 1, retro: p === 'Rahu' || p === 'Ketu' ? true : sp[p] < 0 }; }
+    for (const p of ALL) { const s = sgn(pos.sid[p]); cur[p] = { sign: s, deg: pos.sid[p] % 30, fromLagna: (s - chart.lagna + 12) % 12 + 1, fromMoon: (s - chart.moonSign + 12) % 12 + 1, retro: (p === 'Rahu' || p === 'Ketu') && chart.input.nodeMode !== 'true' ? true : sp[p] < 0 }; }
     const upcoming = {};
     for (const p of ['Jupiter', 'Saturn', 'Rahu']) upcoming[p] = ingresses(p, nowJd, nowJd + years * YR, 4, chart.input.nodeMode).map(x => ({ jd: x.jd, sign: x.to, fromLagna: (x.to - chart.lagna + 12) % 12 + 1, fromMoon: (x.to - chart.moonSign + 12) % 12 + 1 }));
     return { jd: nowJd, current: cur, upcoming };
@@ -1645,7 +1650,10 @@ const Astro = (() => {
   const YONI_M = [[4, 2, 2, 3, 2, 2, 2, 1, 0, 1, 3, 3, 2, 1], [2, 4, 3, 3, 2, 2, 2, 2, 3, 1, 2, 3, 2, 0], [2, 3, 4, 2, 1, 2, 1, 3, 3, 1, 2, 0, 3, 1], [3, 3, 2, 4, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2], [2, 2, 1, 2, 4, 2, 1, 2, 2, 1, 0, 2, 1, 1], [2, 2, 2, 1, 2, 4, 0, 2, 2, 1, 3, 3, 2, 1], [2, 2, 1, 1, 1, 0, 4, 2, 2, 2, 2, 2, 1, 2], [1, 2, 3, 1, 2, 2, 2, 4, 3, 0, 3, 2, 2, 1], [0, 3, 3, 1, 2, 2, 2, 3, 4, 1, 2, 2, 2, 1], [1, 1, 1, 2, 1, 1, 2, 0, 1, 4, 1, 1, 2, 1], [3, 2, 2, 2, 0, 3, 2, 3, 2, 1, 4, 2, 2, 1], [3, 3, 0, 2, 2, 3, 2, 2, 2, 1, 2, 4, 3, 2], [2, 2, 3, 0, 1, 2, 1, 2, 2, 2, 2, 3, 4, 2], [1, 0, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 2, 4]];
   const GANA_OF = [0, 1, 2, 1, 0, 1, 0, 0, 2, 2, 1, 1, 0, 2, 0, 2, 0, 2, 2, 1, 1, 0, 2, 2, 1, 1, 0];
   const GANA_NAMES = ['Deva', 'Manushya', 'Rakshasa'];
-  const GANA_M = [[6, 6, 1], [5, 6, 0], [1, 0, 6]];
+  // Gana koota: the bride's gana is the row, the groom's the column (Deva, Manushya, Rakshasa), the table of Maitreya
+  // (Saravali), PyJHora, AstroYogi and onlinejyotish. Before 2.1.2 this app used a groom-row table (Deva groom with Manushya
+  // bride 6, Manushya groom with Deva bride 5, Rakshasa groom with Deva bride 1).
+  const GANA_M = [[6, 6, 0], [5, 6, 0], [1, 0, 6]];
   const NADI_OF = [0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2];
   const NADI_NAMES = ['Adi', 'Madhya', 'Antya'];
   const VARNA_OF = [2, 1, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3];
@@ -1677,7 +1685,7 @@ const Astro = (() => {
       { key: 'tara', max: 3, score: tara(gn, bn) + tara(bn, gn), b: NAKS[bn], g: NAKS[gn] },
       { key: 'yoni', max: 4, score: YONI_M[YONI_OF[bn]][YONI_OF[gn]], b: YONI_NAMES[YONI_OF[bn]], g: YONI_NAMES[YONI_OF[gn]] },
       { key: 'maitri', max: 5, score: maitriScore(SIGN_LORD[bs], SIGN_LORD[gs]), b: SIGN_LORD[bs], g: SIGN_LORD[gs] },
-      { key: 'gana', max: 6, score: GANA_M[GANA_OF[bn]][GANA_OF[gn]], b: GANA_NAMES[GANA_OF[bn]], g: GANA_NAMES[GANA_OF[gn]] },
+      { key: 'gana', max: 6, score: GANA_M[GANA_OF[gn]][GANA_OF[bn]], b: GANA_NAMES[GANA_OF[bn]], g: GANA_NAMES[GANA_OF[gn]] },
       { key: 'bhakoot', max: 7, score: bhakootBad ? 0 : 7, b: bs, g: gs, pair: bk },
       { key: 'nadi', max: 8, score: NADI_OF[bn] === NADI_OF[gn] ? 0 : 8, b: NADI_NAMES[NADI_OF[bn]], g: NADI_NAMES[NADI_OF[gn]] }
     ];
@@ -2042,13 +2050,15 @@ const Astro = (() => {
   function karanaIdx(elong) { const k = Math.floor(rev(elong) / 6); return k === 0 ? 0 : k <= 56 ? ((k - 1) % 7) + 1 : k - 49; }
   function muhurtaScan(o) {
     const step = (o.stepMin || 10) / 1440, out = [], dayCache = {};
+    // the local day of a moment uses the offset in force then (offsetAt, for places with summer time) or the fixed offset
+    const offAt = jd => { const x = o.offsetAt ? o.offsetAt(jd) : null; return x != null && isFinite(x) ? x : o.tz; };
     const dayInfo = jd => {
-      const l = jdToLocal(jd, o.tz), key = `${l.y}-${l.m}-${l.d}`;
-      if (!dayCache[key]) { const st = sunTimes(l.y, l.m, l.d, o.lat, o.lon, o.tz); const wd0 = Math.floor(julianDay(l.y, l.m, l.d, 12) + 1.5) % 7; dayCache[key] = { ...st, wd: wd0 }; }
+      const tz = offAt(jd), l = jdToLocal(jd, tz), key = `${l.y}-${l.m}-${l.d}`;
+      if (!dayCache[key]) { const st = sunTimes(l.y, l.m, l.d, o.lat, o.lon, tz); const wd0 = Math.floor(julianDay(l.y, l.m, l.d, 12) + 1.5) % 7; dayCache[key] = { ...st, wd: wd0 }; }
       return dayCache[key];
     };
-    let cur = null;
-    for (let jd = o.startJd; jd < o.endJd; jd += step) {
+    // the factors at one moment and whether every chosen condition holds
+    const state = jd => {
       const di = dayInfo(jd);
       let wd = di.wd; if (di.rise != null && jd < di.rise) wd = (wd + 6) % 7;
       const sun = bodySid('Sun', jd), moon = bodySid('Moon', jd), el = rev(moon - sun);
@@ -2058,9 +2068,22 @@ const Astro = (() => {
       if (ok && o.janmaNak != null) { const tara = ((nak - o.janmaNak + 27) % 27) % 9 + 1; if (![2, 4, 6, 8, 9].includes(tara)) ok = false; }
       if (ok && o.janmaRashi != null) { const h = (sgn(moon) - o.janmaRashi + 12) % 12 + 1; if (![1, 3, 6, 7, 10, 11].includes(h)) ok = false; }
       if (ok && o.daylightOnly && (di.rise == null || jd < di.rise || jd >= di.set)) ok = false;
-      if (ok) { if (!cur) { cur = { start: jd, end: jd + step, wd, tithi, nak, yoga, kar, lag }; out.push(cur); if (out.length > (o.max || 300)) break; } else cur.end = jd + step; }
-      else cur = null;
+      return { jd, wd, tithi, nak, yoga, kar, lag, ok };
+    };
+    const same = (a, b) => a.ok === b.ok && (!a.ok || (a.wd === b.wd && a.tithi === b.tithi && a.nak === b.nak && a.yoga === b.yoga && a.kar === b.kar && a.lag === b.lag));
+    // a window keeps one set of shown factors: it ends where the weekday, tithi, nakshatra, yoga, karana or lagna changes or a
+    // condition stops holding (found to about 20 seconds between two samples), and no window runs past the end of the search
+    let prev = null, cur = null;
+    for (let i = 0; o.startJd + i * step < o.endJd - 1e-9; i++) {
+      const f = state(o.startJd + i * step);
+      let at = f.jd;
+      if (prev && !same(prev, f)) { let a = prev.jd, b = f.jd; for (let k = 0; k < 8 && b - a > 20 / 86400; k++) { const m = (a + b) / 2; if (same(prev, state(m))) a = m; else b = m; } at = b; }
+      if (cur && (!f.ok || !same(cur, f))) { cur.end = Math.min(at, o.endJd); cur = null; }
+      if (f.ok && !cur) { cur = { start: prev ? at : f.jd, end: Math.min(f.jd + step, o.endJd), wd: f.wd, tithi: f.tithi, nak: f.nak, yoga: f.yoga, kar: f.kar, lag: f.lag, ok: true }; out.push(cur); if (out.length > (o.max || 300)) break; }
+      else if (f.ok) cur.end = Math.min(f.jd + step, o.endJd);
+      prev = f;
     }
+    for (const w of out) delete w.ok;
     return out;
   }
   // ---------- Sarvatobhadra chakra (east at the top, Krittika first, clockwise) ----------
@@ -2671,21 +2694,27 @@ const SECTIONS = [
   ['career', 750, 'Part 5 of 8. Career, studies, money, property and travel: fitting kinds of work from the 10th house, its lord, the D10 chart and Mercury, Jupiter, Saturn; job or business; earning versus spending (compare Ashtakavarga of houses 11 and 12); periods of growth and of caution; property and vehicle timing (4th house); foreign travel or settlement signs (12th, 9th, Rahu).'],
   ['marriage', 750, 'Part 6 of 8. Marriage, relationships and children: the 7th house and its lord, Venus (and Jupiter for a woman), the Navamsa (D9), Manglik status with its usual cancellations, likely timing windows for marriage or relationship events from dashas and transits, the partner described as tendencies, then children from the 5th house, Jupiter and D7 with timing. Balanced and calm; never say a separation or a particular person is fated.'],
   ['health', 700, 'Part 7 of 8. Health tendencies, then this year\'s Varshphal. Health: body areas and habits to look after, from the 1st, 6th and 8th houses, the lagna lord and the Moon, and the periods to be careful, always telling the reader to get regular checkups and follow their doctor. Varshphal: the year chart given in the data (varsha lagna, Muntha and its house, the office-bearer planets) explained simply, with the year\'s overall tone and season-by-season advice.'],
-  ['remedies', 700, 'Part 8 of 8. Remedies and guidance: simple daily or weekly remedies for the weaker or troubling planets and the current dasha lords (charity, service, discipline, prayer or mantra in the person\'s own faith); traditional lucky day, colour and direction from the lagna lord; a careful gemstone section (which stone tradition links to the lagna lord and to the 5th and 9th lords, which stones to avoid for this chart, and the cautions); a short list of do\'s and don\'ts; a warm closing line and a one-line disclaimer.']
+  ['remedies', 700, 'Part 8 of 8. Remedies and guidance, following the app\'s remedy plan in the data (keep each planet\'s role: strengthen, pacify or balance, and its gemstone decision; never advise a stone the plan rules out): simple daily or weekly remedies for the planets in that plan and the current dasha lords (charity, service, discipline, prayer or mantra in the person\'s own faith); traditional lucky day, colour and direction from the lagna lord; a careful gemstone section (which stone tradition links to the lagna lord and to the 5th and 9th lords, which stones to avoid for this chart, and the cautions); a short list of do\'s and don\'ts; a warm closing line and a one-line disclaimer.']
 ];
 const ST_KEY = 'kundli-maker-v1';
-let ui = 'hn', chart = null, tr = null, varsha = null, report = {}, labels = {}, ctl = null, busy = false, lastInput = null;
+let ui = 'hn', chart = null, tr = null, varsha = null, report = {}, labels = {}, ctl = null, busy = false, lastInput = null, aiGen = 0, askCtl = null;
 let sampleFn = null, downloads = null, desktop = null, dlPromise = null;
 
-const store = { get() { try { return JSON.parse(localStorage.getItem(ST_KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(ST_KEY, JSON.stringify(v)); } catch (e) { } } };
+// set() says whether the browser really kept it (a full storage refuses the write; the caller then keeps the old state)
+const store = { get() { try { return JSON.parse(localStorage.getItem(ST_KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(ST_KEY, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+const PROF_MAX = 1000;
 const N = () => ({ ...NAMES.en, ...(NAMES[FB[ui]] || {}), ...(NAMES[ui] || {}) });
 const t = k => (UI[ui] && UI[ui][k]) || (FB[ui] && UI[FB[ui]][k]) || UI.en[k] || k;
 const NL = () => FB[ui] || ui; // language for the long written answers
 const NN = () => ({ ...NAMES.en, ...(NAMES[NL()] || {}) });
 const pad = n => String(n).padStart(2, '0');
-function dmsStr(x) { const d = Math.floor(x), mf = (x - d) * 60, m = Math.floor(mf), s = Math.round((mf - m) * 60); return s === 60 ? `${d}°${pad(m + 1)}'00"` : `${d}°${pad(m)}'${pad(s)}"`; }
-function fmtDate(jd, nm) { const l = A.jdToLocal(jd, chart.input.tz); return `${l.d} ${(nm || N()).months[l.m - 1]} ${l.y}`; }
-function fmtTime(jd) { const l = A.jdToLocal(jd, chart.input.tz); return `${pad(l.hh)}:${pad(l.mm)}`; }
+// degrees, minutes and seconds, rounded to the nearest second (12°59'59.8" is shown as 13°00'00")
+function dmsStr(x) { const t = Math.round(x * 3600), d = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return `${d}°${pad(m)}'${pad(s)}"`; }
+// the offset for showing a moment of this kundli: the birth moment keeps the birth's own offset, any other moment the offset
+// in force then at the kundli's place (summer time and old changes included)
+const offJd = jd => !chart ? 5.5 : Math.abs(jd - chart.jd) < 1 / 1440 ? chart.input.tz : instantOff(chart.input, jd);
+function fmtDate(jd, nm) { const l = A.jdToLocal(jd, offJd(jd)); return `${l.d} ${(nm || N()).months[l.m - 1]} ${l.y}`; }
+function fmtTime(jd) { const l = A.jdToLocal(jd, offJd(jd)); return `${pad(l.hh)}:${pad(l.mm)}`; }
 function ageAt(jd) { return (jd - chart.jd) / A.YR; }
 function karanaName(k, nm) { const i = k - 1; const arr = nm.karana; if (i === 0) return arr[0]; if (i >= 57) return arr[8 + (i - 57)]; return arr[1 + ((i - 1) % 7)]; }
 function tithiName(n, nm) { return n === 15 ? nm.tithi[14] : n === 30 ? nm.tithi[15] : nm.tithi[(n - 1) % 15]; }
@@ -2716,6 +2745,11 @@ function statusTags(q) {
   if (q.dignity === 'own') tags.push(t('own'));
   return tags;
 }
+// today's transits (the screen's table and the HTML download use the same rows)
+function trTableHtml() {
+  const nm = N();
+  return `<thead><tr><th>${t('colPlanet')}</th><th>${t('colSign')}</th><th>${t('fromLagna')}</th><th>${t('fromMoon')}</th></tr></thead><tbody>` + A.ALL.map(p => { const q = tr.current[p]; return `<tr><td>${esc(nm.planets[p])}${q.retro && p !== 'Rahu' && p !== 'Ketu' ? ' *' : ''}</td><td>${esc(nm.signs[q.sign])} ${Math.floor(q.deg)}°</td><td class="n">${q.fromLagna}</td><td class="n">${q.fromMoon}</td></tr>`; }).join('') + '</tbody>';
+}
 function renderAll() {
   const c = chart, nm = N(), P = c.planets;
   const now = A.dateToJd(new Date()), cd = A.currentDasha(c, now);
@@ -2739,7 +2773,7 @@ function renderAll() {
   const ph = { rising: t('rising'), peak: t('peak'), setting: t('setting'), kantaka: t('kantaka'), ashtama: t('ashtama') };
   $('#sadesati').innerHTML = c.saturn.cycles.filter(x => ageAt(x.start) < 95).map(cy => `<div class="chip" style="margin-bottom:8px${now >= cy.start && now < cy.end ? ';border-color:var(--red)' : ''}"><b>${fmtDate(Math.max(cy.start, c.jd))} – ${fmtDate(cy.end)}</b>${now >= cy.start && now < cy.end ? ` <span class="tag">${esc(t('current'))}</span>` : ''}<br><span class="small muted">${cy.parts.map(p => `${ph[p.phase]}: ${fmtDate(Math.max(p.start, c.jd))}–${fmtDate(p.end)}`).map(esc).join(' · ')}</span></div>`).join('') +
     `<p class="small muted"><b>${esc(t('kantaka'))} / ${esc(t('ashtama'))}:</b> ${c.saturn.dhaiya.filter(d => d.end > now && d.start < now + 30 * A.YR).map(d => `${ph[d.phase]} ${fmtDate(d.start)}–${fmtDate(d.end)}`).map(esc).join(' · ')}</p>`;
-  $('#tTr').innerHTML = `<thead><tr><th>${t('colPlanet')}</th><th>${t('colSign')}</th><th>${t('fromLagna')}</th><th>${t('fromMoon')}</th></tr></thead><tbody>` + A.ALL.map(p => { const q = tr.current[p]; return `<tr><td>${esc(nm.planets[p])}${q.retro && p !== 'Rahu' && p !== 'Ketu' ? ' *' : ''}</td><td>${esc(nm.signs[q.sign])} ${Math.floor(q.deg)}°</td><td class="n">${q.fromLagna}</td><td class="n">${q.fromMoon}</td></tr>`; }).join('') + '</tbody>';
+  $('#tTr').innerHTML = trTableHtml();
   $('#upcoming').innerHTML = ['Jupiter', 'Saturn', 'Rahu'].map(p => `<p class="small"><b>${esc(nm.planets[p])}:</b> ${tr.upcoming[p].slice(0, 8).map(x => `${nm.signs[x.sign]} ${fmtDate(x.jd)} (${x.fromLagna}/${x.fromMoon})`).map(esc).join(' → ')}</p>`).join('') + `<p class="small muted">(${esc(t('fromLagna'))} / ${esc(t('fromMoon'))}) · * ${esc(t('retro'))}</p>`;
 
   // ashtakavarga + yogas
@@ -2769,10 +2803,21 @@ function renderVarsha() {
 }
 
 // ---------- compute ----------
+// a birth that can be used: a real calendar date from 1900 to 2100, a clock time, a latitude, a longitude and an offset
+function validBirth(v) {
+  if (!v || typeof v.date !== 'string' || typeof v.time !== 'string') return false;
+  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.date), tm = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(v.time);
+  if (!dm || !tm) return false;
+  const y = +dm[1], m = +dm[2], d = +dm[3];
+  if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate() || +tm[1] > 23 || +tm[2] > 59) return false;
+  const has = x => x !== '' && x != null && isFinite(+x);
+  return has(v.lat) && has(v.lon) && has(v.tz) && Math.abs(+v.lat) <= 89.9 && Math.abs(+v.lon) <= 180 && Math.abs(+v.tz) <= 14;
+}
 function readForm() {
+  readForm.err = '';
   const v = { name: $('#iName').value.trim(), gender: $('#iGender').value, date: $('#iDate').value, time: $('#iTime').value, place: $('#iPlace').value.trim(), lat: parseFloat($('#iLat').value), lon: parseFloat($('#iLon').value), tz: parseFloat($('#iTz').value), node: $('#iNode').value, ayan: $('#iAyan') ? $('#iAyan').value : 'lahiri', rise: $('#iRise') ? $('#iRise').value : 'visible' };
-  const pp = $('#iPlace'); v.zone = pp.dataset.label === v.place && pp.dataset.zone ? pp.dataset.zone : ''; v.sub = pp.dataset.label === v.place ? pp.dataset.sub || '' : '';
-  if (!v.date || !v.time || !isFinite(v.lat) || !isFinite(v.lon) || !isFinite(v.tz) || Math.abs(v.lat) > 89.9 || Math.abs(v.lon) > 180 || Math.abs(v.tz) > 14) return null;
+  if (!placeFromBox($('#iPlace'), v)) { readForm.err = 'plPickErr'; return null; }
+  if (!validBirth(v)) return null;
   return v;
 }
 function fillForm(v) { $('#iName').value = v.name || ''; $('#iGender').value = v.gender || 'male'; $('#iDate').value = v.date; $('#iTime').value = v.time; $('#iPlace').value = v.place || ''; $('#iLat').value = v.lat; $('#iLon').value = v.lon; $('#iTz').value = v.tz; $('#iNode').value = v.node || 'mean'; if ($('#iAyan')) $('#iAyan').value = v.ayan || 'lahiri'; if ($('#iRise')) $('#iRise').value = v.rise || 'visible'; if ($('#iPlace').plSet) $('#iPlace').plSet(v); }
@@ -2787,7 +2832,15 @@ function compute(v) {
   sel.innerHTML = Array.from({ length: 120 }, (_, a) => `<option value="${a}">${a + 1} (${y + a}–${String(y + a + 1).slice(2)})</option>`).join('');
   sel.value = String(Math.min(age, 119));
   varsha = A.varshphal(chart, Math.min(age, 119));
-  dSel = null; report = {}; $('#reportOut').innerHTML = ''; $('#genStatus').textContent = ''; $('#askOut').innerHTML = ''; lastMilan = null;
+  // a new chart: anything still working for the previous one (AI report, question) is stopped and its late reply dropped,
+  // and the previous milan, partner and birth-time trial are cleared
+  aiGen++; if (ctl) { try { ctl.abort(); } catch (e) { } } if (askCtl) { try { askCtl.abort(); } catch (e) { } }
+  if (busy) { busy = false; $('#bGen').disabled = false; $('#bStop').hidden = true; } $('#bAsk').disabled = false;
+  dSel = null; report = {}; $('#reportOut').innerHTML = ''; $('#genStatus').textContent = ''; $('#askOut').innerHTML = '';
+  clearMatch(true); if (typeof rcOff !== 'undefined') rcOff = 0;
+  // details cached for the previous chart (graha sthiti, avastha) and dates that defaulted to its birth are not carried over
+  if (typeof proD !== 'undefined') proD = null; if ($('#ghDate')) $('#ghDate').value = '';
+  if (typeof syncAiUi === 'function') syncAiUi();
   lastInput = v;
   renderAll();
   renderQA();
@@ -2799,7 +2852,7 @@ function brief() {
   const f = jd => fmtDate(jd, E), age = jd => ageAt(jd).toFixed(1);
   const L = [];
   L.push(`Name: ${c.input.name || 'not given'}; gender: ${c.input.gender}`);
-  L.push(`Birth: ${c.input.y}-${pad(c.input.m)}-${pad(c.input.d)} ${pad(c.input.hh)}:${pad(c.input.mm)} (UTC${c.input.tz >= 0 ? '+' : ''}${c.input.tz}), place ${c.input.place || '-'} (lat ${c.input.lat}, lon ${c.input.lon})`);
+  L.push(`Birth: ${c.input.y}-${pad(c.input.m)}-${pad(c.input.d)} ${pad(c.input.hh)}:${pad(c.input.mm)} (${fmtOff(c.input.tz)}), place ${c.input.place || '-'} (lat ${c.input.lat}, lon ${c.input.lon})`);
   L.push(`Today: ${f(now)}; current age ${age(now)} years. Ayanamsa ${ayanName(c.input.ayan, 'en')} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}; sunrise taken as ${c.input.rise === 'center' ? 'centre of the disc without refraction' : 'visible upper edge with refraction'}; Rahu/Ketu ${c.input.nodeMode} node.`);
   L.push(`Lagna (ascendant): ${E.signs[c.lagna]} ${dmsStr(c.lagnaDeg)}, nakshatra ${c.lagnaNak.name} pada ${c.lagnaNak.pada}. Moon sign: ${E.signs[c.moonSign]}, nakshatra ${c.moonNak.name} pada ${c.moonNak.pada} (lord ${c.moonNak.lord}). Sun sign: ${E.signs[P.Sun.sign]}.`);
   const pc = c.panchang; L.push(`Panchang at birth: ${E.week[pc.weekday]}, ${pc.paksha} ${tithiName(pc.tithi, E)}, yoga ${E.yoga[pc.yoga - 1]}, karana ${karanaName(pc.karana, E)}.`);
@@ -2821,7 +2874,13 @@ function brief() {
   // the app's own phase timeline, so an AI report agrees with the graph and the rule report the person sees
   { const EN = { ...NAMES.en }, ph = phPhases(c, Math.max(now, c.jd + 0.01), now + 12 * A.YR);
     L.push('Dasha promise per planet for this lagna (app rule: lordship + placement + dignity + combustion + yogas; above 1.2 good, below 0.25 tough): ' + A.ALL.map(p => `${p} ${phPromise(c, p).v.toFixed(2)} (${phPromiseText(c, p, EN, 'en', 3)})`).join('; '));
-    L.push('Phase timeline shown to the person (joins Vimshottari, Yogini, Saturn and Jupiter transits with Ashtakavarga). Keep your timing consistent with it: ' + ph.map(x => `${f(x.start)} to ${f(x.end)} ${x.cls} [${phReasonText(c, x, EN, 'en', 4)}]`).join(' | ')); }
+    L.push('Phase timeline shown to the person (joins Vimshottari, Yogini, Saturn and Jupiter transits with Ashtakavarga). Keep your timing consistent with it: ' + ph.map(x => `${f(x.start)} to ${f(x.end)} ${x.cls} [${phReasonText(c, x, EN, 'en', 4)}]${x.short && x.short.length ? ` (short spells inside: ${x.short.map(y => `${y.cls} ${f(y.start)} to ${f(y.end)}`).join(', ')})` : ''}`).join(' | ')); }
+  // the remedy plan the Upay screen shows (its date, focus, tradition, each planet's role and gemstone decision), so the
+  // AI's remedies agree with it instead of making a different plan
+  try {
+    const P = upPlanNow(c), d = P.asOf ? f(P.asOf) : f(now), g = { consider: 'a gemstone may be considered with an expert', expert: 'gemstone only after an expert checks the chart', no: 'no gemstone (not good for this lagna)', notNeeded: 'no gemstone needed', node: 'no gemstone (Rahu/Ketu)' };
+    L.push(`Remedy plan of the app (as on ${d}, focus ${P.focus}, tradition ${P.trad === 'lk' ? 'Lal Kitab' : 'Parashari'}): ` + [...P.main, ...P.extra].map(k => `${k.p}: ${k.role} (${g[k.gem] || k.gem})`).join('; ') + (P.not.length ? `. Not given remedies: ${P.not.map(k => k.p).join(', ')}` : '') + '. Keep these roles and gemstone decisions.');
+  } catch (e) { }
   L.push('Yogini dasha: ' + c.yogini.filter(y => y.end > c.jd && ageAt(y.start) < LIFE_YRS).map(y => `${y.name}(${y.lord}) ${f(Math.max(y.start, c.jd))}-${f(y.end)}`).join('; '));
   L.push('Sade Sati cycles: ' + c.saturn.cycles.filter(x => ageAt(x.start) < 90).map(cy => `${f(Math.max(cy.start, c.jd))} to ${f(cy.end)} [` + cy.parts.map(p => `${p.phase} ${f(Math.max(p.start, c.jd))}-${f(p.end)}`).join(', ') + ']').join('; '));
   L.push('Saturn Dhaiya (4th/8th from Moon) in the next 30 years: ' + (c.saturn.dhaiya.filter(d => d.end > now && d.start < now + 30 * A.YR).map(d => `${d.phase} ${f(d.start)}-${f(d.end)}`).join('; ') || 'none'));
@@ -2897,26 +2956,33 @@ function errText(e) { const c = e && e.code; if (c === 'bad_key') return t('aiBa
 async function generate() {
   if (busy || !chart) return;
   if (!sampleFn) { $('#genStatus').textContent = t(BYOK_OK ? 'aiNoKey' : 'aiOff'); if (BYOK_OK) $('#aiSet').open = true; return; }
+  // the report belongs to the chart it was started for: if another kundli is opened meanwhile, the work stops and any late
+  // reply is dropped, so one report never mixes two people
+  const gen = ++aiGen, mine = () => gen === aiGen;
   busy = true; $('#bGen').disabled = true; $('#bStop').hidden = false;
-  const lang = $('#iLang').value, rtl = lang === 'ur';
-  report = { lang }; $('#reportOut').innerHTML = '';
+  const lang = $('#iLang').value, rtl = lang === 'ur', rep = { lang };
+  report = rep; $('#reportOut').innerHTML = '';
   let stopped = false;
   for (let i = 0; i < SECTIONS.length; i++) {
+    if (!mine()) return;
     const sec = SECTIONS[i];
     $('#genStatus').textContent = `${t('writing')} ${i + 1} ${t('of')} ${SECTIONS.length}…`;
     const art = document.createElement('article'); if (rtl) art.dir = 'rtl';
     art.innerHTML = '<p class="muted">…</p>'; $('#reportOut').appendChild(art);
-    ctl = new AbortController();
+    const my = ctl = new AbortController();
     try {
-      const { text } = await sampleFn(promptFor(sec, lang), { signal: ctl.signal, onText: ({ text }) => { art.innerHTML = mdToHtml(text); } });
-      report[sec[0]] = text; art.innerHTML = mdToHtml(text);
+      const { text } = await sampleFn(promptFor(sec, lang), { signal: my.signal, onText: ({ text }) => { if (mine()) art.innerHTML = mdToHtml(text); } });
+      if (!mine()) return;
+      rep[sec[0]] = text; art.innerHTML = mdToHtml(text);
     } catch (e) {
-      if (e && e.text) { report[sec[0]] = e.text; art.innerHTML = mdToHtml(e.text); } else art.remove();
+      if (!mine()) return;
+      if (e && e.text) { rep[sec[0]] = e.text; art.innerHTML = mdToHtml(e.text); } else art.remove();
       stopped = true;
       $('#genStatus').textContent = e && e.code === 'cancelled' ? t('stopped') : errText(e);
       break;
     }
   }
+  if (!mine()) return;
   if (!stopped) $('#genStatus').textContent = t('done');
   busy = false; $('#bGen').disabled = false; $('#bStop').hidden = true; ctl = null;
 }
@@ -3037,7 +3103,7 @@ async function buildDocx() {
   const T = k => U[k] || UI.en[k];
   D.h(`${repTitle(lang, U)}${c.input.name ? ' – ' + c.input.name : ''}`, 0);
   if (SOUTH.includes(lang) && U.southNote) D.p(U.southNote);
-  D.table([T('name'), T('date'), T('time'), T('placeL')], [[c.input.name || '-', f(c.jd), `${pad(c.input.hh)}:${pad(c.input.mm)} (UTC${c.input.tz >= 0 ? '+' : ''}${c.input.tz})`, `${c.input.place || '-'} (${c.input.lat}, ${c.input.lon})`]]);
+  D.table([T('name'), T('date'), T('time'), T('placeL')], [[c.input.name || '-', f(c.jd), `${pad(c.input.hh)}:${pad(c.input.mm)} (${fmtOff(c.input.tz)})`, `${c.input.place || '-'} (${c.input.lat}, ${c.input.lon})`]]);
   D.table([T('lagna'), T('rashi'), T('nakshatra'), T('sunSign')], [[`${nm.signs[c.lagna]} ${dmsStr(c.lagnaDeg)}`, nm.signs[c.moonSign], `${nm.naks[c.moonNak.index]} ${c.moonNak.pada}`, nm.signs[P.Sun.sign]]]);
   const pc = c.panchang, E = NAMES.en;
   D.table([T('weekday'), T('tithi'), T('yoga'), T('karana'), T('sunrise'), T('ayanamsa')], [[nm.week[pc.weekday], `${(nm.paksha || E.paksha)[pc.paksha]} ${tithiName(pc.tithi, nm.tithi ? nm : E)}`, (nm.yoga || E.yoga)[pc.yoga - 1], karanaName(pc.karana, nm.karana ? nm : E), c.sunrise ? fmtTime(c.sunrise) : '-', `${ayanName(c.input.ayan, lang)} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}`]]);
@@ -3065,12 +3131,8 @@ async function buildDocx() {
   }
   D.h(T('bavTitle') || 'Ashtakavarga', 1);
   D.table(['', ...Array.from({ length: 12 }, (_, i) => String(i + 1)), T('total')], [...A.PLANETS.map(p => [nm.planets[p], ...Array.from({ length: 12 }, (_, i) => String(c.ashtakavarga.bav[p][(c.lagna + i) % 12])), String(c.ashtakavarga.bav[p].reduce((a, b) => a + b, 0))]), ['SAV', ...Array.from({ length: 12 }, (_, i) => String(c.ashtakavarga.sav[(c.lagna + i) % 12])), '337']], [1300, ...Array(12).fill(620), 860]);
-  if (lastMilan) {
-    D.h(T('milanTitle') || 'Milan', 1);
-    D.p(`${lastMilan.boyName} + ${lastMilan.girlName}: ${lastMilan.res.total} / 36. ${px.verdict(lastMilan.res.total)}`);
-    D.table([T('koot'), T('points')], lastMilan.res.koots.map(x => [px.koot[x.key], `${x.score} / ${x.max}`]));
-    for (const n2 of lastMilan.res.notes) D.bullet(px.notes[n2]);
-  }
+  // the milan shown on the Milan screen, with the same roles, details and decisions
+  if (lastMilan) milanDocx(D, lastMilan, lang);
   D.h(T('mdList'), 1);
   if (cd) D.p(`${T('nowLine')}: ${nm.planets[cd.md.lord]} / ${nm.planets[cd.ad.lord]} / ${nm.planets[cd.pd.lord]} (${f(cd.pd.start)} – ${f(cd.pd.end)})`);
   D.table([T('lord'), T('from'), T('to'), T('age')], c.vimshottari.periods.filter(m => m.end > c.jd && ageAt(m.start) < LIFE_YRS).map(m => [nm.planets[m.lord], f(Math.max(m.start, c.jd)), f(m.end), `${Math.max(0, ageAt(m.start)).toFixed(0)}–${ageAt(m.end).toFixed(0)}`]));
@@ -3103,23 +3165,31 @@ async function buildDocx() {
   return D.build();
 }
 function buildHtml() {
-  const c = chart, rtl = report.lang === 'ur';
-  const css = `body{font:16px/1.6 "Nirmala UI","Noto Sans",system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1f1412}h1,h2,h3{color:#6e1423}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #e0c8b5;padding:5px 7px;text-align:left}th{background:#fbe3c2}svg{max-width:420px;display:block;margin:10px auto}:root{--chart-line:#b3192f;--soft:#6b5a55;--ink:#1f1412;--maroon:#6e1423}`;
-  const tables = ['#tPlanets', '#tMD', '#tAD', '#tTr'].map(s => `<table>${$(s).innerHTML}</table>`).join('');
-  const hl = LITE ? ui : (report.lang || $('#iLang').value), repAI = SECTIONS.filter(s => report[s[0]]).map(s => mdToHtml(report[s[0]])).join(''), rr = repAI ? null : ruleReport(hl, { noRem: true, noPhases: true }).split('@@PHASES@@'), bvNm = { ...NAMES.en, ...(NAMES[hl] || {}) }, bvHtml = `<h1>${esc((UI[hl] || UI.en).bvT || BV.en.bvT)}</h1>` + mdToHtml(bhavaReportMd(hl, bvNm, jd => fmtDate(jd, bvNm))) + `<h1>${esc(xPL(hl).secPhala)}</h1>` + mdToHtml(phalaReportMd(hl, bvNm, jd => fmtDate(jd, bvNm))), rep = bvHtml + (repAI ? lifeHtml(hl) + repAI : mdToHtml(rr[0]) + lifeHtml(hl) + mdToHtml(rr[1] || '')) + upayHtml(hl);
-  return `<!DOCTYPE html><html${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kundli ${esc(c.input.name || '')}</title><style>${css}</style></head><body><h1>${esc(repTitle(hl))}${c.input.name ? ' – ' + esc(c.input.name) : ''}</h1>${SOUTH.includes(hl) && UI[hl] && UI[hl].southNote ? '<p><i>' + esc(UI[hl].southNote) + '</i></p>' : ''}${$('#facts').outerHTML.replace(/class="facts"/, 'style="display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px"')}${$('#d1box').innerHTML}${$('#d9box').innerHTML}${tables}${rep}<p><small>${esc(t('disclaimer'))}</small></p></body></html>`;
+  // one language throughout: facts, charts, tables and the reading are all made in the report language
+  const c = chart, hl = LITE ? ui : (report.lang || $('#iLang').value), rtl = hl === 'ur', L = UI[hl] ? hl : 'en', P = c.planets, cd = A.currentDasha(c, A.dateToJd(new Date()));
+  const part = inLang(L, () => {
+    renderHomeCard(cd); renderDasha();
+    return {
+      facts: $('#facts').outerHTML.replace(/class="facts"/, 'style="display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px"'),
+      d1: drawChart(c.lagna, A.ALL.map(p => [p, P[p].sign, P[p].retro]), `${c.input.name ? c.input.name + ' · ' : ''}D1`, { ctx: 'd1', degs: natalDegs() }),
+      d9: drawChart(c.d9Lagna, A.ALL.map(p => [p, P[p].d9, P[p].retro]), '', { ctx: 'v9' }),
+      tables: proPlanetTable(true) + `<table>${$('#tMD').innerHTML}</table><table>${$('#tAD').innerHTML}</table><table>${trTableHtml()}</table>`,
+      disc: t('disclaimer')
+    };
+  });
+  renderHomeCard(cd); renderDasha(); // the screen back in its own language
+  const repAI = SECTIONS.filter(s => report[s[0]]).map(s => mdToHtml(report[s[0]])).join(''), rr = repAI ? null : ruleReport(hl, { noRem: true, noPhases: true }).split('@@PHASES@@'), bvNm = { ...NAMES.en, ...(NAMES[hl] || {}) }, bvHtml = `<h1>${esc((UI[hl] || UI.en).bvT || BV.en.bvT)}</h1>` + mdToHtml(bhavaReportMd(hl, bvNm, jd => fmtDate(jd, bvNm))) + `<h1>${esc(xPL(hl).secPhala)}</h1>` + mdToHtml(phalaReportMd(hl, bvNm, jd => fmtDate(jd, bvNm))), rep = bvHtml + (repAI ? lifeHtml(hl) + repAI : mdToHtml(rr[0]) + lifeHtml(hl) + mdToHtml(rr[1] || '')) + upayHtml(hl);
+  return `<!DOCTYPE html><html lang="${esc(htmlLang(hl))}"${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kundli ${esc(c.input.name || '')}</title><style>${REPORT_CSS}</style></head><body><h1>${esc(repTitle(hl))}${c.input.name ? ' – ' + esc(c.input.name) : ''}</h1>${SOUTH.includes(hl) && UI[hl] && UI[hl].southNote ? '<p><i>' + esc(UI[hl].southNote) + '</i></p>' : ''}${part.facts}${part.d1}${part.d9}${part.tables}${lastMilan ? milanHtml(lastMilan, hl) : ''}${rep}<p><small>${esc(part.disc)}</small></p></body></html>`;
 }
 function dlStatus(m) { $('#genStatus').textContent = m; $('#dlStatus2').textContent = m; toast(m); }
-async function save(kind) {
-  if (!chart) return;
-  const safe = (chart.input.name || 'Kundli').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Kundli';
-  const filename = `Kundli - ${safe}.${kind}`;
+// saves a file: through the host's download feature where there is one, otherwise as a normal browser download
+async function saveOut(filename, kind, make) {
   if (!downloads && dlPromise) { dlStatus(t('dlWait')); try { downloads = await Promise.race([dlPromise, new Promise(r => setTimeout(() => r(null), 12000))]); } catch (e) { downloads = null; } }
   const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
   if (!downloads && framed && window.claude) { dlStatus(t('dlOff')); return; }
   if (!downloads) {
     try {
-      const data = kind === 'docx' ? await buildDocx() : new Blob([buildHtml()], { type: 'text/html' });
+      const out = await make(), data = typeof out === 'string' ? new Blob([out], { type: 'text/html' }) : out;
       const url = URL.createObjectURL(data), a = document.createElement('a');
       a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -3128,12 +3198,17 @@ async function save(kind) {
     return;
   }
   try {
-    const data = kind === 'docx' ? await buildDocx() : buildHtml();
+    const data = await make();
     await downloads.save({ filename, data });
     dlStatus(t('saved'));
   } catch (e) {
     dlStatus(e && e.code === 'declined' ? t('declined') : e && (e.code === 'host_unavailable' || e.code === 'unavailable') ? t('dlOff') : t('failed'));
   }
+}
+async function save(kind) {
+  if (!chart) return;
+  const safe = (chart.input.name || 'Kundli').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Kundli';
+  await saveOut(`Kundli - ${safe}.${kind}`, kind, () => kind === 'docx' ? buildDocx() : buildHtml());
 }
 
 // ayanamsa and sunrise settings (chosen in the form's advanced options and saved with each kundli)
@@ -3375,18 +3450,24 @@ async function askAi() {
   if (!q) { $('#askOut').textContent = t('askEmpty'); return; }
   if (!sampleFn) { $('#askOut').textContent = t(BYOK_OK ? 'aiNoKey' : 'aiOff'); return; }
   const lang = $('#iLang').value;
+  // the answer belongs to the chart that was asked about: opening another kundli stops it and drops a late reply
+  const gen = aiGen, mine = () => gen === aiGen;
+  if (askCtl) { try { askCtl.abort(); } catch (e) { } }
+  const my = askCtl = new AbortController();
   $('#bAsk').disabled = true; $('#askOut').innerHTML = `<p class="muted">${esc(t('thinking'))}</p>`;
   const prompt = askPrompt(q, lang);
   try {
-    const { text } = await sampleFn(prompt, { onText: ({ text }) => { $('#askOut').innerHTML = mdToHtml(text); }, cache: false });
+    const { text } = await sampleFn(prompt, { signal: my.signal, onText: ({ text }) => { if (mine()) $('#askOut').innerHTML = mdToHtml(text); }, cache: false });
+    if (!mine()) return;
     $('#askOut').innerHTML = mdToHtml(text);
-  } catch (e) { $('#askOut').textContent = e && e.text ? '' : errText(e); if (e && e.text) $('#askOut').innerHTML = mdToHtml(e.text); }
+  } catch (e) { if (!mine()) return; $('#askOut').textContent = e && e.text ? '' : errText(e); if (e && e.text) $('#askOut').innerHTML = mdToHtml(e.text); }
+  if (askCtl === my) askCtl = null;
   $('#bAsk').disabled = false;
 }
 // the question prompt, also used when the person takes it to their own chat app
 function askPrompt(q, lang) {
   const L = REPORT_LANGS.find(x => x[0] === lang) || REPORT_LANGS[0];
-  return `You are an experienced, kind Vedic astrologer (Parashari, Lahiri ayanamsa). Answer the person's question from their chart below.
+  return `You are an experienced, kind Vedic astrologer (Parashari, using the ayanamsa named in the chart data). Answer the person's question from their chart below.
 Write only in ${L[1]}. ${L[2]} Use simple words, about 150 to 300 words, Markdown with short paragraphs and bullets, no tables.
 Base the answer only on the chart data; name the planets, houses, dashas or transits you used and give dates as month and year.
 Never predict death, lifespan, fatal accidents or a specific disease; for health say to follow a doctor. No guaranteed outcomes; remedies only cheap and harmless; gemstones only with cautions. Never say a separation or a particular person is fated. If the question is not about astrology or life guidance, answer briefly and kindly.
@@ -3495,37 +3576,83 @@ function renderPro() {
     `<tr class="now"><td>SAV</td>${Array.from({ length: 12 }, (_, i) => `<td class="n">${sav[(c.lagna + i) % 12]}</td>`).join('')}<td class="n">${sav.reduce((a, b) => a + b, 0)}</td></tr></tbody>`;
 
   renderDay();
-  if (partner) runMilan(); else $('#milanOut').innerHTML = '';
+  if (partner && lastMilan) runMilan(); else if ($('#milanOut')) $('#milanOut').innerHTML = '';
 }
 function renderDay() {
-  const nm = N(), v = $('#iDay').value || new Date().toISOString().slice(0, 10), [y, m, d] = v.split('-').map(Number), inp = chart.input;
-  const dp = A.dayPanchang(y, m, d, inp.lat, inp.lon, inp.tz);
-  if (!dp) { $('#dayOut').innerHTML = `<p>${esc(t('noData'))}</p>`; return; }
-  const tm = jd => { const l = A.jdToLocal(jd, inp.tz); return `${pad(l.hh)}:${pad(l.mm)}`; }, span = s => `${tm(s.start)}–${tm(s.end)}`;
+  const nm = N(), inp = chart.input, v = $('#iDay').value || isoAt(inp), [y, m, d] = v.split('-').map(Number);
+  // the offset of the chosen day at this place (summer time), not the offset of the birth day
+  const off = civilOff(inp, v, '12:00'), dp = A.dayPanchang(y, m, d, inp.lat, inp.lon, off);
+  $('#dayPlace').textContent = `${t('dayPlace')}: ${inp.place || `${inp.lat}, ${inp.lon}`} (${fmtOff(off)})`;
+  if (!dp) { $('#dayOut').innerHTML = `<p>${esc(t('noData'))}</p>`; renderMuhurta(); return; }
+  const tm = jd => { const l = localAt(inp, jd); return `${pad(l.hh)}:${pad(l.mm)}`; }, span = s => `${tm(s.start)}–${tm(s.end)}`;
   const items = [[t('weekday'), nm.week[dp.weekday]], [t('tithi'), `${nm.paksha[dp.tithi <= 15 ? 'Shukla' : 'Krishna']} ${tithiName(dp.tithi, nm)}`], [t('nakshatra'), nm.naks[dp.nak.index]], [t('yoga'), nm.yoga[dp.yoga - 1]], [t('karana'), karanaName(dp.karana, nm)], [t('moonIn'), nm.signs[dp.moonSign]], [t('sunrise') + ' / ' + t('sunset'), `${tm(dp.rise)} / ${tm(dp.set)}`], [t('rahuKaal'), span(dp.rahu)], [t('yamaganda'), span(dp.yama)], [t('gulika'), span(dp.gulika)], [t('abhijit'), span(dp.abhijit)]];
   $('#dayOut').innerHTML = items.map(([k, val], i) => `<div class="chip"${i === 7 ? ' style="border-color:var(--red)"' : ''}><b class="small muted">${esc(k)}</b><br>${esc(val)}</div>`).join('');
   renderMuhurta();
-  $('#dayPlace').textContent = `${t('dayPlace')}: ${inp.place || `${inp.lat}, ${inp.lon}`} (UTC${inp.tz >= 0 ? '+' : ''}${inp.tz})`;
 }
+// ---------- Kundli Milan: one pair, one set of roles and one result for every view (screen, list, Word, HTML) ----------
+let milanRole = 'auto';
 function readPartner() {
-  const v = { name: $('#pName').value.trim(), date: $('#pDate').value, time: $('#pTime').value, place: $('#pPlace').value.trim(), lat: parseFloat($('#pLat').value), lon: parseFloat($('#pLon').value), tz: parseFloat($('#pTz').value) };
-  if (!v.date || !v.time || !isFinite(v.lat) || !isFinite(v.lon) || !isFinite(v.tz) || Math.abs(v.lat) > 89.9 || Math.abs(v.lon) > 180 || Math.abs(v.tz) > 14) return null;
+  readPartner.err = '';
+  const pp = $('#pPlace'), v = { name: $('#pName').value.trim(), gender: $('#pGender') ? $('#pGender').value : '', date: $('#pDate').value, time: $('#pTime').value, place: pp.value.trim(), lat: parseFloat($('#pLat').value), lon: parseFloat($('#pLon').value), tz: parseFloat($('#pTz').value) };
+  if (!placeFromBox(pp, v)) { readPartner.err = 'plPickErr'; return null; }
+  const sel = $('#pSaved') && $('#pSaved').value; if (sel) v.id = sel;
+  if (!validBirth(v)) return null;
   return v;
 }
+// bride (kanya) and groom (var): chosen in the form, otherwise from the genders; with no gender to go by, this kundli is the groom
+function milanMeIsBoy(meG, pG, mode) {
+  if (mode === 'meBoy') return true; if (mode === 'meGirl') return false;
+  if (meG === 'female') return false; if (meG === 'male') return true;
+  if (pG === 'male') return false; if (pG === 'female') return true;
+  return true;
+}
+// the partner's chart is made with this kundli's own settings (ayanamsa, Rahu-Ketu, sunrise), so both are read alike
+function partnerChart(me, v) {
+  const [y, m, d] = v.date.split('-').map(Number), [hh, mm] = v.time.split(':').map(Number);
+  return A.makeChart({ y, m, d, hh, mm, ss: 0, tz: +v.tz, lat: +v.lat, lon: +v.lon, nodeMode: me.input.nodeMode, ayan: me.input.ayan, rise: me.input.rise, name: v.name, place: v.place, gender: v.gender || '', zone: v.zone || '' });
+}
+function matchFor(me, v, mode) {
+  const pc = partnerChart(me, v), meBoy = milanMeIsBoy(me.input.gender || '', v.gender || '', mode || 'auto');
+  const boy = meBoy ? me : pc, girl = meBoy ? pc : me, res = A.milan(boy, girl), known = g => g === 'male' || g === 'female';
+  // this kundli's own birth as a record like the partner's (date and time as text), for the report's birth table
+  const mi = me.input, meRec = { name: mi.name, date: `${mi.y}-${pad(mi.m)}-${pad(mi.d)}`, time: `${pad(mi.hh)}:${pad(mi.mm)}`, place: mi.place, lat: mi.lat, lon: mi.lon, tz: mi.tz };
+  const bIn = meBoy ? meRec : v, gIn = meBoy ? v : meRec;
+  return { res, boy, girl, meBoy, mode: mode || 'auto', partner: v, partnerId: v.id || '', guessed: (mode || 'auto') === 'auto' && !known(me.input.gender) && !known(v.gender),
+    boyName: bIn.name || t('boyL'), girlName: gIn.name || t('girlL'), boyIn: bIn, girlIn: gIn,
+    dosh: { boy: doshas(boy), girl: doshas(girl) }, south: porutham(boy, girl, res.koots) };
+}
+// the Manglik line for one person: present from where, cancelled and why (the same as the Dosh page says)
+function mgLine(ds, T, B) {
+  const st = { yes: T('doshYes'), no: T('doshNo'), part: T('doshPart'), bhang: T('doshBhang') }[ds.manglik] || '';
+  const from = ds.mgFrom.length ? ` (${T('mgFrom')}: ${ds.mgFrom.map(x => T('mgL')[x]).join(', ')})` : '';
+  const bh = ds.manglik === 'bhang' && ds.manglikBhang.length ? `. ${T('bhangL')}: ${ds.manglikBhang.map(x => (B || T('bhangR'))[x]).join('; ')}` : '';
+  return st + from + bh;
+}
+// clears the shown milan (after a new kundli, a different profile or any change in the partner's details)
+function clearMatch(form) {
+  partner = null; lastMilan = null;
+  if ($('#milanOut')) $('#milanOut').innerHTML = '';
+  if ($('#milanErr')) $('#milanErr').textContent = '';
+  if (form) {
+    for (const id of ['#pName', '#pDate', '#pTime', '#pPlace', '#pLat', '#pLon']) if ($(id)) $(id).value = '';
+    if ($('#pTz')) $('#pTz').value = '5.5'; if ($('#pGender')) $('#pGender').value = ''; if ($('#pSaved')) $('#pSaved').value = '';
+    if ($('#pPlace') && $('#pPlace').plSet) $('#pPlace').plSet(null);
+    if ($('#compOut')) $('#compOut').innerHTML = '';
+  }
+}
 function runMilan() {
-  const v = partner, [y, m, d] = v.date.split('-').map(Number), [hh, mm] = v.time.split(':').map(Number);
-  const pc = A.makeChart({ y, m, d, hh, mm, ss: 0, tz: v.tz, lat: v.lat, lon: v.lon, nodeMode: chart.input.nodeMode, name: v.name, place: v.place });
-  const meFemale = chart.input.gender === 'female', boy = meFemale ? pc : chart, girl = meFemale ? chart : pc;
-  const res = A.milan(boy, girl), px = PX(), nm = N();
-  lastMilan = { res, boyName: (meFemale ? v.name : chart.input.name) || t('boyL'), girlName: (meFemale ? chart.input.name : v.name) || t('girlL'), boy, girl };
+  const v = partner; if (!v || !chart) return;
+  const mt = matchFor(chart, v, milanRole), res = mt.res, px = PX(), nm = N();
+  lastMilan = mt;
   const val = (k, x) => k.key === 'varna' ? px.varna[A.VARNA_NAMES.indexOf(x)] : k.key === 'vashya' ? px.vashya[A.VASHYA_NAMES.indexOf(x)] : k.key === 'tara' ? nm.naks[A.NAKS.indexOf(x)] : k.key === 'yoni' ? px.yoni[A.YONI_NAMES.indexOf(x)] : k.key === 'maitri' ? nm.planets[x] : k.key === 'gana' ? px.gana[A.GANA_NAMES.indexOf(x)] : k.key === 'bhakoot' ? nm.signs[x] : px.nadi[A.NADI_NAMES.indexOf(x)];
-  const mg = r => { const f = [r.fromLagna && t('fromL'), r.fromMoon && t('fromM'), r.fromVenus && t('fromV')].filter(Boolean); return f.length ? `${t('manglikYes')} ${f.join(', ')}` : t('manglikNo'); };
-  const pct = res.total / 36 * 100;
+  const pct = res.total / 36 * 100, bH = `${t('mrBoy')}: ${mt.boyName}`, gH = `${t('mrGirl')}: ${mt.girlName}`;
   $('#milanOut').innerHTML = `<div class="chip" style="margin:14px 0"><span style="font-size:34px;font-weight:700;color:var(--red)">${res.total}</span><span style="font-size:18px"> / 36</span><div class="bar" style="grid-template-columns:minmax(0,1fr);margin:6px 0"><i class="${res.total >= 24 ? 'hi' : res.total < 18 ? 'lo' : ''}" style="width:${pct.toFixed(1)}%"></i></div><b>${esc(px.verdict(res.total))}</b></div>` +
-    `<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('koot'))}</th><th>${esc(lastMilan.boyName)}</th><th>${esc(lastMilan.girlName)}</th><th class="n">${esc(t('points'))}</th></tr></thead><tbody>` +
-    res.koots.map(k => `<tr><td data-l="${esc(t('koot'))}"><b>${esc(px.koot[k.key])}</b><br><span class="small muted">${esc(px.kootMean[k.key])}</span></td><td data-l="${esc(lastMilan.boyName)}">${esc(val(k, k.b))}</td><td data-l="${esc(lastMilan.girlName)}">${esc(val(k, k.g))}</td><td class="n" data-l="${esc(t('points'))}"><b>${k.score}</b> / ${k.max}</td></tr>`).join('') + '</tbody></table></div>' +
+    `<p class="small" id="milanRoles"><b>${esc(bH)}</b> · <b>${esc(gH)}</b>${mt.guessed ? ` <span class="muted">(${esc(t('mrGuess'))})</span>` : ''}</p>` +
+    `<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('koot'))}</th><th>${esc(bH)}</th><th>${esc(gH)}</th><th class="n">${esc(t('points'))}</th></tr></thead><tbody>` +
+    res.koots.map(k => `<tr><td data-l="${esc(t('koot'))}"><b>${esc(px.koot[k.key])}</b><br><span class="small muted">${esc(px.kootMean[k.key])}</span></td><td data-l="${esc(bH)}">${esc(val(k, k.b))}</td><td data-l="${esc(gH)}">${esc(val(k, k.g))}</td><td class="n" data-l="${esc(t('points'))}"><b>${k.score}</b> / ${k.max}</td></tr>`).join('') + '</tbody></table></div>' +
     (res.notes.length ? '<ul>' + res.notes.map(n => `<li>${esc(px.notes[n])}</li>`).join('') + '</ul>' : '') +
-    `<p><b>${esc(t('manglik'))}:</b> ${esc(lastMilan.boyName)}: ${esc(mg(res.manglik.boy))} · ${esc(lastMilan.girlName)}: ${esc(mg(res.manglik.girl))}</p><p class="small muted">${esc(t('milanNote'))}</p>`;
+    `<p><b>${esc(t('manglik'))}:</b></p><ul class="mglist"><li><b>${esc(mt.boyName)}</b>: ${esc(mgLine(mt.dosh.boy, t))}</li><li><b>${esc(mt.girlName)}</b>: ${esc(mgLine(mt.dosh.girl, t))}</li></ul><p class="small muted">${esc(t('milanNote'))}</p>` +
+    `<div class="btns noprint" id="milanActions"><button type="button" class="btn" data-mexp="docx">${esc(t('mrWord'))}</button><button type="button" class="btn alt" data-mexp="html">${esc(t('mrHtml'))}</button></div>`;
   if (typeof renderPorutham === 'function') renderPorutham();
 }
 
@@ -3635,7 +3762,8 @@ function ruleReport(lang, o = {}) {
     if (ssF.length) lines.push(W.ssFut(ssd(ssF)));
     return lines.join(' ');
   };
-  const phases = phPhases(c, Math.max(now, c.jd + 0.01), now + 12 * A.YR), cur = phases[0];
+  // the current phase is the one that holds today (a birth in the future has none yet)
+  const phases = phPhases(c, Math.max(now, c.jd + 0.01), now + 12 * A.YR), cur = phases.find(x => now >= x.start && now < x.end);
   out.push(`## ${R.title}`, R.intro, pxL(L0).method, `### ${R.sumH}`);
   if (cur) out.push('- ' + W.sumNow(W.cls[cur.cls], f(now), f(cur.end), phReasonText(c, cur, nm, lang, 3)));
   if (cd) out.push('- ' + R.sum(nm.planets[cd.md.lord], nm.planets[cd.ad.lord], f(cd.ad.end)));
@@ -3674,7 +3802,7 @@ function ruleReport(lang, o = {}) {
   out.push(...pxPdMd(c, L0, nm, f, 3));
   // the phase list sits here; when the graph section prints it, the caller splits the report at this mark instead
   if (o.noPhases) out.push('@@PHASES@@');
-  else { out.push(`### ${W.phH}`); for (const p of phases) out.push(`- **${f(p.start)} – ${f(p.end)} · ${W.cls[p.cls]}.** ${W.why}: ${phReasonText(c, p, nm, lang)}.`); }
+  else { out.push(`### ${W.phH}`); for (const p of phases) { const sh = phShortText(p, f, lang); out.push(`- **${f(p.start)} – ${f(p.end)} · ${W.cls[p.cls]}.** ${W.why}: ${phReasonText(c, p, nm, lang)}.${sh ? ' ' + sh + '.' : ''}`); } }
   out.push(`### ${R.pastH}`);
   for (const md of c.vimshottari.periods) if (md.end > c.jd && md.start < now && !(cd && md === cd.md)) out.push(periodBlock(md));
   out.push(...pxPastMd(c, L0, nm, f));
@@ -3946,14 +4074,20 @@ function birthLine(v) {
   const [y, m, d] = v.date.split('-').map(Number), nm = N();
   return `${d} ${nm.months[m - 1]} ${y} · ${v.time} · ${v.place || `${v.lat}, ${v.lon}`}`;
 }
-function saveProfiles() { const s = store.get() || {}; delete s.input; store.set({ ...s, profiles, curId }); }
+function saveProfiles() { const s = store.get() || {}; delete s.input; return store.set({ ...s, profiles, curId }); }
+// true when saved; 'full' when the list already has PROF_MAX kundlis; false when the browser refused to store it. An old
+// kundli is never dropped to make room, and on a refusal the list stays exactly as it was.
 function upsertProfile(v) {
   let p = editId ? profiles.find(x => x.id === editId) : null;
   if (!p) p = profiles.find(x => (x.name || '') === (v.name || '') && x.date === v.date && x.time === v.time && x.place === v.place);
-  if (p) Object.assign(p, v); else p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...v };
-  profiles = [p, ...profiles.filter(x => x !== p)].slice(0, 300);
-  curId = p.id; editId = null; $('#editNote').textContent = '';
-  saveProfiles(); renderProfiles();
+  if (!p && profiles.length >= PROF_MAX) return 'full';
+  const before = profiles, beforeId = curId, q = p ? { ...p, ...v, id: p.id } : { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...v };
+  profiles = [q, ...profiles.filter(x => x !== p)];
+  curId = q.id;
+  if (!saveProfiles()) { profiles = before; curId = beforeId; return false; }
+  editId = null; $('#editNote').textContent = '';
+  renderProfiles();
+  return true;
 }
 function renderProfiles() {
   const q = ($('#profSearch').value || '').trim().toLowerCase();
@@ -3966,6 +4100,8 @@ function renderProfiles() {
 }
 function openProfile(id) {
   const p = profiles.find(x => x.id === id); if (!p) return;
+  // a damaged record (for example from an edited backup file) is not opened: it would give a wrong chart
+  if (!validBirth(p)) { toast(t('badInput')); editProfile(id); return; }
   curId = id; editId = null; $('#editNote').textContent = '';
   const v = stripId(p); fillForm(v); compute(v); saveProfiles(); renderProfiles(); go('s-home');
 }
@@ -3997,8 +4133,8 @@ function renderHomeCard(cd) {
   $('#facts').innerHTML = facts.map(([k, v]) => `<div class="fact"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
   const dd = proD || A.proDetails(c), sth = t('sthN');
   $('#homeGrah').innerHTML = `<table class="mini stack hg"><thead><tr><th>${esc(t('colPlanet'))}</th><th>${esc(t('colSign'))}</th><th class="n">${esc(t('house'))}</th><th>${esc(t('nakshatra'))}</th><th>${esc(t('cVk'))}</th><th>${esc(t('cAs'))}</th><th>${esc(t('cSthiti'))}</th></tr></thead><tbody>` +
-    A.ALL.map(p => { const q = P[p], x = dd.planets[p], vk = p === 'Rahu' || p === 'Ketu' ? t('nodeVk') : q.retro ? t('vakriW') : '–', as = p === 'Sun' || p === 'Rahu' || p === 'Ketu' ? '–' : q.combust ? `${t('asatW')} · ${x.sunDist.toFixed(1)}°` : '–';
-      return `<tr><td data-l="${esc(t('colPlanet'))}"><span class="dot pc-${p}"></span><b>${esc(nm.planets[p])}</b></td><td data-l="${esc(t('colSign'))}">${esc(nm.signs[q.sign])} ${dm(q.deg)}</td><td class="n" data-l="${esc(t('house'))}">${q.house}</td><td data-l="${esc(t('nakshatra'))}">${esc(nm.naks[A.NAKS.indexOf(q.nak)])} ${q.pada}</td><td data-l="${esc(t('cVk'))}">${q.retro && p !== 'Rahu' && p !== 'Ketu' ? `<span class="tag">${esc(vk)}</span>` : esc(vk)}</td><td data-l="${esc(t('cAs'))}">${q.combust ? `<span class="tag tag-as">${esc(as)}</span>` : esc(as)}</td><td data-l="${esc(t('cSthiti'))}">${esc(x.sthiti ? sth[x.sthiti] : '–')}</td></tr>`; }).join('') + '</tbody></table>';
+    A.ALL.map(p => { const q = P[p], x = dd.planets[p], vk = (p === 'Rahu' || p === 'Ketu') && c.input.nodeMode !== 'true' ? t('nodeVk') : q.retro ? t('vakriW') : '–', as = p === 'Sun' || p === 'Rahu' || p === 'Ketu' ? '–' : q.combust ? `${t('asatW')} · ${x.sunDist.toFixed(1)}°` : '–';
+      return `<tr><td data-l="${esc(t('colPlanet'))}"><span class="dot pc-${p}"></span><b>${esc(nm.planets[p])}</b></td><td data-l="${esc(t('colSign'))}">${esc(nm.signs[q.sign])} ${dm(q.deg)}</td><td class="n" data-l="${esc(t('house'))}">${q.house}</td><td data-l="${esc(t('nakshatra'))}">${esc(nm.naks[A.NAKS.indexOf(q.nak)])} ${q.pada}</td><td data-l="${esc(t('cVk'))}">${q.retro && ((p !== 'Rahu' && p !== 'Ketu') || c.input.nodeMode === 'true') ? `<span class="tag">${esc(vk)}</span>` : esc(vk)}</td><td data-l="${esc(t('cAs'))}">${q.combust ? `<span class="tag tag-as">${esc(as)}</span>` : esc(as)}</td><td data-l="${esc(t('cSthiti'))}">${esc(x.sthiti ? sth[x.sthiti] : '–')}</td></tr>`; }).join('') + '</tbody></table>';
   const name = c.input.name || (inp.isNow ? t('nowName') : t('noName')), bl = birthLine(inp);
   $('#hName').textContent = name;
   $('#hBirth').textContent = bl;
@@ -4033,10 +4169,11 @@ const fmtDateTime = jd => `${fmtDate(jd)} ${fmtTime(jd)}`;
 // "dasha on any date": all five levels running at the chosen local date and time (birth time zone)
 function renderDashaAt() {
   if (!chart) return; const nm = N(), di = $('#dAtDate'), out = $('#dAtOut');
-  if (!di.value) { const l = A.jdToLocal(A.dateToJd(new Date()), chart.input.tz); di.value = `${l.y}-${pad(l.m)}-${pad(l.d)}`; }
-  const [y, m, d] = di.value.split('-').map(Number), [hh, mm] = ($('#dAtTime').value || '12:00').split(':').map(Number);
+  if (!di.value) di.value = isoAt(chart.input);
+  const [y, m, d] = di.value.split('-').map(Number), tStr = $('#dAtTime').value || '12:00', [hh, mm] = tStr.split(':').map(Number);
   if (!y || !m || !d) { out.textContent = '–'; return; }
-  const r = dashaAt(chart, A.localToJd(y, m, d, hh || 0, mm || 0, 0, chart.input.tz));
+  // the date and time as clock time at the kundli's place on that date (summer time and old changes included)
+  const r = dashaAt(chart, A.localToJd(y, m, d, hh || 0, mm || 0, 0, civilOff(chart.input, di.value, tStr)));
   out.textContent = r && r.pr ? [r.md, r.ad, r.pd, r.sd, r.pr].map(x => nm.planets[x.lord]).join(' › ') + ` · ${t('prOf')}: ${fmtDateTime(r.pr.start)} – ${fmtDateTime(r.pr.end)}` : t('dAtNone');
 }
 function renderDasha() {
@@ -4087,14 +4224,19 @@ function initShell() {
     const ed = e.target.closest('[data-edit]'); if (ed) { editProfile(ed.dataset.edit); return; }
     const d = e.target.closest('[data-del]'); if (!d) return;
     if (d.dataset.armed !== '1') { d.dataset.armed = '1'; d.textContent = t('delSure'); setTimeout(() => { if (d.isConnected) { d.dataset.armed = ''; d.textContent = t('del'); } }, 3500); return; }
-    profiles = profiles.filter(p => p.id !== d.dataset.del);
-    if (curId === d.dataset.del) curId = null;
-    if (editId === d.dataset.del) { editId = null; $('#editNote').textContent = ''; }
-    saveProfiles(); renderProfiles(); if (chart) renderHomeCard(A.currentDasha(chart, A.dateToJd(new Date()))); toast(t('deleted'));
+    const before = profiles, beforeId = curId, del = d.dataset.del;
+    profiles = profiles.filter(p => p.id !== del);
+    if (curId === del) curId = null;
+    if (!saveProfiles()) { profiles = before; curId = beforeId; toast(t('saveFail')); return; }
+    if (editId === del) { editId = null; $('#editNote').textContent = ''; }
+    // a deleted kundli is not left behind as the milan partner or in the match list
+    if ((partner && partner.id === del) || ($('#pSaved') && $('#pSaved').value === del)) clearMatch(true); else if ($('#compOut')) $('#compOut').innerHTML = '';
+    renderProfiles(); if (chart) renderHomeCard(A.currentDasha(chart, A.dateToJd(new Date()))); toast(t('deleted'));
   });
   $('#pSaved').addEventListener('change', () => {
+    clearMatch(false);
     const p = profiles.find(x => x.id === $('#pSaved').value); if (!p) return;
-    $('#pName').value = p.name || ''; $('#pDate').value = p.date; $('#pTime').value = p.time; $('#pPlace').value = p.place || ''; $('#pLat').value = p.lat; $('#pLon').value = p.lon; $('#pTz').value = p.tz; if ($('#pPlace').plSet) $('#pPlace').plSet(p);
+    $('#pName').value = p.name || ''; $('#pDate').value = p.date; $('#pTime').value = p.time; $('#pPlace').value = p.place || ''; $('#pLat').value = p.lat; $('#pLon').value = p.lon; $('#pTz').value = p.tz; if ($('#pGender')) $('#pGender').value = ['male', 'female', 'other'].includes(p.gender) ? p.gender : ''; if ($('#pPlace').plSet) $('#pPlace').plSet(p);
   });
   const pick = (tb, fn) => {
     $(tb).addEventListener('click', e => { const r = e.target.closest('tr[data-i]'); if (r) fn(+r.dataset.i); });
@@ -4107,6 +4249,8 @@ function initShell() {
   pick('#tSD', i => { dSel.sd = i; renderDasha(); reveal('#prHead'); });
   $('#rotSel').addEventListener('change', () => { if (chart) renderCharts(); });
   $('#dAtDate').addEventListener('keydown', e => { if (e.key === 'Enter') renderDashaAt(); });
+  // the answer always belongs to the date and time in the boxes
+  for (const id of ['#dAtDate', '#dAtTime']) $(id).addEventListener('change', renderDashaAt);
   $('#dAtGo').addEventListener('click', renderDashaAt);
   try { history.replaceState({ s: 's-home' }, ''); } catch (e) { }
 }
@@ -4169,8 +4313,9 @@ Object.assign(UI.hi, { dlAnd: 'Android ऐप (.apk)', dlAndNote: 'Android: ड�
 const HMONTH = { en: ['Chaitra', 'Vaishakh', 'Jyeshtha', 'Ashadh', 'Shravan', 'Bhadrapad', 'Ashwin', 'Kartik', 'Margashirsha', 'Paush', 'Magh', 'Phalgun'], hi: ['चैत्र', 'वैशाख', 'ज्येष्ठ', 'आषाढ़', 'श्रावण', 'भाद्रपद', 'आश्विन', 'कार्तिक', 'मार्गशीर्ष', 'पौष', 'माघ', 'फाल्गुन'] };
 let proD = null, homeMode = 'simple';
 const gp = x => { if (x == null || !isFinite(x)) return '-'; const g = Math.floor(x), p = Math.floor((x - g) * 60); return `${g}-${pad(p)}`; };
-const gati = s => { const a = Math.abs(s), d = Math.floor(a), m = Math.floor((a - d) * 60), sec = Math.round(((a - d) * 60 - m) * 60); return `${s < 0 ? '−' : ''}${d}°${pad(m)}'${pad(sec === 60 ? 59 : sec)}"`; };
-const hms = h => { const H = Math.floor(h), M = Math.floor((h - H) * 60), S = Math.round(((h - H) * 60 - M) * 60); return `${pad(H)}:${pad(M)}:${pad(S === 60 ? 59 : S)}`; };
+// rounded to the nearest second with the carry into minutes and degrees (59.6" becomes the next minute)
+const gati = s => { const t = Math.round(Math.abs(s) * 3600), d = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return `${s < 0 ? '−' : ''}${d}°${pad(m)}'${pad(sec)}"`; };
+const hms = h => { const t = Math.round(h * 3600), H = Math.floor(t / 3600), M = Math.floor(t % 3600 / 60), S = t % 60; return `${pad(H)}:${pad(M)}:${pad(S)}`; };
 const dm = x => { const d = Math.floor(x), m = Math.floor((x - d) * 60); return `${d}°${pad(m)}'`; };
 const kvTable = rows => `<table class="kv"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
 
@@ -4181,9 +4326,10 @@ function proRows(nm, lang) {
   const rows = [{ k: 'lagna', name: U('lagna'), sign: nm.signs[c.lagna], deg: dmsStr(c.lagnaDeg), nak: `${nm.naks[c.lagnaNak.index]} ${c.lagnaNak.pada}`, nl: nm.planets[c.lagnaNak.lord], sub: kpData ? nm.planets[kpData.cuspLords[1].sub] : '-', ss: kpData ? nm.planets[A.kpLords(kpData.cusps[1]).subsub] : '-', gati: '', va: '', sthiti: '', avastha: '', karaka: '', house: '1', chalit: '1', d9: nm.signs[c.d9Lagna] }];
   for (const p of A.ALL) {
     const q = P[p], x = d.planets[p], nk = A.NAKS.indexOf(q.nak), va = [];
-    if (q.retro && p !== 'Rahu' && p !== 'Ketu') va.push(U('vaR'));
+    if (q.retro && ((p !== 'Rahu' && p !== 'Ketu') || c.input.nodeMode === 'true')) va.push(U('vaR'));
     if (q.combust) va.push(`${U('vaC')} ${x.sunDist.toFixed(1)}°`);
-    const vk = p === 'Rahu' || p === 'Ketu' ? U('nodeVk') : q.retro ? U('vakriW') : '', as = p === 'Sun' || p === 'Rahu' || p === 'Ketu' ? '' : q.combust ? `${U('asatW')} · ${x.sunDist.toFixed(1)}°` : '';
+    // mean Rahu and Ketu always move backwards; true ones follow their own motion
+    const vk = (p === 'Rahu' || p === 'Ketu') && c.input.nodeMode !== 'true' ? U('nodeVk') : q.retro ? U('vakriW') : '', as = p === 'Sun' || p === 'Rahu' || p === 'Ketu' ? '' : q.combust ? `${U('asatW')} · ${x.sunDist.toFixed(1)}°` : '';
     rows.push({ k: p, name: nm.planets[p], sign: nm.signs[q.sign], deg: dmsStr(q.deg), nak: `${nm.naks[nk]} ${q.pada}`, nl: nm.planets[q.nakLord], sub: kpData ? nm.planets[kpData.lords[p].sub] : '-', ss: kpData ? nm.planets[kpData.lords[p].subsub] : '-', gati: gati(x.speed), va: va.join(' · '), vk, as, sthiti: x.sthiti ? sth[x.sthiti] : '', avastha: x.baladi ? `${bal[x.baladi]} · ${jag[x.jagradadi]}` : '', karaka: x.karaka, house: String(q.house), chalit: String(chalitData.houses[p]), d9: nm.signs[q.d9] });
   }
   return rows;
@@ -4201,7 +4347,7 @@ function sheetHTML() {
   const hm = HMONTH_X[ui] || HMONTH[ui === 'hi' ? 'hi' : 'en'], pc = c.panchang, av = A.avakhada(c), px = PX();
   const tm = jd => jd == null ? '-' : fmtTime(jd);
   const ymd = t('ymd').split(' '), bal = d.balance;
-  const birth = [[t('name'), c.input.name || (inp.isNow ? t('nowName') : '-')], [t('date'), `${fmtDate(c.jd)} (${nm.week[pc.weekday]})`], [t('time'), `${pad(c.input.hh)}:${pad(c.input.mm)} (UTC${c.input.tz >= 0 ? '+' : ''}${c.input.tz})`], [t('placeL'), c.input.place || '-'],
+  const birth = [[t('name'), c.input.name || (inp.isNow ? t('nowName') : '-')], [t('date'), `${fmtDate(c.jd)} (${nm.week[pc.weekday]})`], [t('time'), `${pad(c.input.hh)}:${pad(c.input.mm)} (${fmtOff(c.input.tz)})`], [t('placeL'), c.input.place || '-'],
     [t('latlon'), `${c.input.lat}, ${c.input.lon}`], [t('ayanamsa'), `${ayanName(c.input.ayan, ui)} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}`], [t('lst'), hms(d.lst)], [t('sunrise') + ' / ' + t('sunset'), `${tm(d.rise)} / ${tm(d.set)}`], [t('ishta'), gp(d.ishta)], [t('dinmaan'), gp(d.dinmaan)]];
   const pan = [[t('tithi'), `${nm.paksha[pc.paksha]} ${tithiName(pc.tithi, nm)}`], [t('nakshatra'), `${nm.naks[c.moonNak.index]} · ${t('charan')} ${c.moonNak.pada}`], [t('yoga'), nm.yoga[pc.yoga - 1]], [t('karana'), karanaName(pc.karana, nm)],
     [t('maas'), `${d.adhik ? t('adhik') + ' ' : ''}${hm[d.purnimanta]} / ${d.adhik ? t('adhik') + ' ' : ''}${hm[d.amanta]}`], [t('samvat'), `${d.vikram} / ${d.shaka}`], [t('nakKaal'), `${fmtDate(d.nakStart)} ${fmtTime(d.nakStart)} – ${fmtDate(d.nakEnd)} ${fmtTime(d.nakEnd)}`], [t('bhayat'), `${gp(d.bhayat)} / ${gp(d.bhabhog)}`],
@@ -4601,9 +4747,9 @@ function renderPrastara() {
 // ---------- choghadiya and hora for the chosen day ----------
 function renderMuhurta() {
   const v = $('#iDay').value, inp = chart.input; if (!v) return;
-  const [y, m, d] = v.split('-').map(Number), mt = A.muhurtaTables(y, m, d, inp.lat, inp.lon, inp.tz), nm = N();
+  const [y, m, d] = v.split('-').map(Number), mt = A.muhurtaTables(y, m, d, inp.lat, inp.lon, civilOff(inp, v, '12:00')), nm = N();
   if (!mt) { $('#chogOut').innerHTML = ''; $('#horaOut').innerHTML = ''; return; }
-  const tm = jd => { const l = A.jdToLocal(jd, inp.tz); return `${pad(l.hh)}:${pad(l.mm)}`; }, CN = t('chogN'), good = { Amrit: 'g', Shubh: 'g', Labh: 'g', Char: 'n', Udveg: 'b', Rog: 'b', Kaal: 'b' };
+  const tm = jd => { const l = localAt(inp, jd); return `${pad(l.hh)}:${pad(l.mm)}`; }, CN = t('chogN'), good = { Amrit: 'g', Shubh: 'g', Labh: 'g', Char: 'n', Udveg: 'b', Rog: 'b', Kaal: 'b' };
   const tbl = (arr, head) => `<table class="mini chog"><thead><tr><th colspan="2">${esc(head)}</th></tr></thead><tbody>${arr.map(x => `<tr class="q-${good[x.name]}"><td>${esc(CN[x.name])}</td><td class="n">${tm(x.start)}–${tm(x.end)}</td></tr>`).join('')}</tbody></table>`;
   $('#chogOut').innerHTML = tbl(mt.day, t('dayL')) + tbl(mt.night, t('nightL'));
   const ht = (arr, head) => `<table class="mini"><thead><tr><th colspan="2">${esc(head)}</th></tr></thead><tbody>${arr.map(x => `<tr><td><span class="dot pc-${x.lord}"></span>${esc(nm.planets[x.lord])}</td><td class="n">${tm(x.start)}–${tm(x.end)}</td></tr>`).join('')}</tbody></table>`;
@@ -4731,12 +4877,14 @@ function runMuhurta() {
   const from = $('#mhFrom').value, to = $('#mhTo').value;
   if (!from || !to || !inp) { $('#mhOut').textContent = t('badInput'); return; }
   const [y1, m1, d1] = from.split('-').map(Number), [y2, m2, d2] = to.split('-').map(Number);
-  const startJd = A.localToJd(y1, m1, d1, 0, 0, 0, inp.tz), endJd = Math.min(A.localToJd(y2, m2, d2, 23, 59, 0, inp.tz), startJd + 400);
+  // from the start of the first day to the end of the last day, each in the offset of that day at the place (summer time)
+  const startJd = A.localToJd(y1, m1, d1, 0, 0, 0, civilOff(inp, from, '00:00')), endJd = Math.min(A.localToJd(y2, m2, d2, 23, 59, 0, civilOff(inp, to, '23:59')), startJd + 400);
+  if (!(endJd > startJd)) { $('#mhOut').textContent = t('badInput'); return; }
   $('#mhOut').innerHTML = `<p class="status">${esc(t('mhBusy'))}</p>`;
   setTimeout(() => {
-    const res = A.muhurtaScan({ startJd, endJd, stepMin: 5, lat: inp.lat, lon: inp.lon, tz: inp.tz, weekdays: mhSel.wd, tithis: mhSel.ti, naks: mhSel.nk, yogas: mhSel.yg, karanas: mhSel.kr, lagnas: mhSel.lg,
+    const res = A.muhurtaScan({ startJd, endJd, stepMin: 5, lat: inp.lat, lon: inp.lon, tz: inp.tz, offsetAt: jd => instantOff(inp, jd), weekdays: mhSel.wd, tithis: mhSel.ti, naks: mhSel.nk, yogas: mhSel.yg, karanas: mhSel.kr, lagnas: mhSel.lg,
       avoidRahu: $('#mhRahu').checked, janmaNak: $('#mhTara').checked ? c.moonNak.index : null, janmaRashi: $('#mhChandra').checked ? c.moonSign : null, daylightOnly: $('#mhDayOnly').checked, max: 300 });
-    const nm = N(), tm = jd => { const l = A.jdToLocal(jd, inp.tz); return `${pad(l.hh)}:${pad(l.mm)}`; }, dt = jd => { const l = A.jdToLocal(jd, inp.tz); return `${l.d} ${nm.months[l.m - 1]} ${l.y}`; };
+    const nm = N(), tm = jd => { const l = localAt(inp, jd); return `${pad(l.hh)}:${pad(l.mm)}`; }, dt = jd => { const l = localAt(inp, jd); return `${l.d} ${nm.months[l.m - 1]} ${l.y}`; };
     if (!res.length) { $('#mhOut').innerHTML = `<p class="status">${esc(t('mhNone'))}</p>`; return; }
     $('#mhOut').innerHTML = `<p class="status">${esc(t('mhFound').replace('{n}', res.length > 300 ? '300+' : res.length))}${res.length > 300 ? ' ' + esc(t('mhLimit')) : ''}</p><div class="scroll"><table class="mini mhres"><thead><tr><th>${esc(t('mhDate'))}</th><th>${esc(t('mhTime'))}</th><th class="n">${esc(t('mhDur'))}</th><th>${esc(t('tithi'))}</th><th>${esc(t('nakshatra'))}</th><th>${esc(t('yoga'))}</th><th>${esc(t('lagna'))}</th></tr></thead><tbody>` +
       res.slice(0, 300).map(w => `<tr><td>${esc(dt(w.start))} <span class="small muted">${esc(nm.week[w.wd])}</span></td><td>${tm(w.start)}–${tm(w.end)}${dt(w.end) !== dt(w.start) ? ` <span class="small muted">(${esc(dt(w.end))})</span>` : ''}</td><td class="n">${((w.end - w.start) * 24).toFixed(1)}</td><td>${esc(`${w.tithi <= 15 ? nm.paksha.Shukla : nm.paksha.Krishna} ${tithiName(w.tithi, nm)}`)}</td><td>${esc(nm.naks[w.nak])}</td><td>${esc(nm.yoga[w.yoga - 1])}</td><td>${esc(nm.signs[w.lag])}</td></tr>`).join('') + '</tbody></table></div>';
@@ -4844,7 +4992,8 @@ function initTools() {
   $('#kpqPlace').addEventListener('input', () => { $('#kpqPlace').dataset.auto = '0'; });
   $('#bKpq').addEventListener('click', runPrashna);
   $('#kpqTopic').addEventListener('change', () => { if ($('#kpqOut').innerHTML.trim()) runPrashna(); });
-  $('#kpqNowBtn').addEventListener('click', () => { const d = new Date(); $('#kpqWhen').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; });
+  // 'now' is the clock time at the chosen place (its zone), not the device's own clock time
+  $('#kpqNowBtn').addEventListener('click', () => { const now = A.dateToJd(new Date()), pl = toolPlace($('#kpqPlace'), isoToday(), '12:00'), l = pl ? localAt(pl, now) : null; if (l) $('#kpqWhen').value = `${l.y}-${pad(l.m)}-${pad(l.d)}T${pad(l.hh)}:${pad(l.mm)}`; else { const d = new Date(); $('#kpqWhen').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; } });
   $('#sbcShowSeg').addEventListener('click', e => { const b = e.target.closest('[data-sbc]'); if (!b) return; sbcShow = b.dataset.sbc; renderSbc(); });
   $('#sbcPick').addEventListener('change', () => { sbcPick = $('#sbcPick').value; renderSbc(); });
 }
@@ -5155,6 +5304,7 @@ function aoApplies(c) {
 // South Indian ten porutham, counted from the girl to the boy
 const RAJJU = [4, 3, 2, 1, 0, 1, 2, 3, 4, 4, 3, 2, 1, 0, 1, 2, 3, 4, 4, 3, 2, 1, 0, 1, 2, 3, 4];
 const VEDHA = [[0, 17], [1, 16], [2, 15], [3, 14], [5, 21], [6, 20], [7, 19], [8, 18], [9, 26], [10, 25], [11, 24], [12, 23], [4, 13], [13, 22], [4, 22]];
+const VASYA_TA = [[4, 7], [3, 6], [5], [7, 8], [6], [2, 11], [5, 9], [3], [11], [0, 10], [0], [9]];
 function porutham(boy, girl, koots) {
   const gn = girl.moonNak.index, bn = boy.moonNak.index, cnt = (bn - gn + 27) % 27 + 1, rs = (boy.moonSign - girl.moonSign + 12) % 12 + 1;
   const kp = k => (koots.find(x => x.key === k) || {});
@@ -5168,7 +5318,9 @@ function porutham(boy, girl, koots) {
   r.rasi = [2, 6, 8, 12].includes(rs) ? 'b' : 'g';
   const la = A.SIGN_LORD[girl.moonSign], lb = A.SIGN_LORD[boy.moonSign], fr = (x, y) => x === y ? 2 : A.FRIEND[x][0].includes(y) ? 2 : A.FRIEND[x][1].includes(y) ? 1 : 0;
   const f1 = fr(la, lb), f2 = fr(lb, la); r.rasiAdhi = f1 + f2 >= 3 ? 'g' : f1 + f2 >= 2 ? 'm' : 'b';
-  const vp = kp('vashya').score; r.vasya = vp >= 2 ? 'g' : vp > 0 ? 'm' : 'b';
+  // Tamil vasya porutham is its own directional table (girl's rasi -> the boy's rasis that are vasya to it), as in PyJHora;
+  // it is not the North Indian vashya koota. Sources differ for Tula and Vrischika (see REFERENCE.md).
+  r.vasya = VASYA_TA[girl.moonSign].includes(boy.moonSign) ? 'g' : 'b';
   r.rajju = RAJJU[gn] === RAJJU[bn] ? 'b' : 'g';
   r.vedha = VEDHA.some(([a, b]) => (a === gn && b === bn) || (a === bn && b === gn)) ? 'b' : 'g';
   return r;
@@ -5224,7 +5376,7 @@ function renderAshtottari() {
 }
 function renderPorutham() {
   if (!lastMilan || !lastMilan.boy) return;
-  const r = porutham(lastMilan.boy, lastMilan.girl, lastMilan.res.koots), PN = t('pmN'), lab = { g: t('pmGood'), m: t('pmMid'), b: t('pmBad') }, n = Object.values(r).filter(v => v === 'g').length;
+  const r = lastMilan.south, PN = t('pmN'), lab = { g: t('pmGood'), m: t('pmMid'), b: t('pmBad') }, n = Object.values(r).filter(v => v === 'g').length;
   const box = document.createElement('div'); box.className = 'card flat'; box.style.marginTop = '14px';
   box.innerHTML = `<h3 style="margin-top:4px">${esc(t('pmTitle'))}</h3><p class="hint">${esc(t('pmNote'))}</p><p class="status">${esc(t('pmCount').replace('{n}', n))}</p><table class="mini"><tbody>${Object.keys(PN).map(k => `<tr class="q-${r[k]}"><td>${esc(PN[k])}</td><td><span class="pm pm-${r[k]}">${esc(lab[r[k]])}</span></td></tr>`).join('')}</tbody></table>`;
   $('#milanOut').appendChild(box);
@@ -5286,6 +5438,66 @@ document.addEventListener('change', e => {
   if (e.target && e.target.id === 'jmKar') { setJmOpt('kar', +e.target.value); if (chart) renderJaimini(); }
 });
 
+// ---------- Kundli Milan report: the same pair, roles and decisions as the screen, in Word, HTML and the full report ----------
+// labels of one language (the report language), with the usual fallbacks
+function langT(lang) { const U = UI[lang] ? lang : 'en'; return k => (UI[U] && UI[U][k] != null ? UI[U][k] : FB[U] && UI[FB[U]] && UI[FB[U]][k] != null ? UI[FB[U]][k] : UI.en[k] != null ? UI.en[k] : k); }
+function langN(lang) { return { ...NAMES.en, ...(NAMES[FB[lang]] || {}), ...(NAMES[lang] || {}) }; }
+function langPX(lang) { return { ...PRO.en, ...(PRO[FB[lang]] || {}), ...(PRO[lang] || {}) }; }
+// runs fn with the screen's words switched to another language (for exports in the report language), then switches back
+function inLang(lang, fn) { const keep = ui; ui = UI[lang] ? lang : 'en'; try { return fn(); } finally { ui = keep; } }
+// everything a milan report shows, as plain rows, for one language
+function milanRows(mt, lang) {
+  const T = langT(lang), nm = langN(lang), px = langPX(lang), r = mt.res;
+  const val = (k, x) => k.key === 'varna' ? px.varna[A.VARNA_NAMES.indexOf(x)] : k.key === 'vashya' ? px.vashya[A.VASHYA_NAMES.indexOf(x)] : k.key === 'tara' ? nm.naks[A.NAKS.indexOf(x)] : k.key === 'yoni' ? px.yoni[A.YONI_NAMES.indexOf(x)] : k.key === 'maitri' ? nm.planets[x] : k.key === 'gana' ? px.gana[A.GANA_NAMES.indexOf(x)] : k.key === 'bhakoot' ? nm.signs[x] : px.nadi[A.NADI_NAMES.indexOf(x)];
+  const day = v => { const [y, m, d] = String(v.date).split('-').map(Number); return `${d} ${nm.months[m - 1]} ${y}`; };
+  const who = (role, name, v, c) => [T(role), name, day(v), `${v.time} (${fmtOff(+v.tz)})`, v.place || `${v.lat}, ${v.lon}`, nm.signs[c.moonSign], `${nm.naks[c.moonNak.index]} ${c.moonNak.pada}`];
+  const PN = T('pmN'), lab = { g: T('pmGood'), m: T('pmMid'), b: T('pmBad') };
+  return {
+    T, title: `${T('milanTitle')}: ${mt.boyName} + ${mt.girlName}`,
+    whoHead: ['', T('name'), T('date'), T('time'), T('placeL'), T('rashi'), T('nakshatra')],
+    who: [who('mrBoy', mt.boyName, mt.boyIn, mt.boy), who('mrGirl', mt.girlName, mt.girlIn, mt.girl)],
+    total: `${r.total} / 36. ${px.verdict(r.total)}`, guessed: mt.guessed ? T('mrGuess') : '',
+    kootHead: [T('koot'), `${T('mrBoy')}: ${mt.boyName}`, `${T('mrGirl')}: ${mt.girlName}`, T('points')],
+    koots: r.koots.map(k => [px.koot[k.key], val(k, k.b), val(k, k.g), `${k.score} / ${k.max}`]),
+    notes: r.notes.map(n => px.notes[n]),
+    mg: [`${mt.boyName}: ${mgLine(mt.dosh.boy, T, T('bhangR'))}`, `${mt.girlName}: ${mgLine(mt.dosh.girl, T, T('bhangR'))}`],
+    southHead: [T('pmTitle'), ''], south: Object.keys(PN).map(k => [PN[k], lab[mt.south[k]]]),
+    southCount: T('pmCount').replace('{n}', Object.values(mt.south).filter(v => v === 'g').length),
+    note: T('milanNote'), method: T('mrMethod')
+  };
+}
+function milanDocx(D, mt, lang) {
+  const R = milanRows(mt, lang);
+  D.h(R.title, 1);
+  D.table(R.whoHead, R.who, [900, 1500, 1350, 1300, 1900, 1150, 1500]);
+  D.p(R.total); if (R.guessed) D.p(R.guessed);
+  D.table(R.kootHead, R.koots, [2400, 2700, 2700, 1800]);
+  for (const n of R.notes) D.bullet(n);
+  D.h(R.T('manglik'), 2); for (const m of R.mg) D.bullet(m);
+  D.h(R.T('pmTitle'), 2); D.p(R.southCount);
+  D.table([R.T('pmTitle'), ''], R.south, [5600, 4000]);
+  D.p(R.note); D.p(R.method);
+}
+function milanHtml(mt, lang) {
+  const R = milanRows(mt, lang), tb = (h, rows) => `<table><thead><tr>${h.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<h2>${esc(R.title)}</h2>${tb(R.whoHead, R.who)}<p><b>${esc(R.total)}</b></p>${R.guessed ? `<p><i>${esc(R.guessed)}</i></p>` : ''}${tb(R.kootHead, R.koots)}` +
+    (R.notes.length ? `<ul>${R.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') +
+    `<h3>${esc(R.T('manglik'))}</h3><ul>${R.mg.map(m => `<li>${esc(m)}</li>`).join('')}</ul><h3>${esc(R.T('pmTitle'))}</h3><p>${esc(R.southCount)}</p>${tb(R.southHead, R.south)}<p><small>${esc(R.note)}</small></p><p><small>${esc(R.method)}</small></p>`;
+}
+const REPORT_CSS = `body{font:16px/1.6 "Nirmala UI","Noto Sans",system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1f1412}h1,h2,h3{color:#6e1423}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #e0c8b5;padding:5px 7px;text-align:left}th{background:#fbe3c2}svg{max-width:420px;display:block;margin:10px auto}:root{--chart-line:#b3192f;--soft:#6b5a55;--ink:#1f1412;--maroon:#6e1423}`;
+const htmlLang = l => l === 'hn' ? 'hi-Latn' : l;
+// the milan alone, as Word or HTML, in the report language (the same choice as every other download)
+async function saveMilan(kind) {
+  const mt = lastMilan; if (!mt) return;
+  const lang = LITE ? ui : $('#iLang').value, safe = s => String(s || '').replace(/[^\p{L}\p{N} _-]/gu, '').trim();
+  const filename = `Milan - ${safe(mt.boyName) || 'A'} - ${safe(mt.girlName) || 'B'}.${kind}`;
+  const make = async () => {
+    if (kind === 'docx') { const D = docxBuilder(lang === 'ur'); milanDocx(D, mt, lang); D.p(''); D.p(langT(lang)('disclaimer')); return D.build(); }
+    return `<!DOCTYPE html><html lang="${esc(htmlLang(lang))}"${lang === 'ur' ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(filename)}</title><style>${REPORT_CSS}</style></head><body>${milanHtml(mt, lang)}<p><small>${esc(langT(lang)('disclaimer'))}</small></p></body></html>`;
+  };
+  await saveOut(filename, kind, make);
+}
+
 // ---------- place search: suggestions while typing, from the built-in list and (where the page may reach the internet) a worldwide search ----------
 Object.assign(UI.en, { plTwice: 'clocks went back that night, so this time came twice: the first one (summer time) is used; change the time zone if the birth was in the second', plNever: 'clocks went forward that night and skipped this time: it is read as the time before the change; check the birth time', plLmt: 'before 1906: local time of the birthplace', plOnline: 'More places (internet search)', plSearching: 'Searching more places…', plNone: 'Not in the built-in list. With internet on, more places show here in a moment; otherwise pick the nearest town or type latitude and longitude below.', plNoneOff: 'Not in the built-in list. Pick the nearest town, or type latitude and longitude below.', plWar: 'War time (+6:30) applied, as in India 1942–45', plDst: 'summer time included', plHint: 'Type 2–3 letters and pick from the list' });
 Object.assign(UI.hn, { plTwice: 'us raat ghadi peeche hui thi, isliye ye samay do baar aaya: pehla (summer time) liya gaya hai; janm doosre mein hua ho to time zone badlo', plNever: 'us raat ghadi aage hui thi aur ye samay aaya hi nahi: ise badlaav se pehle ka samay maana gaya hai; janm samay jaanch lo', plLmt: '1906 se pehle: janm-sthan ka sthaniya samay', plOnline: 'Aur jagah (internet se)', plSearching: 'Aur jagah dhoondh rahe hain…', plNone: 'Ye jagah list mein nahi mili. Internet chalu ho to thodi der mein aur jagah yahan aa jayengi; warna sabse paas ka shehar chuno ya neeche latitude-longitude bhar do.', plNoneOff: 'Ye jagah list mein nahi mili. Sabse paas ka shehar chuno ya neeche latitude-longitude bhar do.', plWar: 'War time (+6:30) lagaya gaya, jaise Bharat mein 1942–45 mein tha', plDst: 'summer time shamil', plHint: '2–3 akshar likho aur list se chuno' });
@@ -5344,6 +5556,47 @@ function zoneOffset(zone, date, time, lon) {
 }
 // 'twice' (clocks went back: this clock time came twice), 'never' (clocks went forward over it) or '' for a date and time
 function zoneClock(zone, date, time, lon) { zoneClock.last = ''; zoneOffset(zone, date, time, lon); return zoneClock.last || ''; }
+// UTC offset (hours) in force at one moment (a Julian day) in an IANA zone. A moment has exactly one offset, so there is
+// nothing to choose here, unlike a clock time. India before 1906 is local mean time, 1942-45 war time is +6:30.
+const ZONE_FMT = new Map(), ZONE_HOUR = new Map();
+function zoneAt(zone, jd, lon) {
+  if (!zone || !isFinite(jd)) return null;
+  const ms = (jd - 2440587.5) * 864e5;
+  if ((zone === 'Asia/Kolkata' || zone === 'Asia/Calcutta') && isFinite(lon) && ms < Date.UTC(1905, 11, 31, 18, 30)) return Math.round(lon / 15 * 3600) / 3600;
+  try {
+    let f = ZONE_FMT.get(zone);
+    if (!f) { f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }); ZONE_FMT.set(zone, f); }
+    const at = t0 => {
+      const p = {}; for (const x of f.formatToParts(new Date(t0))) if (x.type !== 'literal') p[x.type] = +x.value;
+      const o = (Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - t0) / 3600e3;
+      if (!isFinite(o)) return null;
+      return zone === 'Asia/Kolkata' || zone === 'Asia/Calcutta' ? (Math.abs(o - 6.5) < 0.01 ? 6.5 : 5.5) : Math.round(o * 3600) / 3600;
+    };
+    // an hour is cached only when the offset is the same at both of its ends; an hour with a change is worked out exactly
+    const h0 = Math.floor(ms / 36e5), hk = zone + '|' + h0;
+    if (ZONE_HOUR.has(hk)) return ZONE_HOUR.get(hk);
+    const a = at(h0 * 36e5), b = at((h0 + 1) * 36e5 - 1000);
+    if (a != null && a === b) { if (ZONE_HOUR.size > 50000) ZONE_HOUR.clear(); ZONE_HOUR.set(hk, a); return a; }
+    return at(Math.floor(ms / 1000) * 1000);
+  } catch (e) { return null; }
+}
+// the offset for a moment, for a kundli or a place: its zone when it has one (summer time and old changes), otherwise its
+// fixed offset (a manually typed offset always stays as typed)
+function instantOff(inp, jd) {
+  if (!inp) return 5.5;
+  const o = inp.zone ? zoneAt(inp.zone, jd, +inp.lon) : null;
+  return o != null ? o : +inp.tz;
+}
+// the offset for a clock time on a date (for example noon, for a day's sunrise and sunset) at a kundli's or place's zone
+function civilOff(inp, date, time) {
+  if (!inp) return 5.5;
+  const o = inp.zone && date ? zoneOffset(inp.zone, date, time || '12:00', +inp.lon) : null;
+  return o != null ? o : +inp.tz;
+}
+// a moment shown as a local date and clock time at a kundli's or place's zone
+const localAt = (inp, jd) => A.jdToLocal(jd, instantOff(inp, jd));
+// today's date (yyyy-mm-dd) at a kundli's or place's zone (not the device's or UTC's date)
+const isoAt = inp => { const l = localAt(inp, A.dateToJd(new Date())); return `${l.y}-${String(l.m).padStart(2, '0')}-${String(l.d).padStart(2, '0')}`; };
 const fmtOff = o => { const sg = o < 0 ? '-' : '+', t = Math.round(Math.abs(o) * 3600), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return `UTC${sg}${h}:${String(m).padStart(2, '0')}${sec ? ':' + String(sec).padStart(2, '0') : ''}`; };
 const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
 
@@ -5408,7 +5661,7 @@ function attachPlace(inp, f) {
   };
   const retz = () => { if (!inp.dataset.zone || !f.tz) { showInfo(); return; } const o = zoneOffset(inp.dataset.zone, val(f.date) || isoToday(), val(f.time), +inp.dataset.lon); if (o != null) f.tz.value = String(+o.toFixed(4)); showInfo(); };
   const pick = p => {
-    inp.value = p.label; inp.dataset.label = p.label; inp.dataset.lat = p.lat; inp.dataset.lon = p.lon; inp.dataset.zone = p.z || ''; inp.dataset.sub = p.sub || ''; inp.dataset.auto = '0';
+    inp.value = p.label; inp.dataset.label = p.label; inp.dataset.lat = p.lat; inp.dataset.lon = p.lon; inp.dataset.zone = p.z || ''; inp.dataset.sub = p.sub || ''; inp.dataset.auto = '0'; inp.dataset.ll = 'pick';
     if (f.lat) f.lat.value = (+p.lat).toFixed(4); if (f.lon) f.lon.value = (+p.lon).toFixed(4);
     if (f.tz) { const o = p.z ? zoneOffset(p.z, val(f.date) || isoToday(), val(f.time), p.lon) : null; f.tz.value = String(o != null ? +o.toFixed(4) : p.tz != null ? p.tz : f.tz.value); }
     close(); showInfo(); inp.dispatchEvent(new Event('change', { bubbles: true }));
@@ -5436,13 +5689,14 @@ function attachPlace(inp, f) {
   list.addEventListener('click', e => { const o = e.target.closest('[role=option]'); if (o) pick(items[+o.dataset.k]); });
   for (const el of [f.date, f.time]) if (el) el.addEventListener('change', retz);
   if (f.tz) f.tz.addEventListener('input', () => { delete inp.dataset.zone; showInfo(); });
-  for (const el of [f.lat, f.lon]) if (el) el.addEventListener('input', () => { delete inp.dataset.lat; showInfo(); });
+  for (const el of [f.lat, f.lon]) if (el) el.addEventListener('input', () => { delete inp.dataset.lat; inp.dataset.ll = 'manual'; showInfo(); });
   // set from a saved kundli
   inp.plSet = v => {
     const p = v && v.zone != null ? null : findPlace(v && v.place);
     inp.dataset.label = v && v.place || ''; inp.dataset.lat = v && isFinite(v.lat) ? v.lat : ''; inp.dataset.lon = v && isFinite(v.lon) ? v.lon : '';
     inp.dataset.zone = v && v.zone ? v.zone : p && p.z && Math.abs(p.lat - v.lat) < 0.2 && Math.abs(p.lon - v.lon) < 0.2 ? p.z : '';
     inp.dataset.sub = v && v.sub ? v.sub : p ? p.sub || '' : '';
+    inp.dataset.ll = v && v.place && isFinite(v.lat) ? 'pick' : '';
     if (!inp.dataset.lat) delete inp.dataset.lat;
     showInfo();
   };
@@ -5450,13 +5704,26 @@ function attachPlace(inp, f) {
   inp.plRefresh = showInfo;
   return inp;
 }
+// the place in a form's place box as the kundli will use it (the form's own values in v are changed to match). When a new
+// name was typed over a place picked from the list, that place's coordinates are not kept: the new name must be a place
+// the list knows, otherwise the person is asked to pick it (coordinates typed by hand are always kept as typed).
+function placeFromBox(inp, v) {
+  if (inp.dataset.label && inp.dataset.label === v.place) { v.zone = inp.dataset.zone || ''; v.sub = inp.dataset.sub || ''; return true; }
+  v.zone = ''; v.sub = '';
+  if (inp.dataset.ll !== 'pick') return true;
+  const p = v.place ? findPlace(v.place) : null;
+  if (!p) return false;
+  v.lat = +(+p.lat).toFixed(4); v.lon = +(+p.lon).toFixed(4); v.zone = p.z || ''; v.sub = p.sub || '';
+  const o = p.z && v.date ? zoneOffset(p.z, v.date, v.time, p.lon) : null; v.tz = o != null ? +o.toFixed(4) : p.tz != null ? +p.tz : v.tz;
+  return true;
+}
 const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 // place for tools that have no lat/long boxes (muhurta, KP prashna): picked place, or the kundli's own place
 function toolPlace(inp, date, time) {
   const name = inp.value.trim();
-  if (chart && (!name || name === (chart.input.place || ''))) { const o = chart.input.zone ? zoneOffset(chart.input.zone, date || isoToday(), time, chart.input.lon) : null; return { n: chart.input.place, lat: chart.input.lat, lon: chart.input.lon, tz: o != null ? o : chart.input.tz }; }
+  if (chart && (!name || name === (chart.input.place || ''))) { const o = chart.input.zone ? zoneOffset(chart.input.zone, date || isoToday(), time, chart.input.lon) : null; return { n: chart.input.place, lat: chart.input.lat, lon: chart.input.lon, zone: chart.input.zone || '', tz: o != null ? o : chart.input.tz }; }
   const p = inp.plPicked ? inp.plPicked() : findPlace(name);
-  if (p) { const o = p.z ? zoneOffset(p.z, date || isoToday(), time, p.lon) : null; return { n: p.n, lat: p.lat, lon: p.lon, tz: o != null ? o : p.tz != null ? p.tz : 5.5 }; }
+  if (p) { const o = p.z ? zoneOffset(p.z, date || isoToday(), time, p.lon) : null; return { n: p.n, lat: p.lat, lon: p.lon, zone: p.z || '', tz: o != null ? o : p.tz != null ? p.tz : 5.5 }; }
   return null;
 }
 function initPlaces() {
@@ -5772,18 +6039,28 @@ function phPieces(c, j0, j1) {
 }
 // pieces joined into readable phases: same class merged; pieces shorter than 100 days fold into the nearer-valued neighbour
 function phPhases(c, j0, j1) {
-  let ps = phPieces(c, j0, j1).map(x => ({ ...x, parts: [x] }));
-  const join = (a, b) => ({ ...a, end: b.end, parts: [...a.parts, ...b.parts], v: (a.v * (a.end - a.start) + b.v * (b.end - b.start)) / (b.end - a.start) });
+  let ps = phPieces(c, j0, j1).map(x => ({ ...x, parts: [x], short: [] }));
+  const join = (a, b) => ({ ...a, end: b.end, parts: [...a.parts, ...b.parts], short: [...a.short, ...b.short], v: (a.v * (a.end - a.start) + b.v * (b.end - b.start)) / (b.end - a.start) });
   const merge = () => { const o = []; for (const x of ps) { const l = o[o.length - 1]; if (l && l.cls === x.cls) o[o.length - 1] = join(l, x); else o.push(x); } ps = o.map(x => ({ ...x, cls: x.cls })); };
+  // a folded spell of another class is kept in the phase's 'short' list, so its dates and class are still shown
+  const keep = (x, cls) => x.cls !== cls && x.end - x.start >= 10 ? [{ start: x.start, end: x.end, cls: x.cls }] : [];
   merge();
   for (let guard = 0; guard < 50; guard++) {
     const i = ps.findIndex(x => x.end - x.start < 100 && ps.length > 1); if (i < 0) break;
     const L = ps[i - 1], R = ps[i + 1], x = ps[i];
     const toL = L && (!R || Math.abs(L.v - x.v) <= Math.abs(R.v - x.v));
-    if (toL) { ps.splice(i - 1, 2, { ...join(L, x), cls: L.cls }); } else { ps.splice(i, 2, { ...join(x, R), cls: R.cls }); }
+    if (toL) { const j = join(L, x); ps.splice(i - 1, 2, { ...j, cls: L.cls, short: [...L.short, ...keep(x, L.cls), ...x.short.filter(y => y.cls !== L.cls)] }); }
+    else { const j = join(x, R); ps.splice(i, 2, { ...j, cls: R.cls, short: [...x.short.filter(y => y.cls !== R.cls), ...keep(x, R.cls), ...R.short] }); }
     merge();
   }
+  for (const p of ps) p.short = p.short.filter(y => y.cls !== p.cls).sort((a, b) => a.start - b.start);
   return ps;
+}
+// the short spells of another class inside a phase, as one line (empty when there are none)
+function phShortText(p, f, lang) {
+  if (!p.short || !p.short.length) return '';
+  const U = (UI[lang] && UI[lang].phShort) ? UI[lang] : FB[lang] && UI[FB[lang]] && UI[FB[lang]].phShort ? UI[FB[lang]] : UI.en;
+  return `${U.phShort}: ` + p.short.map(y => `${U.phShortL[y.cls]} ${f(y.start)} – ${f(y.end)}`).join('; ');
 }
 // the main reasons behind a phase, strongest first: [key, sign, extra]
 function phReasons(c, ph) {
@@ -5870,7 +6147,7 @@ function phReasonText(c, ph, nm, lang, n = 5) {
   const W = phW(lang);
   return phReasons(c, ph).slice(0, n).map(r => r.k === 'ad' ? W.ad(nm.planets[r.md], nm.planets[r.ad], phLabel(c, phV(c, r.md, r.ad), r.ad, W, nm)) : r.k === 'yg' ? W.yg((nm.yogini && nm.yogini[r.name]) || r.name, nm.planets[r.p], r.s > 0) : W[r.k]).join('; ');
 }
-if (typeof module !== 'undefined') module.exports = { phPromise, phFunctional, phV, phPieces, phPhases, phReasons, phCls, phTransit, phSegs, phPromiseText, phReasonText, PHT };
+if (typeof module !== 'undefined') module.exports = { phPromise, phFunctional, phV, phPieces, phPhases, phShortText, phReasons, phCls, phTransit, phSegs, phPromiseText, phReasonText, PHT };
 
 // ---------- texts for Graha vichar and Bhav vichar: a planet in each house (classical results in plain words) ----------
 const GIH = {
@@ -6341,7 +6618,7 @@ function lifeWholeSvg(c, nm, lang, forFile) {
 function lifePhases(c, a, b) { return phPhases(c, Math.max(a, c.jd + 0.01), b); }
 function lifePhaseListHtml(c, nm, lang, a, b) {
   const W = phW(lang), now = A.dateToJd(new Date());
-  return '<ol class="phlist">' + lifePhases(c, a, b).map(p => { const on = now >= p.start && now < p.end; return `<li class="ph-${p.cls}${on ? ' now' : ''}"><span class="phd">${esc(fmtDate(p.start, nm))} – ${esc(fmtDate(p.end, nm))}</span> <span class="lgc lg-${p.cls}">${esc(W.cls[p.cls])}</span>${on ? ` <b class="phnow">${esc(W.now)}</b>` : ''}<div class="small">${esc(W.why)}: ${esc(phReasonText(c, p, nm, lang))}</div></li>`; }).join('') + '</ol>';
+  return '<ol class="phlist">' + lifePhases(c, a, b).map(p => { const on = now >= p.start && now < p.end; return `<li class="ph-${p.cls}${on ? ' now' : ''}"><span class="phd">${esc(fmtDate(p.start, nm))} – ${esc(fmtDate(p.end, nm))}</span> <span class="lgc lg-${p.cls}">${esc(W.cls[p.cls])}</span>${on ? ` <b class="phnow">${esc(W.now)}</b>` : ''}<div class="small">${esc(W.why)}: ${esc(phReasonText(c, p, nm, lang))}</div>${p.short && p.short.length ? `<div class="small muted">${esc(phShortText(p, j => fmtDate(j, nm), lang))}</div>` : ''}</li>`; }).join('') + '</ol>';
 }
 function renderLife() {
   if (!chart || !$('#lifeBox')) return;
@@ -6371,7 +6648,7 @@ async function lifeDocx(D, T, nm, lang) {
   try { const svg = lifeTimelineSvg(c, nm, lang, true), [w, h] = svgSize(svg); D.img(await svgToPng(svg, w, h), w, h); } catch (e) { /* the list below still carries everything */ }
   D.p(W.tlNote);
   D.h(T('lgPhT'), 2);
-  for (const p of lifePhases(c, now, now + 12 * A.YR)) D.bullet(`**${fmtDate(p.start, nm)} – ${fmtDate(p.end, nm)} · ${W.cls[p.cls]}.** ${W.why}: ${phReasonText(c, p, nm, lang)}`);
+  for (const p of lifePhases(c, now, now + 12 * A.YR)) { const sh = phShortText(p, j => fmtDate(j, nm), lang); D.bullet(`**${fmtDate(p.start, nm)} – ${fmtDate(p.end, nm)} · ${W.cls[p.cls]}.** ${W.why}: ${phReasonText(c, p, nm, lang)}${sh ? '. ' + sh : ''}`); }
   D.h(W.lifeT, 2);
   try { const svg = lifeWholeSvg(c, nm, lang, true), [w, h] = svgSize(svg); D.img(await svgToPng(svg, w, h), w, h); } catch (e) { /* table below */ }
   const ads = lifeAds(c, now, now + 30 * A.YR);
@@ -6381,7 +6658,7 @@ async function lifeDocx(D, T, nm, lang) {
 function lifeHtml(lang) {
   if (!chart) return '';
   const c = chart, nm = lgNames(lang), W = phW(lang), now = A.dateToJd(new Date()), fix = svg => svg.replace('<svg ', '<svg style="max-width:100%;height:auto" ');
-  return `<h2>${esc(W.tlT)}</h2><div style="overflow:auto">${fix(lifeTimelineSvg(c, nm, lang, true))}</div><p>${esc(W.tlNote)}</p><ul>${lifePhases(c, now, now + 12 * A.YR).map(p => `<li><b>${esc(fmtDate(p.start, nm))} – ${esc(fmtDate(p.end, nm))} · ${esc(W.cls[p.cls])}.</b> ${esc(W.why)}: ${esc(phReasonText(c, p, nm, lang))}</li>`).join('')}</ul><h3>${esc(W.lifeT)}</h3><div style="overflow:auto">${fix(lifeWholeSvg(c, nm, lang, true))}</div>`;
+  return `<h2>${esc(W.tlT)}</h2><div style="overflow:auto">${fix(lifeTimelineSvg(c, nm, lang, true))}</div><p>${esc(W.tlNote)}</p><ul>${lifePhases(c, now, now + 12 * A.YR).map(p => `<li><b>${esc(fmtDate(p.start, nm))} – ${esc(fmtDate(p.end, nm))} · ${esc(W.cls[p.cls])}.</b> ${esc(W.why)}: ${esc(phReasonText(c, p, nm, lang))}${p.short && p.short.length ? '. ' + esc(phShortText(p, j => fmtDate(j, nm), lang)) : ''}</li>`).join('')}</ul><h3>${esc(W.lifeT)}</h3><div style="overflow:auto">${fix(lifeWholeSvg(c, nm, lang, true))}</div>`;
 }
 
 // ---------- more of each planet's traditional remedies: whom to give to, its plant, its puja offering, more daan items ----------
@@ -6730,13 +7007,14 @@ function printPart(el) {
 const BIO = [[23, 'bioP', '--s1'], [28, 'bioE', '--s2'], [33, 'bioI', '--s3']];
 const xDayNo = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);
 const xBirthISO = inp => `${inp.y}-${pad(inp.m)}-${pad(inp.d)}`;
-function xToday(tz) { const l = A.jdToLocal(A.dateToJd(new Date()), tz); return `${l.y}-${pad(l.m)}-${pad(l.d)}`; }
+// today's date at the kundli's place (its zone, with summer time), as yyyy-mm-dd
+function xToday(inp) { return isoAt(inp); }
 function xDateStr(n) { const d = new Date(n * 864e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
 function renderBio() {
   const c = chart, X = xT(), nm = N(), inp = c.input, di = $('#bioDate');
-  if (!di.value) di.value = xToday(inp.tz);
+  if (!di.value) di.value = xToday(inp);
   const [y, m, d] = di.value.split('-').map(Number); if (!y) return;
-  const b0 = xDayNo(inp.y, inp.m, inp.d), n0 = xDayNo(y, m, d), tn = xDayNo(...xToday(inp.tz).split('-').map(Number));
+  const b0 = xDayNo(inp.y, inp.m, inp.d), n0 = xDayNo(y, m, d), tn = xDayNo(...xToday(inp).split('-').map(Number));
   if (n0 < b0) { $('#bioOut').innerHTML = `<p class="hint">${esc(t('dAtNone'))}</p>`; return; }
   const val = (T, n) => Math.sin(2 * Math.PI * (n - b0) / T), from = n0 - 7, span = 35;
   const W = 760, H = 270, L = 40, R = 118, T0 = 14, B = 36, xs = i => L + i * (W - L - R) / span, ys = v => T0 + (1 - v) / 2 * (H - T0 - B);
@@ -6907,14 +7185,14 @@ function renderGhati() {
   $('#ghOut1').textContent = `${hmsStr(sec)} = ${ghStr(sec / 1440)}`;
   const g2 = num('#ghG') + num('#ghP') / 60 + num('#ghV') / 3600;
   $('#ghOut2').textContent = `${ghStr(g2)} = ${hmsStr(g2 * 1440)} (h:m:s)`;
-  const d = (typeof proD !== 'undefined' && proD) || A.proDetails(c), tm = jd => { const l = A.jdToLocal(jd, inp.tz); return `${pad(l.hh)}:${pad(l.mm)}:${pad(Math.floor(l.date.getUTCSeconds()))}`; };
+  const d = (typeof proD !== 'undefined' && proD) || A.proDetails(c), tm = jd => { const l = localAt(inp, jd); return `${pad(l.hh)}:${pad(l.mm)}:${pad(Math.floor(l.date.getUTCSeconds()))}`; };
   const rows = d.ishta == null ? [[X.ghIshtaL, X.ghNoRise]] : [[X.ghIshtaL, ghStr(d.ishta)], [X.ghRise, tm(d.rise)], [X.ghSet, tm(d.set)], [X.ghDin, ghStr(d.dinmaan)], [X.ghRatri, ghStr(60 - d.dinmaan)], [X.ghBhayat, ghStr(d.bhayat)], [X.ghBhabhog, ghStr(d.bhabhog)]];
   $('#ghKundli').innerHTML = `<table class="mini">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${esc(v)}</td></tr>`).join('')}</table>`;
   const gd = $('#ghDate'); if (!gd.value) gd.value = xBirthISO(inp);
   const [y, m, dd] = gd.value.split('-').map(Number), ig = num('#ghIG') + num('#ghIP') / 60;
-  const dp = y ? A.dayPanchang(y, m, dd, inp.lat, inp.lon, inp.tz) : null;
+  const dp = y ? A.dayPanchang(y, m, dd, inp.lat, inp.lon, civilOff(inp, gd.value, '12:00')) : null;
   if (!dp) { $('#ghOut3').textContent = X.ghNoRise; return; }
-  const jd = dp.rise + ig / 60, l = A.jdToLocal(jd, inp.tz), nm = N();
+  const jd = dp.rise + ig / 60, l = localAt(inp, jd), nm = N();
   $('#ghOut3').textContent = `${X.ghClock}: ${l.d} ${nm.months[l.m - 1]} ${l.y}, ${pad(l.hh)}:${pad(l.mm)}:${pad(l.date.getUTCSeconds())} · ${X.ghRise} ${tm(dp.rise)} · ${X.ghPlace}: ${inp.place || `${inp.lat}, ${inp.lon}`}`;
 }
 
@@ -6928,29 +7206,32 @@ function renderYantras() {
 
 // ---------- month calendar: udaya panchang with personal Tara and Chandra bala ----------
 const TARA_OK = [2, 4, 6, 8, 9], TARA_BAD = [3, 5, 7], CB_OK = [1, 3, 6, 7, 10, 11], CB_BAD = [4, 8, 12];
-function xMonth(el, tz) { if (!el.value) { const l = A.jdToLocal(A.dateToJd(new Date()), tz); el.value = `${l.y}-${pad(l.m)}`; } const [y, m] = el.value.split('-').map(Number); return y && m ? [y, m] : null; }
+function xMonth(el, inp) { if (!el.value) el.value = isoAt(inp).slice(0, 7); const [y, m] = el.value.split('-').map(Number); return y && m ? [y, m] : null; }
 function xNextDay(y, m, d) { const t = new Date(Date.UTC(y, m - 1, d + 1)); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
 function xShiftMonth(el, k) { const [y, m] = el.value.split('-').map(Number); if (!y) return; const d = new Date(Date.UTC(y, m - 1 + k, 1)); el.value = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; }
 function renderCal() {
-  const c = chart, X = xT(), nm = N(), inp = c.input, ym = xMonth($('#calMonth'), inp.tz); if (!ym) return;
+  const c = chart, X = xT(), nm = N(), inp = c.input, ym = xMonth($('#calMonth'), inp); if (!ym) return;
   const [y, m] = ym, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), natNak = A.NAKS.indexOf(c.planets.Moon.nak), natMS = c.moonSign;
-  const j0 = A.localToJd(y, m, 1, 0, 0, 0, inp.tz), j1 = j0 + days, sank = {};
-  for (const s of A.signSegments('Sun', j0, j1, 1, inp.nodeMode).slice(1)) { const l = A.jdToLocal(s.start, inp.tz); sank[l.d] = s.sign; }
-  const today = xToday(inp.tz), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  // every day uses the offset in force on that day at this place (summer time can begin or end within the month)
+  const iso = (yy, mm, dd) => `${yy}-${pad(mm)}-${pad(dd)}`, dayOff = (yy, mm, dd) => civilOff(inp, iso(yy, mm, dd), '12:00');
+  const [ny, nm1] = m === 12 ? [y + 1, 1] : [y, m + 1];
+  const j0 = A.localToJd(y, m, 1, 0, 0, 0, civilOff(inp, iso(y, m, 1), '00:00')), j1 = A.localToJd(ny, nm1, 1, 0, 0, 0, civilOff(inp, iso(ny, nm1, 1), '00:00')), sank = {};
+  for (const s of A.signSegments('Sun', j0, j1, 1, inp.nodeMode).slice(1)) { const l = localAt(inp, s.start); if (l.m === m) sank[l.d] = s.sign; }
+  const today = xToday(inp), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
   let h = `<div class="calg"><div class="calhead">${[0, 1, 2, 3, 4, 5, 6].map(i => `<b>${esc(nm.week[i])}</b>`).join('')}</div>` + '<div class="calc pad"></div>'.repeat(first);
   for (let d = 1; d <= days; d++) {
-    const p = A.dayPanchang(y, m, d, inp.lat, inp.lon, inp.tz), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), iso = `${y}-${pad(m)}-${pad(d)}`;
+    const p = A.dayPanchang(y, m, d, inp.lat, inp.lon, dayOff(y, m, d)), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), dIso = iso(y, m, d);
     if (!p) { h += `<div class="calc"><span class="cd">${d}</span><span class="small muted">${esc(nm.week[wd])}</span><br><span class="small">${esc(X.ghNoRise)}</span></div>`; continue; }
     const n = (p.nak.index - natNak + 27) % 27 + 1, tara = (n - 1) % 9 + 1, ch = (p.moonSign - natMS + 12) % 12 + 1;
     const sc = (TARA_OK.includes(tara) ? 1 : TARA_BAD.includes(tara) ? -1 : 0) + (CB_OK.includes(ch) ? 1 : CB_BAD.includes(ch) ? -1 : 0);
     const k = sc >= 1 ? 'good' : sc <= -1 ? 'care' : 'mid', lab = X[{ good: 'calGood', mid: 'calMid', care: 'calCare' }[k]];
     // a tithi that begins after this sunrise and ends before the next one never touches a sunrise (kshaya): show it on this day
-    const nx = A.dayPanchang(...xNextDay(y, m, d), inp.lat, inp.lon, inp.tz), within = [p.tithi];
+    const nd = xNextDay(y, m, d), nx = A.dayPanchang(...nd, inp.lat, inp.lon, dayOff(...nd)), within = [p.tithi];
     if (nx && (nx.tithi - p.tithi + 30) % 30 === 2) within.push(p.tithi % 30 + 1);
     const has = (...ts) => within.some(x => ts.includes(x)), ksh = x => within.indexOf(x) > 0 ? ` (${X.calKshaya})` : '';
     const mk = [has(15) && X.calPurnima + ksh(15), has(30) && X.calAmavasya + ksh(30), has(11, 26) && X.calEkadashi + ksh(within.find(x => x === 11 || x === 26)), sank[d] != null && `${X.calSank} (${nm.signs[sank[d]]})`].filter(Boolean);
-    const l = A.jdToLocal(p.rise, inp.tz);
-    h += `<div class="calc ${iso === today ? 'today' : ''}" title="${esc(`${X.calTara}: ${X.taraN[tara]} · ${X.calChandra}: ${ch}`)}"><span class="cd">${d}</span><span class="small muted cw">${esc(nm.week[wd])}</span><span class="cdot d-${k}" aria-hidden="true"></span><span class="small dl">${esc(lab)}</span>` +
+    const l = localAt(inp, p.rise);
+    h += `<div class="calc ${dIso === today ? 'today' : ''}" title="${esc(`${X.calTara}: ${X.taraN[tara]} · ${X.calChandra}: ${ch}`)}"><span class="cd">${d}</span><span class="small muted cw">${esc(nm.week[wd])}</span><span class="cdot d-${k}" aria-hidden="true"></span><span class="small dl">${esc(lab)}</span>` +
       `<div class="small">${esc(nm.paksha[p.tithi > 15 ? 'Krishna' : 'Shukla'])} ${esc(tithiName(p.tithi, nm))}</div><div class="small">${esc(nm.naks[p.nak.index])}</div><div class="small muted">${esc(X.calRise)} ${pad(l.hh)}:${pad(l.mm)}</div>` +
       (mk.length ? `<div class="small mk">${mk.map(esc).join(' · ')}</div>` : '') + '</div>';
   }
@@ -6962,12 +7243,14 @@ function renderCal() {
 
 // ---------- ephemeris: one month, daily ----------
 function renderEph() {
-  const c = chart, X = xT(), nm = N(), inp = c.input, ym = xMonth($('#ephMonth'), inp.tz); if (!ym) return;
-  const [y, m] = ym, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), [hh, mm] = ($('#ephTime').value || '05:30').split(':').map(Number);
-  const pos = []; for (let d = 0; d <= days + 1; d++) pos.push(A.positions(A.localToJd(y, m, d, hh || 0, mm || 0, 0, inp.tz), inp.nodeMode));
+  const c = chart, X = xT(), nm = N(), inp = c.input, ym = xMonth($('#ephMonth'), inp); if (!ym) return;
+  const [y, m] = ym, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), tStr = $('#ephTime').value || '05:30', [hh, mm] = tStr.split(':').map(Number);
+  // each row is the clock time on that day at this place, so a month with a summer-time change uses both offsets
+  const offs = [], pos = [];
+  for (let d = 0; d <= days + 1; d++) { const t0 = new Date(Date.UTC(y, m - 1, d)), yy = t0.getUTCFullYear(), mo = t0.getUTCMonth() + 1, dd = t0.getUTCDate(), o = civilOff(inp, `${yy}-${pad(mo)}-${pad(dd)}`, `${pad(hh || 0)}:${pad(mm || 0)}`); if (d >= 1 && d <= days && !offs.includes(o)) offs.push(o); pos.push(A.positions(A.localToJd(yy, mo, dd, hh || 0, mm || 0, 0, o), inp.nodeMode)); }
   const dm = L => { const x = L % 30, D = Math.floor(x), M = Math.floor((x - D) * 60); return `${D}°${pad(M)}'`; };
   const ay = pos[1].ay, ayS = `${Math.floor(ay)}°${pad(Math.floor((ay % 1) * 60))}'${pad(Math.floor(((ay * 60) % 1) * 60))}"`;
-  let h = `<caption class="small muted" style="text-align:left;caption-side:top;padding:4px 2px">${esc(X.ephTime)}: ${pad(hh || 0)}:${pad(mm || 0)} (UTC${inp.tz >= 0 ? '+' : ''}${inp.tz}) · ${esc(X.ephAyan)} ${esc(ayanName(A.getAyanMode(), ui))}: ${ayS}</caption><thead><tr><th>${esc(X.ephDay)}</th>${A.ALL.map(p => `<th>${esc(nm.planets[p])}</th>`).join('')}</tr></thead><tbody>`;
+  let h = `<caption class="small muted" style="text-align:left;caption-side:top;padding:4px 2px">${esc(X.ephTime)}: ${pad(hh || 0)}:${pad(mm || 0)} (${offs.map(fmtOff).join(' / ')}) · ${esc(X.ephAyan)} ${esc(ayanName(A.getAyanMode(), ui))}: ${ayS}</caption><thead><tr><th>${esc(X.ephDay)}</th>${A.ALL.map(p => `<th>${esc(nm.planets[p])}</th>`).join('')}</tr></thead><tbody>`;
   for (let d = 1; d <= days; d++) {
     const s = pos[d].sid, wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
     h += `<tr><td class="n"><b>${d}</b> <span class="small muted">${esc(nm.week[wd])}</span></td>` + A.ALL.map(p => {
@@ -7078,17 +7361,17 @@ function gwSvg(c, tpos, tRetro, jd) {
     return o;
   };
   s += band(tpos, 212, 182, tRetro) + band(c.sid, 160, 128, Object.fromEntries(A.ALL.map(p => [p, c.planets[p].retro && p !== 'Rahu' && p !== 'Ketu'])));
-  const l = A.jdToLocal(jd, c.input.tz);
+  const l = localAt(c.input, jd);
   s += `<text x="300" y="290" text-anchor="middle" class="gw-c">${l.d} ${esc(nm.months[l.m - 1])} ${l.y}</text><text x="300" y="312" text-anchor="middle" class="gw-c2">${esc(X.gwLeg)}</text>`;
   return s + '</svg>';
 }
-function gwJd() { const c = chart, l = A.jdToLocal(A.dateToJd(new Date()), c.input.tz); return A.localToJd(l.y, l.m, l.d, 12, 0, 0, c.input.tz) + gwOff; }
+function gwJd() { const c = chart, l = localAt(c.input, A.dateToJd(new Date())); return A.localToJd(l.y, l.m, l.d, 12, 0, 0, civilOff(c.input, `${l.y}-${pad(l.m)}-${pad(l.d)}`, '12:00')) + gwOff; }
 function renderGochar() {
   const c = chart, X = xG(), nm = N(), jd = gwJd(), nmode = c.input.nodeMode;
   const P = A.positions(jd, nmode).sid, P0 = A.positions(jd - 0.5, nmode).sid, P1 = A.positions(jd + 0.5, nmode).sid;
   const retro = Object.fromEntries(A.ALL.map(p => [p, p !== 'Rahu' && p !== 'Ketu' && ((P1[p] - P0[p] + 540) % 360) - 180 < 0]));
   $('#gwBox').innerHTML = gwSvg(c, P, retro, jd);
-  const l = A.jdToLocal(jd, c.input.tz), di = $('#gwDate'); di.value = `${l.y}-${pad(l.m)}-${pad(l.d)}`;
+  const l = localAt(c.input, jd), di = $('#gwDate'); di.value = `${l.y}-${pad(l.m)}-${pad(l.d)}`;
   $('#gwRange').value = String(Math.max(-1825, Math.min(1825, Math.round(gwOff))));
   const bav = c.ashtakavarga.bav;
   $('#gwT').innerHTML = `<thead><tr>${X.gwCols.map((h, i) => `<th${i >= 3 ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>` + A.ALL.map(p => {
@@ -7102,16 +7385,16 @@ function renderGochar() {
 const GS_P = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury'];
 let gsKey = '';
 function renderGstrip() {
-  const c = chart, X = xG(), nm = N(), inp = c.input, l = A.jdToLocal(gwJd(), inp.tz), j0 = A.localToJd(l.y, l.m, 1, 0, 0, 0, inp.tz), key = `${c.jd}|${j0}|${ui}|${A.getAyanMode()}`;
+  const c = chart, X = xG(), nm = N(), inp = c.input, l = localAt(inp, gwJd()), j0 = A.localToJd(l.y, l.m, 1, 0, 0, 0, civilOff(inp, `${l.y}-${pad(l.m)}-01`, '00:00')), key = `${c.jd}|${j0}|${ui}|${A.getAyanMode()}`;
   if (key === gsKey) return; gsKey = key;
   const W = 53, cw = 17, lw = 92, top = 30, rh = 24, bav = c.ashtakavarga.bav;
   let s = `<svg viewBox="0 0 ${lw + W * cw + 4} ${top + GS_P.length * rh + 6}" class="gstrip" role="img" aria-label="${esc(X.gsT)}">`;
   let lastM = -1;
-  for (let w = 0; w < W; w++) { const q = A.jdToLocal(j0 + 7 * w, inp.tz); if (q.m !== lastM) { s += `<text x="${lw + w * cw}" y="${top - 10}" class="gs-m">${esc(nm.months[q.m - 1].slice(0, 3))}${q.m === 1 || w === 0 ? ` ${String(q.y).slice(2)}` : ''}</text>`; lastM = q.m; } }
+  for (let w = 0; w < W; w++) { const q = localAt(inp, j0 + 7 * w); if (q.m !== lastM) { s += `<text x="${lw + w * cw}" y="${top - 10}" class="gs-m">${esc(nm.months[q.m - 1].slice(0, 3))}${q.m === 1 || w === 0 ? ` ${String(q.y).slice(2)}` : ''}</text>`; lastM = q.m; } }
   GS_P.forEach((p, r) => {
     s += `<text x="${lw - 8}" y="${top + r * rh + 16}" text-anchor="end" class="gs-p">${esc(nm.planets[p])}</text>`;
     for (let w = 0; w < W; w++) {
-      const jd = j0 + 7 * w + 3.5, sg = Math.floor(A.bodySid(p, jd, inp.nodeMode) / 30), v = bav[p][sg], q0 = A.jdToLocal(j0 + 7 * w, inp.tz), q1 = A.jdToLocal(j0 + 7 * w + 6, inp.tz);
+      const jd = j0 + 7 * w + 3.5, sg = Math.floor(A.bodySid(p, jd, inp.nodeMode) / 30), v = bav[p][sg], q0 = localAt(inp, j0 + 7 * w), q1 = localAt(inp, j0 + 7 * w + 6);
       s += `<g><rect x="${lw + w * cw}" y="${top + r * rh}" width="${cw - 2}" height="${rh - 3}" rx="3" class="gb gb${v}"/><text x="${lw + w * cw + (cw - 2) / 2}" y="${top + r * rh + 15}" text-anchor="middle" class="gbt gbt${v}">${v}</text><title>${esc(`${nm.planets[p]} · ${q0.d} ${nm.months[q0.m - 1]} – ${q1.d} ${nm.months[q1.m - 1]} · ${nm.signs[sg]} · ${X.gwCols[4]} ${(sg - c.moonSign + 12) % 12 + 1} · ${v}/8`)}</title></g>`;
     }
   });
@@ -7156,7 +7439,7 @@ function renderSahams() {
 function initGochar() {
   const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
   on('#gwRange', 'input', e => { gwOff = +e.target.value; renderGochar(); });
-  on('#gwDate', 'change', e => { const [y, m, d] = (e.target.value || '').split('-').map(Number); if (!y || !chart) return; const l = A.jdToLocal(A.dateToJd(new Date()), chart.input.tz); gwOff = Math.round(A.localToJd(y, m, d, 12, 0, 0, chart.input.tz) - A.localToJd(l.y, l.m, l.d, 12, 0, 0, chart.input.tz)); renderGochar(); });
+  on('#gwDate', 'change', e => { const [y, m, d] = (e.target.value || '').split('-').map(Number); if (!y || !chart) return; const l = localAt(chart.input, A.dateToJd(new Date())); gwOff = Math.round(A.localToJd(y, m, d, 12, 0, 0, 0) - A.localToJd(l.y, l.m, l.d, 12, 0, 0, 0)); renderGochar(); });
   on('#gwPlay', 'click', gwToggle);
   on('#gwToday', 'click', () => { gwOff = 0; renderGochar(); });
   on('#gwM1', 'click', () => gwStep(-30)); on('#gwD1', 'click', () => gwStep(-1)); on('#gwD2', 'click', () => gwStep(1)); on('#gwM2', 'click', () => gwStep(30));
@@ -7226,7 +7509,7 @@ function evLink(c, d, p, hs, kar, X, nm) {
   return why;
 }
 function evStudy(c, d, ev, X, nm) {
-  const [y, m, dd] = ev.d.split('-').map(Number), jd = A.localToJd(y, m, dd, 12, 0, 0, c.input.tz), r = A.currentDasha(c, jd);
+  const [y, m, dd] = ev.d.split('-').map(Number), jd = A.localToJd(y, m, dd, 12, 0, 0, civilOff(c.input, ev.d, '12:00')), r = A.currentDasha(c, jd);
   if (!r) return null;
   const [hs, kar] = EV_KIND[ev.k] || EV_KIND.other, lords = [r.md.lord, r.ad.lord, r.pd.lord];
   const links = lords.map(p => [p, hs.length ? evLink(c, d, p, hs, kar, X, nm) : []]);
@@ -7278,24 +7561,24 @@ function renderRect() {
   $('#rcOut').innerHTML = `<div class="scroll"><table class="mini"><thead><tr>${X.rcCols.map((h, i) => `<th${i === 2 ? ' class="n"' : ''}>${esc(i === 2 ? `${h} (${X.rcWin})` : h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}<tr><td><b>${esc(nm.planets.Moon)}</b></td><td>${esc(nm.naks[A.NAKS.indexOf(mk.nak)])} ${mk.pada || ''}</td><td></td></tr></tbody></table></div>` +
     (evs.length ? `<p class="status">${esc(X.rcScore)}: <b>${score}</b> / ${evs.length * 3}</p>` : '');
   $('#rcApply').hidden = !rcOff || !p;
-  $('#rcApply').dataset.time = tStr; $('#rcApply').dataset.date = `${l.y}-${pad(l.m)}-${pad(l.d)}`;
+  $('#rcApply').dataset.profile = p ? p.id : ''; $('#rcApply').dataset.time = tStr; $('#rcApply').dataset.date = `${l.y}-${pad(l.m)}-${pad(l.d)}`;
 }
 // ---------- composite matching ----------
 function renderComp() {
-  const c = chart, X = xE(), nm = N(), px = PX(), me = c.input.gender || '';
-  const others = profiles.filter(p => p.id !== curId && p.date && p.time && isFinite(p.lat) && isFinite(p.lon) && (!me || !p.gender || p.gender !== me));
+  const c = chart, X = xE(), me = c.input.gender || '';
+  // the same roles, chart settings and scoring as the full milan (matchFor), so a score here is the score there
+  const others = profiles.filter(p => p.id !== curId && validBirth(p) && (milanRole !== 'auto' || !me || !p.gender || p.gender !== me || me === 'other'));
   if (!others.length) { $('#compOut').innerHTML = `<p class="hint">${esc(X.compNone)}</p>`; return; }
-  const meFemale = me === 'female', rows = others.map(p => {
-    const [y, m, d] = p.date.split('-').map(Number), [hh, mm] = p.time.split(':').map(Number);
-    const pc = A.makeChart({ y, m, d, hh, mm, ss: 0, tz: +p.tz, lat: +p.lat, lon: +p.lon, nodeMode: c.input.nodeMode, ayan: c.input.ayan, rise: c.input.rise, name: p.name, place: p.place });
-    const boy = meFemale || p.gender === 'male' && me !== 'male' ? pc : c, girl = boy === c ? pc : c, r = A.milan(boy, girl);
+  const st = ds => ({ yes: t('doshYes'), no: t('doshNo'), part: t('doshPart'), bhang: t('doshBhang') })[ds.manglik] || '';
+  const rows = others.map(p => {
+    const mt = matchFor(c, p, milanRole), r = mt.res;
     const nadi = r.koots[7].score ? X.compOk : r.notes.some(n => n.startsWith('nadi-cancel')) ? X.compCancel : X.compDosh;
     const bk = r.koots[6].score ? X.compOk : r.notes.includes('bhakoot-cancel') ? X.compCancel : X.compDosh;
-    const mg = x => (x.fromLagna || x.fromMoon || x.fromVenus) ? X.compY : X.compN;
-    return { p, total: r.total, nadi, bk, mg: X.compMg(mg(c.manglik), mg(pc.manglik)) };
+    const meD = mt.meBoy ? mt.dosh.boy : mt.dosh.girl, pD = mt.meBoy ? mt.dosh.girl : mt.dosh.boy;
+    return { p, total: r.total, nadi, bk, mg: X.compMg(st(meD), st(pD)), role: mt.meBoy ? t('mrGirl') : t('mrBoy') };
   }).sort((a, b) => b.total - a.total);
   $('#compOut').innerHTML = `<div class="scroll"><table class="mini"><thead><tr>${X.compCols.map((h, i) => `<th${i === 1 ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>` + rows.map(r =>
-    `<tr><td><b>${esc(r.p.name || t('noName'))}</b><br><span class="small muted">${esc(birthLine(r.p))}</span></td><td class="n"><b>${r.total}</b> / 36</td><td>${esc(r.nadi)}</td><td>${esc(r.bk)}</td><td>${esc(r.mg)}</td><td><button type="button" class="btn ghost sm" data-comp="${esc(r.p.id)}">${esc(X.compOpen)}</button></td></tr>`).join('') + '</tbody></table></div>';
+    `<tr><td><b>${esc(r.p.name || t('noName'))}</b> <span class="small muted">(${esc(r.role)})</span><br><span class="small muted">${esc(birthLine(r.p))}</span></td><td class="n"><b>${r.total}</b> / 36</td><td>${esc(r.nadi)}</td><td>${esc(r.bk)}</td><td>${esc(r.mg)}</td><td><button type="button" class="btn ghost sm" data-comp="${esc(r.p.id)}">${esc(X.compOpen)}</button></td></tr>`).join('') + '</tbody></table></div>';
 }
 // ---------- Lal Kitab: pakka ghar, LK exaltation houses, and the nine rin ----------
 const LK_PAKKA = { Sun: [1], Moon: [4], Mars: [3, 8], Mercury: [7], Jupiter: [2], Venus: [7], Saturn: [10], Rahu: [12], Ketu: [6] };
@@ -7320,9 +7603,13 @@ function initEvents() {
   let nt = null; on('#evNotes', 'input', e => { const p = curProfile(); if (!p) return; clearTimeout(nt); const v = e.target.value.slice(0, 5000); nt = setTimeout(() => { p.notes = v; saveProfiles(); }, 400); });
   document.querySelectorAll('[data-rc]').forEach(b => b.addEventListener('click', () => { rcOff = b.dataset.rc === '0' ? 0 : rcOff + +b.dataset.rc; renderRect(); }));
   on('#rcApply', 'click', () => {
-    const p = curProfile(), b = $('#rcApply'); if (!p || !rcOff) return;
+    // only the kundli the trial was made for can take its new time
+    const p = curProfile(), b = $('#rcApply'); if (!p || !rcOff || b.dataset.profile !== p.id) return;
     if (!window.confirm(xE().rcAsk(b.dataset.time))) return;
-    p.date = b.dataset.date; p.time = b.dataset.time; rcOff = 0; saveProfiles(); renderProfiles(); fillForm(stripId(p)); compute(stripId(p)); toast(xE().rcDone);
+    const before = { date: p.date, time: p.time, tz: p.tz };
+    p.date = b.dataset.date; p.time = b.dataset.time; p.tz = civilOff(p, p.date, p.time);
+    if (!saveProfiles()) { Object.assign(p, before); toast(t('saveFail')); return; }
+    rcOff = 0; renderProfiles(); fillForm(stripId(p)); compute(stripId(p)); toast(xE().rcDone);
   });
   on('#compGo', 'click', renderComp);
   on('#compOut', 'click', e => { const b = e.target.closest('[data-comp]'); if (!b) return; const s = $('#pSaved'); s.value = b.dataset.comp; s.dispatchEvent(new Event('change')); const f = $('#fm'); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); $('#milanOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -8362,7 +8649,7 @@ const UP_DAY = { Sun: 0, Moon: 1, Mars: 2, Mercury: 3, Jupiter: 4, Venus: 5, Sat
 function upStart(c, p, asOf) {
   const inp = c.input, node = p === 'Rahu' || p === 'Ketu';
   for (let i = 0; i < 70; i++) {
-    const l = A.jdToLocal(asOf + i, inp.tz), dp = A.dayPanchang(l.y, l.m, l.d, inp.lat, inp.lon, inp.tz);
+    const l = localAt(inp, asOf + i), dp = A.dayPanchang(l.y, l.m, l.d, inp.lat, inp.lon, civilOff(inp, `${l.y}-${pad(l.m)}-${pad(l.d)}`, '12:00'));
     if (!dp || dp.weekday !== UP_DAY[p] || dp.tithi > 15) continue;
     // a planet's own hora is the first twelfth of the daylight (not a fixed 60 minutes). If that hora is already running, the
     // window starts now. Rahu and Ketu have no hora of their own: for them the app only says 'the evening after sunset', and that
@@ -8376,7 +8663,7 @@ function upStart(c, p, asOf) {
 }
 function upStartText(c, k, lang) {
   if (!k.start) return '';
-  const nm = NAMES_OF(lang), l = A.jdToLocal(k.start.a, c.input.tz), tm = j => { const x = A.jdToLocal(j, c.input.tz); return `${pad(x.hh)}:${pad(x.mm)}`; };
+  const nm = NAMES_OF(lang), l = localAt(c.input, k.start.a), tm = j => { const x = localAt(c.input, j); return `${pad(x.hh)}:${pad(x.mm)}`; };
   return up2(lang, 'upStart')(nm.week[UP_DAY[k.p]], `${l.d} ${nm.months[l.m - 1]} ${l.y}`, tm(k.start.a), tm(k.start.b), nm.planets[k.p], k.start.node, k.start.now) + ' ' + up2(lang, 'upStartNote');
 }
 function upItemText(key, lang) {
@@ -8389,7 +8676,7 @@ const NAMES_OF = lang => ({ ...NAMES.en, ...((FB[lang] && NAMES[FB[lang]]) || {}
 // the reasons of one pick, in words
 function upWhyLines(c, k, lang) {
   const E = up2(lang, 'ev'), Dg = up2(lang, 'dig'), nm = NAMES_OF(lang), fo = up2(lang, 'upFoci'), out = [];
-  const dt = j => { const l = A.jdToLocal(j, c.input.tz); return `${l.d} ${nm.months[l.m - 1]} ${l.y}`; };
+  const dt = j => { const l = localAt(c.input, j); return `${l.d} ${nm.months[l.m - 1]} ${l.y}`; };
   for (const [key, a] of k.ev) {
     if (key === 'owns' || key === 'sits' || key === 'asp') out.push(E[key](a));
     else if (key === 'kar') out.push(E.kar(fo[a]));
@@ -8409,13 +8696,13 @@ const upFp = c => `${c.jd.toFixed(5)}|${c.input.lat}|${c.input.lon}|${c.input.ay
 function upState() { const s = store.get() || {}, u = (s.upay || {})[upKey()]; return Array.isArray(u) ? { k: u, fp: null } : (u || { k: [], fp: null }); }
 function upChosen() { return upState().k || []; }
 function upSetChosen(list) { const s = store.get() || {}; const u = { ...(s.upay || {}) }; if (list.length) u[upKey()] = { k: list, fp: chart ? upFp(chart) : null }; else delete u[upKey()]; store.set({ ...s, upay: u }); }
-function upAsOfJd() { if (upDate) { const [y, m, d] = upDate.split('-').map(Number); return A.localToJd(y, m, d, 12, 0, 0, chart ? chart.input.tz : 5.5); } return A.dateToJd(new Date()); }
+function upAsOfJd() { if (upDate) { const [y, m, d] = upDate.split('-').map(Number); return A.localToJd(y, m, d, 12, 0, 0, chart ? civilOff(chart.input, upDate, '12:00') : 5.5); } return A.dateToJd(new Date()); }
 function upPlanNow(c) { return upayPlan(c, { focus: upFocus, asOf: upAsOfJd(), trad: upTrad }); }
 function renderUpayInto(el) {
   if (!el || !chart) return;
   const c = chart, nm = N(), lang = ui, P = upPlanNow(c), chosen = new Set(upChosen()), st = upState();
   const T = k => up2(lang, k), dTag = d => `<span class="dtag ${d}">${esc(t(d))}</span>`;
-  const today = A.jdToLocal(P.asOf, c.input.tz), dv = `${today.y}-${pad(today.m)}-${pad(today.d)}`;
+  const today = localAt(c.input, P.asOf), dv = `${today.y}-${pad(today.m)}-${pad(today.d)}`;
   let h = `<div class="upctl"><label><span>${esc(T('upFocusL'))}</span><select class="upfocus">${UP_FOCI.map(f => `<option value="${f}"${f === P.focus ? ' selected' : ''}>${esc(T('upFoci')[f])}</option>`).join('')}</select></label>`
     + `<label><span>${esc(T('upAsOf'))}</span><input type="date" class="update" value="${dv}" min="1900-01-01" max="2150-12-31"></label>`
     + `<label><span>${esc(T('upTradL'))}</span><select class="uptrad">${['par', 'lk'].map(x => `<option value="${x}"${x === P.trad ? ' selected' : ''}>${esc(T('upTrad')[x])}</option>`).join('')}</select></label></div>`;
@@ -8460,8 +8747,9 @@ function renderUpayInto(el) {
 }
 function renderUpay() { renderUpayInto($('#upayBox')); renderUpayInto($('#ppfUpay')); }
 function initUpay() {
-  try { const s = (store.get() || {}).ui || {}; if (UPF[s.upFocus]) upFocus = s.upFocus; if (s.upTrad === 'lk') upTrad = 'lk'; } catch (e) { }
-  const keep = () => { try { const s = store.get() || {}; store.set({ ...s, ui: { ...(s.ui || {}), upFocus, upTrad } }); } catch (e) { } };
+  // the remedy choices have their own key (they once overwrote the saved language)
+  try { const s = (store.get() || {}).upPrefs || {}; if (UPF[s.upFocus]) upFocus = s.upFocus; if (s.upTrad === 'lk') upTrad = 'lk'; } catch (e) { }
+  const keep = () => { try { const s = store.get() || {}; store.set({ ...s, upPrefs: { upFocus, upTrad } }); } catch (e) { } };
   document.addEventListener('change', e => {
     const tg = e.target;
     if (tg.closest && tg.closest('.upchk')) { const b = tg; const set = new Set(upChosen()); if (b.checked) set.add(b.dataset.upk); else set.delete(b.dataset.upk); upSetChosen([...set]); renderUpay(); return; }
@@ -8483,7 +8771,7 @@ function upayDocx(D, T, nm, lang) {
   D.p(`**${X('upFocusL')}:** ${X('upFoci')[P.focus]} · **${X('upTradL')}:** ${X('upTrad')[P.trad]}`);
   D.h(X('upSumT'), 2);
   for (const x of P.houses) D.bullet(X('upHouse')(x.h, nm.planets[x.lord], X('upSt')[x.st]) + (x.occ.length ? ' · ' + X('upOcc')(x.occ.map(p => nm.planets[p]).join(', ')) : ''));
-  if (P.dasha) { const l = A.jdToLocal(P.asOf, c.input.tz); D.bullet(X('upDasha')(`${l.d} ${nm.months[l.m - 1]} ${l.y}`, ...P.dasha.map(p => nm.planets[p]))); }
+  if (P.dasha) { const l = localAt(c.input, P.asOf); D.bullet(X('upDasha')(`${l.d} ${nm.months[l.m - 1]} ${l.y}`, ...P.dasha.map(p => nm.planets[p]))); }
   if (P.sade !== 'no') D.bullet(X('upSadeL')[P.sade]);
   D.h(X('upPickT'), 2);
   if (!P.main.length) D.p(X('upNoneT'));
@@ -8950,19 +9238,26 @@ async function backupSave() {
   catch (e) { toast(e && e.code === 'declined' ? t('declined') : t('failed')); }
 }
 // merges a backup into what is here: kundlis that are already here stay as they are, new ones are added
+// merges a backup into what is here: kundlis that are already here stay as they are, new ones are added. Returns the
+// number really saved (-1: not a backup file, -2: the browser refused to store it, and nothing changed). backupMerge.info
+// tells how many were skipped as unusable (bad date, time or place) or for want of room (PROF_MAX kundlis at most).
 function backupMerge(data) {
+  backupMerge.info = { bad: 0, room: 0 };
   if (!data || data.app !== BK_APP || !Array.isArray(data.profiles)) return -1;
   const have = new Set(profiles.map(p => p.id)), add = [];
   for (const p of data.profiles) {
-    if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.date || !p.time || have.has(p.id)) continue;
+    if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id || have.has(p.id)) continue;
+    if (!validBirth(p)) { backupMerge.info.bad++; continue; }
+    if (profiles.length + add.length >= PROF_MAX) { backupMerge.info.room++; continue; }
     const q = { ...p }; if (Array.isArray(q.events)) q.events = q.events.filter(e => e && typeof e.d === 'string').slice(0, 500); else delete q.events;
     add.push(q); have.add(q.id);
   }
   if (add.length) {
-    profiles = [...profiles, ...add].slice(0, 300);
-    const s = store.get() || {};
+    const s = store.get() || {}, next = [...profiles, ...add];
     if (data.upay && typeof data.upay === 'object' && !Array.isArray(data.upay)) s.upay = { ...data.upay, ...(s.upay || {}) };
-    store.set({ ...s, profiles, curId });
+    delete s.input;
+    if (!store.set({ ...s, profiles: next, curId })) return -2;
+    profiles = next;
     renderProfiles();
   }
   return add.length;
@@ -8975,7 +9270,8 @@ function initBackup() {
     const file = f.files && f.files[0]; if (!file) return;
     let n = -1;
     try { if (file.size < 20e6) n = backupMerge(JSON.parse(await file.text())); } catch (e) { n = -1; }
-    toast(n < 0 ? t('bkBad') : n ? t('bkDone')(n) : t('bkNone'));
+    const i = backupMerge.info || {}, more = [i.bad ? t('bkSkipBad')(i.bad) : '', i.room ? t('bkSkipRoom')(i.room) : ''].filter(Boolean).join(' ');
+    toast(n === -2 ? t('saveFail') : n < 0 ? t('bkBad') : (n ? t('bkDone')(n) : t('bkNone')) + (more ? ' ' + more : ''));
   });
 }
 
@@ -9391,7 +9687,7 @@ const khDT = (jd, tz, nm, sec) => `${khD(jd, tz, nm)}, ${khHM(jd, tz, sec)}`;
 const khDur = d => { const m = Math.round(d * 1440); return t('khHMf')(Math.floor(m / 60), m % 60); };
 const khGP = minutes => { const pal = Math.round(Math.abs(minutes) * 2.5); return t('khGPf')(Math.floor(pal / 60), pal % 60); };
 const khDeg = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toFixed(d);
-const khDms = (x, pos, neg) => { const a = Math.abs(x), d = Math.floor(a), m = Math.floor((a - d) * 60), s = Math.round(((a - d) * 60 - m) * 60); return `${d}°${pad(m)}'${pad(s === 60 ? 59 : s)}" ${x >= 0 ? pos : neg}`; };
+const khDms = (x, pos, neg) => { const t = Math.round(Math.abs(x) * 3600), d = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return `${d}°${pad(m)}'${pad(s)}" ${x >= 0 ? pos : neg}`; };
 
 // the place on this screen: picked place, or the kundli's own place; with its zone, so that summer time abroad is right on every date
 function khPlace() {
@@ -9753,6 +10049,8 @@ function khRenderBhugol(pl, nm) {
 // ---------- screen ----------
 function renderKhagol() {
   const out = $('#khOut'); if (!out) return;
+  // the place follows the open kundli until the person types another place here (as on the muhurta and KP screens)
+  { const kp = $('#khPlace'); if (chart && chart.input.place && (!kp.value || kp.dataset.auto === '1')) { if (kp.value !== chart.input.place) khCache = {}; kp.value = chart.input.place; kp.dataset.auto = '1'; if (kp.plSet) kp.plSet({ place: chart.input.place, lat: chart.input.lat, lon: chart.input.lon, zone: chart.input.zone || '' }); } }
   const pl = khPlace(), nm = N();
   document.querySelectorAll('#khTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kh === khTab)));
   $('#khYearBox').hidden = !(khTab === 'g' || khTab === 'd'); $('#khWhenBox').hidden = !(khTab === 's' || khTab === 'b');
@@ -9760,7 +10058,6 @@ function renderKhagol() {
   if (khYear == null) khYear = A.jdToLocal(A.dateToJd(new Date()), pl.tz).y;
   $('#khYear').value = khYear;
   if (!$('#khDate').value) { const l = A.jdToLocal(A.dateToJd(new Date()), pl.tz); $('#khDate').value = `${l.y}-${pad(l.m)}-${pad(l.d)}`; $('#khTime').value = `${pad(l.hh)}:${pad(l.mm)}`; }
-  if (!$('#khPlace').value && chart && chart.input.place) $('#khPlace').value = chart.input.place;
   $('#khPlaceInfo').textContent = `${pl.n} · ${fmtLL(pl.lat, pl.lon)}`;
   try {
     out.innerHTML = khTab === 'g' ? khRenderGrahan(pl, nm) : khTab === 's' ? khRenderSky(pl, nm) : khTab === 'd' ? khRenderDates(pl, nm) : khRenderBhugol(pl, nm);
@@ -9770,6 +10067,7 @@ function initKhagol() {
   const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
   if ($('#khPlace')) attachPlace($('#khPlace'), {});
   on('#khTabs', 'click', e => { const b = e.target.closest('button[data-kh]'); if (!b) return; khTab = b.dataset.kh; renderKhagol(); });
+  on('#khPlace', 'input', () => { $('#khPlace').dataset.auto = '0'; });
   on('#khPlace', 'change', () => { khCache = {}; renderKhagol(); });
   on('#khPlace', 'keydown', e => { if (e.key === 'Enter') setTimeout(() => { khCache = {}; renderKhagol(); }, 50); });
   on('#khYear', 'change', () => { const v = parseInt($('#khYear').value, 10); if (v >= 1800 && v <= 2200) { khYear = v; renderKhagol(); } });
@@ -11298,16 +11596,111 @@ southApply('ml', {
   }
 });
 
+// ---------- words added in 2.1.2 (milan roles and downloads, saving, place check), in every language of the app ----------
+const I212 = {
+  en: {
+    mrBoy: 'Groom (var)', mrGirl: 'Bride (kanya)', mrRole: 'Roles', mrAuto: 'Automatic (from gender)', mrMeBoy: 'This kundli is the groom', mrMeGirl: 'This kundli is the bride',
+    mrPGender: "Partner's gender", mrGNone: 'Not given', mrGuess: 'genders not given, so this kundli is taken as the groom; change "Roles" if that is not right',
+    mrSelf: 'This is the kundli that is open now. Choose the other person.', mrWord: 'Milan: Word', mrHtml: 'Milan: HTML',
+    mrMethod: "Tables used: Gana with the bride's gana as the row (as in Maitreya and PyJHora); Tamil vasya by the bride's rashi. Cancellations and poruthams do not change the 36-point total.",
+    plPickErr: 'The place name was changed after it was picked. Pick the place from the list again, or type its latitude and longitude.',
+    saveFull: 'The list already has 1000 saved kundlis. Delete some (after a backup), then save again.',
+    saveFail: 'The browser could not store it (its storage is full). Nothing was changed. Make a backup and delete some kundlis.',
+    bkSkipBad: n => `${n} left out: date, time or place not usable.`, bkSkipRoom: n => `${n} not added: there is room for 1000 kundlis.`,
+    phShort: 'Short spells inside this phase', phShortL: { good: 'favourable', mixed: 'mixed', hard: 'go carefully' }
+  },
+  hn: {
+    mrBoy: 'Var (ladka)', mrGirl: 'Kanya (ladki)', mrRole: 'Bhoomika', mrAuto: 'Apne aap (ling se)', mrMeBoy: 'Yeh kundli var ki hai', mrMeGirl: 'Yeh kundli kanya ki hai',
+    mrPGender: 'Doosre vyakti ka ling', mrGNone: 'Nahi bataya', mrGuess: 'ling nahi diya, isliye yeh kundli var maani gayi; galat ho to "Bhoomika" badlein',
+    mrSelf: 'Yeh wahi kundli hai jo abhi khuli hai. Doosre vyakti ko chunein.', mrWord: 'Milan: Word', mrHtml: 'Milan: HTML',
+    mrMethod: 'Istemal ki gayi talikayein: Gana mein kanya ka gana pankti mein (Maitreya aur PyJHora ki tarah); Tamil vasya kanya ki rashi se. Bhang aur porutham 36 ank ke jod ko nahi badalte.',
+    plPickErr: 'Jagah chunne ke baad naam badla gaya. List se jagah dobara chunein, ya latitude aur longitude khud likhein.',
+    saveFull: 'List mein pehle se 1000 kundliyan saved hain. Backup lekar kuch hatayein, phir dobara save karein.',
+    saveFail: 'Browser ise save nahi kar paya (uski storage bhar gayi hai). Kuch nahi badla. Backup lekar kuch kundliyan hatayein.',
+    bkSkipBad: n => `${n} chhod di: tareekh, samay ya jagah sahi nahi.`, bkSkipRoom: n => `${n} nahi jodi: 1000 kundliyon ki hi jagah hai.`,
+    phShort: 'Is daur ke andar chhote alag daur', phShortL: { good: 'anukool', mixed: 'mila-jula', hard: 'sambhal ke' }
+  },
+  hi: {
+    mrBoy: 'वर (लड़का)', mrGirl: 'कन्या (लड़की)', mrRole: 'भूमिका', mrAuto: 'अपने आप (लिंग से)', mrMeBoy: 'यह कुंडली वर की है', mrMeGirl: 'यह कुंडली कन्या की है',
+    mrPGender: 'दूसरे व्यक्ति का लिंग', mrGNone: 'नहीं बताया', mrGuess: 'लिंग नहीं दिया, इसलिए यह कुंडली वर मानी गई; गलत हो तो "भूमिका" बदलें',
+    mrSelf: 'यह वही कुंडली है जो अभी खुली है। दूसरे व्यक्ति को चुनें।', mrWord: 'मिलान: Word', mrHtml: 'मिलान: HTML',
+    mrMethod: 'प्रयुक्त तालिकाएँ: गण में कन्या का गण पंक्ति में (मैत्रेय और PyJHora की तरह); तमिल वश्य कन्या की राशि से। भंग और पोरुत्तम 36 अंकों के जोड़ को नहीं बदलते।',
+    plPickErr: 'स्थान चुनने के बाद नाम बदला गया। सूची से स्थान दोबारा चुनें, या अक्षांश और देशांतर खुद लिखें।',
+    saveFull: 'सूची में पहले से 1000 कुंडलियाँ सेव हैं। बैकअप लेकर कुछ हटाएँ, फिर दोबारा सेव करें।',
+    saveFail: 'ब्राउज़र इसे सेव नहीं कर पाया (उसकी स्टोरेज भर गई है)। कुछ नहीं बदला। बैकअप लेकर कुछ कुंडलियाँ हटाएँ।',
+    bkSkipBad: n => `${n} छोड़ दी: तारीख, समय या स्थान सही नहीं।`, bkSkipRoom: n => `${n} नहीं जोड़ी: 1000 कुंडलियों की ही जगह है।`,
+    phShort: 'इस दौर के भीतर छोटे अलग दौर', phShortL: { good: 'अनुकूल', mixed: 'मिला-जुला', hard: 'संभलकर' }
+  },
+  sa: {
+    mrBoy: 'वरः', mrGirl: 'कन्या', mrRole: 'भूमिका', mrAuto: 'स्वयम् (लिङ्गात्)', mrMeBoy: 'इयं कुण्डली वरस्य', mrMeGirl: 'इयं कुण्डली कन्यायाः',
+    mrPGender: 'अन्यस्य लिङ्गम्', mrGNone: 'न दत्तम्', mrGuess: 'लिङ्गं न दत्तम्, अतः इयं कुण्डली वरस्य इति गृहीता; अशुद्धं चेत् "भूमिका" परिवर्तयतु',
+    mrSelf: 'इयं सा एव कुण्डली या अधुना उद्घाटिता। अन्यं जनं चिनोतु।', mrWord: 'मेलनम्: Word', mrHtml: 'मेलनम्: HTML',
+    mrMethod: 'प्रयुक्ताः सारण्यः: गणे कन्यायाः गणः पङ्क्तौ (मैत्रेय-PyJHora-वत्); तमिलवश्यं कन्याराशितः। भङ्गाः पोरुत्तमानि च 36 अङ्कानां योगं न परिवर्तयन्ति।',
+    plPickErr: 'स्थानचयनानन्तरं नाम परिवर्तितम्। सूच्याः स्थानं पुनः चिनोतु, अथवा अक्षांशं देशान्तरं च स्वयं लिखतु।',
+    saveFull: 'सूच्यां पूर्वमेव 1000 कुण्डल्यः रक्षिताः। प्रतिलिपिं कृत्वा काश्चन अपनयतु, ततः पुनः रक्षतु।',
+    saveFail: 'विचरकः एतत् रक्षितुं न अशक्नोत् (संग्रहः पूर्णः)। किमपि न परिवर्तितम्। प्रतिलिपिं कृत्वा काश्चन कुण्डलीः अपनयतु।',
+    bkSkipBad: n => `${n} त्यक्ताः: तिथिः समयः स्थानं वा न शुद्धम्।`, bkSkipRoom: n => `${n} न योजिताः: 1000 कुण्डलीनाम् एव स्थानम् अस्ति।`,
+    phShort: 'अस्मिन् कालखण्डे लघवः भिन्नाः कालाः', phShortL: { good: 'अनुकूलः', mixed: 'मिश्रः', hard: 'सावधानतया' }
+  },
+  ta: {
+    mrBoy: 'மணமகன்', mrGirl: 'மணமகள்', mrRole: 'பங்கு', mrAuto: 'தானாக (பாலினத்தின்படி)', mrMeBoy: 'இந்த ஜாதகம் மணமகனுடையது', mrMeGirl: 'இந்த ஜாதகம் மணமகளுடையது',
+    mrPGender: 'மற்றவரின் பாலினம்', mrGNone: 'கொடுக்கவில்லை', mrGuess: 'பாலினம் கொடுக்கப்படவில்லை, அதனால் இந்த ஜாதகம் மணமகனாகக் கொள்ளப்பட்டது; சரியில்லை என்றால் "பங்கு" என்பதை மாற்றவும்',
+    mrSelf: 'இது இப்போது திறந்துள்ள அதே ஜாதகம். மற்றவரைத் தேர்ந்தெடுக்கவும்.', mrWord: 'பொருத்தம்: Word', mrHtml: 'பொருத்தம்: HTML',
+    mrMethod: 'பயன்படுத்திய அட்டவணைகள்: கணத்தில் மணமகளின் கணம் வரிசையாக (Maitreya, PyJHora போல); வசியம் மணமகளின் ராசிப்படி. தோஷ நீக்கமும் பொருத்தங்களும் 36 புள்ளி மொத்தத்தை மாற்றாது.',
+    plPickErr: 'இடத்தைத் தேர்ந்தெடுத்த பின் பெயர் மாற்றப்பட்டது. பட்டியலிலிருந்து இடத்தை மீண்டும் தேர்ந்தெடுக்கவும், அல்லது அட்சரேகை, தீர்க்கரேகையை நீங்களே எழுதவும்.',
+    saveFull: 'பட்டியலில் ஏற்கனவே 1000 ஜாதகங்கள் சேமிக்கப்பட்டுள்ளன. காப்புக் கோப்பு எடுத்து சிலவற்றை நீக்கி, மீண்டும் சேமிக்கவும்.',
+    saveFail: 'உலாவியால் இதைச் சேமிக்க முடியவில்லை (சேமிப்பிடம் நிரம்பியுள்ளது). எதுவும் மாறவில்லை. காப்புக் கோப்பு எடுத்து சில ஜாதகங்களை நீக்கவும்.',
+    bkSkipBad: n => `${n} விடப்பட்டன: தேதி, நேரம் அல்லது இடம் சரியில்லை.`, bkSkipRoom: n => `${n} சேர்க்கப்படவில்லை: 1000 ஜாதகங்களுக்கு மட்டுமே இடம் உள்ளது.`,
+    phShort: 'இந்தக் காலத்திற்குள் சிறிய வேறுபட்ட காலங்கள்', phShortL: { good: 'சாதகம்', mixed: 'கலப்பு', hard: 'கவனம் தேவை' }
+  },
+  te: {
+    mrBoy: 'వరుడు', mrGirl: 'వధువు', mrRole: 'పాత్ర', mrAuto: 'ఆటోమేటిక్ (లింగం ప్రకారం)', mrMeBoy: 'ఈ జాతకం వరుడిది', mrMeGirl: 'ఈ జాతకం వధువుది',
+    mrPGender: 'అవతలి వ్యక్తి లింగం', mrGNone: 'ఇవ్వలేదు', mrGuess: 'లింగం ఇవ్వలేదు, కాబట్టి ఈ జాతకాన్ని వరుడిగా తీసుకున్నాం; సరికాకపోతే "పాత్ర" మార్చండి',
+    mrSelf: 'ఇది ఇప్పుడు తెరిచిన అదే జాతకం. అవతలి వ్యక్తిని ఎంచుకోండి.', mrWord: 'పొంతన: Word', mrHtml: 'పొంతన: HTML',
+    mrMethod: 'వాడిన పట్టికలు: గణంలో వధువు గణం వరుసగా (Maitreya, PyJHora లాగా); తమిళ వశ్యం వధువు రాశి ప్రకారం. దోష భంగాలు, పొంతనలు 36 పాయింట్ల మొత్తాన్ని మార్చవు.',
+    plPickErr: 'స్థలం ఎంచుకున్న తర్వాత పేరు మార్చారు. జాబితా నుండి స్థలాన్ని మళ్ళీ ఎంచుకోండి, లేదా అక్షాంశం, రేఖాంశం మీరే రాయండి.',
+    saveFull: 'జాబితాలో ఇప్పటికే 1000 జాతకాలు సేవ్ అయ్యాయి. బ్యాకప్ తీసుకుని కొన్ని తొలగించి, మళ్ళీ సేవ్ చేయండి.',
+    saveFail: 'బ్రౌజర్ దీన్ని సేవ్ చేయలేకపోయింది (దాని స్టోరేజ్ నిండిపోయింది). ఏమీ మారలేదు. బ్యాకప్ తీసుకుని కొన్ని జాతకాలు తొలగించండి.',
+    bkSkipBad: n => `${n} వదిలేశాం: తేదీ, సమయం లేదా స్థలం సరిగా లేదు.`, bkSkipRoom: n => `${n} చేర్చలేదు: 1000 జాతకాలకే చోటు ఉంది.`,
+    phShort: 'ఈ కాలంలోని చిన్న వేరే కాలాలు', phShortL: { good: 'అనుకూలం', mixed: 'మిశ్రమం', hard: 'జాగ్రత్తగా' }
+  },
+  kn: {
+    mrBoy: 'ವರ', mrGirl: 'ವಧು', mrRole: 'ಪಾತ್ರ', mrAuto: 'ಸ್ವಯಂ (ಲಿಂಗದ ಪ್ರಕಾರ)', mrMeBoy: 'ಈ ಜಾತಕ ವರನದು', mrMeGirl: 'ಈ ಜಾತಕ ವಧುವಿನದು',
+    mrPGender: 'ಇನ್ನೊಬ್ಬರ ಲಿಂಗ', mrGNone: 'ನೀಡಿಲ್ಲ', mrGuess: 'ಲಿಂಗ ನೀಡಿಲ್ಲ, ಆದ್ದರಿಂದ ಈ ಜಾತಕವನ್ನು ವರ ಎಂದು ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ; ಸರಿಯಿಲ್ಲದಿದ್ದರೆ "ಪಾತ್ರ" ಬದಲಿಸಿ',
+    mrSelf: 'ಇದು ಈಗ ತೆರೆದಿರುವ ಅದೇ ಜಾತಕ. ಇನ್ನೊಬ್ಬರನ್ನು ಆರಿಸಿ.', mrWord: 'ಹೊಂದಾಣಿಕೆ: Word', mrHtml: 'ಹೊಂದಾಣಿಕೆ: HTML',
+    mrMethod: 'ಬಳಸಿದ ಕೋಷ್ಟಕಗಳು: ಗಣದಲ್ಲಿ ವಧುವಿನ ಗಣ ಸಾಲಿನಲ್ಲಿ (Maitreya, PyJHora ಹಾಗೆ); ತಮಿಳು ವಶ್ಯ ವಧುವಿನ ರಾಶಿಯಂತೆ. ದೋಷ ಭಂಗ ಮತ್ತು ಪೊರುತ್ತಗಳು 36 ಅಂಕಗಳ ಮೊತ್ತವನ್ನು ಬದಲಿಸುವುದಿಲ್ಲ.',
+    plPickErr: 'ಸ್ಥಳ ಆರಿಸಿದ ನಂತರ ಹೆಸರು ಬದಲಾಗಿದೆ. ಪಟ್ಟಿಯಿಂದ ಸ್ಥಳವನ್ನು ಮತ್ತೆ ಆರಿಸಿ, ಅಥವಾ ಅಕ್ಷಾಂಶ ಮತ್ತು ರೇಖಾಂಶವನ್ನು ನೀವೇ ಬರೆಯಿರಿ.',
+    saveFull: 'ಪಟ್ಟಿಯಲ್ಲಿ ಈಗಾಗಲೇ 1000 ಜಾತಕಗಳು ಉಳಿದಿವೆ. ಬ್ಯಾಕಪ್ ಮಾಡಿ ಕೆಲವನ್ನು ಅಳಿಸಿ, ಮತ್ತೆ ಉಳಿಸಿ.',
+    saveFail: 'ಬ್ರೌಸರ್ ಇದನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ (ಸಂಗ್ರಹ ತುಂಬಿದೆ). ಏನೂ ಬದಲಾಗಿಲ್ಲ. ಬ್ಯಾಕಪ್ ಮಾಡಿ ಕೆಲವು ಜಾತಕಗಳನ್ನು ಅಳಿಸಿ.',
+    bkSkipBad: n => `${n} ಬಿಡಲಾಗಿದೆ: ದಿನಾಂಕ, ಸಮಯ ಅಥವಾ ಸ್ಥಳ ಸರಿಯಿಲ್ಲ.`, bkSkipRoom: n => `${n} ಸೇರಿಸಿಲ್ಲ: 1000 ಜಾತಕಗಳಿಗೆ ಮಾತ್ರ ಸ್ಥಳವಿದೆ.`,
+    phShort: 'ಈ ಅವಧಿಯೊಳಗಿನ ಸಣ್ಣ ಬೇರೆ ಅವಧಿಗಳು', phShortL: { good: 'ಅನುಕೂಲ', mixed: 'ಮಿಶ್ರ', hard: 'ಎಚ್ಚರಿಕೆಯಿಂದ' }
+  },
+  ml: {
+    mrBoy: 'വരൻ', mrGirl: 'വധു', mrRole: 'പങ്ക്', mrAuto: 'സ്വയമേവ (ലിംഗപ്രകാരം)', mrMeBoy: 'ഈ ജാതകം വരന്റേത്', mrMeGirl: 'ഈ ജാതകം വധുവിന്റേത്',
+    mrPGender: 'മറ്റേയാളുടെ ലിംഗം', mrGNone: 'നൽകിയിട്ടില്ല', mrGuess: 'ലിംഗം നൽകിയിട്ടില്ല, അതിനാൽ ഈ ജാതകം വരനായി എടുത്തു; ശരിയല്ലെങ്കിൽ "പങ്ക്" മാറ്റുക',
+    mrSelf: 'ഇപ്പോൾ തുറന്നിരിക്കുന്ന അതേ ജാതകമാണിത്. മറ്റേയാളെ തിരഞ്ഞെടുക്കുക.', mrWord: 'പൊരുത്തം: Word', mrHtml: 'പൊരുത്തം: HTML',
+    mrMethod: 'ഉപയോഗിച്ച പട്ടികകൾ: ഗണത്തിൽ വധുവിന്റെ ഗണം വരിയായി (Maitreya, PyJHora പോലെ); തമിഴ് വശ്യം വധുവിന്റെ രാശി പ്രകാരം. ദോഷഭംഗങ്ങളും പൊരുത്തങ്ങളും 36 പോയിന്റ് ആകെ മാറ്റില്ല.',
+    plPickErr: 'സ്ഥലം തിരഞ്ഞെടുത്ത ശേഷം പേര് മാറ്റി. പട്ടികയിൽ നിന്ന് സ്ഥലം വീണ്ടും തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ അക്ഷാംശവും രേഖാംശവും സ്വയം എഴുതുക.',
+    saveFull: 'പട്ടികയിൽ ഇതിനകം 1000 ജാതകങ്ങൾ സേവ് ചെയ്തിട്ടുണ്ട്. ബാക്കപ്പ് എടുത്ത് ചിലത് നീക്കി വീണ്ടും സേവ് ചെയ്യുക.',
+    saveFail: 'ബ്രൗസറിന് ഇത് സേവ് ചെയ്യാനായില്ല (സംഭരണം നിറഞ്ഞു). ഒന്നും മാറിയിട്ടില്ല. ബാക്കപ്പ് എടുത്ത് ചില ജാതകങ്ങൾ നീക്കുക.',
+    bkSkipBad: n => `${n} ഒഴിവാക്കി: തീയതി, സമയം അല്ലെങ്കിൽ സ്ഥലം ശരിയല്ല.`, bkSkipRoom: n => `${n} ചേർത്തില്ല: 1000 ജാതകങ്ങൾക്ക് മാത്രമേ ഇടമുള്ളൂ.`,
+    phShort: 'ഈ കാലത്തിനുള്ളിലെ ചെറിയ വ്യത്യസ്ത കാലങ്ങൾ', phShortL: { good: 'അനുകൂലം', mixed: 'സമ്മിശ്രം', hard: 'ശ്രദ്ധയോടെ' }
+  }
+};
+for (const [l, o] of Object.entries(I212)) Object.assign(UI[l] || (UI[l] = {}), o);
+
 // ---------- wiring ----------
 initPlaces(); initUpay(); initPrivacy();
 $('#iLang').innerHTML = REPORT_LANGS.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('');
 $('#f').addEventListener('submit', e => {
   e.preventDefault();
   const v = readForm();
-  if (!v) { $('#formErr').textContent = t('badInput'); return; }
+  if (!v) { $('#formErr').textContent = t(readForm.err || 'badInput'); return; }
   $('#formErr').textContent = '';
+  // saved first: when the list is full or the browser refuses to store it, nothing changes and the form says why
+  const r = upsertProfile(v);
+  if (r !== true) { $('#formErr').textContent = t(r === 'full' ? 'saveFull' : 'saveFail'); return; }
   compute(v);
-  upsertProfile(v);
   toast(t('savedOk'));
   go('s-home');
 });
@@ -11319,7 +11712,19 @@ $('#bGen').addEventListener('click', generate);
 $('#bStop').addEventListener('click', () => { if (ctl) ctl.abort(); });
 $('#bDocx').addEventListener('click', () => save('docx'));
 $('#iVarga').addEventListener('change', () => { vargaSel = $('#iVarga').value; renderVargaChart(); });
-$('#fm').addEventListener('submit', e => { e.preventDefault(); const v = readPartner(); if (!v) { $('#milanErr').textContent = t('badInput'); return; } $('#milanErr').textContent = ''; partner = v; runMilan(); });
+$('#fm').addEventListener('submit', e => {
+  e.preventDefault(); const v = readPartner();
+  if (!v) { clearMatch(false); $('#milanErr').textContent = t(readPartner.err || 'badInput'); return; }
+  // a kundli is never matched with itself (for example the partner who has just been opened as the main kundli)
+  const me = chart && chart.input, same = (v.id && v.id === curId) || (me && v.date === `${me.y}-${pad(me.m)}-${pad(me.d)}` && v.time === `${pad(me.hh)}:${pad(me.mm)}` && Math.abs(v.lat - me.lat) < 1e-3 && Math.abs(v.lon - me.lon) < 1e-3);
+  if (same) { clearMatch(false); $('#milanErr').textContent = t('mrSelf'); return; }
+  $('#milanErr').textContent = ''; partner = v; runMilan();
+});
+// any change to the partner's details clears the old result (and the saved-kundli choice), so nothing stale is shown or saved
+$('#fm').addEventListener('input', e => { if (e.target && e.target.id !== 'pRole' && e.target.id !== 'pSaved') { clearMatch(false); if (e.target.id !== 'pGender' && $('#pSaved')) $('#pSaved').value = ''; } });
+$('#fm').addEventListener('change', e => { if (e.target && e.target.id === 'pGender') clearMatch(false); });
+if ($('#pRole')) $('#pRole').addEventListener('change', () => { milanRole = $('#pRole').value || 'auto'; if (partner) runMilan(); if ($('#compOut') && $('#compOut').innerHTML && typeof renderComp === 'function') renderComp(); });
+$('#milanOut').addEventListener('click', e => { const b = e.target.closest('[data-mexp]'); if (b && lastMilan) saveMilan(b.dataset.mexp); });
 $('#iDay').addEventListener('change', renderDay);
 $('#iDay').value = (() => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; })();
 $('#qList').addEventListener('click', e => { const b = e.target.closest('.q'); if (b && chart) showAnswer(b.dataset.q); });
@@ -11329,6 +11734,9 @@ $('#bDocx2').addEventListener('click', () => save('docx'));
 $('#bHtml2').addEventListener('click', () => save('html'));
 
 const saved = store.get() || {};
+// 2.1.1 could save the remedy choices over the language (an object in place of 'hi' and so on): the language is read back
+// from it and the choices move to their own key
+if (saved.ui && typeof saved.ui === 'object') { const o = saved.ui, lang = Object.keys(o).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b).map(k => o[k]).join(''); saved.upPrefs = { ...(saved.upPrefs || {}), ...(o.upFocus ? { upFocus: o.upFocus } : {}), ...(o.upTrad ? { upTrad: o.upTrad } : {}) }; saved.ui = lang; store.set(saved); }
 ui = saved.ui && UI[saved.ui] ? saved.ui : 'hn';
 if (['south', 'east'].includes(saved.chartStyle)) chartStyle = saved.chartStyle;
 if (saved.chartDeg === false) chartDeg = false;
@@ -11336,7 +11744,7 @@ if (saved.lang) $('#iLang').value = saved.lang;
 profiles = Array.isArray(saved.profiles) ? saved.profiles.filter(p => p && p.id && p.date && p.time) : [];
 if (!profiles.length && saved.input && saved.input.date) { profiles = [{ id: 'p' + Date.now().toString(36), ...saved.input }]; curId = profiles[0].id; saveProfiles(); }
 else curId = saved.curId && profiles.some(p => p.id === saved.curId) ? saved.curId : null;
-const curP = profiles.find(p => p.id === curId);
+const curP = profiles.find(p => p.id === curId && validBirth(p));
 const start = curP ? stripId(curP) : nowInput();
 if (start.isNow) fillForm({ name: '', gender: 'male', date: '', time: '', place: '', lat: '', lon: '', tz: 5.5, node: 'mean' }); else fillForm(start);
 homeMode = saved.homeMode === 'pro' ? 'pro' : 'simple';

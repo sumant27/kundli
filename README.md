@@ -1,6 +1,6 @@
 # Kundli Report Maker
 
-Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kannada and Malayalam. Version 2.1.1.
+Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kannada and Malayalam. Version 2.1.2.
 
 **Open the app:** https://sumant27.github.io/kundli/
 
@@ -16,7 +16,7 @@ Free kundli software in Hindi, English, Hinglish, Sanskrit, Tamil, Telugu, Kanna
 - Remedies (upay) worked out for each kundli, concern and date, from the easiest step to a full anushthan, with whom to give daan to, the planet's plant and its puja offering: which planets to strengthen, calm or keep in balance and why (lordship for that lagna, dasha on that date, Sade Sati, doshas), a gem only where the chart allows one, and the same plan on screen, in print and in the Word report
 - Life events with dasha links and double transit, and a birth-time rectification helper
 - Khagol-Bhugol: solar and lunar eclipses for any place (sparsh, sammilan, madhya, unmeelan, moksh, sutak, grastodaya and grastast, a table for India's main cities, the next eclipse seen there), tonight's sky (rising, setting, brightness, where and when to look, a sky map), the year's planet dates (rashi and nakshatra changes, vakri and margi, ast and uday, graha yuddha, sankranti, equinoxes and solstices, oppositions, the Moon nearest and farthest) and the place's own astronomy (akshansh and deshantar, local time, Ujjain deshantar, palabha, charakhanda, rising time of each rashi, lagna table, ritu, noon shadow and zero-shadow days)
-- Dosh check, Kundli milan (Ashtakoot, 10 porutham, and matching with every saved kundli), Muhurta, Panchang, Choghadiya, month calendar, ephemeris, numerology, biorhythm, ghati-pal and ishta kaal
+- Dosh check, Kundli milan (Ashtakoot, 10 porutham, Manglik with its cancellation, groom and bride roles you can set, Word and HTML download, and matching with every saved kundli), Muhurta, Panchang, Choghadiya, month calendar, ephemeris, numerology, biorhythm, ghati-pal and ishta kaal
 - Six ayanamsas (Lahiri, Raman, KP, Yukteshwar, Fagan-Bradley, Sayana) and two sunrise conventions; births anywhere on Earth, including polar day and polar night
 - Full Word report download and print / PDF of any page
 - AI-written full report and your own questions: log in at OpenRouter (Google or email, free models available), or make a key with your own Google account (free Gemini), OpenAI or Anthropic account and paste it once; the key stays on your device
@@ -33,9 +33,11 @@ Hinglish, Hindi and English cover every screen and the whole Word report. Tamil,
 
 Planet positions, the mean node and the true node match Swiss Ephemeris (Lahiri, with its own ephemeris files) to within about 3 arcseconds on 1000 random moments from 1900 to 2099, and the ascendant to within 6 arcseconds up to 60° latitude.
 Shadbala is compared with PyJHora on 200 random charts and 240 more charts cover the divisional charts and the dashas: every value either agrees or has a reason that the test itself checks ([REFERENCE.md](REFERENCE.md), "Changes and checks in 2.1.1").
-Birth time zones match the IANA time zone database on 14,844 clock times in 40 zones from 1900 to 2030 (India's war time and its local time before 1906 included).
+Birth time zones match the IANA time zone database on 14,844 clock times in 40 zones from 1900 to 2030 (India's war time and its local time before 1906 included); every other date shown (panchang, calendar, ephemeris, muhurta, dasha on a date) uses the offset of that date.
+Kundli milan is compared with PyJHora on all 11,664 groom/bride nakshatra-pada pairs; every difference is a listed table difference ([REFERENCE.md](REFERENCE.md), "Changes and checks in 2.1.2").
+Each fault found in 2.1.1 has a browser check that fails on 2.1.1 and passes now; switching kundlis is checked on every screen, and an update from the previous release keeps every saved kundli.
 Divisional charts D2 to D60, panchang, sunrise, Ashtakavarga, Vimshottari to prana level, Yogini, Ashtottari, Shodashottari, Dwadashottari, Chara dasha, chara karakas, arudhas, special lagnas and Tajika sahams are compared with PyJHora (the open Python port of Jagannatha Hora) on eight charts.
 Eclipses agree with NASA's canon (2018 to 2030: greatest eclipse within 3 seconds, magnitudes within 0.0006) and with the Government of India table for the eclipse of 21 June 2020 (local times within a minute); moonrise and moonset agree with published times to the minute.
 [REFERENCE.md](REFERENCE.md) lists the tools, versions, sample sizes, tolerances and the few known differences of method.
 
-Run the checks: `node --test tests/*.cjs`, and in a browser (needs Playwright) `python tests/ppf_browser_test.py`, `tests/app_browser_test.py`, `tests/upay_kp_browser_test.py`, `tests/privacy_polar_browser_test.py` and `tests/consistency_browser_test.py`. GitHub runs all of them after every change, builds the Mac and iPhone apps and starts each one (the iPhone app in the iOS simulator) before it is published.
+Run the checks: `node --test tests/*.cjs`, and in a browser (needs Playwright) `python tests/ppf_browser_test.py`, `tests/app_browser_test.py`, `tests/upay_kp_browser_test.py`, `tests/privacy_polar_browser_test.py`, `tests/consistency_browser_test.py`, `tests/regress_212_browser_test.py`, `tests/switch_browser_test.py` and `tests/sw_upgrade_browser_test.py`. GitHub runs all of them after every change, builds the Mac and iPhone apps and starts each one (the iPhone app in the iOS simulator) before it is published.

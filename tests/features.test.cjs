@@ -91,7 +91,8 @@ test('Remedy start: own hora is the first twelfth of daylight, starts now if run
     jdToLocal: (j) => ({ y: 2026, m: 1, d: Math.floor(j - day0) + 1, n: Math.floor(j - day0) }),
     dayPanchang: (y, m, d) => ({ rise: day0 + (d - 1) + 0.25, set: day0 + (d - 1) + 0.75, weekday: (d - 1) % 7, tithi: 5 })
   };
-  const up = new Function('A', cut('const UP_DAY = ', 'function upStartText(') + '; return upStart;')(fakeA);
+  // upStart reads the local day at the place (localAt) and that day's offset (civilOff); here both are the fake's fixed tz 0
+  const up = new Function('A', 'localAt', 'civilOff', 'pad', cut('const UP_DAY = ', 'function upStartText(') + '; return upStart;')(fakeA, (inp, j) => fakeA.jdToLocal(j, inp.tz), inp => inp.tz, n => String(n).padStart(2, '0'));
   const c = { input: { tz: 0, lat: 0, lon: 0 } };
   const s1 = up(c, 'Sun', day0 + 0.1);                       // day 0 is a Sunday, before sunrise
   assert.ok(Math.abs(s1.a - (day0 + 0.25)) < 1e-9 && Math.abs(s1.b - (day0 + 0.25 + 0.5 / 12)) < 1e-9 && !s1.now);

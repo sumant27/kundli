@@ -8,14 +8,19 @@ Every check below runs automatically on GitHub after each change (the **Tests** 
 node --test tests/*.cjs                       # engine, dasha, reference data (Shadbala and 240 charts against PyJHora, every
                                               # difference explained), time zones, sky engine, desktop copies
 node tools/audit/se_compare.cjs               # 1000 moments against Swiss Ephemeris
+node tools/audit/jhora_milan_compare.cjs      # 11,664 milan pairs against PyJHora (also run by tests/milan.test.cjs)
 pip install playwright && python -m playwright install chromium
 python tests/ppf_browser_test.py              # the prediction report in a real browser
 python tests/app_browser_test.py              # taps on a phone, Khagol-Bhugol screen, Varga and Lal Kitab views in 8 languages, backup and restore
 python tests/ai_browser_test.py               # AI sign-in, own keys, answers and errors, against stand-ins for the AI companies
+python tests/regress_212_browser_test.py      # the faults found in 2.1.1 (each fails on 2.1.1)
+python tests/switch_browser_test.py           # switching kundlis leaves nothing behind, on every screen
+python tests/sw_upgrade_browser_test.py       # update from the previous release with an offline copy and saved kundlis
 ```
 
 The released app files have their own workflows (Android, Windows, Mac, iPhone) and the 200 charts run in every language
-(`full-audit.yml`); see "Changes and checks in 2.1.1".
+(`full-audit.yml`); see "Changes and checks in 2.1.1". The faults found in 2.1.1 have their own checks, each of which fails on
+2.1.1 and passes now; see "Changes and checks in 2.1.2".
 
 ## Reference tools and versions
 
@@ -144,6 +149,93 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 **Large-sample audit** (`tools/audit/`, logs in `tools/audit/logs/`):
 - `sample_audit.py`: 200 random charts (1900-2099, 55°S to 72°N, 20 beyond the polar circles, mean and true node, three ayanamsas), every screen in one of 8 languages each, a phone-sized window for every fifth chart; checks page errors, broken values, empty screens, card-dasha agreement, repeated sentences, Shadbala sums, Kemadruma on both pages, remedies for all eleven concerns, numerology. The Tests workflow runs it on every change, and 48 charts again in Firefox and in WebKit.
 - (Superseded in 2.1.1: that sample was made without Swiss Ephemeris's data files, see below.) `se_sample.py` + `se_compare.cjs`: 200 random moments against Swiss Ephemeris: planets within 2", mean node 0.1", true node within 33", ascendant within 25" (93" at 66° latitude, where the ascendant moves fastest).
+
+## Changes and checks in 2.1.2
+
+A third outside review (ChatGPT, of 2.1.1) found faults in how screens share state and in Kundli Milan; our own sweep of
+every screen found more of the same kind. Each fault below has a check in a real browser that **fails on 2.1.1 and passes on
+2.1.2** (run the same file with `KUNDLI_ROOT` pointing at a copy of 2.1.1 to see the old faults).
+
+`tests/regress_212_browser_test.py` (Chromium, Firefox and WebKit on GitHub; 22 checks, 21 of them fail on 2.1.1):
+- **Milan roles**: the saved-list score and the full milan took the bride and groom from different rules when one person's
+  gender was 'other' (18.5 against 17.5 for one pair). One function (`matchFor`) now decides the roles, makes the partner's chart
+  with this kundli's ayanamsa, Rahu-Ketu and sunrise settings (before, the partner was read with the default ayanamsa) and gives
+  every view its result: the screen, the saved-kundli list, the milan download and the full report. Roles can be set by hand
+  (Groom / Bride); with no gender to go by, the open kundli is the groom and the screen says so.
+- **Self-milan**: opening the partner as the main kundli kept the old partner, so the person was matched with himself (28/36).
+  Opening another kundli, editing any partner field or deleting the partner now clears the result; a kundli is never matched with
+  itself.
+- **Manglik in Milan**: the milan showed only "Manglik by Mars from the Moon" where the Dosh page said "present, but cancelled".
+  Both now use one function (`doshas`): placement, final status and the reason for the cancellation, for both people, also in the
+  downloads.
+- **Late AI replies**: a report or an answer still on its way when another kundli was opened was written into the new person's
+  report (one test report had the summary of one person and seven sections of another). The request is now stopped and a late
+  reply is dropped.
+- **Summer time on other days**: Panchang, choghadiya, the month calendar, the ephemeris, muhurta search, dasha-on-a-date, event
+  dashas, remedy start dates and the transit graph used the birth day's UTC offset for every day. They now use the offset of the
+  day shown (`civilOff`, `instantOff`; 1 July 2026 in New York for a winter birth: sunrise 05:28, not 04:28). A month with a clock
+  change shows both offsets in the ephemeris. The default day is today at the kundli's place (it was the UTC date, a day behind in
+  India after midnight until 05:30).
+- **Saving**: the 301st kundli silently pushed out the oldest; a restore reported "2 restored" when one was dropped; a full browser
+  storage lost new kundlis without a word. Now up to 1000 kundlis, nothing is ever dropped, a refused save changes nothing and
+  says so, and a restore reports what was really kept (and what was left out, with the reason).
+- **Language reset**: choosing a remedy focus wrote over the saved language (Hindi came back as Hinglish). The remedy settings have
+  their own place, and a language overwritten by 2.1.1 is read back on the first start of 2.1.2.
+- **Birth-time trial**: a +5 minute rectification trial of one kundli was carried to the next one opened (and could have been
+  saved to it). The trial now belongs to its own kundli.
+- **True Rahu-Ketu**: they were always shown as retrograde; the true nodes now show their real motion (on 1 January 1990 they were
+  moving forwards). Mean nodes stay always retrograde.
+- **Rounding**: 12°59'59.8" was shown as 12°60'00"; seconds now round with the carry into minutes and degrees (also speed and
+  clock times).
+- **Muhurta windows**: a window kept the tithi, nakshatra, lagna and so on of its first moment and could run past the end of the
+  search. A window now ends where any shown factor changes (found to about 20 seconds) and never past the search end.
+- **Place box**: typing a new place name over a picked place kept the old place's coordinates (a chart for Delhi labelled London).
+  The new name must now be a known place, or be picked again, or have its coordinates typed.
+- **KP prashna 'now'**: it took the device's clock time; it is now the clock time at the chosen place.
+- **One language in the HTML download**: facts, charts, tables and the disclaimer were in the screen's language and the reading in
+  the report language. Everything is now in the report language.
+- **Milan download**: the milan can be saved as Word or HTML (and is in the full report) with both births, the eight koots with
+  each person's value, Manglik with reasons, the ten poruthams and the tables used.
+
+`tests/switch_browser_test.py` (68 checks): every screen, after switching from one kundli to another, must show exactly what it
+shows when the second kundli is opened fresh, once untouched and once after its dates and selects were changed. On 2.1.1 eight
+fail: the home table's graha sthiti (cached from the previous person), the Ghati date, the Khagol-Bhugol place, the AI hint, and
+the dasha-on-a-date answer that did not follow its date box. 2.1.2: all pass (two screens reset a choice on purpose for a new
+person, and the test allows exactly those: the Varshphal year and the Ghati date).
+
+`tests/sw_upgrade_browser_test.py`: a browser with 2.1.1 saved offline and 12 saved kundlis with events gets the new files: 2.1.2
+shows on the first visit, every kundli, event and setting is kept, the language written over by 2.1.1 comes back, and the new
+offline copy opens without internet.
+
+Also checked by hand with scripts on every screen in 8 languages: no page scrolls sideways on a 320 px phone.
+
+### Kundli Milan against PyJHora: all 11,664 pairs
+
+`tools/audit/jhora_milan_ref.py` + `jhora_milan_compare.cjs` (log `logs/jhora_milan_compare.txt`, test `tests/milan.test.cjs`):
+every ordered groom/bride pair of Moon nakshatra-padas (108 × 108), North Indian eight koots and the ten South Indian poruthams.
+On every pair the eight scores add up to the total and each is within its maximum. The tables of different sources differ, so
+every difference is listed by kind and the test fails on any kind not listed here (a deliberate slip in one yoni cell is caught):
+
+| Koot | Same as PyJHora | The difference, and the app's choice |
+|---|---|---|
+| Maitri, Gana, Nadi | 11,664 / 11,664 | none |
+| Yoni | 11,536 | Horse with Deer: 3 here (the common table), 1 in PyJHora |
+| Bhakoot | 11,583 | Cancer and Aquarius (6/8): 0 here; PyJHora's table gives 7 one way only, a slip in its table |
+| Varna | 10,206 | Earth and air signs: here earth = Vaishya, air = Shudra (AstroSage and most North Indian tables); PyJHora the other way |
+| Tara | 7,776 | PyJHora gives the 1.5 points for remainders 3, 5 and 7, the classical rule reversed; the app follows the classical rule (as Maitreya) |
+| Vashya | 5,061 | The app uses the common North Indian table; PyJHora uses Saravali's, and groups Dhanu and Makar by pada number |
+
+**Gana**, changed in 2.1.2: the bride's gana is the row and the groom's the column, table
+`[[6,6,0],[5,6,0],[1,0,6]]` (Deva, Manushya, Rakshasa), as in Maitreya (Saravali), PyJHora, AstroYogi and onlinejyotish. Before,
+the app used a groom-row table (Deva groom with Manushya bride 6, Manushya groom with Deva bride 5, Rakshasa groom with Deva
+bride 1), so 3,888 of the 11,664 pairs now get one point more or less.
+
+South Indian poruthams: Mahendra and Vasya agree on all 11,664 pairs; Stree Deergham agrees except where the app says "madhyam"
+(PyJHora has no middle verdict). **Vasya**, changed in 2.1.2, is the Tamil directional table by the bride's rashi (as in
+PyJHora; sources differ for Tula and Vrischika); before it was taken from the North Indian vashya score. Dina, Gana, Yoni, Rasi,
+Rasi-adhipati, Rajju and Vedha differ by rule: PyJHora follows one Tamil panchangam with its own exceptions (and a few slips:
+Pushya in two gana lists, `413` for 4 and 13 in a rajju list, and every star pair adding to 19, 28 or 37 counted as vedha,
+which takes in pairs outside the classical vedha list). The app keeps the classical pairs and counts listed on the Milan screen.
 
 ## Changes and checks in 2.1.1
 
