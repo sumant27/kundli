@@ -3,8 +3,9 @@ installed 1.5.0.apk: versionName=6.0
 marker written into the app's storage; page storage present
 installed 2.0.0.apk: versionName=2.0.0
 installed 2.1.0.apk: versionName=2.1.0
-updated in place from 1.5.0 to 2.1.1: firstInstallTime=2026-12-11 14:27:51 kept
+installed 2.1.1.apk: versionName=2.1.1
+updated in place from 1.5.0 to 2.1.2: firstInstallTime=2026-12-12 17:38:31 kept
 the app's storage and page storage survived the update
-screens in the page: 35, texts filled in by the app: 327
+screens in the page: 35, texts filled in by the app: 336
 WebView top: 24 px
 Android release test passed (api29)
