@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests the released Android app file, downloads/Kundli-Report-Maker.apk, on a running emulator, the way a user gets it:
-#  1. installs the earlier released versions one after the other (1.5.0, 2.0.0, 2.1.0, 2.1.1, taken from this repository's history,
+#  1. installs the earlier released versions one after the other (1.5.0, 2.0.0, 2.1.0, 2.1.1, 2.1.2, taken from this repository's history,
 #     see the workflow), starts the first one and leaves a marker file in the app's own storage;
 #  2. installs the new file over them. Android accepts an update only when it is signed with the same key, and an update keeps
 #     the app's storage (where the saved kundlis are): the first-install time, the marker and the page storage must survive;
@@ -27,7 +27,7 @@ first_time() { adb shell dumpsys package "$PKG" | tr -d '\r' | grep -m1 firstIns
 
 # 1. the earlier releases, oldest first
 FIRST=""; MARK=""
-for OLD in old/1.5.0.apk old/2.0.0.apk old/2.1.0.apk old/2.1.1.apk; do
+for OLD in old/1.5.0.apk old/2.0.0.apk old/2.1.0.apk old/2.1.1.apk old/2.1.2.apk; do
   adb install -r "$OLD" > /dev/null || { say "FAIL: could not install $OLD"; exit 1; }
   say "installed $(basename "$OLD"): $(pkginfo | grep -m1 versionName)"
   if [ -z "$FIRST" ]; then

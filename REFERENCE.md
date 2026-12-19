@@ -14,13 +14,16 @@ python tests/ppf_browser_test.py              # the prediction report in a real 
 python tests/app_browser_test.py              # taps on a phone, Khagol-Bhugol screen, Varga and Lal Kitab views in 8 languages, backup and restore
 python tests/ai_browser_test.py               # AI sign-in, own keys, answers and errors, against stand-ins for the AI companies
 python tests/regress_212_browser_test.py      # the faults found in 2.1.1 (each fails on 2.1.1)
+python tests/regress_213_browser_test.py      # the faults found in 2.1.2 (each fails on 2.1.2)
+python tests/chart_geometry_browser_test.py   # chart labels inside their houses, 3 styles, 8 languages
+python3 tools/audit/se_fresh.py SWETEST EPHE   # a fresh Swiss Ephemeris reference (tests/se-fresh-reference.json)
 python tests/switch_browser_test.py           # switching kundlis leaves nothing behind, on every screen
 python tests/sw_upgrade_browser_test.py       # update from the previous release with an offline copy and saved kundlis
 ```
 
 The released app files have their own workflows (Android, Windows, Mac, iPhone) and the 200 charts run in every language
-(`full-audit.yml`); see "Changes and checks in 2.1.1". The faults found in 2.1.1 have their own checks, each of which fails on
-2.1.1 and passes now; see "Changes and checks in 2.1.2".
+(`full-audit.yml`); see "Changes and checks in 2.1.1". The faults found in 2.1.1 and 2.1.2 have their own checks, each of which
+fails on that version and passes now; see "Changes and checks in 2.1.2" and "... in 2.1.3".
 
 ## Reference tools and versions
 
@@ -149,6 +152,99 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 **Large-sample audit** (`tools/audit/`, logs in `tools/audit/logs/`):
 - `sample_audit.py`: 200 random charts (1900-2099, 55°S to 72°N, 20 beyond the polar circles, mean and true node, three ayanamsas), every screen in one of 8 languages each, a phone-sized window for every fifth chart; checks page errors, broken values, empty screens, card-dasha agreement, repeated sentences, Shadbala sums, Kemadruma on both pages, remedies for all eleven concerns, numerology. The Tests workflow runs it on every change, and 48 charts again in Firefox and in WebKit.
 - (Superseded in 2.1.1: that sample was made without Swiss Ephemeris's data files, see below.) `se_sample.py` + `se_compare.cjs`: 200 random moments against Swiss Ephemeris: planets within 2", mean node 0.1", true node within 33", ascendant within 25" (93" at 66° latitude, where the ascendant moves fastest).
+
+## Changes and checks in 2.1.3
+
+A fourth outside review (ChatGPT, on 2.1.2, delivered as its own "2.2.0-preview.2" and "2.2.0-rc.2" builds with an audit table)
+listed faults and open items. Each claim was checked here with our own probes (not its code). The real faults are fixed and each
+has a check that **fails on 2.1.2 and passes on 2.1.3** (run the same file with `KUNDLI_ROOT` pointing at a copy of 2.1.2).
+Some claims were not faults; they are listed at the end with the reason.
+
+`tests/fixes_213.test.cjs` (Node):
+- **Exact edges**: an edge such as 3°20' or 20°00' (a pada start), or a D9, D7, D27 or D45 part start, is not an exact binary
+  fraction, so the same edge came out a hair below or above and often fell in the part before: 319 of 1,615 nakshatra-pada edge
+  cases and 2,067 of 50,150 divisional edge cases were wrong in 2.1.2 (D7 183, D9 149, D27 689, D45 1,046). One rule now holds in
+  every function (`partOf`, `nakPos`, `varga`, the sign itself): a value within a billionth of a part below an edge counts as the
+  edge. The D9, D10 and D7 stored on a chart's planets come from the same `varga`, so every screen agrees. A real position is never
+  this close to an edge (a billionth of a nakshatra is 0.00005"), so no chart changes; tools that take a typed degree do.
+- **Clock minutes from a JD**: a JD made from a whole minute came back as the minute before (JavaScript's Date cuts 08:04:59.9999
+  to 08:04): 1,184 of the 1,440 minutes of a day at IST. The visible effect was the **birth-time trial** (rectification): +5 min
+  showed, used and saved +4 min, +1 min could change nothing (2,576 of 4,800 trial times wrong). JD to date now rounds to the
+  millisecond.
+- **Polar lagna**: beyond the polar circles the textbook formula sometimes gives the point of the ecliptic setting in the west.
+  The lagna is the rising point, so that one is taken (Swiss Ephemeris does the same; the MC stays the meridian point). In 2.1.2,
+  66 of 200 polar moments in the fresh Swiss Ephemeris set had the lagna 180° off, and the Sripati houses then went round the
+  circle twice. Checked by an independent horizon projection at 21 latitudes to 89° (the point is on the horizon and on the
+  eastern side) and against Swiss Ephemeris.
+- **Chart defaults**: a chart made without settings kept the ayanamsa and sunrise of the chart made before it (a Moon 24° off
+  after a Sayana chart). No screen made a chart that way (each passes its settings), but the engine now always starts from Lahiri
+  and the visible sunrise.
+- **D13 and other divisions the app does not have** returned the D1 sign; they now return nothing.
+- **Seconds** of a birth time were not checked (12:34:85 passed) and were dropped. Seconds now have a box of their own beside the
+  time (main form and Milan partner: a time picker that shows seconds makes them compulsory in Chrome and Safari), are kept,
+  used, shown and refused at 60 or more; a time without seconds is stored exactly as before.
+- **Speed**: every chart searched Saturn's next hundred years at once for Sade Sati, nearly all of its 112 ms. The search now runs
+  the first time Sade Sati is asked for, with that chart's own ayanamsa (a chart now takes about 1 ms).
+
+`tests/regress_213_browser_test.py` (Chromium, Firefox and WebKit on GitHub; 14 checks, 11 fail on 2.1.2):
+- the birth-time trial from a midnight birth: +5 min shows and saves 00:05, then -10 min shows 23:55 of the day before;
+- seconds from their box to the chart, the full sheet and the Milan partner, and back into the box when the kundli is edited;
+  75 seconds and a backup with 12:34:85 refused;
+- **two open tabs**: each tab kept its own list of kundlis and wrote all of it back, so a save in an older tab wiped out a kundli
+  just saved in another. A save now reads the stored list first: what another tab added is kept, what it deleted stays deleted,
+  and this tab's own changes win for its own kundlis (checked also with the browser's 'storage' event held back, as WebKit was
+  seen to do); where the event comes, the other tab's list shows at once;
+- **a long Milan list**: matching with 300 saved kundlis took 26.4 s in 2.1.2 (the Saturn search for each); now 0.5 s.
+
+`tests/chart_geometry_browser_test.py`: every planet label inside its own house, clear of the lines (a margin for the text halo)
+and of the sign number, and no two labels on each other. North, South and East styles, degrees on and off, all eight languages,
+2,904 charts each: the crowded chart of Delhi, 5 February 1962, 05:30 (eight bodies in Capricorn) in all 16 divisional charts,
+4, 6 and 8 bodies in one sign for every sign and lagna, a Muntha mark, a rotated chart and an Arudha chart. **2.1.2: 11,682 of
+23,232 drawings had a label outside its house or on another (the 1962 chart ran off the top of the North chart); 2.1.3: 0.** The
+usual layout is kept where it fits (an ordinary chart looks the same); a crowded house gets the largest font that fits, then names
+without degrees (the table and the hover card keep them), and last a squeezed row. Widths come from the browser's own font, and
+row heights from the browser's own SVG text box (a fallback font for an Indian script, or another engine, can be taller).
+
+### A fresh Swiss Ephemeris run
+
+`tools/audit/se_fresh.py` runs the swetest program of the Swiss Ephemeris C library (2.10.04) with its own JPL-based files
+(sepl_18.se1, semo_18.se1), Lahiri, on 600 random moments 1900-2100: 400 at 60°S to 66°N and 200 beyond the polar circles (66.6° to
+89°, north and south), each at a random longitude. `tests/se_fresh.test.cjs` compares the app (largest differences):
+
+| Quantity | Largest difference | Limit |
+|---|---|---|
+| Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn | 0.52", 1.56", 0.94", 1.37", 1.99", 1.38", 1.41" | 3" |
+| Mean node / true node | 0.10" / 2.25" | 1" / 5" |
+| Ascendant to 60° / 60-66.6° / beyond the polar circles | 4.7" / 1.5" / 3.8" (2.1.2: 66 of 200 polar moments 180° off) | 10" / 30" / 60" |
+| MC | 2.2" | 10" |
+| Sun right ascension (on the sky) / declination, of date | 0.49" / 0.23" | 3" |
+| Moon right ascension (on the sky) / declination, of date | 1.50" / 0.43" | 3" |
+| Direct or retrograde (Mercury to Saturn, faster than 0.02°/day) | 0 disagreements in 2,894 | 0 |
+
+(swetest gives right ascension and declination in a sidereal frame when `-sid1` is set, so they come from a second call without it.)
+
+### Claims that were not faults
+
+- **"Moon Greenwich hour angle off by 4.18 arc seconds"** (30 August 2021, 16:11 UT, against the US Naval Observatory's celestial
+  navigation service, 151.871882°). The app reproduces 151.873043° exactly, and Swiss Ephemeris gives 151.872872° (ARMC 221°49'14.07",
+  Moon RA 69.9477046°): the app is 0.62" from Swiss Ephemeris, and USNO's figure is 3.56" from Swiss Ephemeris. The USNO API
+  changelog (v4.0.1, 30 September 2022) says of the extra digits: "Accuracy is only guaranteed to values displayed on webpage", that
+  is to 0.1 arc minute (6"). A 3" gate against a 0.1' source cannot fail the app; the test now checks the angle against Swiss
+  Ephemeris (within 1") and against USNO within its 0.1'.
+- **Kundli Milan totals agree with PyJHora for only 2,571 of 11,664 pairs**: every koota still agrees or differs by a listed table
+  of a different source (see the 2.1.2 section); the totals add the differences up. Not a fault.
+- **Broad deletion**: "delete all data" removes only this app's own keys (kundli*), and the offline worker deletes only its own old
+  caches.
+- **Restore without checks**: 2.1.2 already checked every record; only the seconds check was missing (now added).
+- **Clock changes**: a time that came twice is flagged and the first (summer) one is used; a skipped time is flagged and read with the
+  offset from before the change, as most software does. Unchanged.
+
+### Still open
+
+Not in the app: Kalachakra dasha, a chart for an unknown birth time (Moon and Sun ranges only), Uranus, Neptune and Pluto, Bhrigu
+and SPS methods, a Western wheel, password-protected backups and profiles, a one-page A4 print, a print designer, Urdu (right to
+left) screens, and palm reading (planned for 2.2). Not testable here: a real AI sign-in, Windows and Apple code signing (paid
+certificates), Safari and phones by hand, and a native speaker's review of Tamil, Telugu, Kannada and Malayalam.
 
 ## Changes and checks in 2.1.2
 
