@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p old
-          for pair in 1.5.0:abc474d3630393962fcf9302f4ba5f901c179918 2.0.0:d4482979d3f37f06ae0508cfb3258b4593ccd2cb 2.1.0:7d87a5f6d4bf1fc5a294f3b75aad5f52415a334a 2.1.1:20fcf223237057f61dbc39a21ba7368cc2866c4a; do
+          for pair in 1.5.0:abc474d3630393962fcf9302f4ba5f901c179918 2.0.0:d4482979d3f37f06ae0508cfb3258b4593ccd2cb 2.1.0:7d87a5f6d4bf1fc5a294f3b75aad5f52415a334a 2.1.1:20fcf223237057f61dbc39a21ba7368cc2866c4a 2.1.2:01b391d05bf5865d175bbefe96c7a198e5921f94; do
             v="${pair%%:*}"; c="${pair#*:}"
             git fetch -q --depth=1 origin "$c"
             git show "$c:downloads/Kundli-Report-Maker.apk" > "old/$v.apk"

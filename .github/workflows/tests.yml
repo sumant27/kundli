@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with: { fetch-depth: 0 }   # the update test opens the previous release from the history first
-      - name: Engine against Swiss Ephemeris and PyJHora (Shadbala, 240 charts, 11,664 milan pairs, every difference explained), time zones, dasha boundaries, features, desktop copies
+      - name: Engine against Swiss Ephemeris (a fresh run of 600 moments, 200 beyond the polar circles, too) and PyJHora (Shadbala, 240 charts, 11,664 milan pairs, every difference explained), exact edges, time zones, dasha boundaries, features, desktop copies
         run: node --test tests/*.cjs
       - name: 1000 moments against Swiss Ephemeris (with its ephemeris files)
         run: node tools/audit/se_compare.cjs
@@ -35,6 +35,10 @@ jobs:
         run: /tmp/venv/bin/python tests/ai_browser_test.py
       - name: The faults found in 2.1.1 (milan roles, late AI replies, summer time, saving, place, language and more)
         run: /tmp/venv/bin/python tests/regress_212_browser_test.py
+      - name: The faults found in 2.1.2 (birth-time trial minute, seconds, two tabs, long milan list)
+        run: /tmp/venv/bin/python tests/regress_213_browser_test.py
+      - name: Chart labels stay inside their houses (the crowded 1962 chart, 4 to 8 bodies in a sign, marks), 3 styles, 8 languages
+        run: /tmp/venv/bin/python tests/chart_geometry_browser_test.py
       - name: Switching kundlis leaves nothing behind, on every screen (with and without changed inputs)
         run: /tmp/venv/bin/python tests/switch_browser_test.py
       - name: Update from the previous release in a browser that has it saved offline, with saved kundlis
@@ -62,6 +66,12 @@ jobs:
       - name: The faults found in 2.1.1, in ${{ matrix.browser }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tests/regress_212_browser_test.py
+      - name: The faults found in 2.1.2, in ${{ matrix.browser }}
+        env: { BROWSER: '${{ matrix.browser }}' }
+        run: /tmp/venv/bin/python tests/regress_213_browser_test.py
+      - name: Chart labels inside their houses, in ${{ matrix.browser }}
+        env: { BROWSER: '${{ matrix.browser }}' }
+        run: /tmp/venv/bin/python tests/chart_geometry_browser_test.py
       - name: 48 random charts through every screen in ${{ matrix.browser }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tools/audit/sample_audit.py 48

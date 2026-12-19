@@ -550,7 +550,7 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
       </div>
       <div class="row2">
         <label><span data-t="date"></span><input id="iDate" type="date" min="1900-01-01" max="2100-12-31" required></label>
-        <label><span data-t="time"></span><input id="iTime" type="time" step="60" required></label>
+        <label><span data-t="time"></span><input id="iTime" type="time" step="1" required></label>
       </div>
       <div><button type="button" class="btn alt sm" id="bNow" data-t="nowBtn"></button></div>
       <label><span data-t="place"></span><input id="iPlace" autocomplete="off"></label>
@@ -739,7 +739,7 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
     </div>
     <div class="row2">
       <label><span data-t="date"></span><input id="pDate" type="date" min="1900-01-01" max="2100-12-31"></label>
-      <label><span data-t="time"></span><input id="pTime" type="time" step="60"></label>
+      <label><span data-t="time"></span><input id="pTime" type="time" step="1"></label>
     </div>
     <div class="row3">
       <label><span data-t="lat"></span><input id="pLat" type="number" step="0.0001" inputmode="decimal"></label>
@@ -969,7 +969,7 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
   <div id="pvOut"></div>
 </section>
 
-<footer class="foot"><span data-t="disclaimer"></span> · <a href="#" id="lPrivacy" data-t="secPrivacy"></a> · <span class="muted">v2.1.2</span></footer>
+<footer class="foot"><span data-t="disclaimer"></span> · <a href="#" id="lPrivacy" data-t="secPrivacy"></a> · <span class="muted">v2.1.3</span></footer>
 </main>
 
 <nav class="bottombar" id="bottom" aria-label="Quick menu"></nav>
@@ -1002,7 +1002,9 @@ const Astro = (() => {
     const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
     return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + hours / 24 + B - 1524.5;
   }
-  function jdToDate(jd) { return new Date((jd - 2440587.5) * 864e5); }
+  // to the nearest millisecond: a JD made from a whole minute comes back as that minute, not as the minute before (Date would cut
+  // 08:04:59.9999 to 08:04)
+  function jdToDate(jd) { return new Date(Math.round((jd - 2440587.5) * 864e5)); }
   function dateToJd(dt) { return dt.getTime() / 864e5 + 2440587.5; }
 
   function elements(body, d) {
@@ -1139,13 +1141,25 @@ const Astro = (() => {
   // The horizon belongs to the Earth's true axis, so the ascendant and MC are worked out with the apparent sidereal time and the
   // true obliquity (nutation included), then given against the mean equinox of date, the frame of the planets and the ayanamsa
   // (as Swiss Ephemeris does). The mean values alone are off by up to about 25" in India and a few arc minutes near the polar circle.
+  // Beyond the polar circles (about 66.6 deg) the usual formula sometimes gives the point of the ecliptic that is setting in the
+  // west; the lagna is the one rising in the east, so that one is taken (as Swiss Ephemeris does; the MC stays the meridian point).
   function ascendant(jd, lat, lonE) {
     const n = nutation(tt(jd)), ramc = rev(gast(jd) + lonE), eps = n.eps;
-    const asc = rev(atan2d(cosd(ramc), -(sind(ramc) * cosd(eps) + Math.tan(lat * D2R) * sind(eps))) - n.dpsi);
+    let a0 = rev(atan2d(cosd(ramc), -(sind(ramc) * cosd(eps) + Math.tan(lat * D2R) * sind(eps))));
+    const ra = atan2d(sind(a0) * cosd(eps), cosd(a0));
+    if (Math.sin((ramc - ra) * D2R) > 0) a0 = rev(a0 + 180);   // hour angle 0-180: west of the meridian, setting
+    const asc = rev(a0 - n.dpsi);
     const mc = rev(atan2d(sind(ramc), cosd(ramc) * cosd(eps)) - n.dpsi);
     return { asc, mc, ramc, eps, dpsi: n.dpsi };
   }
-  const sgn = L => Math.floor(rev(L) / 30);
+  // Signs, nakshatras, padas and divisional parts are equal parts of the circle. Their edges (10/3 deg, 40/3 deg ...) are
+  // mostly not exact binary fractions, so the same edge can come out a hair below or above; a value within a billionth of a
+  // part below an edge counts as the edge (the next part), the same way in every function.
+  const EDGE = 1e-9;
+  const partOf = (L, n) => Math.floor(rev(L) * n / 360 + EDGE) % n;   // which of n equal parts of the circle holds L
+  const sgn = L => partOf(L, 12);
+  // nakshatra (0-26), pada (1-4) and how far through the nakshatra (0-1)
+  function nakPos(L) { const q = rev(L) * 27 / 360, n = Math.floor(q + EDGE) % 27, f = Math.min(1, Math.max(0, q - Math.floor(q + EDGE))); return { n, pada: partOf(L, 108) % 4 + 1, f }; }
   function dignity(p, s) {
     if (p in EXALT) {
       if (EXALT[p] === s) return 'exalted';
@@ -1154,9 +1168,8 @@ const Astro = (() => {
     }
     return '';
   }
-  function d9(L) { const s = sgn(L), i = Math.floor((rev(L) % 30) / (10 / 3)); const start = [0, 9, 6, 3][s % 4]; return (start + i) % 12; }
-  function d10(L) { const s = sgn(L), i = Math.floor((rev(L) % 30) / 3); return (s % 2 === 0 ? s + i : s + 8 + i) % 12; }
-  function d7(L) { const s = sgn(L), i = Math.floor((rev(L) % 30) / (30 / 7)); return (s % 2 === 0 ? s + i : s + 6 + i) % 12; }
+  // the D9, D10 and D7 of a chart's planets come from the one divisional function (varga), so every screen agrees
+  const d9 = L => varga(L, 9), d10 = L => varga(L, 10), d7 = L => varga(L, 7);
 
   // Delta T (seconds), Espenak-Meeus polynomials: planets move in TT, the clock (and the ascendant) in UT
   function deltaT(jd) {
@@ -1200,8 +1213,8 @@ const Astro = (() => {
   }
 
   function nakInfo(L) {
-    const n = Math.floor(rev(L) / NAK);
-    return { index: n, name: NAKS[n], pada: Math.floor((rev(L) % NAK) / (NAK / 4)) + 1, lord: DASHA_ORDER[n % 9] };
+    const { n, pada } = nakPos(L);
+    return { index: n, name: NAKS[n], pada, lord: DASHA_ORDER[n % 9] };
   }
 
   // local civil -> JD (UT)
@@ -1254,7 +1267,7 @@ const Astro = (() => {
   }
 
   function vimshottari(moonSid, birthJd, untilYears) {
-    const nk = Math.floor(moonSid / NAK), frac = (moonSid % NAK) / NAK, lord = DASHA_ORDER[nk % 9];
+    const { n: nk, f: frac } = nakPos(moonSid), lord = DASHA_ORDER[nk % 9];
     let t = birthJd - frac * DASHA_YEARS[lord] * YR;
     const idx = DASHA_ORDER.indexOf(lord), out = [];
     for (let k = 0; k < 18 && t < birthJd + untilYears * YR; k++) {
@@ -1278,7 +1291,7 @@ const Astro = (() => {
 
   const YOG = [['Mangala', 'Moon', 1], ['Pingala', 'Sun', 2], ['Dhanya', 'Jupiter', 3], ['Bhramari', 'Mars', 4], ['Bhadrika', 'Mercury', 5], ['Ulka', 'Saturn', 6], ['Siddha', 'Venus', 7], ['Sankata', 'Rahu', 8]];
   function yogini(moonSid, birthJd, untilYears) {
-    const n = Math.floor(moonSid / NAK) + 1, frac = (moonSid % NAK) / NAK;
+    const { n: n0, f: frac } = nakPos(moonSid), n = n0 + 1;
     let i = (n + 3) % 8; if (i === 0) i = 8; i -= 1;
     let t = birthJd - frac * YOG[i][2] * YR; const out = [];
     for (let k = 0; t < birthJd + untilYears * YR; k++) {
@@ -1452,7 +1465,7 @@ const Astro = (() => {
 
   function panchang(sid, jd, tz, sunrise) {
     const diff = rev(sid.Moon - sid.Sun), tithiN = Math.floor(diff / 12) + 1;
-    const yogaN = Math.floor(rev(sid.Sun + sid.Moon) / NAK) + 1, karN = Math.floor(diff / 6) + 1;
+    const yogaN = nakPos(sid.Sun + sid.Moon).n + 1, karN = Math.floor(diff / 6) + 1;
     let vdate = jdToLocal(jd, tz).date;
     if (sunrise && jd < sunrise) vdate = new Date(vdate.getTime() - 864e5);
     return { tithi: tithiN, paksha: tithiN <= 15 ? 'Shukla' : 'Krishna', yoga: yogaN, karana: karN, weekday: vdate.getUTCDay() };
@@ -1480,17 +1493,17 @@ const Astro = (() => {
     const isDay = st.rise && st.set ? (jd >= st.rise && jd < st.set) : true;
     const sunS = sgn(pos.sid.Sun), moonS = sgn(pos.sid.Moon);
     return {
-      age, jd, local: jdToLocal(jd, b.tz), varshaLagna: vl, varshaLagnaDeg: rev(asc.asc - pos.ay) % 30,
+      age, jd, local: jdToLocal(jd, b.tz), varshaLagna: vl, varshaLagnaDeg: Math.max(0, rev(asc.asc - pos.ay) - 30 * vl),
       muntha, munthaHouse: (muntha - vl + 12) % 12 + 1, munthaLord: SIGN_LORD[muntha],
       isDay, officeBearers: { munthaLord: SIGN_LORD[muntha], janmaLagnaLord: SIGN_LORD[chart.lagna], varshaLagnaLord: SIGN_LORD[vl], triRashiPati: (isDay ? TRIRASHI_DAY : TRIRASHI_NIGHT)[vl], dinRatriPati: isDay ? SIGN_LORD[sunS] : SIGN_LORD[moonS] },
-      positions: Object.fromEntries(ALL.map(p => [p, { sign: sgn(pos.sid[p]), deg: pos.sid[p] % 30, house: houses[p], lon: pos.sid[p] }])),
+      positions: Object.fromEntries(ALL.map(p => [p, { sign: sgn(pos.sid[p]), deg: Math.max(0, pos.sid[p] - 30 * sgn(pos.sid[p])), house: houses[p], lon: pos.sid[p] }])),
       motion: speeds(jd, b.nodeMode) // degrees a day, for Tajik Itthasala / Ishrafa
     };
   }
 
   function makeChart(input) {
-    if (input.ayan) setAyanamsa(input.ayan);
-    if (input.rise) setRiseMode(input.rise);
+    setAyanamsa(input.ayan || 'lahiri');
+    setRiseMode(input.rise || 'visible');
     const { y, m, d, hh, mm, ss, tz, lat, lon } = input;
     const nodeMode = input.nodeMode || 'mean';
     const jd = localToJd(y, m, d, hh, mm, ss || 0, tz);
@@ -1506,7 +1519,7 @@ const Astro = (() => {
         combust = Math.abs(((L - pos.sid.Sun + 540) % 360) - 180) < lim;
       }
       planets[p] = {
-        lon: L, sign: s, deg: L % 30, house: (s - lagna + 12) % 12 + 1, nak: nk.name, pada: nk.pada, nakLord: nk.lord,
+        lon: L, sign: s, deg: Math.max(0, L - 30 * s), house: (s - lagna + 12) % 12 + 1, nak: nk.name, pada: nk.pada, nakLord: nk.lord,
         // the mean nodes always move backwards; the true nodes sometimes move forwards for a while, so they follow their speed
         retro: (p === 'Rahu' || p === 'Ketu') && nodeMode !== 'true' ? true : sp[p] < 0, combust, dignity: p in EXALT ? dignity(p, s) : '',
         d9: d9(L), d10: d10(L), d7: d7(L)
@@ -1514,7 +1527,7 @@ const Astro = (() => {
     }
     const st = sunTimes(y, m, d, lat, lon, tz);
     const chart = {
-      input: { ...input, nodeMode }, jd, ayanamsa: pos.ay, ayanamsaTrue: pos.ay + nutLon(tt(jd)), ascSid, lagna, lagnaDeg: ascSid % 30, mcSid: rev(A.mc - pos.ay),
+      input: { ...input, nodeMode }, jd, ayanamsa: pos.ay, ayanamsaTrue: pos.ay + nutLon(tt(jd)), ascSid, lagna, lagnaDeg: Math.max(0, ascSid - 30 * lagna), mcSid: rev(A.mc - pos.ay),
       lagnaNak: nakInfo(ascSid), sid: pos.sid, planets, d9Lagna: d9(ascSid), d10Lagna: d10(ascSid), d7Lagna: d7(ascSid),
       moonSign: sgn(pos.sid.Moon), moonNak: nakInfo(pos.sid.Moon), polar: st.polar || null, sunrise: st.rise, sunset: st.set
     };
@@ -1525,14 +1538,19 @@ const Astro = (() => {
     chart.yogas = yogas(pos.sid, lagna);
     chart.manglik = manglik(pos.sid, lagna);
     chart.functional = functional(lagna);
-    const satSegs = signSegments('Saturn', jd - 10, jd + 100 * YR, 6, nodeMode);
-    chart.saturn = sadeSati(chart.moonSign, satSegs);
+    // Sade Sati needs Saturn's signs for a hundred years, a long search (nearly all of a chart's time): it is worked out the
+    // first time it is asked for, with this chart's own ayanamsa, so a list of many kundlis (Milan) is quick
+    let sat = null;
+    Object.defineProperty(chart, 'saturn', { enumerable: true, configurable: true, get() {
+      if (!sat) { const keep = ayanMode; setAyanamsa(chart.input.ayan || 'lahiri'); try { sat = sadeSati(chart.moonSign, signSegments('Saturn', jd - 10, jd + 100 * YR, 6, nodeMode)); } finally { ayanMode = keep; } }
+      return sat;
+    } });
     return chart;
   }
 
   function transitsNow(chart, nowJd, years) {
     const pos = positions(nowJd, chart.input.nodeMode), sp = speeds(nowJd, chart.input.nodeMode), cur = {};
-    for (const p of ALL) { const s = sgn(pos.sid[p]); cur[p] = { sign: s, deg: pos.sid[p] % 30, fromLagna: (s - chart.lagna + 12) % 12 + 1, fromMoon: (s - chart.moonSign + 12) % 12 + 1, retro: (p === 'Rahu' || p === 'Ketu') && chart.input.nodeMode !== 'true' ? true : sp[p] < 0 }; }
+    for (const p of ALL) { const s = sgn(pos.sid[p]); cur[p] = { sign: s, deg: Math.max(0, pos.sid[p] - 30 * s), fromLagna: (s - chart.lagna + 12) % 12 + 1, fromMoon: (s - chart.moonSign + 12) % 12 + 1, retro: (p === 'Rahu' || p === 'Ketu') && chart.input.nodeMode !== 'true' ? true : sp[p] < 0 }; }
     const upcoming = {};
     for (const p of ['Jupiter', 'Saturn', 'Rahu']) upcoming[p] = ingresses(p, nowJd, nowJd + years * YR, 4, chart.input.nodeMode).map(x => ({ jd: x.jd, sign: x.to, fromLagna: (x.to - chart.lagna + 12) % 12 + 1, fromMoon: (x.to - chart.moonSign + 12) % 12 + 1 }));
     return { jd: nowJd, current: cur, upcoming };
@@ -1540,8 +1558,11 @@ const Astro = (() => {
 
   // ---------- divisional charts (Parashari) ----------
   const VARGAS = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60];
+  const VARGA_OK = new Set(VARGAS);
+  // sign (0-11) of L in the D-n chart; null for a division this app does not have (D13 and the like are not the D1)
   function varga(L, n) {
-    L = rev(L); const s = Math.floor(L / 30), d = L % 30, odd = s % 2 === 0, i = Math.min(n - 1, Math.floor(d * n / 30));
+    if (!VARGA_OK.has(n)) return null;
+    L = rev(L); const k = partOf(L, 12 * n), s = Math.floor(k / n), i = k % n, d = Math.max(0, L - 30 * s) + EDGE, odd = s % 2 === 0;
     switch (n) {
       case 1: return s;
       case 2: return odd ? (d < 15 ? 4 : 3) : (d < 15 ? 3 : 4);
@@ -1598,7 +1619,7 @@ const Astro = (() => {
     return c;
   }
   function kpLords(L) {
-    L = rev(L); const n = Math.floor(L / NAK), star = DASHA_ORDER[n % 9], i0 = DASHA_ORDER.indexOf(star);
+    L = rev(L); const n = nakPos(L).n, star = DASHA_ORDER[n % 9], i0 = DASHA_ORDER.indexOf(star);
     let acc = 0; const pIn = L - n * NAK; let sub = star;
     let subStart = 0, subSpan = NAK;
     for (let k = 0; k < 9; k++) { const lord = DASHA_ORDER[(i0 + k) % 9], span = NAK * DASHA_YEARS[lord] / 120; if (pIn < acc + span) { sub = lord; subStart = acc; subSpan = span; break; } acc += span; }
@@ -1678,11 +1699,11 @@ const Astro = (() => {
   const NAMAKSHAR = ['Chu Che Cho La', 'Li Lu Le Lo', 'A I U E', 'O Va Vi Vu', 'Ve Vo Ka Ki', 'Ku Gha Nga Chha', 'Ke Ko Ha Hi', 'Hu He Ho Da', 'Di Du De Do', 'Ma Mi Mu Me', 'Mo Ta Ti Tu', 'Te To Pa Pi', 'Pu Sha Na Tha', 'Pe Po Ra Ri', 'Ru Re Ro Ta', 'Ti Tu Te To', 'Na Ni Nu Ne', 'No Ya Yi Yu', 'Ye Yo Bha Bhi', 'Bhu Dha Pha Dha', 'Bhe Bho Ja Ji', 'Khi Khu Khe Kho', 'Ga Gi Gu Ge', 'Go Sa Si Su', 'Se So Da Di', 'Du Tha Jha Na', 'De Do Cha Chi'];
   const NAMAKSHAR_HI = ['चु चे चो ला', 'ली लू ले लो', 'अ इ उ ए', 'ओ वा वी वू', 'वे वो का की', 'कू घ ङ छ', 'के को हा ही', 'हू हे हो डा', 'डी डू डे डो', 'मा मी मू मे', 'मो टा टी टू', 'टे टो पा पी', 'पू ष ण ठ', 'पे पो रा री', 'रू रे रो ता', 'ती तू ते तो', 'ना नी नू ने', 'नो या यी यू', 'ये यो भा भी', 'भू धा फा ढा', 'भे भो जा जी', 'खी खू खे खो', 'गा गी गू गे', 'गो सा सी सू', 'से सो दा दी', 'दू थ झ ञ', 'दे दो चा ची'];
   function avakhada(chart) {
-    const L = chart.sid.Moon, s = sgn(L), n = Math.floor(L / NAK), pada = chart.moonNak.pada;
+    const L = chart.sid.Moon, s = sgn(L), n = nakPos(L).n, pada = chart.moonNak.pada;
     return { varna: VARNA_OF[s], vashya: vashyaOf(L), yoni: YONI_OF[n], gana: GANA_OF[n], nadi: NADI_OF[n], tatva: s % 4, rashiLord: SIGN_LORD[s], nakLord: DASHA_ORDER[n % 9], nak: n, pada, letter: NAMAKSHAR[n].split(' ')[pada - 1], letterHi: NAMAKSHAR_HI[n].split(' ')[pada - 1] };
   }
   function milan(boy, girl) {
-    const bm = boy.sid.Moon, gm = girl.sid.Moon, bs = sgn(bm), gs = sgn(gm), bn = Math.floor(bm / NAK), gn = Math.floor(gm / NAK);
+    const bm = boy.sid.Moon, gm = girl.sid.Moon, bs = sgn(bm), gs = sgn(gm), bn = nakPos(bm).n, gn = nakPos(gm).n;
     const tara = (from, to) => { const c = (to - from + 27) % 27 + 1, r = c % 9 || 9; return [3, 5, 7].includes(r) ? 0 : 1.5; };
     const bk = [(bs - gs + 12) % 12 + 1, (gs - bs + 12) % 12 + 1].sort((a, b) => a - b).join('/');
     const bhakootBad = ['2/12', '5/9', '6/8'].includes(bk);
@@ -1712,7 +1733,7 @@ const Astro = (() => {
     const diff = rev(sid.Moon - sid.Sun), wd = jdToLocal(st.rise, tz).date.getUTCDay(), part = (st.set - st.rise) / 8;
     const seg = k => ({ start: st.rise + (k - 1) * part, end: st.rise + k * part });
     return {
-      rise: st.rise, set: st.set, weekday: wd, tithi: Math.floor(diff / 12) + 1, nak: nakInfo(sid.Moon), yoga: Math.floor(rev(sid.Sun + sid.Moon) / NAK) + 1, karana: Math.floor(diff / 6) + 1,
+      rise: st.rise, set: st.set, weekday: wd, tithi: Math.floor(diff / 12) + 1, nak: nakInfo(sid.Moon), yoga: nakPos(sid.Sun + sid.Moon).n + 1, karana: Math.floor(diff / 6) + 1,
       moonSign: sgn(sid.Moon), sunSign: sgn(sid.Sun),
       rahu: seg([8, 2, 7, 5, 6, 4, 3][wd]), yama: seg([5, 4, 3, 2, 1, 7, 6][wd]), gulika: seg([7, 6, 5, 4, 3, 2, 1][wd]),
       abhijit: { start: (st.rise + st.set) / 2 - (st.set - st.rise) / 30, end: (st.rise + st.set) / 2 + (st.set - st.rise) / 30 }
@@ -2069,7 +2090,7 @@ const Astro = (() => {
       const di = dayInfo(jd);
       let wd = di.wd; if (di.rise != null && jd < di.rise) wd = (wd + 6) % 7;
       const sun = bodySid('Sun', jd), moon = bodySid('Moon', jd), el = rev(moon - sun);
-      const tithi = Math.floor(el / 12) + 1, nak = Math.floor(moon / NAK), yoga = Math.floor(rev(sun + moon) / (360 / 27)) + 1, kar = karanaIdx(el), lag = sgn(ascSidAt(jd, o.lat, o.lon));
+      const tithi = Math.floor(el / 12) + 1, nak = nakPos(moon).n, yoga = nakPos(sun + moon).n + 1, kar = karanaIdx(el), lag = sgn(ascSidAt(jd, o.lat, o.lon));
       let ok = (!o.weekdays || o.weekdays.has(wd)) && (!o.tithis || o.tithis.has(tithi)) && (!o.naks || o.naks.has(nak)) && (!o.yogas || o.yogas.has(yoga)) && (!o.karanas || o.karanas.has(kar)) && (!o.lagnas || o.lagnas.has(lag));
       if (ok && o.avoidRahu && di.rise != null && di.set != null && jd >= di.rise && jd < di.set) { const part = (di.set - di.rise) / 8, idx = [7, 1, 6, 4, 5, 3, 2][di.wd]; if (jd >= di.rise + idx * part && jd < di.rise + (idx + 1) * part) ok = false; }
       if (ok && o.janmaNak != null) { const tara = ((nak - o.janmaNak + 27) % 27) % 9 + 1; if (![2, 4, 6, 8, 9].includes(tara)) ok = false; }
@@ -2106,7 +2127,7 @@ const Astro = (() => {
     ['v:ii', 'n:21', 'n:27', 'n:20', 'n:19', 'n:18', 'n:17', 'n:16', 'v:i']
   ];
   // nakshatra index for SBC with Abhijit (27): last pada of Uttarashadha + first 1/15 of Shravana
-  const sbcNak = L => { L = rev(L); if (L >= 276 + 40 / 60 && L < 280 + 53 / 60 + 20 / 3600) return 27; return Math.floor(L / NAK); };
+  const sbcNak = L => { L = rev(L); if (L >= 276 + 40 / 60 && L < 280 + 53 / 60 + 20 / 3600) return 27; return nakPos(L).n; };
   function sbcVedha(r, c) {
     const lines = [], inG = (y, x) => y >= 0 && y < 9 && x >= 0 && x < 9;
     let dirs;
@@ -2420,7 +2441,7 @@ const Astro = (() => {
   // tropical (sayana) longitude of the Sun with nutation, for equinoxes and solstices
   const sunTrue = jd => geoPlace('Sun', jd).lam;
 
-  return { vimshottari, yogini, ashtakavarga, panchang, ASPECT, geoPlace, topoPlace, riseTransitSet, twilight, moonPhase, planetInfo, syzygy, lunarEclipse, solarEclipse, solarLocal, solarAt, eclipsesBetween, shadowAxis, gast, nutation, refraction, crossings, rootIn, minIn, ingresses, sunTrue, deltaT, julianDay, moonDist, KM_AU, KARAKA8, AYAN, setAyanamsa, setRiseMode, getAyanMode: () => ayanMode, lahiriBase, signSegments, dayFrame, localDay, upagrahas, bhavaBala, KP249, kpHorary, muhurtaScan, karanaIdx, SBC, sbcNak, sbcVedha, bodySid, ascSidAt, shadbala, vimshopak, prastara, muhurtaTables, VIMSHOPAK, proDetails, MOOLA, KARAKA, VARGAS, varga, vargaTable, chalit, kp, kpLords, kpWork, KP_EVENTS, avakhada, milan, dayPanchang, YONI_NAMES, GANA_NAMES, NADI_NAMES, VARNA_NAMES, VASHYA_NAMES, NAMAKSHAR, makeChart, transitsNow, currentDasha, varshphal, positions, ascendant, localToJd, jdToLocal, iso, rev, sgn, PLANETS, ALL, SIGN_LORD, NAKS, DASHA_ORDER, DASHA_YEARS, dateToJd, jdToDate, lahiri, YR, FRIEND };
+  return { nakPos, partOf, vimshottari, yogini, ashtakavarga, panchang, ASPECT, geoPlace, topoPlace, riseTransitSet, twilight, moonPhase, planetInfo, syzygy, lunarEclipse, solarEclipse, solarLocal, solarAt, eclipsesBetween, shadowAxis, gast, nutation, refraction, crossings, rootIn, minIn, ingresses, sunTrue, deltaT, julianDay, moonDist, KM_AU, KARAKA8, AYAN, setAyanamsa, setRiseMode, getAyanMode: () => ayanMode, lahiriBase, signSegments, dayFrame, localDay, upagrahas, bhavaBala, KP249, kpHorary, muhurtaScan, karanaIdx, SBC, sbcNak, sbcVedha, bodySid, ascSidAt, shadbala, vimshopak, prastara, muhurtaTables, VIMSHOPAK, proDetails, MOOLA, KARAKA, VARGAS, varga, vargaTable, chalit, kp, kpLords, kpWork, KP_EVENTS, avakhada, milan, dayPanchang, YONI_NAMES, GANA_NAMES, NADI_NAMES, VARNA_NAMES, VASHYA_NAMES, NAMAKSHAR, makeChart, transitsNow, currentDasha, varshphal, positions, ascendant, localToJd, jdToLocal, iso, rev, sgn, PLANETS, ALL, SIGN_LORD, NAKS, DASHA_ORDER, DASHA_YEARS, dateToJd, jdToDate, lahiri, YR, FRIEND };
 })();
 if (typeof module !== 'undefined') module.exports = Astro;
 
@@ -2715,6 +2736,9 @@ const t = k => (UI[ui] && UI[ui][k]) || (FB[ui] && UI[FB[ui]][k]) || UI.en[k] ||
 const NL = () => FB[ui] || ui; // language for the long written answers
 const NN = () => ({ ...NAMES.en, ...(NAMES[NL()] || {}) });
 const pad = n => String(n).padStart(2, '0');
+// a clock time as the app keeps it: HH:MM, with :SS only when the seconds are not zero (older kundlis stay exactly as they were)
+function normTime(s) { const m = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/.exec(String(s || '').trim()); if (!m) return String(s || ''); const ss = +(m[3] || 0); return `${pad(+m[1])}:${m[2]}${ss ? ':' + pad(ss) : ''}`; }
+const birthClock = inp => `${pad(inp.hh)}:${pad(inp.mm)}${inp.ss ? ':' + pad(inp.ss) : ''}`;
 // degrees, minutes and seconds, rounded to the nearest second (12°59'59.8" is shown as 13°00'00")
 function dmsStr(x) { const t = Math.round(x * 3600), d = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return `${d}°${pad(m)}'${pad(s)}"`; }
 // the offset for showing a moment of this kundli: the birth moment keeps the birth's own offset, any other moment the offset
@@ -2816,21 +2840,21 @@ function validBirth(v) {
   const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.date), tm = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(v.time);
   if (!dm || !tm) return false;
   const y = +dm[1], m = +dm[2], d = +dm[3];
-  if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate() || +tm[1] > 23 || +tm[2] > 59) return false;
+  if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate() || +tm[1] > 23 || +tm[2] > 59 || (tm[3] != null && +tm[3] > 59)) return false;
   const has = x => x !== '' && x != null && isFinite(+x);
   return has(v.lat) && has(v.lon) && has(v.tz) && Math.abs(+v.lat) <= 89.9 && Math.abs(+v.lon) <= 180 && Math.abs(+v.tz) <= 14;
 }
 function readForm() {
   readForm.err = '';
-  const v = { name: $('#iName').value.trim(), gender: $('#iGender').value, date: $('#iDate').value, time: $('#iTime').value, place: $('#iPlace').value.trim(), lat: parseFloat($('#iLat').value), lon: parseFloat($('#iLon').value), tz: parseFloat($('#iTz').value), node: $('#iNode').value, ayan: $('#iAyan') ? $('#iAyan').value : 'lahiri', rise: $('#iRise') ? $('#iRise').value : 'visible' };
+  const v = { name: $('#iName').value.trim(), gender: $('#iGender').value, date: $('#iDate').value, time: normTime($('#iTime').value), place: $('#iPlace').value.trim(), lat: parseFloat($('#iLat').value), lon: parseFloat($('#iLon').value), tz: parseFloat($('#iTz').value), node: $('#iNode').value, ayan: $('#iAyan') ? $('#iAyan').value : 'lahiri', rise: $('#iRise') ? $('#iRise').value : 'visible' };
   if (!placeFromBox($('#iPlace'), v)) { readForm.err = 'plPickErr'; return null; }
   if (!validBirth(v)) return null;
   return v;
 }
 function fillForm(v) { $('#iName').value = v.name || ''; $('#iGender').value = v.gender || 'male'; $('#iDate').value = v.date; $('#iTime').value = v.time; $('#iPlace').value = v.place || ''; $('#iLat').value = v.lat; $('#iLon').value = v.lon; $('#iTz').value = v.tz; $('#iNode').value = v.node || 'mean'; if ($('#iAyan')) $('#iAyan').value = v.ayan || 'lahiri'; if ($('#iRise')) $('#iRise').value = v.rise || 'visible'; if ($('#iPlace').plSet) $('#iPlace').plSet(v); }
 function compute(v) {
-  const [y, m, d] = v.date.split('-').map(Number), [hh, mm] = v.time.split(':').map(Number);
-  chart = A.makeChart({ y, m, d, hh, mm, ss: 0, tz: v.tz, lat: v.lat, lon: v.lon, nodeMode: v.node, ayan: v.ayan || 'lahiri', rise: v.rise || 'visible', name: v.name, gender: v.gender, place: v.place, zone: v.zone || '' });
+  const [y, m, d] = v.date.split('-').map(Number), [hh, mm, ss = 0] = v.time.split(':').map(Number);
+  chart = A.makeChart({ y, m, d, hh, mm, ss, tz: v.tz, lat: v.lat, lon: v.lon, nodeMode: v.node, ayan: v.ayan || 'lahiri', rise: v.rise || 'visible', name: v.name, gender: v.gender, place: v.place, zone: v.zone || '' });
   const now = A.dateToJd(new Date());
   tr = A.transitsNow(chart, now, 20);
   const age = Math.max(0, Math.floor(ageAt(now)));
@@ -2859,7 +2883,7 @@ function brief() {
   const f = jd => fmtDate(jd, E), age = jd => ageAt(jd).toFixed(1);
   const L = [];
   L.push(`Name: ${c.input.name || 'not given'}; gender: ${c.input.gender}`);
-  L.push(`Birth: ${c.input.y}-${pad(c.input.m)}-${pad(c.input.d)} ${pad(c.input.hh)}:${pad(c.input.mm)} (${fmtOff(c.input.tz)}), place ${c.input.place || '-'} (lat ${c.input.lat}, lon ${c.input.lon})`);
+  L.push(`Birth: ${c.input.y}-${pad(c.input.m)}-${pad(c.input.d)} ${birthClock(c.input)} (${fmtOff(c.input.tz)}), place ${c.input.place || '-'} (lat ${c.input.lat}, lon ${c.input.lon})`);
   L.push(`Today: ${f(now)}; current age ${age(now)} years. Ayanamsa ${ayanName(c.input.ayan, 'en')} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}; sunrise taken as ${c.input.rise === 'center' ? 'centre of the disc without refraction' : 'visible upper edge with refraction'}; Rahu/Ketu ${c.input.nodeMode} node.`);
   L.push(`Lagna (ascendant): ${E.signs[c.lagna]} ${dmsStr(c.lagnaDeg)}, nakshatra ${c.lagnaNak.name} pada ${c.lagnaNak.pada}. Moon sign: ${E.signs[c.moonSign]}, nakshatra ${c.moonNak.name} pada ${c.moonNak.pada} (lord ${c.moonNak.lord}). Sun sign: ${E.signs[P.Sun.sign]}.`);
   const pc = c.panchang; L.push(`Panchang at birth: ${E.week[pc.weekday]}, ${pc.paksha} ${tithiName(pc.tithi, E)}, yoga ${E.yoga[pc.yoga - 1]}, karana ${karanaName(pc.karana, E)}.`);
@@ -3110,7 +3134,7 @@ async function buildDocx() {
   const T = k => U[k] || UI.en[k];
   D.h(`${repTitle(lang, U)}${c.input.name ? ' – ' + c.input.name : ''}`, 0);
   if (SOUTH.includes(lang) && U.southNote) D.p(U.southNote);
-  D.table([T('name'), T('date'), T('time'), T('placeL')], [[c.input.name || '-', f(c.jd), `${pad(c.input.hh)}:${pad(c.input.mm)} (${fmtOff(c.input.tz)})`, `${c.input.place || '-'} (${c.input.lat}, ${c.input.lon})`]]);
+  D.table([T('name'), T('date'), T('time'), T('placeL')], [[c.input.name || '-', f(c.jd), `${birthClock(c.input)} (${fmtOff(c.input.tz)})`, `${c.input.place || '-'} (${c.input.lat}, ${c.input.lon})`]]);
   D.table([T('lagna'), T('rashi'), T('nakshatra'), T('sunSign')], [[`${nm.signs[c.lagna]} ${dmsStr(c.lagnaDeg)}`, nm.signs[c.moonSign], `${nm.naks[c.moonNak.index]} ${c.moonNak.pada}`, nm.signs[P.Sun.sign]]]);
   const pc = c.panchang, E = NAMES.en;
   D.table([T('weekday'), T('tithi'), T('yoga'), T('karana'), T('sunrise'), T('ayanamsa')], [[nm.week[pc.weekday], `${(nm.paksha || E.paksha)[pc.paksha]} ${tithiName(pc.tithi, nm.tithi ? nm : E)}`, (nm.yoga || E.yoga)[pc.yoga - 1], karanaName(pc.karana, nm.karana ? nm : E), c.sunrise ? fmtTime(c.sunrise) : '-', `${ayanName(c.input.ayan, lang)} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}`]]);
@@ -3600,7 +3624,7 @@ function renderDay() {
 let milanRole = 'auto';
 function readPartner() {
   readPartner.err = '';
-  const pp = $('#pPlace'), v = { name: $('#pName').value.trim(), gender: $('#pGender') ? $('#pGender').value : '', date: $('#pDate').value, time: $('#pTime').value, place: pp.value.trim(), lat: parseFloat($('#pLat').value), lon: parseFloat($('#pLon').value), tz: parseFloat($('#pTz').value) };
+  const pp = $('#pPlace'), v = { name: $('#pName').value.trim(), gender: $('#pGender') ? $('#pGender').value : '', date: $('#pDate').value, time: normTime($('#pTime').value), place: pp.value.trim(), lat: parseFloat($('#pLat').value), lon: parseFloat($('#pLon').value), tz: parseFloat($('#pTz').value) };
   if (!placeFromBox(pp, v)) { readPartner.err = 'plPickErr'; return null; }
   const sel = $('#pSaved') && $('#pSaved').value; if (sel) v.id = sel;
   if (!validBirth(v)) return null;
@@ -3615,14 +3639,14 @@ function milanMeIsBoy(meG, pG, mode) {
 }
 // the partner's chart is made with this kundli's own settings (ayanamsa, Rahu-Ketu, sunrise), so both are read alike
 function partnerChart(me, v) {
-  const [y, m, d] = v.date.split('-').map(Number), [hh, mm] = v.time.split(':').map(Number);
-  return A.makeChart({ y, m, d, hh, mm, ss: 0, tz: +v.tz, lat: +v.lat, lon: +v.lon, nodeMode: me.input.nodeMode, ayan: me.input.ayan, rise: me.input.rise, name: v.name, place: v.place, gender: v.gender || '', zone: v.zone || '' });
+  const [y, m, d] = v.date.split('-').map(Number), [hh, mm, ss = 0] = v.time.split(':').map(Number);
+  return A.makeChart({ y, m, d, hh, mm, ss, tz: +v.tz, lat: +v.lat, lon: +v.lon, nodeMode: me.input.nodeMode, ayan: me.input.ayan, rise: me.input.rise, name: v.name, place: v.place, gender: v.gender || '', zone: v.zone || '' });
 }
 function matchFor(me, v, mode) {
   const pc = partnerChart(me, v), meBoy = milanMeIsBoy(me.input.gender || '', v.gender || '', mode || 'auto');
   const boy = meBoy ? me : pc, girl = meBoy ? pc : me, res = A.milan(boy, girl), known = g => g === 'male' || g === 'female';
   // this kundli's own birth as a record like the partner's (date and time as text), for the report's birth table
-  const mi = me.input, meRec = { name: mi.name, date: `${mi.y}-${pad(mi.m)}-${pad(mi.d)}`, time: `${pad(mi.hh)}:${pad(mi.mm)}`, place: mi.place, lat: mi.lat, lon: mi.lon, tz: mi.tz };
+  const mi = me.input, meRec = { name: mi.name, date: `${mi.y}-${pad(mi.m)}-${pad(mi.d)}`, time: birthClock(mi), place: mi.place, lat: mi.lat, lon: mi.lon, tz: mi.tz };
   const bIn = meBoy ? meRec : v, gIn = meBoy ? v : meRec;
   return { res, boy, girl, meBoy, mode: mode || 'auto', partner: v, partnerId: v.id || '', guessed: (mode || 'auto') === 'auto' && !known(me.input.gender) && !known(v.gender),
     boyName: bIn.name || t('boyL'), girlName: gIn.name || t('girlL'), boyIn: bIn, girlIn: gIn,
@@ -4082,6 +4106,16 @@ function birthLine(v) {
   return `${d} ${nm.months[m - 1]} ${y} · ${v.time} · ${v.place || `${v.lat}, ${v.lon}`}`;
 }
 function saveProfiles() { const s = store.get() || {}; delete s.input; return store.set({ ...s, profiles, curId }); }
+// Another tab or window of the app saved its kundlis: take that list here at once. Each tab keeps its own copy and writes all
+// of it back, so without this a save in an older tab wiped out a kundli just added (or changed, or a deletion made) in another.
+if (typeof window !== 'undefined') window.addEventListener('storage', e => {
+  if (e.key !== ST_KEY || (e.storageArea && e.storageArea !== localStorage)) return;
+  const s = store.get() || {}; if (!Array.isArray(s.profiles)) return;
+  profiles = s.profiles.filter(p => p && p.id && p.date && p.time);
+  if (editId && !profiles.some(p => p.id === editId)) editId = null;
+  try { renderProfiles(); } catch (err) { }
+  if ($('#compOut') && $('#compOut').innerHTML && chart && typeof renderComp === 'function') { try { renderComp(); } catch (err) { } }
+});
 // true when saved; 'full' when the list already has PROF_MAX kundlis; false when the browser refused to store it. An old
 // kundli is never dropped to make room, and on a refusal the list stays exactly as it was.
 function upsertProfile(v) {
@@ -4354,7 +4388,7 @@ function sheetHTML() {
   const hm = HMONTH_X[ui] || HMONTH[ui === 'hi' ? 'hi' : 'en'], pc = c.panchang, av = A.avakhada(c), px = PX();
   const tm = jd => jd == null ? '-' : fmtTime(jd);
   const ymd = t('ymd').split(' '), bal = d.balance;
-  const birth = [[t('name'), c.input.name || (inp.isNow ? t('nowName') : '-')], [t('date'), `${fmtDate(c.jd)} (${nm.week[pc.weekday]})`], [t('time'), `${pad(c.input.hh)}:${pad(c.input.mm)} (${fmtOff(c.input.tz)})`], [t('placeL'), c.input.place || '-'],
+  const birth = [[t('name'), c.input.name || (inp.isNow ? t('nowName') : '-')], [t('date'), `${fmtDate(c.jd)} (${nm.week[pc.weekday]})`], [t('time'), `${birthClock(c.input)} (${fmtOff(c.input.tz)})`], [t('placeL'), c.input.place || '-'],
     [t('latlon'), `${c.input.lat}, ${c.input.lon}`], [t('ayanamsa'), `${ayanName(c.input.ayan, ui)} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}`], [t('lst'), hms(d.lst)], [t('sunrise') + ' / ' + t('sunset'), `${tm(d.rise)} / ${tm(d.set)}`], [t('ishta'), gp(d.ishta)], [t('dinmaan'), gp(d.dinmaan)]];
   const pan = [[t('tithi'), `${nm.paksha[pc.paksha]} ${tithiName(pc.tithi, nm)}`], [t('nakshatra'), `${nm.naks[c.moonNak.index]} · ${t('charan')} ${c.moonNak.pada}`], [t('yoga'), nm.yoga[pc.yoga - 1]], [t('karana'), karanaName(pc.karana, nm)],
     [t('maas'), `${d.adhik ? t('adhik') + ' ' : ''}${hm[d.purnimanta]} / ${d.adhik ? t('adhik') + ' ' : ''}${hm[d.amanta]}`], [t('samvat'), `${d.vikram} / ${d.shaka}`], [t('nakKaal'), `${fmtDate(d.nakStart)} ${fmtTime(d.nakStart)} – ${fmtDate(d.nakEnd)} ${fmtTime(d.nakEnd)}`], [t('bhayat'), `${gp(d.bhayat)} / ${gp(d.bhabhog)}`],
@@ -4497,20 +4531,136 @@ const pLabel = (p, retro, deg) => `<tspan data-p="${p}" class="pc pc-${p}">${esc
 const svgOpen = (style, lagnaSign, o, h, placements) => `<svg viewBox="-6 -6 412 ${h}" role="img" aria-label="${esc(o.title || 'Kundli')}" data-style="${style}" data-lagna="${lagnaSign}" data-ctx="${esc(o.ctx || '')}" data-pl="${placements.map(([p, s]) => p + ':' + s).join(',')}"><style>${CHART_CSS}</style>`;
 function rowsOf(items, per) { const rows = []; for (let i = 0; i < items.length; i += per) rows.push(items.slice(i, i + per)); return rows; }
 
+// ---------- labels that stay inside their house ----------
+// A house's planets are written in rows. Every row must lie inside the house, a little away from its edges (the text has a
+// halo) and clear of the sign number. The usual layout is kept when it fits; otherwise the largest font that fits is taken
+// (down to a small minimum), then the names without degrees (the table and the hover card still give them), and last a row
+// is squeezed into the room there is. Widths come from the page's own font (a canvas); where there is no canvas (tests run
+// in Node) they are estimated.
+let fitCtx;
+const FIT_W = new Map();
+function fitMeasure(s, wt) {   // [width, ascent, descent] of s in a 1px font of weight wt
+  const k = wt + '|' + s; let r = FIT_W.get(k); if (r) return r;
+  if (fitCtx === undefined) { try { fitCtx = (typeof document !== 'undefined' && document.createElement('canvas').getContext('2d')) || null; } catch (e) { fitCtx = null; } }
+  if (fitCtx) {
+    fitCtx.font = `${wt} 100px Mukta, sans-serif`; const m = fitCtx.measureText(s);
+    // the taller of the font's box and the glyphs themselves: a script drawn by a fallback font (Indian scripts, often)
+    // can reach below the main font's descent
+    const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent, ga = m.actualBoundingBoxAscent, gd = m.actualBoundingBoxDescent;
+    const asc = Math.max(isFinite(fa) && fa > 0 ? fa : 95, isFinite(ga) ? ga : 0), dsc = Math.max(isFinite(fd) && fd >= 0 ? fd : 30, isFinite(gd) ? gd : 0);
+    r = [m.width / 100, asc / 100, dsc / 100];
+  } else { let w = 0; for (const ch of s) w += /[ऀ-෿]/.test(ch) ? 0.66 : /[ilIj'.,:;!|]/.test(ch) ? 0.3 : /[MWmw]/.test(ch) ? 0.85 : 0.6; r = [w, 0.95, 0.3]; }
+  if (FIT_W.size > 4000) FIT_W.clear(); FIT_W.set(k, r); return r;
+}
+// a new font (Mukta arriving from the internet) changes every width: measure again and draw the charts again
+if (typeof document !== 'undefined' && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { FIT_W.clear(); if (typeof chart !== 'undefined' && chart && typeof renderAll === 'function') { try { renderAll(); } catch (e) { } } });
+// width (at a 1px font) of one planet label: name, R / C marks, degrees
+function labelW(p, retro, deg) {
+  const name = N().short[p] || p, fl = (retro && p !== 'Rahu' && p !== 'Ketu' ? t('flagR') : '') + (flagCombust && chart && chart.planets[p] && chart.planets[p].combust ? t('flagC') : '');
+  return fitMeasure(name, 700)[0] + 0.62 * fitMeasure(fl, 800)[0] + (deg != null ? 0.86 * fitMeasure(' ' + dm(deg), 600)[0] : 0);
+}
+// horizontal extent of a convex polygon at height y
+function sliceAt(poly, y) {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % poly.length];
+    if (y < Math.min(y1, y2) || y > Math.max(y1, y2)) continue;
+    if (y1 === y2) { lo = Math.min(lo, x1, x2); hi = Math.max(hi, x1, x2); } else { const x = x1 + (x2 - x1) * (y - y1) / (y2 - y1); lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  }
+  return lo <= hi ? [lo, hi] : null;
+}
+// centre x for a row of width w whose glyphs span yt..yb, as near cx as the house and the obstacles allow (null: no room)
+function rowSpot(poly, obst, yt, yb, w, cx, m) {
+  const a = sliceAt(poly, yt), b = sliceAt(poly, yb); if (!a || !b) return null;
+  let segs = [[Math.max(a[0], b[0]) + m, Math.min(a[1], b[1]) - m]];
+  for (const [x1, y1, x2, y2] of obst) if (y1 < yb && y2 > yt) segs = segs.flatMap(([l, r]) => [[l, Math.min(r, x1)], [Math.max(l, x2), r]]).filter(([l, r]) => r - l > 0.5);
+  let best = null;
+  for (const [l, r] of segs) if (r - l >= w) { const x = Math.min(Math.max(cx, l + w / 2), r - w / 2); if (best == null || Math.abs(x - cx) < Math.abs(best - cx)) best = x; }
+  return best;
+}
+// box of a one-line text (anchor 'middle', 'start' or 'end') at x, baseline y, font px and weight wt
+function textBox(s, x, y, px, wt, anchor) { const [w, a, d] = fitMeasure(s, wt), W = w * px, x0 = anchor === 'start' ? x : anchor === 'end' ? x - W : x - W / 2; return [x0 - 1.5, y - a * px - 1, x0 + W + 1.5, y + d * px + 1]; }
+// Lay out one house. labels: [[planet, retro]]; o: cx, cy (where the rows are centred), degs (or null), base (font px),
+// min, per (labels a row in the usual layout), lh (usual line spacing), usual (the usual baselines, if any), obst (boxes to
+// keep clear of), head (a first line: { s, px, wt } of its own, as the sign line of the East chart), m (margin)
+function fitHouse(poly, labels, o) {
+  const n = labels.length, m = o.m == null ? 3 : o.m, [, asc, dsc] = fitMeasure('Ag ' + A.ALL.map(p => N().short[p] || p).join(' ') + " 29°59'", 700), obst = o.obst || [];
+  const sp = fitMeasure(' ', 700)[0], ys = poly.map(q => q[1]), Y0 = Math.min(...ys), Y1 = Math.max(...ys);
+  const wOf = (row, deg, fs) => (row.reduce((s, [p, rt]) => s + labelW(p, rt, deg ? o.degs[p] : null), 0) + sp * Math.max(0, row.length - 1)) * fs;
+  const balance = k => { const out = [], big = n % k, sz = Math.floor(n / k); let i = 0; for (let r = 0; r < k; r++) { const c = sz + (r < big ? 1 : 0); out.push(labels.slice(i, i + c)); i += c; } return out.filter(r => r.length); };
+  const hb = o.head ? fitMeasure(o.head.s, o.head.wt) : null;
+  // rows: [{ items, fs, deg }] with baselines bl[]; true when every row (and the head line) has room
+  const place = (rows, bl, headBl, headPx) => {
+    const out = [];
+    if (o.head) { const x = rowSpot(poly, obst, headBl - hb[1] * headPx, headBl + hb[2] * headPx, hb[0] * headPx, o.cx, m); if (x == null) return null; out.push({ head: true, x, y: headBl, fs: headPx }); }
+    // rows (and the head line) must not run into each other either
+    let low = o.head ? headBl + hb[2] * headPx : -Infinity;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i], w = wOf(r.items, r.deg, r.fs);
+      if (bl[i] - asc * r.fs < low) return null;
+      const x = rowSpot(poly, obst, bl[i] - asc * r.fs, bl[i] + dsc * r.fs, w, o.cx, m); if (x == null) return null;
+      out.push({ ...r, x, y: bl[i] }); low = bl[i] + dsc * r.fs;
+    }
+    return out;
+  };
+  // 1. the usual layout
+  if (o.usual) { const rows = rowsOf(labels, o.per).map(items => ({ items, fs: o.base, deg: !!o.degs })), u = o.usual(rows.length); const r = place(rows, u.bl, u.head, o.head && o.head.px); if (r) return r; }
+  // 2. the largest font that fits, with degrees, then without
+  const tries = [];
+  if (o.degs) for (let fs = o.base; fs >= o.min - 1e-9; fs -= 0.5) tries.push([fs, true]);
+  for (let fs = o.degs ? Math.min(o.base + 1.5, 15) : o.base; fs >= o.min - 1e-9; fs -= 0.5) tries.push([fs, false]);
+  for (const [fs, deg] of tries) {
+    const hpx = o.head ? Math.min(o.head.px, Math.max(fs + 0.5, 10.5)) : 0, hlh = o.head ? (hb[1] + hb[2]) * hpx * 1.05 : 0;
+    const lh = Math.max(1.18, (asc + dsc) * 1.04) * fs;
+    for (let k = n ? 1 : 0; k <= n; k++) {
+      const items = n ? balance(k) : [], H = hlh + items.length * lh;
+      if (H > Y1 - Y0) continue;
+      if (items.some(r => wOf(r, deg, fs) > (o.maxW || 1e9))) continue;
+      const cands = []; for (let yc = Y0 + H / 2; yc <= Y1 - H / 2 + 1e-9; yc += 1) cands.push(yc);
+      cands.sort((a, b) => Math.abs(a - o.cy) - Math.abs(b - o.cy));
+      for (const yc of cands) {
+        const top = yc - H / 2, headBl = top + (hlh - (hb ? (hb[1] + hb[2]) * hpx : 0)) / 2 + (hb ? hb[1] * hpx : 0);
+        const bl = items.map((_, i) => top + hlh + i * lh + (lh - (asc + dsc) * fs) / 2 + asc * fs);
+        const r = place(items.map(it => ({ items: it, fs, deg })), bl, headBl, hpx);
+        if (r) return r;
+      }
+    }
+  }
+  // 3. no room even so: the smallest font, names only, rows squeezed to the room they have
+  const fs = o.min, lh = Math.max(1.18, (asc + dsc) * 1.04) * fs, k = Math.max(1, Math.min(n, Math.floor((Y1 - Y0) / lh) - (o.head ? 1 : 0))), items = n ? balance(k) : [];
+  const hpx = o.head ? Math.min(o.head.px, 10.5) : 0, H = (o.head ? lh : 0) + items.length * lh, top = Math.max(Y0, Math.min(o.cy - H / 2, Y1 - H)), out = [];
+  if (o.head) { const y = top + asc * hpx; out.push({ head: true, x: o.cx, y, fs: hpx, squeeze: (sliceAt(poly, y) || [0, 0]).reduce((a, b) => b - a) - 2 * m }); }
+  items.forEach((it, i) => { const y = top + (o.head ? lh : 0) + i * lh + asc * fs, a = sliceAt(poly, y - asc * fs) || [o.cx, o.cx], b = sliceAt(poly, y + dsc * fs) || [o.cx, o.cx], l = Math.max(a[0], b[0]) + m, r = Math.min(a[1], b[1]) - m; out.push({ items: it, fs, deg: false, x: (l + r) / 2, y, squeeze: Math.max(8, r - l) }); });
+  return out;
+}
+// the SVG text of one laid-out house
+function fitSvg(rows, o) {
+  return rows.map(r => {
+    const sq = r.squeeze != null && (r.head ? fitMeasure(o.head.s, o.head.wt)[0] * r.fs : (r.items.reduce((s, [p, rt]) => s + labelW(p, rt, null), 0) + fitMeasure(' ', 700)[0] * (r.items.length - 1)) * r.fs) > r.squeeze ? ` textLength="${r.squeeze.toFixed(1)}" lengthAdjust="spacingAndGlyphs"` : '';
+    if (r.head) return `<text x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" text-anchor="middle" class="${o.head.cls}" style="font-size:${r.fs}px"${sq}>${esc(o.head.s)}</text>`;
+    return `<text x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" text-anchor="middle" class="pl" style="font-size:${r.fs}px"${sq}>${r.items.map(([p, rt]) => pLabel(p, rt, r.deg ? o.degs[p] : null)).join(' ')}</text>`;
+  }).join('');
+}
+const polyOf = str => str.trim().split(/\s+/).map(q => q.split(',').map(Number));
+
 function northChart(lagnaSign, placements, title, o = {}) {
   o.title = title;
   const byHouse = {}, deg = chartDeg && o.degs;
   for (const [p, sign, retro] of placements) { const h = (sign - lagnaSign + 12) % 12 + 1; (byHouse[h] = byHouse[h] || []).push([p, retro]); }
   let hz = '', txt = '';
   for (let h = 1; h <= 12; h++) {
-    const sign = (lagnaSign + h - 1) % 12, [nx, ny] = HN[h];
+    const sign = (lagnaSign + h - 1) % 12, [nx, ny] = HN[h], obst = [textBox(String(sign + 1), nx, ny + 5, 14, 600, 'middle')];
     hz += `<polygon class="hz" data-s="${sign}" points="${NPOLY[h]}"/>`;
     txt += `<text x="${nx}" y="${ny + 5}" text-anchor="middle" class="sn">${sign + 1}</text>`;
-    if (o.mark && o.mark.sign === sign) { const [hx, hy] = HC[h], L = Math.hypot(hx - nx, hy - ny) || 1; txt += `<text x="${(nx + (hx - nx) / L * 20).toFixed(1)}" y="${(ny + 5 + (hy - ny) / L * 20).toFixed(1)}" text-anchor="middle" class="sn mu">${esc(o.mark.label)}</text>`; }
-    const items = byHouse[h] || [], kendra = [1, 4, 7, 10].includes(h);
-    const per = deg ? (kendra ? 2 : 1) : ([3, 7, 11, 5, 9].includes(h) ? 1 : 3), rows = rowsOf(items, per);
-    const [cx, cy] = HC[h], lh = deg ? 16 : 19, y0 = cy - (rows.length - 1) * lh / 2;
-    rows.forEach((r, i) => { txt += `<text x="${cx}" y="${y0 + i * lh + 6}" text-anchor="middle" class="pl${deg ? ' sm' : ''}">${r.map(([p, rt]) => pLabel(p, rt, deg ? o.degs[p] : null)).join(' ')}</text>`; });
+    // a mark (Muntha) goes 20 units in from the sign number; in the first house it goes past the lagna label instead
+    if (o.mark && o.mark.sign === sign) { const [hx, hy] = HC[h], L = Math.hypot(hx - nx, hy - ny) || 1, over = h === 1 && o.lagnaMark !== false, mx = over ? 200 : nx + (hx - nx) / L * 20, my = over ? textBox(t('lagnaShort'), 200, 158, 12.5, 700, 'middle')[1] - fitMeasure(o.mark.label, 700)[2] * 12.5 - 2 : ny + 5 + (hy - ny) / L * 20; txt += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" class="sn mu">${esc(o.mark.label)}</text>`; obst.push(textBox(o.mark.label, mx, my, 12.5, 700, 'middle')); }
+    if (h === 1 && o.lagnaMark !== false) obst.push(textBox(t('lagnaShort'), 200, 158, 12.5, 700, 'middle'));
+    const items = byHouse[h] || []; if (!items.length) continue;
+    const kendra = [1, 4, 7, 10].includes(h), per = deg ? (kendra ? 2 : 1) : ([3, 7, 11, 5, 9].includes(h) ? 1 : 3);
+    const [cx, cy] = HC[h], lh = deg ? 16 : 19;
+    const rows = fitHouse(polyOf(NPOLY[h]), items, { cx, cy, degs: deg ? o.degs : null, base: deg ? 13.5 : 16.5, min: deg ? 9.5 : 10, per, obst,
+      usual: k => ({ bl: [...Array(k)].map((_, i) => cy - (k - 1) * lh / 2 + i * lh + 6) }) });
+    txt += fitSvg(rows, { degs: deg ? o.degs : null });
   }
   if (o.lagnaMark !== false) txt += `<text x="200" y="158" text-anchor="middle" class="lgm">${esc(t('lagnaShort'))}</text>`;
   return svgOpen('north', lagnaSign, o, title ? 438 : 412, placements) + `${hz}<rect class="ln" x="0" y="0" width="400" height="400"/><path class="ln" d="M0 0L400 400M400 0L0 400M200 0L400 200L200 400L0 200Z"/><g class="asp"></g>${txt}${title ? `<text x="200" y="428" text-anchor="middle" class="tt">${esc(title)}</text>` : ''}</svg>`;
@@ -4522,13 +4672,17 @@ function southChart(lagnaSign, placements, title, o = {}) {
   for (const [p, sign, retro] of placements) (by[sign] = by[sign] || []).push([p, retro]);
   let hz = '', txt = '';
   for (let s = 0; s < 12; s++) {
-    const [cx, cy] = SPOS[s], x = cx * 100, y = cy * 100;
-    hz += `<polygon class="hz" data-s="${s}" points="${x},${y} ${x + 100},${y} ${x + 100},${y + 100} ${x},${y + 100}"/>`;
+    const [cx, cy] = SPOS[s], x = cx * 100, y = cy * 100, pts = `${x},${y} ${x + 100},${y} ${x + 100},${y + 100} ${x},${y + 100}`;
+    const obst = [textBox(String(s + 1), x + 6, y + 16, 14, 600, 'start')];
+    hz += `<polygon class="hz" data-s="${s}" points="${pts}"/>`;
     txt += `<text x="${x + 6}" y="${y + 16}" class="sn">${s + 1}</text>`;
-    if (s === lagnaSign) txt += `<path class="ln" d="M${x} ${y + 26}L${x + 26} ${y}"/><text x="${x + 94}" y="${y + 16}" text-anchor="end" class="sn lg">${esc(t('lagnaShort'))}</text>`;
-    if (o.mark && o.mark.sign === s) txt += `<text x="${x + 6}" y="${y + 93}" class="sn mu">${esc(o.mark.label)}</text>`;
-    const rows = rowsOf(by[s] || [], deg ? 1 : 2), lh = deg ? 15.5 : 19, y0 = y + 60 - (rows.length - 1) * lh / 2;
-    rows.forEach((r, i) => { txt += `<text x="${x + 50}" y="${y0 + i * lh + 5}" text-anchor="middle" class="pl${deg ? ' sm' : ''}">${r.map(([p, rt]) => pLabel(p, rt, deg ? o.degs[p] : null)).join(' ')}</text>`; });
+    if (s === lagnaSign) { txt += `<path class="ln" d="M${x} ${y + 26}L${x + 26} ${y}"/><text x="${x + 94}" y="${y + 16}" text-anchor="end" class="sn lg">${esc(t('lagnaShort'))}</text>`; obst.push([x, y, x + 27, y + 27], textBox(t('lagnaShort'), x + 94, y + 16, 14, 700, 'end')); }
+    if (o.mark && o.mark.sign === s) { txt += `<text x="${x + 6}" y="${y + 93}" class="sn mu">${esc(o.mark.label)}</text>`; obst.push(textBox(o.mark.label, x + 6, y + 93, 12.5, 700, 'start')); }
+    const items = by[s] || []; if (!items.length) continue;
+    const lh = deg ? 15.5 : 19;
+    const rows = fitHouse(polyOf(pts), items, { cx: x + 50, cy: y + 58, degs: deg ? o.degs : null, base: deg ? 13.5 : 16.5, min: deg ? 9.5 : 10, per: deg ? 1 : 2, obst,
+      usual: k => ({ bl: [...Array(k)].map((_, i) => y + 60 - (k - 1) * lh / 2 + i * lh + 5) }) });
+    txt += fitSvg(rows, { degs: deg ? o.degs : null });
   }
   return svgOpen('south', lagnaSign, o, 412, placements) + `${hz}<rect class="ln" x="0" y="0" width="400" height="400"/><path class="ln" d="M100 0V400M300 0V400M0 100H400M0 300H400M200 0V100M200 300V400M0 200H100M300 200H400"/><rect x="101" y="101" width="198" height="198" fill="var(--haldi)" style="pointer-events:none"/><g class="asp"></g>${txt}${title ? `<text x="200" y="206" text-anchor="middle" class="tt">${esc(title)}</text>` : ''}</svg>`;
 }
@@ -4549,10 +4703,11 @@ function eastChart(lagnaSign, placements, title, o = {}) {
     const r = EREG[s], pts = r.pts.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ');
     hz += `<polygon class="hz" data-s="${s}" points="${pts}"/>`;
     if (s === lagnaSign) fill = `<polygon points="${pts}" fill="var(--panel)" style="pointer-events:none"/>`;
-    const lines = [[`${s + 1}${s === lagnaSign ? ' ' + t('lagnaShort') : ''}${o.mark && o.mark.sign === s ? ' · ' + o.mark.label : ''}`, 'sn' + (s === lagnaSign ? ' lg' : ''), null]];
-    rowsOf(by[s] || [], deg ? 1 : (r.tri ? 2 : 3)).forEach(row => lines.push([null, 'pl' + (r.tri || deg ? ' sm' : ''), row]));
-    const lh = r.tri || deg ? 16 : 19, y0 = r.cy - (lines.length - 1) * lh / 2 + 5;
-    lines.forEach(([str, cl, row], i) => { txt += `<text x="${r.cx.toFixed(1)}" y="${(y0 + i * lh).toFixed(1)}" text-anchor="middle" class="${cl}">${row ? row.map(([p, rt]) => pLabel(p, rt, deg ? o.degs[p] : null)).join(' ') : esc(str)}</text>`; });
+    const head = { s: `${s + 1}${s === lagnaSign ? ' ' + t('lagnaShort') : ''}${o.mark && o.mark.sign === s ? ' · ' + o.mark.label : ''}`, px: 14, wt: s === lagnaSign ? 700 : 600, cls: 'sn' + (s === lagnaSign ? ' lg' : '') };
+    const items = by[s] || [], small = r.tri || deg, lh = small ? 16 : 19;
+    const rows = fitHouse(r.pts, items, { cx: r.cx, cy: r.cy, degs: deg ? o.degs : null, base: small ? 13.5 : 16.5, min: deg ? 9.5 : 10, per: deg ? 1 : (r.tri ? 2 : 3), head, m: 2.5,
+      usual: k => { const y0 = r.cy - k * lh / 2 + 5; return { head: y0, bl: [...Array(k)].map((_, i) => y0 + (i + 1) * lh) }; } });
+    txt += fitSvg(rows, { degs: deg ? o.degs : null, head });
   }
   const u = EU.toFixed(2), u2 = (2 * EU).toFixed(2);
   return svgOpen('east', lagnaSign, o, 412, placements) + `${fill}${hz}<rect class="ln" x="0" y="0" width="400" height="400"/><path class="ln" d="M${u} 0V400M${u2} 0V400M0 ${u}H400M0 ${u2}H400M0 0L${u} ${u}M400 0L${u2} ${u}M0 400L${u} ${u2}M400 400L${u2} ${u2}"/><g class="asp"></g>${txt}${title ? `<text x="200" y="206" text-anchor="middle" class="tt">${esc(title)}</text>` : ''}</svg>`;
@@ -5245,8 +5400,11 @@ function doshas(c) {
   const pairs = { grahan: [['Sun', ['Rahu', 'Ketu']], ['Moon', ['Rahu', 'Ketu']]], guruchandal: [['Jupiter', ['Rahu', 'Ketu']]], angarak: [['Mars', ['Rahu', 'Ketu']]], shrapit: [['Saturn', ['Rahu']]], vish: [['Moon', ['Saturn']]], pitra: [['Sun', ['Rahu', 'Ketu']]] };
   out.gap = {};
   for (const k in pairs) if (out[k] === 'yes') { const g = Math.min(...pairs[k].map(([a, bs]) => gapOf(a, bs))); if (isFinite(g)) out.gap[k] = g; }
-  const now = A.dateToJd(new Date()), sc = c.saturn.cycles.some(x => now >= x.start && now < x.end), dh = c.saturn.dhaiya.some(x => now >= x.start && now < x.end);
-  out.sadesati = sc ? 'yes' : dh ? 'part' : 'no';
+  // Sade Sati today: read only when asked for (a list of many kundlis needs just the Manglik part)
+  Object.defineProperty(out, 'sadesati', { enumerable: true, configurable: true, get() {
+    const now = A.dateToJd(new Date()), sc = c.saturn.cycles.some(x => now >= x.start && now < x.end), dh = c.saturn.dhaiya.some(x => now >= x.start && now < x.end);
+    return sc ? 'yes' : dh ? 'part' : 'no';
+  } });
   return out;
 }
 // Ashtottari (108 years), counted from Ardra. A lord's years are shared equally by its nakshatras.
@@ -7255,15 +7413,15 @@ function renderEph() {
   // each row is the clock time on that day at this place, so a month with a summer-time change uses both offsets
   const offs = [], pos = [];
   for (let d = 0; d <= days + 1; d++) { const t0 = new Date(Date.UTC(y, m - 1, d)), yy = t0.getUTCFullYear(), mo = t0.getUTCMonth() + 1, dd = t0.getUTCDate(), o = civilOff(inp, `${yy}-${pad(mo)}-${pad(dd)}`, `${pad(hh || 0)}:${pad(mm || 0)}`); if (d >= 1 && d <= days && !offs.includes(o)) offs.push(o); pos.push(A.positions(A.localToJd(yy, mo, dd, hh || 0, mm || 0, 0, o), inp.nodeMode)); }
-  const dm = L => { const x = L % 30, D = Math.floor(x), M = Math.floor((x - D) * 60); return `${D}°${pad(M)}'`; };
+  const dm = L => { const x = Math.max(0, A.rev(L) - 30 * A.sgn(L)), D = Math.floor(x), M = Math.floor((x - D) * 60); return `${D}°${pad(M)}'`; };
   const ay = pos[1].ay, ayS = `${Math.floor(ay)}°${pad(Math.floor((ay % 1) * 60))}'${pad(Math.floor(((ay * 60) % 1) * 60))}"`;
   let h = `<caption class="small muted" style="text-align:left;caption-side:top;padding:4px 2px">${esc(X.ephTime)}: ${pad(hh || 0)}:${pad(mm || 0)} (${offs.map(fmtOff).join(' / ')}) · ${esc(X.ephAyan)} ${esc(ayanName(A.getAyanMode(), ui))}: ${ayS}</caption><thead><tr><th>${esc(X.ephDay)}</th>${A.ALL.map(p => `<th>${esc(nm.planets[p])}</th>`).join('')}</tr></thead><tbody>`;
   for (let d = 1; d <= days; d++) {
     const s = pos[d].sid, wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
     h += `<tr><td class="n"><b>${d}</b> <span class="small muted">${esc(nm.week[wd])}</span></td>` + A.ALL.map(p => {
-      const sp = ((pos[d + 1].sid[p] - pos[d - 1].sid[p] + 540) % 360) - 180, R = sp < 0, ing = Math.floor(s[p] / 30) !== Math.floor(pos[d - 1].sid[p] / 30);
-      const nk = A.NAKS[Math.floor(s[p] / (360 / 27))], pada = Math.floor((s[p] % (360 / 27)) / (360 / 108)) + 1;
-      return `<td class="${ing ? 'ing' : ''}" title="${esc(`${nm.naks[A.NAKS.indexOf(nk)]} ${pada}`)}">${dm(s[p])} ${esc(nm.signs[Math.floor(s[p] / 30)])}${R && p !== 'Rahu' && p !== 'Ketu' ? ' <b class="rt">R</b>' : ''}${p === 'Moon' ? `<br><span class="small muted">${esc(nm.naks[A.NAKS.indexOf(nk)])} ${pada}</span>` : ''}</td>`;
+      const sp = ((pos[d + 1].sid[p] - pos[d - 1].sid[p] + 540) % 360) - 180, R = sp < 0, ing = A.sgn(s[p]) !== A.sgn(pos[d - 1].sid[p]);
+      const np = A.nakPos(s[p]), nk = A.NAKS[np.n], pada = np.pada;
+      return `<td class="${ing ? 'ing' : ''}" title="${esc(`${nm.naks[A.NAKS.indexOf(nk)]} ${pada}`)}">${dm(s[p])} ${esc(nm.signs[A.sgn(s[p])])}${R && p !== 'Rahu' && p !== 'Ketu' ? ' <b class="rt">R</b>' : ''}${p === 'Moon' ? `<br><span class="small muted">${esc(nm.naks[A.NAKS.indexOf(nk)])} ${pada}</span>` : ''}</td>`;
     }).join('') + '</tr>';
   }
   $('#ephT').innerHTML = h + '</tbody>';
@@ -7382,7 +7540,7 @@ function renderGochar() {
   $('#gwRange').value = String(Math.max(-1825, Math.min(1825, Math.round(gwOff))));
   const bav = c.ashtakavarga.bav;
   $('#gwT').innerHTML = `<thead><tr>${X.gwCols.map((h, i) => `<th${i >= 3 ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>` + A.ALL.map(p => {
-    const s = Math.floor(P[p] / 30), d = P[p] % 30, nk = Math.floor(P[p] / (360 / 27)), pada = Math.floor((P[p] % (360 / 27)) / (360 / 108)) + 1;
+    const s = A.sgn(P[p]), d = Math.max(0, A.rev(P[p]) - 30 * s), np = A.nakPos(P[p]), nk = np.n, pada = np.pada;
     return `<tr><td><b class="pc-${p}" style="background:none">${esc(nm.planets[p])}</b>${retro[p] ? ' (R)' : ''}</td><td>${esc(nm.signs[s])} ${Math.floor(d)}°${pad(Math.floor((d % 1) * 60))}'</td><td>${esc(nm.naks[nk])} ${pada}</td><td class="n">${(s - c.lagna + 12) % 12 + 1}</td><td class="n">${(s - c.moonSign + 12) % 12 + 1}</td><td class="n">${bav[p] ? bav[p][s] : '–'}</td></tr>`;
   }).join('') + '</tbody>';
   $('#gwPlay').textContent = gwTimer ? X.gwPause : X.gwPlay;
@@ -7555,8 +7713,8 @@ function rcWindow(c, n, lat, lon) {
 function renderRect() {
   const c0 = chart, X = xE(), nm = N(), inp = c0.input, p = curProfile();
   const base = A.localToJd(inp.y, inp.m, inp.d, inp.hh, inp.mm, inp.ss || 0, inp.tz), l = A.jdToLocal(base + rcOff / 1440, inp.tz);
-  const trial = rcOff ? A.makeChart({ ...inp, y: l.y, m: l.m, d: l.d, hh: l.hh, mm: l.mm, ss: 0 }) : c0;
-  const tStr = `${pad(l.hh)}:${pad(l.mm)}`, d = rcOff ? A.proDetails(trial) : ((typeof proD !== 'undefined' && proD) || A.proDetails(c0));
+  const ls = l.date.getUTCSeconds(), trial = rcOff ? A.makeChart({ ...inp, y: l.y, m: l.m, d: l.d, hh: l.hh, mm: l.mm, ss: ls }) : c0;
+  const tStr = `${pad(l.hh)}:${pad(l.mm)}${ls ? ':' + pad(ls) : ''}`, d = rcOff ? A.proDetails(trial) : ((typeof proD !== 'undefined' && proD) || A.proDetails(c0));
   $('#rcTime').textContent = `${X.rcTime}: ${l.d} ${nm.months[l.m - 1]} ${l.y}, ${tStr}${rcOff ? ` (${rcOff > 0 ? '+' : ''}${rcOff} min)` : ''}`;
   const tm = jd => { if (jd == null) return '…'; const q = A.jdToLocal(jd, inp.tz); return `${pad(q.hh)}:${pad(q.mm)}:${pad(q.date.getUTCSeconds())}`; };
   const rows = [[t('lagna') + ' (D1)', 1], ['D9', 9], ['D10', 10], ['D60', 60]].map(([lab, n]) => {
@@ -7607,7 +7765,7 @@ function initEvents() {
     $('#evTxt').value = ''; saveProfiles(); renderEvents();
   });
   on('#evOut', 'click', e => { const b = e.target.closest('[data-evdel]'); if (!b) return; const p = curProfile(); if (!p) return; p.events = (p.events || []).filter(x => x.id !== b.dataset.evdel); saveProfiles(); renderEvents(); });
-  let nt = null; on('#evNotes', 'input', e => { const p = curProfile(); if (!p) return; clearTimeout(nt); const v = e.target.value.slice(0, 5000); nt = setTimeout(() => { p.notes = v; saveProfiles(); }, 400); });
+  let nt = null; on('#evNotes', 'input', e => { const id = curId; if (!curProfile()) return; clearTimeout(nt); const v = e.target.value.slice(0, 5000); nt = setTimeout(() => { const p = profiles.find(x => x.id === id); if (!p) return; p.notes = v; saveProfiles(); }, 400); });
   document.querySelectorAll('[data-rc]').forEach(b => b.addEventListener('click', () => { rcOff = b.dataset.rc === '0' ? 0 : rcOff + +b.dataset.rc; renderRect(); }));
   on('#rcApply', 'click', () => {
     // only the kundli the trial was made for can take its new time
@@ -9709,7 +9867,7 @@ function khPlace() {
   return p;
 }
 const khSid = (b, jd) => b === 'Ketu' ? A.rev(A.bodySid('Rahu', jd, chart.input.nodeMode) + 180) : A.bodySid(b, jd, chart.input.nodeMode);
-const khSignNak = (L, nm) => [nm.signs[Math.floor(L / 30)], nm.naks[Math.floor(L / (360 / 27))]];
+const khSignNak = (L, nm) => [nm.signs[A.sgn(L)], nm.naks[A.nakPos(L).n]];
 // horizon test for the Sun or Moon (upper edge with refraction)
 const khUp = (body, pl) => jd => { const p = A.topoPlace(body, jd, pl); return p.alt + p.sd + 34 / 60; };
 // parts of [a, b] when the body is above the horizon
@@ -9738,7 +9896,7 @@ function khEclCard(e, pl, nm, open) {
   const tz = pl.tzAt(e.greatest), loc = khEclLocal(e, pl), sol = e.kind === 'solar';
   const kind = t(sol ? 'khSolar' : 'khLunar'), ty = t(sol ? 'khTyS' : 'khTyL')[e.type];
   const L = A.rev(A.bodySid('Moon', e.greatest, chart.input.nodeMode)), [sg, nk] = khSignNak(L, nm);
-  const moonN = chart && chart.sid ? chart.sid.Moon : null, mine = moonN != null && (Math.floor(moonN / 30) === Math.floor(L / 30) || Math.floor(moonN / (360 / 27)) === Math.floor(L / (360 / 27)));
+  const moonN = chart && chart.sid ? chart.sid.Moon : null, mine = moonN != null && (A.sgn(moonN) === A.sgn(L) || A.nakPos(moonN).n === A.nakPos(L).n);
   const tag = loc.seen ? `<span class="tag">${esc(t('khHere'))}</span>` : `<span class="tag" style="background:var(--chip,#f4ead8);color:var(--soft)">${esc(t('khNotHere'))}</span>`;
   let h = `<details class="card flat khe"${open ? ' open' : ''}><summary><b>${esc(kind)}: ${esc(ty)}</b> · ${esc(khD(loc.seen ? loc.vis[0][0] : e.greatest, tz, nm))} ${tag}</summary>`;
   const rows = [];
@@ -11723,7 +11881,7 @@ $('#fm').addEventListener('submit', e => {
   e.preventDefault(); const v = readPartner();
   if (!v) { clearMatch(false); $('#milanErr').textContent = t(readPartner.err || 'badInput'); return; }
   // a kundli is never matched with itself (for example the partner who has just been opened as the main kundli)
-  const me = chart && chart.input, same = (v.id && v.id === curId) || (me && v.date === `${me.y}-${pad(me.m)}-${pad(me.d)}` && v.time === `${pad(me.hh)}:${pad(me.mm)}` && Math.abs(v.lat - me.lat) < 1e-3 && Math.abs(v.lon - me.lon) < 1e-3);
+  const me = chart && chart.input, same = (v.id && v.id === curId) || (me && v.date === `${me.y}-${pad(me.m)}-${pad(me.d)}` && normTime(v.time) === birthClock(me) && Math.abs(v.lat - me.lat) < 1e-3 && Math.abs(v.lon - me.lon) < 1e-3);
   if (same) { clearMatch(false); $('#milanErr').textContent = t('mrSelf'); return; }
   $('#milanErr').textContent = ''; partner = v; runMilan();
 });
