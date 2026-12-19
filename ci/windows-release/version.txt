@@ -1,2 +1,2 @@
-File version: 2.1.2.0, product version: 2.1.2.0, version.json: 2.1.2
+File version: 2.1.3.0, product version: 2.1.3.0, version.json: 2.1.3
 Authenticode signature: NotSigned (no code-signing certificate is used, so Windows SmartScreen may ask before the first start)
