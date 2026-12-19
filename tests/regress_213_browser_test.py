@@ -57,6 +57,11 @@ async def set_time(pg, tsel, ssel, hhmm, ss=''):
     else:
         await pg.evaluate("([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }", [tsel, hhmm + (':' + ss if ss else '')])
 
+async def new_kundli(pg):
+    # newKundli() puts the cursor in the name box 60 ms later; a field typed into before then can get its text
+    # in the name box instead (seen once on CI), so wait that out first
+    await pg.evaluate("__t.fn('newKundli')()"); await pg.wait_for_timeout(150)
+
 async def text(pg, sel):
     return await pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent : ''; }", sel)
 
@@ -80,7 +85,7 @@ async def main():
 
         # 2: seconds
         ctx = await new_ctx(b); pg = await new_page(ctx, store={'profiles': [person('A', 'Asha', 'female', '1990-01-01')], 'curId': 'A'})
-        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'Sec'); await pg.fill('#iDate', '1991-03-04'); await set_time(pg, '#iTime', '#iSec', '10:30', '45')
+        await new_kundli(pg); await pg.fill('#iName', 'Sec'); await pg.fill('#iDate', '1991-03-04'); await set_time(pg, '#iTime', '#iSec', '10:30', '45')
         await pg.fill('#iLat', '28.61'); await pg.fill('#iLon', '77.21'); await pg.fill('#iTz', '5.5'); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(500)
         st = await pg.evaluate("() => { const p = __t.profiles.find(x => x.name === 'Sec'); return [p ? p.time : null, __t.chart && __t.chart.input.ss, __t.chart && __t.chart.input.name]; }")
         # the same kundli opened again for editing shows its seconds in the seconds box
@@ -89,11 +94,11 @@ async def main():
         await pg.evaluate("__t.go('s-sheet')"); await pg.wait_for_timeout(400); sheet = await text(pg, '#s-sheet')
         check(st == ['10:30:45', 45, 'Sec'] and '10:30:45' in sheet, f'2 seconds: 10:30:45 kept ({st}) and shown on the full sheet ({"10:30:45" in sheet})')
         jd0 = await pg.evaluate("() => __t.chart.jd")
-        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'Sec0'); await pg.fill('#iDate', '1991-03-04'); await set_time(pg, '#iTime', '#iSec', '10:30', '')
+        await new_kundli(pg); await pg.fill('#iName', 'Sec0'); await pg.fill('#iDate', '1991-03-04'); await set_time(pg, '#iTime', '#iSec', '10:30', '')
         await pg.fill('#iLat', '28.61'); await pg.fill('#iLon', '77.21'); await pg.fill('#iTz', '5.5'); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(500)
         jd1, t0 = await pg.evaluate("() => { const p = __t.profiles.find(x => x.name === 'Sec0'); return [__t.chart.jd, p ? p.time : null]; }")
         check(abs((jd0 - jd1) * 86400 - 45) < 0.01 and t0 == '10:30', f'2 seconds: the chart moves by 45 s ({(jd0 - jd1) * 86400:.3f} s); a time without seconds stays {t0!r}')
-        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'BadSec'); await pg.fill('#iDate', '1991-03-04'); await set_time(pg, '#iTime', '#iSec', '10:30', '75')
+        await new_kundli(pg); await pg.fill('#iName', 'BadSec'); await pg.fill('#iDate', '1991-03-04'); await set_time(pg, '#iTime', '#iSec', '10:30', '75')
         await pg.fill('#iLat', '28.61'); await pg.fill('#iLon', '77.21'); await pg.fill('#iTz', '5.5'); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(400)
         bad = await pg.evaluate("() => __t.profiles.some(x => x.name === 'BadSec')")
         check(not bad, f'2 seconds: 75 seconds are refused (saved: {bad})')
@@ -114,10 +119,10 @@ async def main():
         ctx = await new_ctx(b)
         X = person('X', 'Xena', 'female', '1985-05-05')
         a = await new_page(ctx, store={'profiles': [X], 'curId': 'X'}); bb = await new_page(ctx)
-        await bb.evaluate("__t.fn('newKundli')()"); await bb.fill('#iName', 'Yash'); await bb.fill('#iDate', '1987-07-07'); await bb.fill('#iTime', '07:07')
+        await new_kundli(bb); await bb.fill('#iName', 'Yash'); await bb.fill('#iDate', '1987-07-07'); await bb.fill('#iTime', '07:07')
         await bb.fill('#iLat', '28.61'); await bb.fill('#iLon', '77.21'); await bb.fill('#iTz', '5.5'); await bb.click('#f button[type=submit]'); await bb.wait_for_timeout(500)
         await a.wait_for_timeout(300)
-        await a.evaluate("__t.fn('newKundli')()"); await a.fill('#iName', 'Zoya'); await a.fill('#iDate', '1989-09-09'); await a.fill('#iTime', '09:09')
+        await new_kundli(a); await a.fill('#iName', 'Zoya'); await a.fill('#iDate', '1989-09-09'); await a.fill('#iTime', '09:09')
         await a.fill('#iLat', '28.61'); await a.fill('#iLon', '77.21'); await a.fill('#iTz', '5.5'); await a.click('#f button[type=submit]'); await a.wait_for_timeout(500)
         names = await a.evaluate("() => (JSON.parse(localStorage.getItem('kundli-maker-v1')).profiles || []).map(p => p.name).sort()")
         check(names == ['Xena', 'Yash', 'Zoya'], f'3 two tabs: a kundli saved in one tab survives a save in the other (stored: {names})')
@@ -129,9 +134,9 @@ async def main():
         ctx = await new_ctx(b)
         a = await new_page(ctx, store={'profiles': [X], 'curId': 'X'}); bb = await new_page(ctx)
         await a.evaluate("() => window.addEventListener('storage', e => e.stopImmediatePropagation(), true)")
-        await bb.evaluate("__t.fn('newKundli')()"); await bb.fill('#iName', 'Yash'); await bb.fill('#iDate', '1987-07-07'); await bb.fill('#iTime', '07:07')
+        await new_kundli(bb); await bb.fill('#iName', 'Yash'); await bb.fill('#iDate', '1987-07-07'); await bb.fill('#iTime', '07:07')
         await bb.fill('#iLat', '28.61'); await bb.fill('#iLon', '77.21'); await bb.fill('#iTz', '5.5'); await bb.click('#f button[type=submit]'); await bb.wait_for_timeout(500)
-        await a.evaluate("__t.fn('newKundli')()"); await a.fill('#iName', 'Zoya'); await a.fill('#iDate', '1989-09-09'); await a.fill('#iTime', '09:09')
+        await new_kundli(a); await a.fill('#iName', 'Zoya'); await a.fill('#iDate', '1989-09-09'); await a.fill('#iTime', '09:09')
         await a.fill('#iLat', '28.61'); await a.fill('#iLon', '77.21'); await a.fill('#iTz', '5.5'); await a.click('#f button[type=submit]'); await a.wait_for_timeout(500)
         names = await a.evaluate("() => (JSON.parse(localStorage.getItem('kundli-maker-v1')).profiles || []).map(p => p.name).sort()")
         check(names == ['Xena', 'Yash', 'Zoya'], f'3 two tabs, no storage event: both new kundlis kept ({names})')

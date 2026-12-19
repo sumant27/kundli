@@ -59,6 +59,11 @@ async def new_page(b, tz='Asia/Kolkata', store=None):
         await pg.reload(); await pg.wait_for_timeout(700)
     return ctx, pg
 
+async def new_kundli(pg):
+    # newKundli() puts the cursor in the name box 60 ms later; a field typed into before then can get its text
+    # in the name box instead (seen once on CI), so wait that out first
+    await pg.evaluate("__t.fn('newKundli')()"); await pg.wait_for_timeout(150)
+
 async def text(pg, sel):
     return await pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent : ''; }", sel)
 
@@ -145,7 +150,7 @@ async def main():
         check(n == 301 and '2' in toast, f'6 restore: 299 + 2 restored = {n} kept after reload (message {toast!r})')
         before = await pg.evaluate("() => JSON.stringify(__t.profiles.map(p => p.id))")
         await pg.evaluate("() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'kundli-maker-v1') throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; }")
-        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'Quota'); await pg.fill('#iDate', '1991-03-04'); await pg.fill('#iTime', '10:10')
+        await new_kundli(pg); await pg.fill('#iName', 'Quota'); await pg.fill('#iDate', '1991-03-04'); await pg.fill('#iTime', '10:10')
         await pg.fill('#iLat', '28.61'); await pg.fill('#iLon', '77.21'); await pg.fill('#iTz', '5.5'); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(400)
         after = await pg.evaluate("() => JSON.stringify(__t.profiles.map(p => p.id))"); err = await text(pg, '#formErr')
         check(after == before and err.strip() != '', f'6 save: a full browser storage leaves the list as it was and says so ({err[:50]!r})')
@@ -189,7 +194,7 @@ async def main():
         # 11: place typed over a picked place
         ctx, pg = await new_page(b, store={'profiles': [A], 'curId': 'A'})
         n0 = await pg.evaluate("() => __t.profiles.length")
-        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'Place'); await pg.fill('#iDate', '1992-02-02'); await pg.fill('#iTime', '08:00')
+        await new_kundli(pg); await pg.fill('#iName', 'Place'); await pg.fill('#iDate', '1992-02-02'); await pg.fill('#iTime', '08:00')
         await pg.type('#iPlace', 'Delhi', delay=5); await pg.wait_for_timeout(200); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(100)
         await pg.fill('#iPlace', 'Zqxwv'); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(300)
         n1 = await pg.evaluate("() => __t.profiles.length"); err = await text(pg, '#formErr')
