@@ -180,17 +180,20 @@ Some claims were not faults; they are listed at the end with the reason.
   after a Sayana chart). No screen made a chart that way (each passes its settings), but the engine now always starts from Lahiri
   and the visible sunrise.
 - **D13 and other divisions the app does not have** returned the D1 sign; they now return nothing.
-- **Seconds** of a birth time were not checked (12:34:85 passed) and were dropped. Seconds can now be entered (main form and Milan
-  partner), are kept, used, shown and refused at 60 or more; a time without seconds is stored exactly as before.
+- **Seconds** of a birth time were not checked (12:34:85 passed) and were dropped. Seconds now have a box of their own beside the
+  time (main form and Milan partner: a time picker that shows seconds makes them compulsory in Chrome and Safari), are kept,
+  used, shown and refused at 60 or more; a time without seconds is stored exactly as before.
 - **Speed**: every chart searched Saturn's next hundred years at once for Sade Sati, nearly all of its 112 ms. The search now runs
   the first time Sade Sati is asked for, with that chart's own ayanamsa (a chart now takes about 1 ms).
 
-`tests/regress_213_browser_test.py` (Chromium, Firefox and WebKit on GitHub; 10 checks, 9 fail on 2.1.2):
+`tests/regress_213_browser_test.py` (Chromium, Firefox and WebKit on GitHub; 14 checks, 11 fail on 2.1.2):
 - the birth-time trial from a midnight birth: +5 min shows and saves 00:05, then -10 min shows 23:55 of the day before;
-- seconds from the form to the chart, the full sheet and the Milan partner; a backup with 12:34:85 refused;
+- seconds from their box to the chart, the full sheet and the Milan partner, and back into the box when the kundli is edited;
+  75 seconds and a backup with 12:34:85 refused;
 - **two open tabs**: each tab kept its own list of kundlis and wrote all of it back, so a save in an older tab wiped out a kundli
-  just saved in another. A tab now takes the other tab's list the moment it is saved (and a notes edit writes to the kundli as it
-  is then);
+  just saved in another. A save now reads the stored list first: what another tab added is kept, what it deleted stays deleted,
+  and this tab's own changes win for its own kundlis (checked also with the browser's 'storage' event held back, as WebKit was
+  seen to do); where the event comes, the other tab's list shows at once;
 - **a long Milan list**: matching with 300 saved kundlis took 26.4 s in 2.1.2 (the Saturn search for each); now 0.5 s.
 
 `tests/chart_geometry_browser_test.py`: every planet label inside its own house, clear of the lines (a margin for the text halo)
@@ -199,7 +202,8 @@ and of the sign number, and no two labels on each other. North, South and East s
 4, 6 and 8 bodies in one sign for every sign and lagna, a Muntha mark, a rotated chart and an Arudha chart. **2.1.2: 11,682 of
 23,232 drawings had a label outside its house or on another (the 1962 chart ran off the top of the North chart); 2.1.3: 0.** The
 usual layout is kept where it fits (an ordinary chart looks the same); a crowded house gets the largest font that fits, then names
-without degrees (the table and the hover card keep them), and last a squeezed row. Widths come from the browser's own font.
+without degrees (the table and the hover card keep them), and last a squeezed row. Widths come from the browser's own font, and
+row heights from the browser's own SVG text box (a fallback font for an Indian script, or another engine, can be taller).
 
 ### A fresh Swiss Ephemeris run
 

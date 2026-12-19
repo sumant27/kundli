@@ -1,7 +1,7 @@
 """Switching kundlis leaves nothing of the previous one behind, on every screen (Chromium through Playwright).
 For each screen: what it shows after opening kundli X and then switching to kundli Y must be exactly what it shows when Y is
 opened fresh. Pass 1 without touching anything; pass 2 after the same dates, months and selects on the screen are changed
-first (on X before the switch, on Y in the fresh run). Clock times of 'now' are masked. Two screens reset a choice on purpose
+first (on X before the switch, on Y in the fresh run). The page clock is fixed, so 'now' is the same in both runs. Two screens reset a choice on purpose
 when the person changes (the Varshphal year goes to the current year of the new person, the Ghati date to the new birth date).
 The two people differ in everything (place, zone, gender, ayanamsa, true/mean node, sunrise rule).
 Run:  python tests/switch_browser_test.py
@@ -36,6 +36,8 @@ async def main():
         ctx = await b.new_context(viewport={'width': 1280, 'height': 900}, timezone_id='Asia/Kolkata')
         await ctx.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"results":[]}'))
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        # one fixed 'now' for both runs: today's transits (the full sheet's transit chart) must not move between them
+        await pg.clock.set_fixed_time('2026-12-19T06:00:00Z')
         await pg.goto(PAGE); await pg.wait_for_timeout(300)
         await load(pg, 'Y'); screens = [s for s in await pg.evaluate("() => [...document.querySelectorAll('section.screen')].map(s => s.id)") if s != 's-new']
         for mode in ('plain', 'interact'):

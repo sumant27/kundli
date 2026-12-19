@@ -5,7 +5,8 @@ faults. Profiles are made-up people.
   1  Birth-time trial (rectification): +5 min is +5 min (2.1.2 showed and saved +4 in most cases)
   2  Seconds of a birth time (a box of their own): entered, kept, used, shown and filled back; for the partner too; a backup
      with 85 seconds is refused; a time without seconds stays HH:MM
-  3  Two tabs of the app: a kundli saved in one tab is not wiped out by a save in the other
+  3  Two tabs of the app: a kundli saved in one tab is not wiped out by a save in the other (with and without the
+     browser's 'storage' event), and one deleted there is not brought back
   4  The saved-list Milan with 300 kundlis takes seconds, not half a minute
 Run:  python tests/regress_213_browser_test.py
 """
@@ -122,6 +123,24 @@ async def main():
         check(names == ['Xena', 'Yash', 'Zoya'], f'3 two tabs: a kundli saved in one tab survives a save in the other (stored: {names})')
         listed = await a.evaluate("() => [...document.querySelectorAll('#profList b')].map(x => x.textContent).sort()")
         check(listed == ['Xena', 'Yash', 'Zoya'], f'3 two tabs: the other tab\'s kundli shows in this tab\'s list ({listed})')
+        errs += a.errs + bb.errs; await ctx.close()
+        # 3b: the same where the browser sends no 'storage' event to the other tab (WebKit was seen not to): a save still keeps
+        # the other tab's new kundli, and a kundli the other tab deleted is not brought back
+        ctx = await new_ctx(b)
+        a = await new_page(ctx, store={'profiles': [X], 'curId': 'X'}); bb = await new_page(ctx)
+        await a.evaluate("() => window.addEventListener('storage', e => e.stopImmediatePropagation(), true)")
+        await bb.evaluate("__t.fn('newKundli')()"); await bb.fill('#iName', 'Yash'); await bb.fill('#iDate', '1987-07-07'); await bb.fill('#iTime', '07:07')
+        await bb.fill('#iLat', '28.61'); await bb.fill('#iLon', '77.21'); await bb.fill('#iTz', '5.5'); await bb.click('#f button[type=submit]'); await bb.wait_for_timeout(500)
+        await a.evaluate("__t.fn('newKundli')()"); await a.fill('#iName', 'Zoya'); await a.fill('#iDate', '1989-09-09'); await a.fill('#iTime', '09:09')
+        await a.fill('#iLat', '28.61'); await a.fill('#iLon', '77.21'); await a.fill('#iTz', '5.5'); await a.click('#f button[type=submit]'); await a.wait_for_timeout(500)
+        names = await a.evaluate("() => (JSON.parse(localStorage.getItem('kundli-maker-v1')).profiles || []).map(p => p.name).sort()")
+        check(names == ['Xena', 'Yash', 'Zoya'], f'3 two tabs, no storage event: both new kundlis kept ({names})')
+        await bb.reload(); await bb.wait_for_timeout(600)
+        yid = await bb.evaluate("() => (__t.profiles.find(p => p.name === 'Yash') || {}).id")
+        await bb.evaluate("id => { const s = JSON.parse(localStorage.getItem('kundli-maker-v1')); s.profiles = s.profiles.filter(p => p.id !== id); localStorage.setItem('kundli-maker-v1', JSON.stringify(s)); }", yid)
+        await a.evaluate("() => { __t.fn('saveProfiles')(); }")
+        names = await a.evaluate("() => (JSON.parse(localStorage.getItem('kundli-maker-v1')).profiles || []).map(p => p.name).sort()")
+        check(names == ['Xena', 'Zoya'], f'3 two tabs, no storage event: a kundli deleted in the other tab stays deleted ({names})')
         errs += a.errs + bb.errs; await ctx.close()
 
         # 4: a long saved-list milan
