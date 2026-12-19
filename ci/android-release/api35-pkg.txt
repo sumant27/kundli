@@ -1,4 +1,4 @@
 versionCode=21200 minSdk=24 targetSdk=36
 versionName=2.1.2
-lastUpdateTime=2026-12-12 18:15:38
-firstInstallTime=2026-12-12 18:15:16
+lastUpdateTime=2026-12-19 08:17:16
+firstInstallTime=2026-12-19 08:16:50
