@@ -3,7 +3,8 @@ Each check fails on 2.1.2 and passes on 2.1.3: run it with KUNDLI_ROOT pointing 
 faults. Profiles are made-up people.
 
   1  Birth-time trial (rectification): +5 min is +5 min (2.1.2 showed and saved +4 in most cases)
-  2  Seconds of a birth time: entered, kept, used and shown; for the partner too; a backup with 85 seconds is refused
+  2  Seconds of a birth time (a box of their own): entered, kept, used, shown and filled back; for the partner too; a backup
+     with 85 seconds is refused; a time without seconds stays HH:MM
   3  Two tabs of the app: a kundli saved in one tab is not wiped out by a save in the other
   4  The saved-list Milan with 300 kundlis takes seconds, not half a minute
 Run:  python tests/regress_213_browser_test.py
@@ -48,6 +49,13 @@ async def new_ctx(b):
     await ctx.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"results":[]}'))
     return ctx
 
+async def set_time(pg, tsel, ssel, hhmm, ss=''):
+    # the seconds have their own box (2.1.3); an older app has none, so its time box gets them (and refuses them)
+    if await pg.evaluate("s => !!document.querySelector(s)", ssel):
+        await pg.fill(tsel, hhmm); await pg.fill(ssel, ss)
+    else:
+        await pg.evaluate("([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }", [tsel, hhmm + (':' + ss if ss else '')])
+
 async def text(pg, sel):
     return await pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent : ''; }", sel)
 
@@ -71,18 +79,26 @@ async def main():
 
         # 2: seconds
         ctx = await new_ctx(b); pg = await new_page(ctx, store={'profiles': [person('A', 'Asha', 'female', '1990-01-01')], 'curId': 'A'})
-        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'Sec'); await pg.fill('#iDate', '1991-03-04'); await pg.fill('#iTime', '10:30:45')
+        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'Sec'); await pg.fill('#iDate', '1991-03-04'); await set_time(pg, '#iTime', '#iSec', '10:30', '45')
         await pg.fill('#iLat', '28.61'); await pg.fill('#iLon', '77.21'); await pg.fill('#iTz', '5.5'); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(500)
         st = await pg.evaluate("() => { const p = __t.profiles.find(x => x.name === 'Sec'); return [p ? p.time : null, __t.chart && __t.chart.input.ss, __t.chart && __t.chart.input.name]; }")
+        # the same kundli opened again for editing shows its seconds in the seconds box
+        back = await pg.evaluate("() => { const p = __t.profiles.find(x => x.name === 'Sec'); if (!p) return null; __t.fn('fillForm')(p); const s = document.querySelector('#iSec'); return [document.querySelector('#iTime').value, s ? s.value : null]; }")
+        check(back == ['10:30', '45'], f'2 seconds: opening the kundli to edit fills time and seconds ({back})')
         await pg.evaluate("__t.go('s-sheet')"); await pg.wait_for_timeout(400); sheet = await text(pg, '#s-sheet')
         check(st == ['10:30:45', 45, 'Sec'] and '10:30:45' in sheet, f'2 seconds: 10:30:45 kept ({st}) and shown on the full sheet ({"10:30:45" in sheet})')
         jd0 = await pg.evaluate("() => __t.chart.jd")
-        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'Sec0'); await pg.fill('#iDate', '1991-03-04'); await pg.fill('#iTime', '10:30')
+        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'Sec0'); await pg.fill('#iDate', '1991-03-04'); await set_time(pg, '#iTime', '#iSec', '10:30', '')
         await pg.fill('#iLat', '28.61'); await pg.fill('#iLon', '77.21'); await pg.fill('#iTz', '5.5'); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(500)
-        jd1, t0 = await pg.evaluate("() => [__t.chart.jd, __t.profiles.find(x => x.name === 'Sec0').time]")
+        jd1, t0 = await pg.evaluate("() => { const p = __t.profiles.find(x => x.name === 'Sec0'); return [__t.chart.jd, p ? p.time : null]; }")
         check(abs((jd0 - jd1) * 86400 - 45) < 0.01 and t0 == '10:30', f'2 seconds: the chart moves by 45 s ({(jd0 - jd1) * 86400:.3f} s); a time without seconds stays {t0!r}')
+        await pg.evaluate("__t.fn('newKundli')()"); await pg.fill('#iName', 'BadSec'); await pg.fill('#iDate', '1991-03-04'); await set_time(pg, '#iTime', '#iSec', '10:30', '75')
+        await pg.fill('#iLat', '28.61'); await pg.fill('#iLon', '77.21'); await pg.fill('#iTz', '5.5'); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(400)
+        bad = await pg.evaluate("() => __t.profiles.some(x => x.name === 'BadSec')")
+        check(not bad, f'2 seconds: 75 seconds are refused (saved: {bad})')
         await pg.evaluate("__t.go('s-milan')")
-        for sel, v in [('#pName', 'Partner'), ('#pDate', '1992-06-07'), ('#pTime', '06:15:30'), ('#pLat', '19.07'), ('#pLon', '72.88'), ('#pTz', '5.5')]: await pg.fill(sel, v)
+        for sel, v in [('#pName', 'Partner'), ('#pDate', '1992-06-07'), ('#pLat', '19.07'), ('#pLon', '72.88'), ('#pTz', '5.5')]: await pg.fill(sel, v)
+        await set_time(pg, '#pTime', '#pSec', '06:15', '30')
         await pg.click('#fm button[type=submit]'); await pg.wait_for_timeout(400)
         pss = await pg.evaluate("() => { const m = __t.lastMilan; if (!m) return null; const c = m.boy.input.name === 'Partner' ? m.boy : m.girl; return c.input.ss; }")
         check(pss == 30, f'2 seconds: the partner\'s 06:15:30 reaches the milan chart (seconds {pss})')

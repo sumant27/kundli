@@ -111,6 +111,7 @@ figcaption{font:400 18px/1.2 "Yatra One",Mukta,serif;color:var(--maroon);margin-
 /* forms */
 form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row2>label,.row3>label{align-content:start}.tsec{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.tsec>input[type=time]{flex:1 1 8em;min-width:min(8em,100%)}.tsec>input[type=number]{flex:0 0 5.4em;width:5.4em;min-width:0;text-align:center;padding-left:4px;padding-right:4px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--soft)}
 input,select{font:16px Mukta,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px;width:100%}
@@ -550,7 +551,7 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
       </div>
       <div class="row2">
         <label><span data-t="date"></span><input id="iDate" type="date" min="1900-01-01" max="2100-12-31" required></label>
-        <label><span data-t="time"></span><input id="iTime" type="time" step="1" required></label>
+        <label><span data-t="time"></span><span class="tsec"><input id="iTime" type="time" step="60" required><input id="iSec" type="number" min="0" max="59" step="1" inputmode="numeric"></span></label>
       </div>
       <div><button type="button" class="btn alt sm" id="bNow" data-t="nowBtn"></button></div>
       <label><span data-t="place"></span><input id="iPlace" autocomplete="off"></label>
@@ -739,7 +740,7 @@ details.dpm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
     </div>
     <div class="row2">
       <label><span data-t="date"></span><input id="pDate" type="date" min="1900-01-01" max="2100-12-31"></label>
-      <label><span data-t="time"></span><input id="pTime" type="time" step="1"></label>
+      <label><span data-t="time"></span><span class="tsec"><input id="pTime" type="time" step="60"><input id="pSec" type="number" min="0" max="59" step="1" inputmode="numeric"></span></label>
     </div>
     <div class="row3">
       <label><span data-t="lat"></span><input id="pLat" type="number" step="0.0001" inputmode="decimal"></label>
@@ -2739,6 +2740,10 @@ const pad = n => String(n).padStart(2, '0');
 // a clock time as the app keeps it: HH:MM, with :SS only when the seconds are not zero (older kundlis stay exactly as they were)
 function normTime(s) { const m = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/.exec(String(s || '').trim()); if (!m) return String(s || ''); const ss = +(m[3] || 0); return `${pad(+m[1])}:${m[2]}${ss ? ':' + pad(ss) : ''}`; }
 const birthClock = inp => `${pad(inp.hh)}:${pad(inp.mm)}${inp.ss ? ':' + pad(inp.ss) : ''}`;
+// the clock time from a time box (hours and minutes) and its own seconds box; seconds out of 0-59 make a time validBirth refuses
+function timeFrom(tEl, sEl) { const t = normTime(tEl ? tEl.value : ''), m = /^(\d{2}:\d{2})(?::(\d{2}))?$/.exec(t); if (!m) return t; const raw = sEl ? String(sEl.value).trim() : ''; if (raw === '') return t; const s = Number(raw); return /^\d{1,2}$/.test(raw) ? normTime(`${m[1]}:${pad(s)}`) : `${m[1]}:${raw}`; }
+// a stored time back into the two boxes
+function timeTo(tEl, sEl, time) { const [h, mi, s] = String(time || '').split(':'); if (tEl) tEl.value = h != null && mi != null ? `${h}:${mi}` : ''; if (sEl) sEl.value = s && +s ? String(+s) : ''; }
 // degrees, minutes and seconds, rounded to the nearest second (12°59'59.8" is shown as 13°00'00")
 function dmsStr(x) { const t = Math.round(x * 3600), d = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return `${d}°${pad(m)}'${pad(s)}"`; }
 // the offset for showing a moment of this kundli: the birth moment keeps the birth's own offset, any other moment the offset
@@ -2755,6 +2760,7 @@ function applyUI() {
   document.documentElement.lang = HTML_LANG[ui] || 'hi';
   $('#t-sub').textContent = t('sub');
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  for (const id of ['#iSec', '#pSec']) { const e = $(id); if (e) { e.placeholder = t('secPh'); e.title = t('secL'); e.setAttribute('aria-label', t('secL')); } }
   $('#uiSel').value = ui;
   if (LITE) { $('#s-report').hidden = true; ['#iAsk', '#bAsk', '#askOut'].forEach(q => { $(q).hidden = true; }); document.querySelectorAll('.chatapps').forEach(e => { e.hidden = true; }); document.querySelectorAll('#s-qa [data-t=askTitle],#s-qa [data-t=askNote],#s-qa [data-t=askLabel]').forEach(e => { e.hidden = true; }); $('#t-sub').textContent = t('sub') + ' ' + t('liteNote'); }
   buildNav(); fillKpqTopics();
@@ -2846,12 +2852,12 @@ function validBirth(v) {
 }
 function readForm() {
   readForm.err = '';
-  const v = { name: $('#iName').value.trim(), gender: $('#iGender').value, date: $('#iDate').value, time: normTime($('#iTime').value), place: $('#iPlace').value.trim(), lat: parseFloat($('#iLat').value), lon: parseFloat($('#iLon').value), tz: parseFloat($('#iTz').value), node: $('#iNode').value, ayan: $('#iAyan') ? $('#iAyan').value : 'lahiri', rise: $('#iRise') ? $('#iRise').value : 'visible' };
+  const v = { name: $('#iName').value.trim(), gender: $('#iGender').value, date: $('#iDate').value, time: timeFrom($('#iTime'), $('#iSec')), place: $('#iPlace').value.trim(), lat: parseFloat($('#iLat').value), lon: parseFloat($('#iLon').value), tz: parseFloat($('#iTz').value), node: $('#iNode').value, ayan: $('#iAyan') ? $('#iAyan').value : 'lahiri', rise: $('#iRise') ? $('#iRise').value : 'visible' };
   if (!placeFromBox($('#iPlace'), v)) { readForm.err = 'plPickErr'; return null; }
   if (!validBirth(v)) return null;
   return v;
 }
-function fillForm(v) { $('#iName').value = v.name || ''; $('#iGender').value = v.gender || 'male'; $('#iDate').value = v.date; $('#iTime').value = v.time; $('#iPlace').value = v.place || ''; $('#iLat').value = v.lat; $('#iLon').value = v.lon; $('#iTz').value = v.tz; $('#iNode').value = v.node || 'mean'; if ($('#iAyan')) $('#iAyan').value = v.ayan || 'lahiri'; if ($('#iRise')) $('#iRise').value = v.rise || 'visible'; if ($('#iPlace').plSet) $('#iPlace').plSet(v); }
+function fillForm(v) { $('#iName').value = v.name || ''; $('#iGender').value = v.gender || 'male'; $('#iDate').value = v.date; timeTo($('#iTime'), $('#iSec'), v.time); $('#iPlace').value = v.place || ''; $('#iLat').value = v.lat; $('#iLon').value = v.lon; $('#iTz').value = v.tz; $('#iNode').value = v.node || 'mean'; if ($('#iAyan')) $('#iAyan').value = v.ayan || 'lahiri'; if ($('#iRise')) $('#iRise').value = v.rise || 'visible'; if ($('#iPlace').plSet) $('#iPlace').plSet(v); }
 function compute(v) {
   const [y, m, d] = v.date.split('-').map(Number), [hh, mm, ss = 0] = v.time.split(':').map(Number);
   chart = A.makeChart({ y, m, d, hh, mm, ss, tz: v.tz, lat: v.lat, lon: v.lon, nodeMode: v.node, ayan: v.ayan || 'lahiri', rise: v.rise || 'visible', name: v.name, gender: v.gender, place: v.place, zone: v.zone || '' });
@@ -3624,7 +3630,7 @@ function renderDay() {
 let milanRole = 'auto';
 function readPartner() {
   readPartner.err = '';
-  const pp = $('#pPlace'), v = { name: $('#pName').value.trim(), gender: $('#pGender') ? $('#pGender').value : '', date: $('#pDate').value, time: normTime($('#pTime').value), place: pp.value.trim(), lat: parseFloat($('#pLat').value), lon: parseFloat($('#pLon').value), tz: parseFloat($('#pTz').value) };
+  const pp = $('#pPlace'), v = { name: $('#pName').value.trim(), gender: $('#pGender') ? $('#pGender').value : '', date: $('#pDate').value, time: timeFrom($('#pTime'), $('#pSec')), place: pp.value.trim(), lat: parseFloat($('#pLat').value), lon: parseFloat($('#pLon').value), tz: parseFloat($('#pTz').value) };
   if (!placeFromBox(pp, v)) { readPartner.err = 'plPickErr'; return null; }
   const sel = $('#pSaved') && $('#pSaved').value; if (sel) v.id = sel;
   if (!validBirth(v)) return null;
@@ -3665,7 +3671,7 @@ function clearMatch(form) {
   if ($('#milanOut')) $('#milanOut').innerHTML = '';
   if ($('#milanErr')) $('#milanErr').textContent = '';
   if (form) {
-    for (const id of ['#pName', '#pDate', '#pTime', '#pPlace', '#pLat', '#pLon']) if ($(id)) $(id).value = '';
+    for (const id of ['#pName', '#pDate', '#pTime', '#pSec', '#pPlace', '#pLat', '#pLon']) if ($(id)) $(id).value = '';
     if ($('#pTz')) $('#pTz').value = '5.5'; if ($('#pGender')) $('#pGender').value = ''; if ($('#pSaved')) $('#pSaved').value = '';
     if ($('#pPlace') && $('#pPlace').plSet) $('#pPlace').plSet(null);
     if ($('#compOut')) $('#compOut').innerHTML = '';
@@ -4277,7 +4283,7 @@ function initShell() {
   $('#pSaved').addEventListener('change', () => {
     clearMatch(false);
     const p = profiles.find(x => x.id === $('#pSaved').value); if (!p) return;
-    $('#pName').value = p.name || ''; $('#pDate').value = p.date; $('#pTime').value = p.time; $('#pPlace').value = p.place || ''; $('#pLat').value = p.lat; $('#pLon').value = p.lon; $('#pTz').value = p.tz; if ($('#pGender')) $('#pGender').value = ['male', 'female', 'other'].includes(p.gender) ? p.gender : ''; if ($('#pPlace').plSet) $('#pPlace').plSet(p);
+    $('#pName').value = p.name || ''; $('#pDate').value = p.date; timeTo($('#pTime'), $('#pSec'), p.time); $('#pPlace').value = p.place || ''; $('#pLat').value = p.lat; $('#pLon').value = p.lon; $('#pTz').value = p.tz; if ($('#pGender')) $('#pGender').value = ['male', 'female', 'other'].includes(p.gender) ? p.gender : ''; if ($('#pPlace').plSet) $('#pPlace').plSet(p);
   });
   const pick = (tb, fn) => {
     $(tb).addEventListener('click', e => { const r = e.target.closest('tr[data-i]'); if (r) fn(+r.dataset.i); });
@@ -4481,7 +4487,7 @@ function initSheet() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#installPanel').hidden) close(); });
   $('#bNow').addEventListener('click', () => {
     const d = new Date();
-    $('#iDate').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; $('#iTime').value = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    $('#iDate').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; $('#iTime').value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; if ($('#iSec')) $('#iSec').value = '';
     const off = -d.getTimezoneOffset() / 60; if (!$('#iTz').value) $('#iTz').value = off;
     $('#iDate').dispatchEvent(new Event('change'));
   });
@@ -4552,8 +4558,31 @@ function fitMeasure(s, wt) {   // [width, ascent, descent] of s in a 1px font of
   } else { let w = 0; for (const ch of s) w += /[ऀ-෿]/.test(ch) ? 0.66 : /[ilIj'.,:;!|]/.test(ch) ? 0.3 : /[MWmw]/.test(ch) ? 0.85 : 0.6; r = [w, 0.95, 0.3]; }
   if (FIT_W.size > 4000) FIT_W.clear(); FIT_W.set(k, r); return r;
 }
+// The height a row needs, as the browser's own SVG text box measures it (ascent and descent per 1px of font, over every label
+// of the language with its marks): a script drawn by a fallback font can stand taller than the canvas says of the main font,
+// and engines differ. Measured once per set of labels and kept.
+const FIT_V = new Map(); let fitSvgEl = null;
+function fitVert(markup) {
+  if (FIT_V.has(markup)) return FIT_V.get(markup);
+  let r = null;
+  try {
+    if (typeof document !== 'undefined' && document.body && document.createElementNS) {
+      if (!fitSvgEl || !fitSvgEl.isConnected) {
+        fitSvgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        fitSvgEl.setAttribute('aria-hidden', 'true'); fitSvgEl.setAttribute('width', '10'); fitSvgEl.setAttribute('height', '10');
+        fitSvgEl.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none';
+        fitSvgEl.innerHTML = `<style>${CHART_CSS}</style><text class="pl" x="0" y="300" style="font-size:100px"></text>`;
+        document.body.appendChild(fitSvgEl);
+      }
+      const tx = fitSvgEl.querySelector('text'); tx.innerHTML = markup; const b = tx.getBBox();
+      if (b && b.height > 0) r = [Math.max(0, (300 - b.y) / 100), Math.max(0, (b.y + b.height - 300) / 100)];
+    }
+  } catch (e) { r = null; }
+  if (FIT_V.size > 100) FIT_V.clear();
+  FIT_V.set(markup, r); return r;
+}
 // a new font (Mukta arriving from the internet) changes every width: measure again and draw the charts again
-if (typeof document !== 'undefined' && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { FIT_W.clear(); if (typeof chart !== 'undefined' && chart && typeof renderAll === 'function') { try { renderAll(); } catch (e) { } } });
+if (typeof document !== 'undefined' && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { FIT_W.clear(); FIT_V.clear(); if (typeof chart !== 'undefined' && chart && typeof renderAll === 'function') { try { renderAll(); } catch (e) { } } });
 // width (at a 1px font) of one planet label: name, R / C marks, degrees
 function labelW(p, retro, deg) {
   const name = N().short[p] || p, fl = (retro && p !== 'Rahu' && p !== 'Ketu' ? t('flagR') : '') + (flagCombust && chart && chart.planets[p] && chart.planets[p].combust ? t('flagC') : '');
@@ -4584,11 +4613,13 @@ function textBox(s, x, y, px, wt, anchor) { const [w, a, d] = fitMeasure(s, wt),
 // min, per (labels a row in the usual layout), lh (usual line spacing), usual (the usual baselines, if any), obst (boxes to
 // keep clear of), head (a first line: { s, px, wt } of its own, as the sign line of the East chart), m (margin)
 function fitHouse(poly, labels, o) {
-  const n = labels.length, m = o.m == null ? 3 : o.m, [, asc, dsc] = fitMeasure('Ag ' + A.ALL.map(p => N().short[p] || p).join(' ') + " 29°59'", 700), obst = o.obst || [];
+  const n = labels.length, m = o.m == null ? 3 : o.m, obst = o.obst || [];
+  const [, ca, cd] = fitMeasure('Ag ' + A.ALL.map(p => N().short[p] || p).join(' ') + " 29°59'", 700), sv = fitVert(A.ALL.map(p => pLabel(p, true, 29.99)).join(' ') + ' Ag');
+  const asc = Math.max(ca, sv ? sv[0] : 0), dsc = Math.max(cd, sv ? sv[1] : 0);
   const sp = fitMeasure(' ', 700)[0], ys = poly.map(q => q[1]), Y0 = Math.min(...ys), Y1 = Math.max(...ys);
   const wOf = (row, deg, fs) => (row.reduce((s, [p, rt]) => s + labelW(p, rt, deg ? o.degs[p] : null), 0) + sp * Math.max(0, row.length - 1)) * fs;
   const balance = k => { const out = [], big = n % k, sz = Math.floor(n / k); let i = 0; for (let r = 0; r < k; r++) { const c = sz + (r < big ? 1 : 0); out.push(labels.slice(i, i + c)); i += c; } return out.filter(r => r.length); };
-  const hb = o.head ? fitMeasure(o.head.s, o.head.wt) : null;
+  const hb0 = o.head ? fitMeasure(o.head.s, o.head.wt) : null, hb = hb0 ? [hb0[0], Math.max(hb0[1], asc), Math.max(hb0[2], dsc)] : null;
   // rows: [{ items, fs, deg }] with baselines bl[]; true when every row (and the head line) has room
   const place = (rows, bl, headBl, headPx) => {
     const out = [];
@@ -11853,6 +11884,19 @@ const I212 = {
   }
 };
 for (const [l, o] of Object.entries(I212)) Object.assign(UI[l] || (UI[l] = {}), o);
+
+// ---------- words added in 2.1.3 (the seconds box of a birth time), in every language of the app ----------
+const I213 = {
+  en: { secL: 'Seconds (optional)', secPh: 'sec' },
+  hn: { secL: 'Second (zaroori nahi)', secPh: 'sec' },
+  hi: { secL: 'सेकंड (ज़रूरी नहीं)', secPh: 'सेकंड' },
+  sa: { secL: 'सेकण्ड (वैकल्पिकम्)', secPh: 'सेकण्ड' },
+  ta: { secL: 'வினாடி (விருப்பம்)', secPh: 'வினாடி' },
+  te: { secL: 'సెకన్లు (ఐచ్ఛికం)', secPh: 'సెకను' },
+  kn: { secL: 'ಸೆಕೆಂಡ್ (ಐಚ್ಛಿಕ)', secPh: 'ಸೆಕೆಂಡ್' },
+  ml: { secL: 'സെക്കൻഡ് (ഐച്ഛികം)', secPh: 'സെക്കൻഡ്' }
+};
+for (const [l, o] of Object.entries(I213)) Object.assign(UI[l] || (UI[l] = {}), o);
 
 // ---------- wiring ----------
 initPlaces(); initUpay(); initPrivacy();
