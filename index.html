@@ -4581,8 +4581,10 @@ const FIT_V = new Map(); let fitSvgEl = null;
 function fitCalNow() {
   const fl = esc(t('flagR')) + esc(t('flagC')), names = A.ALL.map(p => N().short[p] || p), key = names.join('|') + '|' + fl;
   if (FIT_V.has(key)) return FIT_V.get(key);
-  const w1 = names.reduce((s, n) => s + fitMeasure(n, 700)[0] + 0.62 * fitMeasure(t('flagR') + t('flagC'), 800)[0] + 0.86 * fitMeasure(" 29°59'", 600)[0], 0) + fitMeasure(' ', 700)[0] * (names.length - 1);
-  const markup = names.map(n => `<tspan class="pc">${esc(n)}<tspan class="fl" baseline-shift="super">${fl}</tspan><tspan class="dg"> 29°59'</tspan></tspan>`).join(' ');
+  // two samples: with degrees, and names alone (a script's own width factor is not diluted by the Latin digits there)
+  const sp1 = fitMeasure(' ', 700)[0] * (names.length - 1), nm1 = names.reduce((s, n) => s + fitMeasure(n, 700)[0] + 0.62 * fitMeasure(t('flagR') + t('flagC'), 800)[0], 0);
+  const samples = [[nm1 + names.length * 0.86 * fitMeasure(" 29°59'", 600)[0] + sp1, names.map(n => `<tspan class="pc">${esc(n)}<tspan class="fl" baseline-shift="super">${fl}</tspan><tspan class="dg"> 29°59'</tspan></tspan>`).join(' ')],
+    [nm1 + sp1, names.map(n => `<tspan class="pc">${esc(n)}<tspan class="fl" baseline-shift="super">${fl}</tspan></tspan>`).join(' ')]];
   let r = null;
   try {
     if (typeof document !== 'undefined' && document.body && document.createElementNS) {
@@ -4593,12 +4595,15 @@ function fitCalNow() {
         fitSvgEl.innerHTML = `<style>${CHART_CSS}</style><text class="pl" x="0" y="200"></text>`;
         document.body.appendChild(fitSvgEl);
       }
-      const tx = fitSvgEl.querySelector('text'); tx.innerHTML = markup;
+      const tx = fitSvgEl.querySelector('text');
       let k = 0, a = 0, d = 0;
-      for (const fs of [9.5, 10.5, 11.5, 12.5, 13.5, 15, 16.5]) {
-        tx.setAttribute('style', `font-size:${fs}px`); const b = tx.getBBox();
-        if (!(b && b.width > 0 && b.height > 0)) continue;
-        k = Math.max(k, b.width / (w1 * fs)); a = Math.max(a, (200 - b.y) / fs); d = Math.max(d, (b.y + b.height - 200) / fs);
+      for (const [w1, markup] of samples) {
+        tx.innerHTML = markup;
+        for (const fs of [9.5, 10.5, 11.5, 12.5, 13.5, 15, 16.5]) {
+          tx.setAttribute('style', `font-size:${fs}px`); const b = tx.getBBox();
+          if (!(b && b.width > 0 && b.height > 0)) continue;
+          k = Math.max(k, b.width / (w1 * fs)); a = Math.max(a, (200 - b.y) / fs); d = Math.max(d, (b.y + b.height - 200) / fs);
+        }
       }
       if (k > 0) r = { k: Math.min(1.3, Math.max(1, k)), a, d };
     }
