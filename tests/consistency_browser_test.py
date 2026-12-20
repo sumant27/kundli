@@ -82,7 +82,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"results":[]}'))
         await pg.goto(page); await pg.wait_for_timeout(800)
-        for lang in ['en', 'hn', 'hi', 'sa', 'ta', 'te', 'kn', 'ml']:
+        for lang in ['en', 'hn', 'hi', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']:
             r = await pg.evaluate(CHECK, lang)
             check(r['lagnas'] == 12, f'{lang}: 12 lagnas, {r["n"]} planet cards')
             check(not r['dup'], f'{lang}: no sentence repeated in a card: ' + ' | '.join(r['dup'][:3]))

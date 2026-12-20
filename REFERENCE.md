@@ -11,7 +11,7 @@ node tools/audit/se_compare.cjs               # 1000 moments against Swiss Ephem
 node tools/audit/jhora_milan_compare.cjs      # 11,664 milan pairs against PyJHora (also run by tests/milan.test.cjs)
 pip install playwright && python -m playwright install chromium
 python tests/ppf_browser_test.py              # the prediction report in a real browser
-python tests/app_browser_test.py              # taps on a phone, Khagol-Bhugol screen, Varga and Lal Kitab views in 8 languages, backup and restore
+python tests/app_browser_test.py              # taps on a phone, Khagol-Bhugol screen, Varga and Lal Kitab views in 9 languages, backup and restore
 python tests/ai_browser_test.py               # AI sign-in, own keys, answers and errors, against stand-ins for the AI companies
 python tests/regress_212_browser_test.py      # the faults found in 2.1.1 (each fails on 2.1.1)
 python tests/regress_213_browser_test.py      # the faults found in 2.1.2 (each fails on 2.1.2)
@@ -22,7 +22,7 @@ python tests/sw_upgrade_browser_test.py       # update from the previous release
 node tools/audit/jhora_kalachakra_compare.cjs ASTRO   # Kalachakra dasha against PyJHora on 260 charts (needs the engine file)
 python tests/features_220_browser_test.py      # 2.2.0: no birth time, Western chart, Kalachakra and Bhrigu screens, hast rekha, Milan workings, worksheets
 python tests/lock_220_browser_test.py          # 2.2.0: app lock and password-protected backups
-python tests/print_220_browser_test.py         # 2.2.0: the one-page print in 8 languages, always one page, and the report header
+python tests/print_220_browser_test.py         # 2.2.0: the one-page print in 9 languages, always one page, and the report header
 python tests/desk_220_browser_test.py          # 2.2.0: groups, two kundlis side by side, keyboard shortcuts
 python tests/report_220_browser_test.py        # 2.2.0: the new parts in the Word and HTML reports and in what the AI is told
 python tests/urdu_220_browser_test.py          # 2.2.0: Urdu right to left, measurements in order, reports
@@ -115,10 +115,10 @@ Planet events (rashi and nakshatra changes, retrograde and direct stations, comb
 - **Engine** (`tests/engine.test.cjs`): KP day lord from local sunrise, Tara koota, Shadbala against Raman's worked example (all parts), Yuddha bala, year and month lords, Mercury's company, Shadbala hora, Ashtottari with Abhijit, Tajik Panchavargiya Bala against Charak's worked example, Delta-T continuity.
 - **Features** (`tests/features.test.cjs`): numerology (names, birth numbers, endings, ranking), remedy start times, the AI sign-in's PKCE storage and state, Kemadruma on both pages, Navagraha yantras, ghati-pal conversion, Lal Kitab rin.
 - **Varshphal** (`tests/varsha.test.cjs`): four births, every year of age 0 to 119: the year starts when the Sun is back at its birth longitude (within 0.1″), one sidereal year apart, and the Muntha moves one sign a year.
-- **Remedies and KP worksheet in a browser** (`tests/upay_kp_browser_test.py`): 24 charts covering all twelve lagnas, all eleven concerns (264 plans). A planet is strengthened only when it is a functional benefic for that lagna and calmed only when it is a functional malefic or a node; a gem is offered only for a strengthened benefic that owns neither the 6th nor the 8th house, nor the 12th unless it also owns a kendra or trikona (BPHS: the 12th lord gives the results of its other house; the lagna lord excepted), and is not Saturn, and a strong lagna lord never gets one; the plan follows the concern and the dasha on either side of a boundary date; the same input gives the same plan; the screen, the HTML report and the Word report show the same planets and the same first action; a saved list warns when the birth details change; every remedy line exists in all eight languages; every pick has a plant remedy and, where daan is chosen, whom to give it to; the remedy library repeats no line and puts the puja with its offering first; the traditional Budh remedies (Tulsi on Wednesday, durva to Ganesh, green moong and cloth to a Kinnar, a young girl, a student or a Brahmin, green fodder to a cow, Vishnu Sahasranama) are present; no remedy text uses frightening or absolute words. KP worksheet: each level is the right lord, planet and star-lord houses equal the KP "houses signified" table, event results follow their rule, and the screen fills in every language.
-- **One chart, one verdict** (`tests/consistency_browser_test.py`): twelve charts (all lagnas), eight languages. Each planet card's verdict matches the class of that planet's dasha periods; a favourable planet that is weak reads "good, but slowly" on its card and wherever its periods are judged, and no other planet gets that note; a life area is never the opposite of its main house's card; no card repeats a sentence (a planet that rules two houses gets one sentence for both); remedies only strengthen planets their card calls favourable and only calm planets their card says to handle with care.
+- **Remedies and KP worksheet in a browser** (`tests/upay_kp_browser_test.py`): 24 charts covering all twelve lagnas, all eleven concerns (264 plans). A planet is strengthened only when it is a functional benefic for that lagna and calmed only when it is a functional malefic or a node; a gem is offered only for a strengthened benefic that owns neither the 6th nor the 8th house, nor the 12th unless it also owns a kendra or trikona (BPHS: the 12th lord gives the results of its other house; the lagna lord excepted), and is not Saturn, and a strong lagna lord never gets one; the plan follows the concern and the dasha on either side of a boundary date; the same input gives the same plan; the screen, the HTML report and the Word report show the same planets and the same first action; a saved list warns when the birth details change; every remedy line exists in all nine languages (Urdu takes the Hinglish remedy text, as the app does); every pick has a plant remedy and, where daan is chosen, whom to give it to; the remedy library repeats no line and puts the puja with its offering first; the traditional Budh remedies (Tulsi on Wednesday, durva to Ganesh, green moong and cloth to a Kinnar, a young girl, a student or a Brahmin, green fodder to a cow, Vishnu Sahasranama) are present; no remedy text uses frightening or absolute words. KP worksheet: each level is the right lord, planet and star-lord houses equal the KP "houses signified" table, event results follow their rule, and the screen fills in every language.
+- **One chart, one verdict** (`tests/consistency_browser_test.py`): twelve charts (all lagnas), nine languages. Each planet card's verdict matches the class of that planet's dasha periods; a favourable planet that is weak reads "good, but slowly" on its card and wherever its periods are judged, and no other planet gets that note; a life area is never the opposite of its main house's card; no card repeats a sentence (a planet that rules two houses gets one sentence for both); remedies only strengthen planets their card calls favourable and only calm planets their card says to handle with care.
 - **Privacy and polar births in a browser** (`tests/privacy_polar_browser_test.py`): the Privacy screen in every language; a key kept "only for this session" never reaches localStorage; "Delete all data" asks first and then removes every saved kundli, setting and key; births in polar day or night (Tromsø, Svalbard, Alert, McMurdo, latitude 89.9°) make a chart, show the polar note, and every screen opens without errors.
-- **Prediction report in a browser** (`tests/ppf_browser_test.py`): twelve charts (all lagnas) and eight languages. Every section is present; all eight life areas show what supports, what holds back and, where they exist, the conflicting signs; the five running dasha levels; the pratyantar timeline; every antardasha from birth; every mahadasha to age 120; entered life events; no empty or broken values; the same input gives the same report; and the results differ from chart to chart. These checks test the software. They do not and cannot show whether a prediction comes true.
+- **Prediction report in a browser** (`tests/ppf_browser_test.py`): twelve charts (all lagnas) and nine languages. Every section is present; all eight life areas show what supports, what holds back and, where they exist, the conflicting signs; the five running dasha levels; the pratyantar timeline; every antardasha from birth; every mahadasha to age 120; entered life events; no empty or broken values; the same input gives the same report; and the results differ from chart to chart. These checks test the software. They do not and cannot show whether a prediction comes true.
 - **Desktop copies** (`tests/desktop.test.cjs`): the Windows setup and the Mac app carry exactly the current `index.html`, `sw.js` and manifest. The Mac build also compares the files its built-in server delivers with the repository before it publishes.
 
 ## Methods added in 2.0.0
@@ -219,7 +219,7 @@ Chaturdashi, Diwali), and the 2025 Navratri end (Ashtami, Navami and Dussehra on
 two Pradosh a month and one Sankashti a month, the adhik month included. Regions and sampradayas sometimes keep a festival a
 day apart (Vaishnava Janmashtami and Ekadashi); the screen says so.
 
-**App lock and protected backups** (`tests/lock_220_browser_test.py`, 39 checks): PBKDF2-SHA256 with 310,000 rounds and a
+**App lock and protected backups** (`tests/lock_220_browser_test.py`, 40 checks): PBKDF2-SHA256 with 310,000 rounds and a
 16-byte salt gives an AES-256-GCM key; with the lock on, the browser keeps only the encrypted box (no kundli in plain form). A
 locked app keeps working for a second tab, saves never replace the box while locked, a wrong password is refused, "forgot
 password" removes the locked kundlis and keeps the settings, and a backup file can carry its own password. Nobody, the app's
@@ -227,7 +227,7 @@ maker included, can open a box without its password. The browser's own encryptio
 Android (its private https address), the desktop apps (their local address) and the iPhone app (the simulator reports
 `secure=1 subtle=1`).
 
-**One-page print and print designer** (`tests/print_220_browser_test.py`): 24 PDFs (8 languages, 3 kundlis, at the largest text
+**One-page print and print designer** (`tests/print_220_browser_test.py`): 27 PDFs (9 languages with Urdu, 3 kundlis, at the largest text
 size) are each exactly one A4 page (595 x 842 points), Letter is 612 x 792; the text shrinks only as far as needed to fit. Name,
 contact, logo (PNG, resized on the device) and colour make a header that can also go on the Word and HTML reports.
 
@@ -269,7 +269,12 @@ was changed by hand; it now follows the saved language. With the app lock on, a 
 (its storage event late, as in a tab WebKit keeps asleep) sealed its own older list over it; each locked save, password change
 and turning-off now first opens the stored box and takes in the other tab's kundlis by the same rule as an unlocked save
 (`tests/lock_220_browser_test.py` part 4b writes a box behind the tab's back). On the Western wheel two labels could sit on
-each other in Firefox; the labels are now spaced by their measured size and a label pushed past its neighbour is pushed back. The monthly vrats (Pradosh, Sankashti, Masik Shivratri) were missing in
+each other in Firefox; the labels are now spaced by their measured size and a label pushed past its neighbour is pushed back.
+In Firefox the hast rekha page jumped up after every traced line (the photo was drawn again at 10 px for a moment, so the page
+got shorter); the photo now keeps its size while it is drawn again, and the page is put back if a browser still moved it. In
+Firefox and Safari the worksheet's list of quantities ran 40 to 70 px past the edge of a 390 px phone; the names now wrap and
+the table sits in a box of its own. A locked tab that comes back to the front now takes in kundlis saved meanwhile in another
+tab even when the browser passed on no storage event (WebKit, for pages opened as files). The monthly vrats (Pradosh, Sankashti, Masik Shivratri) were missing in
 an adhik month. The Ekadashi names are now in each script, not only in Roman letters.
 
 ### Not done, and why

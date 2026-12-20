@@ -52,7 +52,7 @@ async def main():
         # privacy screen in every language, opened from the footer
         await pg.click('#lPrivacy'); await pg.wait_for_timeout(200)
         check(await pg.is_visible('#s-privacy'), 'the footer link opens the Privacy screen')
-        for lang in ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml']:
+        for lang in ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']:
             await pg.select_option('#uiSel', lang); await pg.wait_for_timeout(200)
             txt = await pg.inner_text('#pvOut')
             check(len(txt) > 900 and not BAD.search(txt) and await pg.locator('#pvOut h3').count() == 9, f'Privacy screen in {lang}')

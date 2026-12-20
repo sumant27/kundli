@@ -2,7 +2,7 @@
 Twelve neutral charts (one per lagna, Delhi 15 March 2000) are checked for: every report section, all eight
 life-area modules with their evidence, the five running dasha levels, the pratyantar timeline, the full past
 antardasha history, future periods up to age 120, conflicting signs shown, personalised (not identical) results,
-eight UI languages, entered events and the life-reading screen. These checks test the software, not whether
+nine UI languages (Urdu too), entered events and the life-reading screen. These checks test the software, not whether
 real-life predictions come true.
 Run:  pip install playwright && python -m playwright install chromium && python tests/ppf_browser_test.py
 """
@@ -23,7 +23,7 @@ def test_page():
     return 'file://' + f
 HOURS = ['00:07', '02:07', '04:07', '05:07', '07:07', '08:07', '10:07', '12:07', '14:07', '16:07', '19:07', '21:07']
 BAD = ['undefined', 'NaN', '[object', 'Infinity']
-LANGS = ['en', 'hn', 'hi', 'sa', 'ta', 'te', 'kn', 'ml']
+LANGS = ['en', 'hn', 'hi', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']
 fails = []
 def check(ok, msg):
     if not ok: fails.append(msg); print('FAIL', msg)

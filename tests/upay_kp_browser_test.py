@@ -10,7 +10,7 @@ Remedies, over 24 charts (all 12 lagnas) and all 11 concerns:
   - the plan changes with the concern (career sees house 10, marriage house 7) and with the date (dasha boundary)
   - each pick is tied to this kundli: a seva for the house the planet sits in, a start date on the planet's weekday in
     Shukla paksha (worked out for the birth place), and its remedies listed from the easiest to the most involved
-  - the same input always gives the same plan; every remedy line has text in all 8 languages, with no "undefined"
+  - the same input always gives the same plan; every remedy line has text in all 9 languages, with no "undefined"
   - the screen, the HTML report and the Word report show the same planets and the same first action line
   - a saved list shows a warning when the birth details change afterwards
   - no frightening or absolute words in any remedy text
@@ -46,7 +46,7 @@ LOGIC = r"""
 (() => {
   const T = __t, A = T.A, out = { bad: [], n: 0, lagnas: new Set(), gemOk: 0, strongLL: 0, focusDiff: 0, kpBad: [], kpN: 0, evBad: [] };
   const FOCI = ['general', 'career', 'wealth', 'health', 'marriage', 'children', 'property', 'education', 'foreign', 'peace', 'spiritual'];
-  const LANGS = ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml'];
+  const LANGS = ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur'];
   const charts = [];
   for (let i = 0; i < 24; i++) {
     // the first 12 are two hours apart on one day (every lagna), the rest spread over dates and hours
@@ -138,7 +138,7 @@ LOGIC = r"""
   for (const L of LANGS) for (const p of A.ALL) {
     const it = T.upayItems(p, L), txt = it.map(x => x[3]);
     const dup = txt.filter((x, i) => txt.indexOf(x) !== i); if (dup.length) out.upxBad.push(`repeated ${L} ${p}: ${dup[0].slice(0, 40)}`);
-    const pz = it.find(x => x[0] === p + '.p0'), xl = T.UP_X[L] ? L : (L === 'sa' ? 'hi' : 'en');
+    const pz = it.find(x => x[0] === p + '.p0'), xl = T.UP_X[L] ? L : (L === 'sa' ? 'hi' : L === 'ur' ? 'hn' : 'en');
     if (T.UP_X.en[p].arch && pz[3] !== T.UP_X[xl][p].arch) out.upxBad.push(`puja line first ${L} ${p}`);
     if (!it.some(x => x[0] === p + '.ped')) out.upxBad.push(`plant ${L} ${p}`);
   }
@@ -215,7 +215,7 @@ async def main():
             check('class="small bad"' in (await pg.inner_html('#upayBox .upmine')), 'warning shows after the birth time changes')
         # KP screen in every language
         await pg.evaluate("__t.go('s-kp')"); await pg.wait_for_timeout(300)
-        for lang in ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml']:
+        for lang in ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']:
             await pg.select_option('#uiSel', lang); await pg.wait_for_timeout(250)
             await pg.evaluate("__t.go('s-kp')"); await pg.wait_for_timeout(200)
             txt = await pg.inner_text('#kpWork')

@@ -58,13 +58,13 @@ async def main():
 
         # 1 one page everywhere
         bad = []; n = 0
-        for lang in ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml']:
+        for lang in ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']:
             await pg.select_option('#uiSel', lang); await pg.wait_for_timeout(250)
             for pid in ['p1', 'p2', 'p3']:
                 await pg.evaluate("id => __t.fn('openProfile')(id)", pid); await pg.wait_for_timeout(250)
                 ok, np_, size, _ = await pages(); n += 1
                 if not ok or np_ != 1: bad.append((lang, pid, np_))
-        check(not bad, f'1 one page in all 8 languages x 3 kundlis, every part on, text at 125% ({n} PDFs; off: {bad[:4]})')
+        check(not bad, f'1 one page in all 9 languages x 3 kundlis, every part on, text at 125% ({n} PDFs; off: {bad[:4]})')
         await pg.select_option('#uiSel', 'en'); await pg.wait_for_timeout(200)
         await pg.evaluate("id => __t.fn('openProfile')(id)", 'p1'); await pg.wait_for_timeout(250)
         ok, np_, size, text = await pages()

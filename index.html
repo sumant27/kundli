@@ -247,6 +247,7 @@ fieldset.chips legend{font-weight:700;color:var(--maroon);padding:0 6px;font-siz
 .kv tbody tr:nth-child(even) td,.kv tbody tr:nth-child(even) th{background:none}
 table.pt td,table.pt th{white-space:nowrap}
 .mini td,.mini th{white-space:nowrap}
+.mini.kv td:first-child{white-space:normal;min-width:9em}
 .mtx td{text-align:center;font-weight:700;font-size:13px}
 .mtx th{text-align:center}
 .m-great-friend{color:#0a7a3e}.m-friend{color:#3f8f5a}.m-neutral{color:var(--soft)}.m-enemy{color:#c0581a}.m-great-enemy{color:var(--danger)}
@@ -12971,7 +12972,7 @@ function palmTab() {
       `<p class="hint" style="max-width:80ch">${esc(X.palmTraceHint)}</p>` +
       `<div class="btns pmode"><div class="seg" role="group"><button type="button" data-pmode="trace" aria-pressed="${PALM.mode === 'trace'}">${esc(X.palmTrace)}</button><button type="button" data-pmode="mark" aria-pressed="${PALM.mode === 'mark'}">${esc(X.palmMark)}</button></div></div>` +
       `<div class="plines">${PALM.mode === 'trace' ? PALM_LINES.map(l => `<button type="button" class="chip pl-${l}" data-pline="${l}" aria-pressed="${PALM.line === l}">${esc(X.pline[l])}${(PALM.tr[l] || []).length ? ' ✓' : ''}</button>`).join('') : `<span class="status" id="palmNextPt"></span>`}</div>` +
-      `<div class="palmwrap"><canvas id="palmCv" width="10" height="10"></canvas>${PALM.img ? '' : `<p class="hint palmempty">${esc(X.palmNoPhoto)}</p>`}</div>` +
+      `<div class="palmwrap"><canvas id="palmCv" width="10" height="10"${PALM.cs ? ` style="width:${PALM.cs[0]}px;height:${PALM.cs[1]}px"` : ''}></canvas>${PALM.img ? '' : `<p class="hint palmempty">${esc(X.palmNoPhoto)}</p>`}</div>` +
       `<p class="btns"><button type="button" class="btn alt sm" id="palmUndo">${esc(X.palmUndo)}</button><button type="button" class="btn alt sm" id="palmClearL">${esc(X.palmClearL)}</button><button type="button" class="btn alt sm" id="palmClearAll">${esc(X.palmClearAll)}</button> <button type="button" class="btn" id="palmFill">${esc(X.palmFill)}</button></p>`;
     palmDraw(); palmNextPt();
   } else if (PALM.tab === 1) {
@@ -13011,6 +13012,7 @@ function palmCanvasSize() {
   const W = Math.round(Math.min(room || 600, 900, Math.max(240, (window.innerHeight || 800) * 0.75) * asp)), H = Math.round(W / asp);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+  PALM.cs = [W, H];
   return { cv, W: cv.width, H: cv.height, dpr };
 }
 function palmDraw() {
