@@ -1,0 +1,5 @@
+-rwxr-xr-x 1 runneradmin 197121 9974784 Dec 20 06:06 downloads/Kundli-Report-Maker-Setup.exe
+7e029a21d63d8e9412874d58c3ece147de173f775ac42f149a14584cb89fc5a4 *downloads/Kundli-Report-Maker-Setup.exe
+f7e89b4b7cd2c798ad7f53ad2e7a7e495ecfd05b327e09aa6ca1d01d3d38b4bf  Kundli-Report-Maker-Setup.exe
+sha256sum: WARNING: 1 computed checksum did NOT match
+Kundli-Report-Maker-Setup.exe: FAILED
