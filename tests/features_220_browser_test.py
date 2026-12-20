@@ -117,6 +117,9 @@ async def main():
         await pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('kundli-maker-v1')); }")
         await pg.evaluate("id => document.querySelector('[data-open=\"A\"]') && document.querySelector('[data-open=\"A\"]').click()", None); await pg.wait_for_timeout(600)
         await go(pg, 's-palm')
+        # a phone browser offers its camera and its gallery for this button only when the input does not ask for the camera alone
+        fi = await pg.evaluate("() => { const f = document.querySelector('#palmFile'); return [f.accept, f.hasAttribute('capture')]; }")
+        check(fi == ['image/*', False], f'4 palm: the photo button takes a picture from the gallery or the camera ({fi})')
         await pg.set_input_files('#palmFile', FIX); await pg.wait_for_timeout(900)
         await pg.evaluate("() => document.querySelector('#palmCv').scrollIntoView({ block: 'center' })"); await pg.wait_for_timeout(200)
         box = await pg.evaluate("() => { const r = document.querySelector('#palmCv').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")

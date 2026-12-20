@@ -3,7 +3,7 @@ an iPhone 13 in WebKit, the engine of every iPhone browser; BROWSER=firefox at p
 
   1  Every screen in every language (Hinglish, Hindi, English, Sanskrit, Tamil, Telugu, Kannada, Malayalam, Urdu) fits the
      phone: the page never scrolls sideways, and nothing sticks out of the screen unless it sits in a box that scrolls
-     sideways on its own (wide tables), and no script error
+     sideways on its own (wide tables), and no script error; 1b the same with the phone turned sideways and on a 320 px phone
   2  The home tiles reach every 2.2.0 screen, and a tap on a tile opens it
   3  A kundli without a birth time is made with taps on the form
   4  Hast rekha with a finger: a line drawn with touch is kept and the page does not scroll while drawing (Chromium sends real
@@ -80,6 +80,26 @@ async def main():
                 if c: cut.append(f'{lang}:{sc} {c}')
         check(not wide, f'1 no screen scrolls sideways, {len(screens)} screens x {len(LANGS)} languages ({wide[:4]})')
         check(not cut, f'1 nothing sticks out of the screen outside a sideways-scrolling box ({len(cut)}: {cut[:4]})')
+
+        # 1b the phone turned sideways, and the narrowest phone (320 px), in Hinglish, Tamil and Urdu
+        for dev in ['iPhone 13 landscape' if kind == 'webkit' else 'Pixel 7 landscape', 'iPhone SE']:
+            d2 = dict(p.devices[dev]); d2.pop('default_browser_type', None)
+            if kind == 'firefox': d2.pop('is_mobile', None)
+            c2 = await b.new_context(**d2, timezone_id='Asia/Kolkata')
+            await c2.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"results":[]}'))
+            p2 = await c2.new_page(); p2.on('pageerror', lambda e: errs.append(str(e)))
+            await p2.goto(PAGE); w2 = await p2.evaluate('innerWidth'); wide2, cut2 = [], []
+            for lang in ['hn', 'ta', 'ur']:
+                await p2.evaluate("([pp, l]) => localStorage.setItem('kundli-maker-v1', JSON.stringify({ profiles: pp, curId: 'pA', ui: l }))", [PEOPLE, lang])
+                await p2.reload(); await p2.wait_for_timeout(700)
+                for sc in screens:
+                    await p2.evaluate("s => __t.fn('go')(s)", sc); await p2.wait_for_timeout(100)
+                    sw = await p2.evaluate("() => document.documentElement.scrollWidth - innerWidth")
+                    if sw > 1: wide2.append(f'{lang}:{sc} +{sw}px')
+                    c = await p2.evaluate(CUT)
+                    if c: cut2.append(f'{lang}:{sc} {c[:3]}')
+            check(not wide2 and not cut2, f'1b {dev} ({w2} px wide): {len(screens)} screens x 3 languages fit, nothing sticks out ({wide2[:3]} {cut2[:3]})')
+            await c2.close()
         check(not errs, f'1 no script errors ({errs[:2]})')
 
         # 2 home tiles to the new screens

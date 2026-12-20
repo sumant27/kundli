@@ -25,6 +25,8 @@ jobs:
           B="$(python3 -c 'import json;print(json.load(open("../version.json"))["build"])')"
           plutil -extract CFBundleShortVersionString raw Info.plist | grep -qx "$V"
           plutil -extract CFBundleVersion raw Info.plist | grep -qx "$B"
+          # the hast rekha photo button offers the camera: iOS closes an app that opens the camera without saying why
+          for k in NSCameraUsageDescription NSPhotoLibraryUsageDescription; do v="$(plutil -extract $k raw Info.plist)"; echo "$k: $v"; done
           xcrun swiftc --version
           build() {  # sdk, target, output folder, platform name
             APP="$3/Kundli.app"; rm -rf "$3"; mkdir -p "$APP/www"
