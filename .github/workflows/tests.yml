@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with: { fetch-depth: 0 }   # the update test opens the previous release from the history first
-      - name: Engine against Swiss Ephemeris (a fresh run of 600 moments, 200 beyond the polar circles, too) and PyJHora (Shadbala, 240 charts, 11,664 milan pairs, every difference explained), exact edges, time zones, dasha boundaries, features, desktop copies
+      - name: Engine against Swiss Ephemeris (a fresh run of 600 moments, 200 beyond the polar circles, too; Uranus, Neptune and Pluto) and PyJHora (Shadbala, 240 charts, 11,664 milan pairs, Kalachakra, every difference explained), exact edges, time zones, dasha boundaries, festivals, Tajik yogas, translations, features, desktop copies
         run: node --test tests/*.cjs
       - name: 1000 moments against Swiss Ephemeris (with its ephemeris files)
         run: node tools/audit/se_compare.cjs
@@ -43,6 +43,22 @@ jobs:
         run: /tmp/venv/bin/python tests/switch_browser_test.py
       - name: Update from the previous release in a browser that has it saved offline, with saved kundlis
         run: /tmp/venv/bin/python tests/sw_upgrade_browser_test.py
+      - name: 2.2.0 features (no birth time, Western chart, Kalachakra and Bhrigu, hast rekha, Milan workings, worksheets)
+        run: /tmp/venv/bin/python tests/features_220_browser_test.py
+      - name: 2.2.0 app lock and password-protected backups
+        run: /tmp/venv/bin/python tests/lock_220_browser_test.py
+      - name: 2.2.0 one-page print in 8 languages (always one page) and the report header
+        run: |
+          /tmp/venv/bin/pip install --quiet pypdf
+          /tmp/venv/bin/python tests/print_220_browser_test.py
+      - name: 2.2.0 groups, two kundlis side by side, keyboard shortcuts
+        run: /tmp/venv/bin/python tests/desk_220_browser_test.py
+      - name: 2.2.0 new parts in the Word and HTML reports and in the AI brief
+        run: /tmp/venv/bin/python tests/report_220_browser_test.py
+      - name: 2.2.0 Urdu right to left (measurements in order, Urdu tables, reports, other languages untouched)
+        run: /tmp/venv/bin/python tests/urdu_220_browser_test.py
+      - name: 2.2.0 on a phone (every screen in 9 languages fits; tiles, no-time kundli, hast rekha by touch, app lock, side by side, print preview)
+        run: /tmp/venv/bin/python tests/mobile_220_browser_test.py
       - name: 200 random charts (dates 1900-2099, 20 beyond the polar circles) through every screen in 8 languages
         run: /tmp/venv/bin/python tools/audit/sample_audit.py 200
   other-browsers:
@@ -72,6 +88,14 @@ jobs:
       - name: Chart labels inside their houses, in ${{ matrix.browser }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tests/chart_geometry_browser_test.py
+      - name: 2.2.0 features, app lock, side by side, Urdu right to left and the phone checks (WebKit as an iPhone 13), in ${{ matrix.browser }}
+        env: { BROWSER: '${{ matrix.browser }}' }
+        run: |
+          /tmp/venv/bin/python tests/features_220_browser_test.py
+          /tmp/venv/bin/python tests/lock_220_browser_test.py
+          /tmp/venv/bin/python tests/desk_220_browser_test.py
+          /tmp/venv/bin/python tests/urdu_220_browser_test.py
+          /tmp/venv/bin/python tests/mobile_220_browser_test.py
       - name: 48 random charts through every screen in ${{ matrix.browser }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tools/audit/sample_audit.py 48

@@ -19,6 +19,14 @@ python tests/chart_geometry_browser_test.py   # chart labels inside their houses
 python3 tools/audit/se_fresh.py SWETEST EPHE   # a fresh Swiss Ephemeris reference (tests/se-fresh-reference.json)
 python tests/switch_browser_test.py           # switching kundlis leaves nothing behind, on every screen
 python tests/sw_upgrade_browser_test.py       # update from the previous release with an offline copy and saved kundlis
+node tools/audit/jhora_kalachakra_compare.cjs ASTRO   # Kalachakra dasha against PyJHora on 260 charts (needs the engine file)
+python tests/features_220_browser_test.py      # 2.2.0: no birth time, Western chart, Kalachakra and Bhrigu screens, hast rekha, Milan workings, worksheets
+python tests/lock_220_browser_test.py          # 2.2.0: app lock and password-protected backups
+python tests/print_220_browser_test.py         # 2.2.0: the one-page print in 8 languages, always one page, and the report header
+python tests/desk_220_browser_test.py          # 2.2.0: groups, two kundlis side by side, keyboard shortcuts
+python tests/report_220_browser_test.py        # 2.2.0: the new parts in the Word and HTML reports and in what the AI is told
+python tests/urdu_220_browser_test.py          # 2.2.0: Urdu right to left, measurements in order, reports
+python tests/mobile_220_browser_test.py        # 2.2.0: on a phone (Pixel 7; BROWSER=webkit as an iPhone 13): every screen in 9 languages
 ```
 
 The released app files have their own workflows (Android, Windows, Mac, iPhone) and the 200 charts run in every language
@@ -152,6 +160,123 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 **Large-sample audit** (`tools/audit/`, logs in `tools/audit/logs/`):
 - `sample_audit.py`: 200 random charts (1900-2099, 55°S to 72°N, 20 beyond the polar circles, mean and true node, three ayanamsas), every screen in one of 8 languages each, a phone-sized window for every fifth chart; checks page errors, broken values, empty screens, card-dasha agreement, repeated sentences, Shadbala sums, Kemadruma on both pages, remedies for all eleven concerns, numerology. The Tests workflow runs it on every change, and 48 charts again in Firefox and in WebKit.
 - (Superseded in 2.1.1: that sample was made without Swiss Ephemeris's data files, see below.) `se_sample.py` + `se_compare.cjs`: 200 random moments against Swiss Ephemeris: planets within 2", mean node 0.1", true node within 33", ascendant within 25" (93" at 66° latitude, where the ascendant moves fastest).
+
+## Changes and checks in 2.2.0
+
+2.2.0 adds the items asked for after 2.1.3 in one release. Each part has its own automatic check; the numbers below are what
+those checks find today.
+
+**Uranus, Neptune and Pluto** (`tests/outer_planets.test.cjs`): 500 moments against the Swiss Ephemeris C library (swetest with
+its own ephemeris file, Lahiri and tropical, `tests/se-outer-reference.json`): within 3" (Pluto 4"). Pluto is given for 1885 to
+2099 only (the series used is fitted to that span). They are shown only when turned on, and never enter dashas, yogas, strength,
+Ashtakavarga or Milan: classical jyotish does not use them.
+
+**Kalachakra dasha** (`tests/engine_220.test.cjs`, `tools/audit/jhora_kalachakra_compare.cjs`): BPHS chapter 46 as translated
+by R. Santhanam (the Savya and Apasavya groups, the nine-sign sequence of each pada, Deha and Jeeva signs, the Manduka, Markati and
+Simhavalokana jumps). Against PyJHora on 260 charts: all 2,340 mahadashas and all 21,060 antardashas agree in order and sign;
+dates within 5.5 days, all of it from the Moon (the two programs' Moons differ by up to 1.4", and Kalachakra moves about three
+months per minute of birth time). Other schools (B.V. Raman, Raghavacharya, Sanjay Rath) order the periods differently; the app
+says so on the screen.
+
+**Bhrigu Bindu and Bhrigu Chakra Paddhati**: the Bindu is the midpoint of the arc from Rahu forward to the Moon; the slow-planet
+crossings come from the same engine as the transit screen. BCP gives one house per year of life from birth (house 1 in the first
+year), with the cycle lords of each 12-year round as in the Saptarishis Astrology articles.
+
+**No birth time**: the chart is read from the Moon sign (Chandra lagna); every part that needs the clock time is marked or left
+out (lagna, houses, divisional lagnas, Western angles); the dasha dates are given for 12:00 with how far they can move; a card
+shows what changes during the day (Moon nakshatra and pada, tithi, yoga, with the times). Milan shows both cases when the Moon
+changes nakshatra that day. Checked in `tests/features_220_browser_test.py` and `tests/report_220_browser_test.py`.
+
+**Western (tropical) chart**: Placidus, Equal or Whole-sign houses; beyond 66° latitude Placidus cannot be drawn and Equal
+houses are used (the screen says so); aspects with the usual orbs (8° conjunction and opposition, 7° trine and square, 5°
+sextile). The tropical longitudes are the same engine's (checked against Swiss Ephemeris above).
+
+**Hast rekha (palmistry)**: lines traced on a photo are measured (lengths as a share of the palm, finger ratios) and fill the
+answers, or the questions are answered without a photo; the reading follows Samudrik Shastra and common palmistry, gently worded
+(no lifespan from the life line, no illness from any line). The photo stays on the device and is not saved; only the answers
+and traced points are. Checked in the features test with a synthetic palm image.
+
+**Kundli Milan**: each of the eight kootas now shows how its points came (the table row used), and for each person the 7th house,
+its lord, the Navamsa, Venus and Jupiter, and the next five years' periods that touch marriage. The tables are the common North
+Indian ones (Varna by the Moon sign's element, Vashya in five groups with Sagittarius and Capricorn split at 15°, Yoni horse and
+deer 3); some books and programs use other Vashya, Tara or Yoni tables, so a total elsewhere can differ by a point or two
+(the PyJHora comparison of 2.1.2 lists exactly which).
+
+**Worksheets**: a date worksheet (the running dasha, the transit of every planet with its house from lagna and Moon and its own
+Ashtakavarga points, and house by house), the calculation sheet of the birth moment (JD UT and TT, ΔT, mean and true ayanamsa,
+true obliquity, nutation, GAST and local sidereal time, lagna and MC, and for each body the tropical and sidereal longitude,
+latitude, speed, right ascension, declination and distance) and what changes if the birth time is a few minutes off.
+
+**Vrat and tyohar** (`tests/fest_220.test.cjs`): each festival is its lunar month and tithi, kept on the day the tithi stands at
+the festival's own time (sunrise, forenoon, midday, evening, midnight or moonrise) at the kundli's place; amanta months from the new
+moons, a month without a sankranti is adhik (only its Padmini and Parama Ekadashi and the monthly vrats are kept); Holika Dahan
+moves to the next evening when Bhadra fills the evening and Purnima still stands at the next sunrise; Makar and Mesha sankranti
+after sunset are kept the next day. Against the dates published for New Delhi in 2026: 20 of 20 festivals agree (Makar Sankranti,
+Maha Shivratri, Holika Dahan, Holi, Chaitra Navratri, Ram Navami, Hanuman Jayanti, Guru Purnima, Ganesh Chaturthi, Hartalika Teej,
+Aja Ekadashi, Sharadiya Navratri, Durga Ashtami, Maha Navami, Dussehra, Papankusha Ekadashi, Sharad Purnima, Karwa Chauth, Narak
+Chaturdashi, Diwali), and the 2025 Navratri end (Ashtami, Navami and Dussehra on three days). Every year has 24 to 26 Ekadashis,
+two Pradosh a month and one Sankashti a month, the adhik month included. Regions and sampradayas sometimes keep a festival a
+day apart (Vaishnava Janmashtami and Ekadashi); the screen says so.
+
+**App lock and protected backups** (`tests/lock_220_browser_test.py`, 39 checks): PBKDF2-SHA256 with 310,000 rounds and a
+16-byte salt gives an AES-256-GCM key; with the lock on, the browser keeps only the encrypted box (no kundli in plain form). A
+locked app keeps working for a second tab, saves never replace the box while locked, a wrong password is refused, "forgot
+password" removes the locked kundlis and keeps the settings, and a backup file can carry its own password. Nobody, the app's
+maker included, can open a box without its password.
+
+**One-page print and print designer** (`tests/print_220_browser_test.py`): 24 PDFs (8 languages, 3 kundlis, at the largest text
+size) are each exactly one A4 page (595 x 842 points), Letter is 612 x 792; the text shrinks only as far as needed to fit. Name,
+contact, logo (PNG, resized on the device) and colour make a header that can also go on the Word and HTML reports.
+
+**Groups, side by side, keyboard** (`tests/desk_220_browser_test.py`, 25 checks): the planets of one kundli in the other's houses
+are checked against the signs, and the close contacts (within 5°, conjunction or opposition) against the longitudes of every
+pair. Opening another kundli starts the comparison from it, the same as opening it fresh (`tests/switch_browser_test.py`).
+
+**All sixteen Tajik yogas** (`tests/tajik16.test.cjs`): the rules of Tajika Neelakanthi (Samjna Tantra) with the planets' mean
+deeptamshas (Sun 15°, Moon 12°, Mars 8°, Mercury and Venus 7°, Jupiter and Saturn 9°). Each yoga is checked on a year chart built
+to have it and on charts that must not, then 3,000 real year charts are checked for the rules that tie the yogas together
+(Radda, Duhphali, Dutthottha, Durapha, Manau and the three Moon yogas only on an Itthasala pair, at most one Moon yoga for a
+pair, never Ikkavala and Induvara together). Where the books
+differ (Manau: Mars or Saturn in the faster planet's own sign and orb, as PVR Narasimha Rao and PyJHora read it; Duhphali: which
+planet must be strong) the screen names the rule used.
+
+**Reports and translations** (`tests/report_220_browser_test.py`, `tests/i18n_220.test.cjs`): the Word and HTML reports carry
+the Kalachakra dasha, Bhrigu Bindu and the BCP year, the sixteen Tajik yogas, the hast rekha reading and, when turned on, the outer
+planets; the AI brief carries the same, and says when the birth time is not known. Every 2.2.0 part is in Hindi, Hinglish and
+English, and in Tamil, Telugu, Kannada, Malayalam and Urdu with the same keys, list lengths and placeholders as the English.
+
+**Urdu** (`tests/urdu_220_browser_test.py`, 25 checks): the page turns right to left (the menu, tables, borders and padding
+mirror; charts stay as drawn); every degree value, a time zone such as UTC+5:30 and a signed number stay in left-to-right order
+inside invisible isolate marks (otherwise 22°04' shows as 04°22), and in the Word file such a value gets its own left-to-right run.
+The calendar, numerology, events, gochar and sahams, KP worksheet, avakhada, quick questions and privacy page are in Urdu; the
+long written readings (past-present-future, bhava, phala, upay) are in Hinglish for now and are set left to right. No screen at
+phone or desktop width is wider than the window (a hidden measuring element far to the left made a right-to-left page 30,000
+pixels wide; it now sits in the corner).
+
+**On a phone** (`tests/mobile_220_browser_test.py`, 19 checks, Chromium as a Pixel 7 here and WebKit as an iPhone 13 and Firefox
+on GitHub): all 41 screens in all 9 languages fit the phone (no sideways page scroll, nothing cut off outside a box that scrolls
+on its own); the home tiles open every new screen; a kundli without a birth time is made with taps; a hast rekha line drawn with a
+finger (real touch input) is kept and the page does not move under it; the app lock's password box fits and its lock screen
+covers the whole phone; side by side puts each person's charts one under the other at full width (two side by side left the
+planet names 6 px high; every chart screen now draws them at 9 px or more), and the one-page preview fits the width. On phones
+the Western wheel's words are a little larger and the biorhythm graph scrolls sideways instead of shrinking its words to 6 px.
+
+**Fixed on the way**: the privacy page was drawn in Hinglish at start-up whatever the saved language was, until the language
+was changed by hand; it now follows the saved language. The monthly vrats (Pradosh, Sankashti, Masik Shivratri) were missing in
+an adhik month. The Ekadashi names are now in each script, not only in Roman letters.
+
+### Not done, and why
+
+- **Lal Kitab varshphal**: it needs the Lal Kitab year table (which house each house goes to in each of 120 years, from the
+  1952 edition). No open copy that can be checked was found, only printed books, and some web pages give a "one house a year"
+  rule that the book does not use. Rather than guess, the table is left out; given a photo or scan of the table, it can be added
+  and checked.
+- **SPS and Manu ayanamsa**: there is no open, authoritative definition of either. An ayanamsa that cannot be checked would put
+  every planet off by an unknown amount, so neither is offered.
+- **Four sahams on purpose**: Mrityu, Apamrityu, Bandhana and Paradara (death, untimely death, imprisonment, adultery) are not
+  shown; the app gives no death or fear points.
+- **Urdu long readings** and **Sanskrit for the 2.2.0 parts**: Urdu's long readings are in Hinglish and Sanskrit shows the new parts
+  in Hindi, as said above.
 
 ## Changes and checks in 2.1.3
 

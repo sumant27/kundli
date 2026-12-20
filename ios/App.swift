@@ -109,8 +109,9 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
     // one line on standard output once the app has started inside the page (read by the simulator test)
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if told { return }
-        // the count of screens, and how many texts the app's own script has filled in (0 if the script did not run)
-        let probe = "(function(){var t=document.querySelectorAll('[data-t]'),f=0;for(var i=0;i<t.length;i++)if(t[i].textContent.replace(/\\s/g,'').length)f++;return document.querySelectorAll('section.screen').length+' filled='+f;})()"
+        // the count of screens, how many texts the app's own script has filled in (0 if the script did not run), and whether
+        // the page has the browser's own encryption (the app lock needs it; WebKit gives it only to a secure page)
+        let probe = "(function(){var t=document.querySelectorAll('[data-t]'),f=0;for(var i=0;i<t.length;i++)if(t[i].textContent.replace(/\\s/g,'').length)f++;return document.querySelectorAll('section.screen').length+' filled='+f+' secure='+(window.isSecureContext?1:0)+' subtle='+((window.crypto&&crypto.subtle)?1:0);})()"
         webView.evaluateJavaScript(probe) { [weak self] value, _ in
             guard let s = self, !s.told else { return }
             s.told = true

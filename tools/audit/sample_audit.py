@@ -117,10 +117,10 @@ async def worker(b, url, jobs, res, phone_every=5):
 
 async def main():
     url = page_file(); cs = charts(N)
-    langs = ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml']
-    # LANGS=hn,ta (for example) runs every chart in each of those languages; without it each chart gets one of the eight in turn
+    langs = ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']
+    # LANGS=hn,ta (for example) runs every chart in each of those languages; without it each chart gets one of the nine in turn
     only = [l for l in os.environ.get('LANGS', '').split(',') if l]
-    jobs = [(i, v, l) for i, v in enumerate(cs) for l in only] if only else [(i, v, langs[i % 8]) for i, v in enumerate(cs)]; res = []
+    jobs = [(i, v, l) for i, v in enumerate(cs) for l in only] if only else [(i, v, langs[i % len(langs)]) for i, v in enumerate(cs)]; res = []
     async with async_playwright() as p:
         b = await getattr(p, os.environ.get('BROWSER', 'chromium')).launch(); b._pw = p
         await asyncio.gather(*[worker(b, url, jobs, res) for _ in range(4)])

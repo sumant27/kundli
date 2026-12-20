@@ -70,6 +70,8 @@ jobs:
           N="$(grep -o -m1 'screens=[0-9-]*' build/sim-stdout.txt | cut -d= -f2)"
           F="$(grep -o -m1 'filled=[0-9]*' build/sim-stdout.txt | cut -d= -f2)"
           echo "screens in the page: $N, texts filled in by the app: ${F:-0}"
+          # the app lock needs the browser's own encryption (crypto.subtle); recorded for the release notes
+          echo "page encryption for the app lock: $(grep -o -m1 'secure=[0-9] subtle=[0-9]' build/sim-stdout.txt || echo unknown)"
           test "$N" -ge 30
           test "${F:-0}" -ge 150
           xcrun simctl spawn "$UDID" launchctl list > build/launchctl.txt

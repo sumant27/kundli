@@ -1,5 +1,5 @@
 """Chart drawings: every planet label stays inside its own house (clear of the lines, with a margin for the halo) and no two
-labels, sign numbers or markers sit on each other. North, South and East styles, degrees on and off, all eight languages,
+labels, sign numbers or markers sit on each other. North, South and East styles, degrees on and off, all nine languages (Urdu reads right to left),
 in a real browser (Chromium through Playwright; BROWSER=firefox or webkit for the others):
   - the crowded chart of Delhi, 5 February 1962, 05:30 (eight bodies in Capricorn), in all 16 divisional charts
   - 4, 6 and 8 bodies in one sign, for every sign and lagna, with R and C marks
@@ -53,7 +53,7 @@ MEASURE = r"""
   box.remove(); return out;
 }
 """
-LANGS = ['en', 'hn', 'hi', 'sa', 'ta', 'te', 'kn', 'ml']
+LANGS = ['en', 'hn', 'hi', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']
 async def main():
     page_url = test_page()
     async with async_playwright() as p:

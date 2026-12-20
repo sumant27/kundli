@@ -1,8 +1,9 @@
 """Switching kundlis leaves nothing of the previous one behind, on every screen (Chromium through Playwright).
 For each screen: what it shows after opening kundli X and then switching to kundli Y must be exactly what it shows when Y is
 opened fresh. Pass 1 without touching anything; pass 2 after the same dates, months and selects on the screen are changed
-first (on X before the switch, on Y in the fresh run). The page clock is fixed, so 'now' is the same in both runs. Two screens reset a choice on purpose
-when the person changes (the Varshphal year goes to the current year of the new person, the Ghati date to the new birth date).
+first (on X before the switch, on Y in the fresh run). The page clock is fixed, so 'now' is the same in both runs. Three screens reset a choice on purpose
+when the person changes (the Varshphal year goes to the current year of the new person, the Ghati date to the new birth date, Side by side
+to the new person and the first other kundli).
 The two people differ in everything (place, zone, gender, ayanamsa, true/mean node, sunrise rule).
 Run:  python tests/switch_browser_test.py
 """
@@ -15,7 +16,8 @@ js = m.group(1).rstrip(); js = js[:-1] + "\nwindow.__t = { go, openProfile };\n}
 d = tempfile.mkdtemp(); f = os.path.join(d, 'index.html'); open(f, 'w', encoding='utf-8').write(html[:m.start(1)] + js + html[m.end(1):]); PAGE = 'file://' + f
 X = dict(id='X', name='Xenia', gender='female', date='1977-04-03', time='06:30', place='Chennai', lat=13.08, lon=80.27, tz=5.5, zone='Asia/Kolkata', node='mean', ayan='lahiri', rise='visible')
 Y = dict(id='Y', name='Yusuf', gender='male', date='1992-10-21', time='21:10', place='New York', lat=40.71, lon=-74.0, tz=-4, zone='America/New_York', node='true', ayan='raman', rise='center')
-ON_PURPOSE = {('interact', 's-varsha'), ('interact', 's-ghati')}
+# 2.2.0: Side by side starts again from the newly opened kundli (its two choices are kundlis, not settings)
+ON_PURPOSE = {('interact', 's-varsha'), ('interact', 's-ghati'), ('interact', 's-side')}
 VOL = re.compile(r'\b\d{1,2}:\d{2}(:\d{2})?\b')
 INTERACT = """async (sid) => {
   const s = document.getElementById(sid); if (!s) return 0; let n = 0;
