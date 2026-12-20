@@ -110,7 +110,7 @@ async def main():
                     await pg.evaluate("() => { const d = document.querySelector('dialog[open]'); if (d) d.close(); }")
         check(not bad3 and not gone and n3 == 2 * sum(len(v) for v in ACTS.values()), f'1c {n3} buttons that show results or other views, pressed on the phone: every screen still fits ({bad3[:3]}; not found {gone[:3]})')
 
-        # 1b the phone turned sideways, and the narrowest phone (320 px), in Hinglish, Tamil and Urdu
+        # 1b the phone turned sideways, and the narrowest phone (320 px), in Hinglish, Tamil, Telugu, Malayalam and Urdu
         for dev in ['iPhone 13 landscape' if kind == 'webkit' else 'Pixel 7 landscape', 'iPhone SE']:
             d2 = dict(p.devices[dev]); d2.pop('default_browser_type', None)
             if kind == 'firefox': d2.pop('is_mobile', None)
@@ -118,7 +118,7 @@ async def main():
             await c2.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"results":[]}'))
             p2 = await c2.new_page(); p2.on('pageerror', lambda e: errs.append(str(e)))
             await p2.goto(PAGE); w2 = await p2.evaluate('document.documentElement.clientWidth'); wide2, cut2 = [], []
-            for lang in ['hn', 'ta', 'ur']:
+            for lang in ['hn', 'ta', 'te', 'ml', 'ur']:
                 await p2.evaluate("([pp, l]) => localStorage.setItem('kundli-maker-v1', JSON.stringify({ profiles: pp, curId: 'pA', ui: l }))", [PEOPLE, lang])
                 await p2.reload(); await p2.wait_for_timeout(700)
                 for sc in screens:
@@ -127,7 +127,7 @@ async def main():
                     if sw > 1: wide2.append(f'{lang}:{sc} +{sw}px')
                     c = await p2.evaluate(CUT)
                     if c: cut2.append(f'{lang}:{sc} {c[:3]}')
-            check(not wide2 and not cut2, f'1b {dev} ({w2} px wide): {len(screens)} screens x 3 languages fit, nothing sticks out ({wide2[:3]} {cut2[:3]})')
+            check(not wide2 and not cut2, f'1b {dev} ({w2} px wide): {len(screens)} screens x 5 languages fit, nothing sticks out ({wide2[:3]} {cut2[:3]})')
             await c2.close()
         check(not errs, f'1 no script errors ({errs[:2]})')
 
