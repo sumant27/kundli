@@ -1,4 +1,4 @@
-versionCode=21300 minSdk=24 targetSdk=36
-versionName=2.1.3
-firstInstallTime=2026-12-19 14:52:15
-lastUpdateTime=2026-12-19 14:52:33
+versionCode=22000 minSdk=24 targetSdk=36
+versionName=2.2.0
+firstInstallTime=2026-12-20 11:03:48
+lastUpdateTime=2026-12-20 11:04:17
