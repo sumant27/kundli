@@ -1,6 +1,6 @@
 name: 200 charts in every language
 # The 200 random charts of tools/audit/sample_audit.py (dates 1900-2099, 20 beyond the polar circles), each run through every
-# screen in each of the eight languages: 1,600 runs, one language per job. The summary and every log are written into
+# screen in each of the nine languages: 1,800 runs, one language per job. The summary and every log are written into
 # ci/full-audit/ in this branch.
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [hn, hi, en, sa, ta, te, kn, ml]
+        lang: [hn, hi, en, sa, ta, te, kn, ml, ur]
     steps:
       - uses: actions/checkout@v7.0.1
       - name: 200 charts, every screen, language ${{ matrix.lang }}
