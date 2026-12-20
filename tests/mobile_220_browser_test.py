@@ -3,7 +3,8 @@ an iPhone 13 in WebKit, the engine of every iPhone browser; BROWSER=firefox at p
 
   1  Every screen in every language (Hinglish, Hindi, English, Sanskrit, Tamil, Telugu, Kannada, Malayalam, Urdu) fits the
      phone: the page never scrolls sideways, and nothing sticks out of the screen unless it sits in a box that scrolls
-     sideways on its own (wide tables), and no script error; 1b the same with the phone turned sideways and on a 320 px phone
+     sideways on its own (wide tables), and no script error; 1b the same with the phone turned sideways and on a 320 px phone;
+     1c the same after each button that brings out results or other views (milan, prashna, worksheet, styles, tabs, months)
   2  The home tiles reach every 2.2.0 screen, and a tap on a tile opens it
   3  A kundli without a birth time is made with taps on the form
   4  Hast rekha with a finger: a line drawn with touch is kept and the page does not scroll while drawing (Chromium sends real
@@ -39,6 +40,17 @@ PEOPLE = [person('pA', 'Arjunraj Testperson', 'male', '1988-08-08', '08:08', 'Ja
           person('pC', 'Chirag Fictional', 'male', '1979-11-30', '12:00', 'Patna', 25.59, 85.14, tu=True)]
 LANGS = ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']
 NEW_SCREENS = ['s-bhrigu', 's-west', 's-palm', 's-work', 's-print', 's-side']   # Kalachakra is a part of the Dasha screen
+# the buttons that bring out more on a screen (results, other tabs and styles): each is pressed and the screen must still fit
+ACTS = {
+  's-home': ['[data-hm="pro"]', '[data-hm="simple"]'], 's-prashna': ['#bKpq'], 's-sbc': ['[data-sbc="now"]', '[data-sbc="both"]'],
+  's-charts': ['[data-degt]', '[data-outert]', '[data-style="south"]', '[data-style="east"]', '[data-style="north"]'],
+  's-west': ['[data-hs="E"]', '[data-hs="W"]', '[data-hs="P"]'], 's-work': ['#wkGo'], 's-dasha': ['#dAtGo'],
+  's-palm': ['[data-ptab="1"]', '[data-ptab="2"]', '[data-ptab="3"]', '[data-ptab="0"]', '[data-phelp]', '[data-pmode="mark"]'],
+  's-bhrigu': ['#bcpMore'], 's-milan': ['#compGo'], 's-qa': ['#s-qa [data-q]'], 's-gochar': ['#gwM2', '#gwD2'], 's-events': ['#s-events [data-rc]'],
+  's-num': ['#nmGo'], 's-cal': ['#calNext', '#calNext'], 's-eph': ['#ephNext'],
+  's-khagol': ['#s-khagol [data-kh]:nth-of-type(1)', '#s-khagol [data-kh]:nth-of-type(2)', '#s-khagol [data-kh]:nth-of-type(3)', '#s-khagol [data-kh]:nth-of-type(4)'],
+  's-upay': ['#s-upay [data-upp="Saturn"]'], 's-ppf': ['#s-ppf [data-upp="Rahu"]'], 's-privacy': ['#bKbHelp'],
+}
 
 # elements that stick out of the screen with no box around them that scrolls or clips sideways
 CUT = r"""() => { const W = innerWidth, out = [];
@@ -80,6 +92,21 @@ async def main():
                 if c: cut.append(f'{lang}:{sc} {c}')
         check(not wide, f'1 no screen scrolls sideways, {len(screens)} screens x {len(LANGS)} languages ({wide[:4]})')
         check(not cut, f'1 nothing sticks out of the screen outside a sideways-scrolling box ({len(cut)}: {cut[:4]})')
+
+        # 1c results and other views: every button in ACTS pressed in turn, in English and Urdu
+        bad3, n3, gone = [], 0, []
+        for lang in ['en', 'ur']:
+            await pg.evaluate("([pp, l]) => localStorage.setItem('kundli-maker-v1', JSON.stringify({ profiles: pp, curId: 'pA', ui: l }))", [PEOPLE, lang])
+            await pg.reload(); await pg.wait_for_timeout(700)
+            for sc, acts in ACTS.items():
+                await pg.evaluate("s => __t.fn('go')(s)", sc); await pg.wait_for_timeout(400)
+                for a in acts:
+                    if not await pg.evaluate("q => { const e = document.querySelector(q); if (!e || !e.getBoundingClientRect().width) return false; e.click(); return true; }", a): gone.append(f'{lang}:{a}'); continue
+                    await pg.wait_for_timeout(300); n3 += 1
+                    sw = await pg.evaluate("() => document.documentElement.scrollWidth - innerWidth"); c = await pg.evaluate(CUT)
+                    if sw > 1 or c: bad3.append(f'{lang}:{sc} after {a}: +{sw}px {c[:3]}')
+                    await pg.evaluate("() => { const d = document.querySelector('dialog[open]'); if (d) d.close(); }")
+        check(not bad3 and not gone and n3 == 2 * sum(len(v) for v in ACTS.values()), f'1c {n3} buttons that show results or other views, pressed on the phone: every screen still fits ({bad3[:3]}; not found {gone[:3]})')
 
         # 1b the phone turned sideways, and the narrowest phone (320 px), in Hinglish, Tamil and Urdu
         for dev in ['iPhone 13 landscape' if kind == 'webkit' else 'Pixel 7 landscape', 'iPhone SE']:

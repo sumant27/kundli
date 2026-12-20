@@ -256,9 +256,10 @@ long written readings (past-present-future, bhava, phala, upay) are in Hinglish 
 phone or desktop width is wider than the window (a hidden measuring element far to the left made a right-to-left page 30,000
 pixels wide; it now sits in the corner).
 
-**On a phone** (`tests/mobile_220_browser_test.py`, 21 checks, Chromium as a Pixel 7 here and WebKit as an iPhone 13 and Firefox
+**On a phone** (`tests/mobile_220_browser_test.py`, 22 checks, Chromium as a Pixel 7 here and WebKit as an iPhone 13 and Firefox
 on GitHub): all 41 screens in all 9 languages fit the phone (no sideways page scroll, nothing cut off outside a box that scrolls
-on its own), and so do they with the phone turned sideways and on a 320 px phone (Hinglish, Tamil, Urdu); the home tiles open every new screen; a kundli without a birth time is made with taps; a hast rekha line drawn with a
+on its own), and so do they with the phone turned sideways and on a 320 px phone (Hinglish, Tamil, Urdu), and after each of 38 buttons
+that bring out results or other views (milan, prashna, worksheet, chart styles, hast rekha tabs, calendar months; English and Urdu); the home tiles open every new screen; a kundli without a birth time is made with taps; a hast rekha line drawn with a
 finger (real touch input) is kept and the page does not move under it; the app lock's password box fits and its lock screen
 covers the whole phone; side by side puts each person's charts one under the other at full width (two side by side left the
 planet names 6 px high; every chart screen now draws them at 9 px or more), and the one-page preview fits the width. On phones
