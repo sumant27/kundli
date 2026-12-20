@@ -13115,7 +13115,8 @@ function initPalm() {
     const q = palmPos(e), last = palmDrag[palmDrag.length - 1];
     if (Math.hypot(q[0] - last[0], q[1] - last[1]) > 0.004) { palmDrag.push(q); palmDraw(); }
   });
-  const end = () => { if (!palmDrag) return; const segs = PALM.tr[PALM.line]; if (palmDrag.length < 2 && segs) segs.pop(); palmDrag = null; palmTab(); };
+  // the tab is drawn again after a line: the page stays where it was (Firefox moved it up while the photo was redrawn)
+  const end = () => { if (!palmDrag) return; const segs = PALM.tr[PALM.line]; if (palmDrag.length < 2 && segs) segs.pop(); palmDrag = null; const sy = window.scrollY; palmTab(); const back = () => { if (Math.abs(window.scrollY - sy) > 1) window.scrollTo(0, sy); }; back(); requestAnimationFrame(back); };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   window.addEventListener('resize', () => { if (screen === 's-palm' && PALM.tab === 0) palmDraw(); });
 }
@@ -13332,7 +13333,7 @@ function renderWork() {
   const sp = (() => { const a = A.positions(c.jd - 0.5, c.input.nodeMode).sid, b = A.positions(c.jd + 0.5, c.input.nodeMode).sid; return p => ((b[p] - a[p] + 540) % 360) - 180; })();
   const body = A.PLANETS.map(p => { const g = A.geoPlace(p, c.jd), dist = p === 'Moon' ? `${Math.round(g.dist).toLocaleString('en-IN')} ${X.wkKm}` : `${(g.dist / 149597870.7).toFixed(5)} ${X.wkAu}`;
     return `<tr><td><b class="sp pc-${p}">${esc(nm.planets[p])}</b></td><td class="n">${dmsStr(A.rev(g.lam))}</td><td>${esc(sd22(c.sid[p], nm))}</td><td class="n">${g.bet >= 0 ? '+' : '−'}${dmsStr(Math.abs(g.bet))}</td><td class="n">${sp(p) >= 0 ? '' : '−'}${dmsStr(Math.abs(sp(p)))}</td><td class="n">${hm22(g.ra)}</td><td class="n">${g.dec >= 0 ? '+' : '−'}${dmsStr(Math.abs(g.dec))}</td><td class="n">${dist}</td></tr>`; }).join('');
-  $('#workCalcOut').innerHTML = `<table class="mini kv">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${esc(v)}</td></tr>`).join('')}</table><div class="scroll" style="max-width:1000px;margin-top:10px"><table class="mini"><thead><tr>${X.wkCalcCols.map((x, i) => `<th${i ? ' class="n"' : ''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  $('#workCalcOut').innerHTML = `<div class="scroll"><table class="mini kv">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${esc(v)}</td></tr>`).join('')}</table></div><div class="scroll" style="max-width:1000px;margin-top:10px"><table class="mini"><thead><tr>${X.wkCalcCols.map((x, i) => `<th${i ? ' class="n"' : ''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   // birth-time sensitivity
   if (c.lagnaFromMoon) { $('#workSensOut').innerHTML = `<p class="status">${esc(t('tuHide'))}</p>`; return; }
   const inp = c.input, base = { lag: c.lagna, d9: c.d9Lagna, np: A.partOf(c.sid.Moon, 108) };

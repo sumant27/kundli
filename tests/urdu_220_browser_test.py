@@ -80,7 +80,10 @@ async def main():
                 sw = await pg.evaluate("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]")
                 if sw[0] > sw[1] + 1: wide.append(f'{sc}@{w}: {sw[0]} > {sw[1]}')
                 if w == 1280 and sc not in READINGS:
-                    txt = await pg.evaluate("s => document.getElementById(s).innerText", sc)
+                    # the words on the screen, the drawings left out (a chart's ASC and MC run together in Firefox's innerText)
+                    txt = await pg.evaluate("""s => { const out = [], w = document.createTreeWalker(document.getElementById(s), NodeFilter.SHOW_TEXT);
+                      for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (!e || e.closest('svg')) continue; if (e.checkVisibility ? !e.checkVisibility() : e.closest('[hidden]')) continue; out.push(n.data); }
+                      return out.join(' '); }""", sc)
                     bad = [x for x in re.findall(r"[A-Za-z][A-Za-z'’-]{2,}", txt) if x not in KEEP and not re.match(r'^Arj|^Arr', x)]
                     if bad: latin[sc] = bad
         check(not wide, f'1 no screen is wider than the window at 390 or 1280 px ({len(screens)} screens; {wide[:3]})')

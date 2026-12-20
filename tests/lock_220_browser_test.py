@@ -116,7 +116,10 @@ async def main():
         await pg2.fill('#iName', 'Wenlock Pretend'); await pg2.fill('#iDate', '1977-04-04'); await pg2.fill('#iTime', '04:04')
         await pg2.fill('#iLat', '13.08'); await pg2.fill('#iLon', '80.27'); await pg2.fill('#iTz', '5.5'); await pg2.click('#f button[type=submit]'); await pg2.wait_for_timeout(1200)
         # a tab in the background may get the news only when it is looked at again (WebKit holds its work until then)
-        await pg.bring_to_front(); await pg.wait_for_timeout(800)
+        await pg.bring_to_front(); await pg.wait_for_timeout(300)
+        # coming back to a tab: WebKit here sends no storage event between tabs opened from files, and a headless page never hides,
+        # so the return is signalled the way a browser does when the tab is looked at again
+        await pg.evaluate("() => window.dispatchEvent(new Event('focus'))"); await pg.wait_for_timeout(800)
         check('Wenlock Pretend' in await names(pg), f'4 a kundli saved in the other tab appears here ({await names(pg)})')
         await pg2.close()
         # 4b another tab's sealed list that this tab never heard about (no storage event at all) is kept by this tab's next save

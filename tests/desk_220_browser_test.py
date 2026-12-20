@@ -63,7 +63,8 @@ async def main():
         async with pg.expect_download() as d:
             await pg.click('#bGrpBk')
         f = await d.value; body = json.loads(open(str(await f.path()), encoding='utf-8').read())
-        check(sorted(x['id'] for x in body['profiles']) == ['pA', 'pB'] and 'Sharma Parivar' in f.suggested_filename, f"1 the group's backup holds only its two kundlis ({f.suggested_filename})")
+        # WebKit writes the space of a downloaded file's name as _
+        check(sorted(x['id'] for x in body['profiles']) == ['pA', 'pB'] and re.search(r'Sharma[ _]Parivar', f.suggested_filename), f"1 the group's backup holds only its two kundlis ({sorted(x['id'] for x in body['profiles'])}; {f.suggested_filename})")
         await pg.select_option('#profGroup', ''); await pg.wait_for_timeout(150)
         await pg.evaluate("() => { const w = document.querySelector('#profSearchWrap'); w.hidden = false; }")
         await pg.fill('#profSearch', 'clients'); await pg.wait_for_timeout(200)
