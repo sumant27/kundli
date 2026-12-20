@@ -67,7 +67,8 @@ async def main():
             await pg.locator('details.khe').nth(1).locator('summary').first.click(); await pg.wait_for_timeout(200)
             await pg.locator('details.khe').nth(1).locator('details.khcity summary').click(); await pg.wait_for_timeout(800)
             check(await pg.locator('details.khe').nth(1).locator('details.khcity tbody tr').count() >= 15, f'{label}: eclipse city table')
-            check(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), f'{label}: khagol fits the screen')
+            # the page's own width (a phone browser reports a larger innerWidth when something is wider than the screen)
+            check(await pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"), f'{label}: khagol fits the screen')
             check(not errs, f'{label}: page errors {errs[:2]}')
             await ctx.close()
         # Varga and Lal Kitab: the heading, introduction, picker and panels follow the chosen chart, in every language

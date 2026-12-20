@@ -281,7 +281,13 @@ that shows the language's own name (the list keeps the English names), and the p
 broken in Urdu. The chart's lagna list is 16 px on phones too, and a phone turned sideways keeps the page's text sizes. The
 hast rekha photo button asked a phone browser for the camera alone; it now offers the gallery and the camera. The iPhone app
 now says why it may use the camera and the photos: iOS closes an app that opens the camera without saying why (the iPhone
-workflow stops if either line is missing). The monthly vrats (Pradosh, Sankashti, Masik Shivratri) were missing in
+workflow stops if either line is missing). The phone check itself measured with the window's innerWidth, which Chromium
+on a phone widens to take in whatever is too wide, so in Chromium it could not see a page that was too wide; it now measures
+the page's own width. Measured so, a 320 px phone had six screens a little too wide (the rows of choices on the Western, hast
+rekha and Sarvatobhadra screens, the choghadiya and hora tables side by side on Today, and the bhava cards of Bhava and Phala,
+at least 330 px each); a row of choices now lets its words go onto two lines, the two tables stand one under the other below
+340 px, and no card is wider than the screen. At 280 px (a folded phone's outer screen) the buttons at the top sit closer, and
+every screen fits there too. The monthly vrats (Pradosh, Sankashti, Masik Shivratri) were missing in
 an adhik month. The Ekadashi names are now in each script, not only in Roman letters.
 
 ### Not done, and why

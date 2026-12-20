@@ -14,6 +14,8 @@ ASLI iPhone APP (.ipa) - sideload karke:
   4. Free Apple ID se lagi app 7 din chalti hai; phir Sideloadly se dobara lagayein
      (aapki saved kundliyan app ke andar rehti hain, par dobara lagane se pehle
      app mein "Backup file banayein" zaroor kar lein).
+  Hast rekha: pehli baar haath ki photo lete samay iPhone camera ki ijazat maangega
+  ("Allow" dabayein). Photo save nahi hoti; sirf AI wala button use aapki chuni AI company ko bhejta hai.
 
 EASIEST (nothing to install):
   Open https://sumant27.github.io/kundli/ in Safari -> Share -> "Add to Home Screen".
@@ -26,5 +28,7 @@ REAL iPhone APP (.ipa), by sideloading:
   3. On the iPhone: Settings -> General -> VPN & Device Management -> Trust your Apple ID.
   4. With a free Apple ID the app runs for 7 days; then install it again with Sideloadly
      (make a backup file in the app first).
+  Hast rekha (palm lines): the first time you take a palm photo, the iPhone asks for camera
+  access (tap Allow). The photo is not saved; only the AI button sends it, to the AI company you chose.
 
 Needs iOS 15 or newer.

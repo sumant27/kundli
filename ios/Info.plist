@@ -23,7 +23,7 @@
   <array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
   <key>ITSAppUsesNonExemptEncryption</key><false/>
   <key>NSHumanReadableCopyright</key><string>Kundli Report Maker</string>
-  <key>NSCameraUsageDescription</key><string>Hast rekha: to take a photo of your palm. The photo stays on this phone and is not saved.</string>
-  <key>NSPhotoLibraryUsageDescription</key><string>Hast rekha: to choose a photo of your palm. The photo stays on this phone and is not saved.</string>
+  <key>NSCameraUsageDescription</key><string>Hast rekha: to take a photo of your palm. The photo is not saved; only the AI button sends it, to the AI company you chose.</string>
+  <key>NSPhotoLibraryUsageDescription</key><string>Hast rekha: to choose a photo of your palm. The photo is not saved; only the AI button sends it, to the AI company you chose.</string>
 </dict>
 </plist>

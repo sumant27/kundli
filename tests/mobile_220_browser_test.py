@@ -53,7 +53,9 @@ ACTS = {
 }
 
 # elements that stick out of the screen with no box around them that scrolls or clips sideways
-CUT = r"""() => { const W = innerWidth, out = [];
+# the width of the page's own box: a phone browser that is told the page is for phones (Chromium) reports a larger innerWidth
+# when something is wider than the screen, so innerWidth would hide the very thing being looked for
+CUT = r"""() => { const W = document.documentElement.clientWidth, out = [];
   // only a box that scrolls sideways is fine: a box that clips would hide the part that sticks out
   const clips = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; };
   const scr = document.querySelector('.screen:not([hidden])'); if (!scr) return ['no screen'];
@@ -75,7 +77,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pg.goto(PAGE); await pg.wait_for_timeout(500)
-        W = await pg.evaluate('innerWidth')
+        W = await pg.evaluate('document.documentElement.clientWidth')
         print(f'{kind} at {W} px wide')
 
         # 1 every screen, every language
@@ -86,7 +88,7 @@ async def main():
             if not screens: screens = await pg.evaluate("() => [...document.querySelectorAll('section.screen')].map(s => s.id)")
             for sc in screens:
                 await pg.evaluate("s => __t.fn('go')(s)", sc); await pg.wait_for_timeout(120)
-                sw = await pg.evaluate("() => document.documentElement.scrollWidth - innerWidth")
+                sw = await pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 if sw > 1: wide.append(f'{lang}:{sc} +{sw}px')
                 c = await pg.evaluate(CUT)
                 if c: cut.append(f'{lang}:{sc} {c}')
@@ -103,7 +105,7 @@ async def main():
                 for a in acts:
                     if not await pg.evaluate("q => { const e = document.querySelector(q); if (!e || !e.getBoundingClientRect().width) return false; e.click(); return true; }", a): gone.append(f'{lang}:{a}'); continue
                     await pg.wait_for_timeout(300); n3 += 1
-                    sw = await pg.evaluate("() => document.documentElement.scrollWidth - innerWidth"); c = await pg.evaluate(CUT)
+                    sw = await pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth"); c = await pg.evaluate(CUT)
                     if sw > 1 or c: bad3.append(f'{lang}:{sc} after {a}: +{sw}px {c[:3]}')
                     await pg.evaluate("() => { const d = document.querySelector('dialog[open]'); if (d) d.close(); }")
         check(not bad3 and not gone and n3 == 2 * sum(len(v) for v in ACTS.values()), f'1c {n3} buttons that show results or other views, pressed on the phone: every screen still fits ({bad3[:3]}; not found {gone[:3]})')
@@ -115,13 +117,13 @@ async def main():
             c2 = await b.new_context(**d2, timezone_id='Asia/Kolkata')
             await c2.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"results":[]}'))
             p2 = await c2.new_page(); p2.on('pageerror', lambda e: errs.append(str(e)))
-            await p2.goto(PAGE); w2 = await p2.evaluate('innerWidth'); wide2, cut2 = [], []
+            await p2.goto(PAGE); w2 = await p2.evaluate('document.documentElement.clientWidth'); wide2, cut2 = [], []
             for lang in ['hn', 'ta', 'ur']:
                 await p2.evaluate("([pp, l]) => localStorage.setItem('kundli-maker-v1', JSON.stringify({ profiles: pp, curId: 'pA', ui: l }))", [PEOPLE, lang])
                 await p2.reload(); await p2.wait_for_timeout(700)
                 for sc in screens:
                     await p2.evaluate("s => __t.fn('go')(s)", sc); await p2.wait_for_timeout(100)
-                    sw = await p2.evaluate("() => document.documentElement.scrollWidth - innerWidth")
+                    sw = await p2.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                     if sw > 1: wide2.append(f'{lang}:{sc} +{sw}px')
                     c = await p2.evaluate(CUT)
                     if c: cut2.append(f'{lang}:{sc} {c[:3]}')
@@ -142,7 +144,7 @@ async def main():
             if await pg.evaluate("() => __t.screen") == sc: opened.append(sc)
         check(opened == NEW_SCREENS, f'2 a tap on each tile opens its screen ({opened})')
         await pg.tap('#bottom [data-go="s-dasha"]'); await pg.wait_for_timeout(500)
-        kc = await pg.evaluate("() => { const e = document.getElementById('kcOut'); const t = e && e.querySelector('table'); return [__t.screen, e ? e.querySelectorAll('tr').length : 0, t ? Math.round(getComputedStyle(t.parentElement).overflowX === 'auto' ? 0 : t.getBoundingClientRect().right - innerWidth) : -1]; }")
+        kc = await pg.evaluate("() => { const e = document.getElementById('kcOut'); const t = e && e.querySelector('table'); return [__t.screen, e ? e.querySelectorAll('tr').length : 0, t ? Math.round(getComputedStyle(t.parentElement).overflowX === 'auto' ? 0 : t.getBoundingClientRect().right - document.documentElement.clientWidth) : -1]; }")
         check(kc[0] == 's-dasha' and kc[1] > 8 and kc[2] <= 1, f'2 the bottom bar opens Dasha, with the Kalachakra table on the phone ({kc})')
         bb = await pg.evaluate("() => { const r = document.getElementById('bottom').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), innerHeight, r.width]; }")
         check(bb[1] <= bb[2] + 1 and bb[1] - bb[0] >= 50 and bb[3] >= W - 1, f'2 the bottom bar sits at the foot of the screen ({bb})')
@@ -188,7 +190,7 @@ async def main():
         # 5 the app lock on a phone
         await pg.evaluate("() => __t.fn('go')('s-privacy')"); await pg.wait_for_timeout(300)
         await pg.locator('#lockCard [data-lk=on]').scroll_into_view_if_needed(); await pg.tap('#lockCard [data-lk=on]'); await pg.wait_for_timeout(250)
-        box = await pg.evaluate("() => { const d = document.querySelector('.pwov .pwbox') || document.querySelector('.pwov > *'); const r = d.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, innerWidth, innerHeight]; }")
+        box = await pg.evaluate("() => { const d = document.querySelector('.pwov .pwbox') || document.querySelector('.pwov > *'); const r = d.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, document.documentElement.clientWidth, innerHeight]; }")
         check(box[0] >= -1 and box[1] <= box[4] + 1 and box[2] >= -1 and box[3] <= box[5] + 1, f'5 the password box fits the screen ({[round(v) for v in box]})')
         await pg.fill('.pwov #pw1', 'mobile-lock-55'); await pg.fill('.pwov #pw2', 'mobile-lock-55'); await pg.tap('.pwov #pwOk')
         for _ in range(40):
@@ -224,7 +226,7 @@ async def main():
             if not fs or min(fs) < 9: small.append(f'{sc}: {fs[:4]}')
         check(not small, f'6 chart labels are at least 9 px on the phone ({small})')
         await pg.evaluate("() => __t.fn('go')('s-print')"); await pg.wait_for_timeout(700)
-        pr = await pg.evaluate("() => { const e = document.querySelector('#s-print .op-wrap') || document.querySelector('#s-print .op-page'); const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth]; }")
+        pr = await pg.evaluate("() => { const e = document.querySelector('#s-print .op-wrap') || document.querySelector('#s-print .op-page'); const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), document.documentElement.clientWidth]; }")
         check(pr[0] >= -1 and pr[1] <= pr[2] + 1, f'6 the one-page preview fits the screen width ({pr})')
         check(not errs, f'no script errors ({errs[:2]})')
         await b.close()
