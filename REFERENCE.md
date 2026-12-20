@@ -15,7 +15,7 @@ python tests/app_browser_test.py              # taps on a phone, Khagol-Bhugol s
 python tests/ai_browser_test.py               # AI sign-in, own keys, answers and errors, against stand-ins for the AI companies
 python tests/regress_212_browser_test.py      # the faults found in 2.1.1 (each fails on 2.1.1)
 python tests/regress_213_browser_test.py      # the faults found in 2.1.2 (each fails on 2.1.2)
-python tests/chart_geometry_browser_test.py   # chart labels inside their houses, 3 styles, 8 languages
+python tests/chart_geometry_browser_test.py   # chart labels inside their houses, 3 styles, 9 languages (Urdu too)
 python3 tools/audit/se_fresh.py SWETEST EPHE   # a fresh Swiss Ephemeris reference (tests/se-fresh-reference.json)
 python tests/switch_browser_test.py           # switching kundlis leaves nothing behind, on every screen
 python tests/sw_upgrade_browser_test.py       # update from the previous release with an offline copy and saved kundlis
@@ -158,7 +158,7 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 **AI sign-in**: the PKCE verifier lives only in the tab's session storage (copies left in localStorage by older versions are removed), a pending sign-in expires after 30 minutes, a returning code needs the exact state, and an unrelated `?code=` in the address is left alone. The desktop helper hands a code out once, only for its state, within 5 minutes (tested in the private source). Besides the OpenRouter login, the AI screen now guides the person to make a key with their own Google account at Google AI Studio (free Gemini allowance), OpenAI or Anthropic; the chat apps themselves do not let other apps sign in.
 
 **Large-sample audit** (`tools/audit/`, logs in `tools/audit/logs/`):
-- `sample_audit.py`: 200 random charts (1900-2099, 55°S to 72°N, 20 beyond the polar circles, mean and true node, three ayanamsas), every screen in one of 8 languages each, a phone-sized window for every fifth chart; checks page errors, broken values, empty screens, card-dasha agreement, repeated sentences, Shadbala sums, Kemadruma on both pages, remedies for all eleven concerns, numerology. The Tests workflow runs it on every change, and 48 charts again in Firefox and in WebKit.
+- `sample_audit.py`: 200 random charts (1900-2099, 55°S to 72°N, 20 beyond the polar circles, mean and true node, three ayanamsas), every screen in one of 9 languages each (Urdu since 2.2.0), a phone-sized window for every fifth chart; checks page errors, broken values, empty screens, card-dasha agreement, repeated sentences, Shadbala sums, Kemadruma on both pages, remedies for all eleven concerns, numerology. The Tests workflow runs it on every change, and 48 charts again in Firefox and in WebKit.
 - (Superseded in 2.1.1: that sample was made without Swiss Ephemeris's data files, see below.) `se_sample.py` + `se_compare.cjs`: 200 random moments against Swiss Ephemeris: planets within 2", mean node 0.1", true node within 33", ascendant within 25" (93" at 66° latitude, where the ascendant moves fastest).
 
 ## Changes and checks in 2.2.0
@@ -194,7 +194,8 @@ sextile). The tropical longitudes are the same engine's (checked against Swiss E
 **Hast rekha (palmistry)**: lines traced on a photo are measured (lengths as a share of the palm, finger ratios) and fill the
 answers, or the questions are answered without a photo; the reading follows Samudrik Shastra and common palmistry, gently worded
 (no lifespan from the life line, no illness from any line). The photo stays on the device and is not saved; only the answers
-and traced points are. Checked in the features test with a synthetic palm image.
+and traced points are. Checked in the features test with a synthetic palm image. In the Android app the phone's camera apps are
+offered beside the gallery: the camera app writes the picture to one address of the app's own, granted for that picture only.
 
 **Kundli Milan**: each of the eight kootas now shows how its points came (the table row used), and for each person the 7th house,
 its lord, the Navamsa, Venus and Jupiter, and the next five years' periods that touch marriage. The tables are the common North
@@ -222,7 +223,9 @@ day apart (Vaishnava Janmashtami and Ekadashi); the screen says so.
 16-byte salt gives an AES-256-GCM key; with the lock on, the browser keeps only the encrypted box (no kundli in plain form). A
 locked app keeps working for a second tab, saves never replace the box while locked, a wrong password is refused, "forgot
 password" removes the locked kundlis and keeps the settings, and a backup file can carry its own password. Nobody, the app's
-maker included, can open a box without its password.
+maker included, can open a box without its password. The browser's own encryption is there in every app: the website (https),
+Android (its private https address), the desktop apps (their local address) and the iPhone app (the simulator reports
+`secure=1 subtle=1`).
 
 **One-page print and print designer** (`tests/print_220_browser_test.py`): 24 PDFs (8 languages, 3 kundlis, at the largest text
 size) are each exactly one A4 page (595 x 842 points), Letter is 612 x 792; the text shrinks only as far as needed to fit. Name,
@@ -262,7 +265,11 @@ planet names 6 px high; every chart screen now draws them at 9 px or more), and 
 the Western wheel's words are a little larger and the biorhythm graph scrolls sideways instead of shrinking its words to 6 px.
 
 **Fixed on the way**: the privacy page was drawn in Hinglish at start-up whatever the saved language was, until the language
-was changed by hand; it now follows the saved language. The monthly vrats (Pradosh, Sankashti, Masik Shivratri) were missing in
+was changed by hand; it now follows the saved language. With the app lock on, a tab that had not yet heard of another tab's save
+(its storage event late, as in a tab WebKit keeps asleep) sealed its own older list over it; each locked save, password change
+and turning-off now first opens the stored box and takes in the other tab's kundlis by the same rule as an unlocked save
+(`tests/lock_220_browser_test.py` part 4b writes a box behind the tab's back). On the Western wheel two labels could sit on
+each other in Firefox; the labels are now spaced by their measured size and a label pushed past its neighbour is pushed back. The monthly vrats (Pradosh, Sankashti, Masik Shivratri) were missing in
 an adhik month. The Ekadashi names are now in each script, not only in Roman letters.
 
 ### Not done, and why

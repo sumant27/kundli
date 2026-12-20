@@ -12494,8 +12494,19 @@ function westWheel(W) {
   const col = { opp: 'wa-r', squ: 'wa-r', tri: 'wa-b', sex: 'wa-b', con: '' };
   for (const a of W.asp) { if (a.k === 'con') continue; const [x1, y1] = pt(W.pts[a.a], R3 - 2), [x2, y2] = pt(W.pts[a.b], R3 - 2); s += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="wa ${col[a.k]}${a.orb < 2 ? ' tight' : ''}"><title>${esc(nm.planets[a.a])} – ${esc(nm.planets[a.b])}: ${esc(w22().aspN[a.k])} (${a.orb.toFixed(1)}°)</title></line>`; }
   // planets: a tick at the true place, the label spread apart so none sits on another
-  const list = Object.keys(W.pts).map(p => ({ p, L: W.pts[p], at: W.pts[p] })).sort((a, b) => a.L - b.L), gap = 8.5;
-  for (let it = 0; it < 60; it++) { let moved = false; for (let i = 0; i < list.length; i++) { const a = list[i], b = list[(i + 1) % list.length], d = A.rev(b.at - a.at); if (list.length > 1 && d < gap) { const push = (gap - d) / 2; a.at = A.rev(a.at - push); b.at = A.rev(b.at + push); moved = true; } } if (!moved) break; }
+  // each label is a box (its name over its degrees); two neighbours need the room of both boxes along the circle there:
+  // at the top and bottom that is their widths, at the sides their heights (sized for the larger phone font, 13.5)
+  const FS = 13.5, boxOf = q => {
+    const t = nm.short[q.p] || q.p, fl = W.retro[q.p] && q.p !== 'Rahu' && q.p !== 'Ketu';
+    let w; try { w = fitMeasure(t, 700)[0] * FS * 1.12; } catch (e) { w = t.length * FS * 0.68; }
+    return [Math.max(w + (fl ? 7 : 0), 22), 27];
+  };
+  const list = Object.keys(W.pts).map(p => ({ p, L: W.pts[p], at: W.pts[p] })).sort((a, b) => a.L - b.L);
+  for (const q of list) [q.w, q.h] = boxOf(q);
+  const ext = (q, phi) => Math.abs(Math.sin(phi)) * q.w / 2 + Math.abs(Math.cos(phi)) * q.h / 2;
+  const need = (a, b) => { const phi = ang(a.at + A.rev(b.at - a.at) / 2); return (ext(a, phi) + ext(b, phi) + 3) / RL * 180 / Math.PI; };
+  // the distance to the next label; just behind it (a label pushed past its neighbour) counts as below zero and is pushed back
+  for (let it = 0; it < 200; it++) { let moved = false; for (let i = 0; i < list.length; i++) { const a = list[i], b = list[(i + 1) % list.length], f0 = A.rev(b.at - a.at), d = f0 > 300 ? f0 - 360 : f0, gap = need(a, b); if (list.length > 1 && d < gap - 0.01) { const push = (gap - d) / 2; a.at = A.rev(a.at - push); b.at = A.rev(b.at + push); moved = true; } } if (!moved) break; }
   for (const q of list) {
     const [x1, y1] = pt(q.L, R1), [x2, y2] = pt(q.L, R2), [x3, y3] = pt(q.at, RL + 12), [lx, ly] = pt(q.at, RL), deg = Math.floor(q.L % 30);
     s += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="wpt"/><line x1="${f(x2)}" y1="${f(y2)}" x2="${f(x3)}" y2="${f(y3)}" class="wlead"/>` +
@@ -13515,7 +13526,8 @@ function pwAsk({ title, note, twice, check, gate, extra }) {
 }
 
 // ---- the app lock: the saved kundlis go into storage only as a sealed box ----
-const LOCK = { key: null, meta: null, plain: null, last: null };
+// last: the sealed text this tab last wrote or read; ids: the kundlis in it (to tell another tab's additions from our deletions)
+const LOCK = { key: null, meta: null, plain: null, last: null, ids: null };
 const lockRaw = () => { try { return JSON.parse(localStorage.getItem(ST_KEY) || 'null'); } catch (e) { return null; } };
 const lockPut = v => { try { localStorage.setItem(ST_KEY, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const lockOn = () => { const r = lockRaw(); return !!(r && r.lock); };
@@ -13537,15 +13549,35 @@ const lockOn = () => { const r = lockRaw(); return !!(r && r.lock); };
   };
 })();
 let lockBusy = null, lockDirty = false;
+const lockValid = list => (Array.isArray(list) ? list : []).filter(p => p && p.id && p.date && p.time);
+// the same rule as a save without the lock: our list, less what another tab deleted, plus what another tab added
+function lockMerge(mine, stored) {
+  const seen = LOCK.ids || new Set(), sIds = new Set(stored.map(p => p.id));
+  const keep = mine.filter(p => !seen.has(p.id) || sIds.has(p.id)), kIds = new Set(keep.map(p => p.id));
+  return [...keep, ...stored.filter(p => !seen.has(p.id) && !kIds.has(p.id))];
+}
+// another tab sealed a newer list (its storage event may come late, or not at all in a tab that sleeps): take it in
+async function lockSync() {
+  const now = lockRaw();
+  if (!LOCK.key || !now || !now.lock || now.lock.salt !== (LOCK.meta && LOCK.meta.salt) || now.lock.data === LOCK.last) return false;
+  const theirs = lockValid(JSON.parse(await openWith(LOCK.key, now.lock)));
+  LOCK.plain = lockMerge(LOCK.plain || [], theirs); LOCK.last = now.lock.data; LOCK.ids = new Set(theirs.map(p => p.id));
+  profiles = LOCK.plain.slice(); syncKnown();
+  try { renderProfiles(); } catch (e) { }
+  return true;
+}
 function lockReseal() {
   lockDirty = true; if (lockBusy) return lockBusy;
   lockBusy = (async () => {
     try {
-      while (lockDirty && LOCK.key) {
+      for (let n = 0; lockDirty && LOCK.key && n < 20; n++) {
         lockDirty = false;
+        await lockSync();
         const box = await sealWith(LOCK.key, JSON.stringify(LOCK.plain || []), LOCK.meta), now = lockRaw();
         if (!now || !now.lock || now.lock.salt !== LOCK.meta.salt) break;
-        now.lock = box; if (lockPut(now)) LOCK.last = box.data; else toast(t('saveFail'));
+        if (now.lock.data !== LOCK.last) { lockDirty = true; continue; }   // sealed meanwhile by another tab: take that in first
+        now.lock = box;
+        if (lockPut(now)) { LOCK.last = box.data; LOCK.ids = new Set((LOCK.plain || []).map(p => p.id)); } else toast(t('saveFail'));
       }
     } catch (e) { toast(t('saveFail')); }
     lockBusy = null;
@@ -13555,7 +13587,7 @@ function lockReseal() {
 // unlocking: the kundlis come back into the app as if it had just opened with them
 function lockAdopt(list, key, box) {
   LOCK.key = key; LOCK.meta = { v: box.v || 1, alg: box.alg, kdf: box.kdf, iter: box.iter, salt: box.salt }; LOCK.last = box.data;
-  LOCK.plain = Array.isArray(list) ? list.filter(p => p && p.id && p.date && p.time) : [];
+  LOCK.plain = lockValid(list); LOCK.ids = new Set(LOCK.plain.map(p => p.id));
   profiles = LOCK.plain.slice(); syncKnown();
   const s = store.get() || {}; curId = s.curId && profiles.some(p => p.id === s.curId) ? s.curId : null;
   try { renderProfiles(); } catch (e) { }
@@ -13586,21 +13618,23 @@ async function lockEnable(pw) {
   if (await openWith(key, box) !== text) throw new Error('check');   // the box opens again before the plain list is replaced
   const r = lockRaw() || {}; delete r.profiles; delete r.input; r.lock = box;
   if (!lockPut(r)) return false;
-  LOCK.key = key; LOCK.meta = meta; LOCK.plain = list; LOCK.last = box.data; return true;
+  LOCK.key = key; LOCK.meta = meta; LOCK.plain = list; LOCK.last = box.data; LOCK.ids = new Set(list.map(p => p.id)); return true;
 }
 async function lockVerify(pw) { const r = lockRaw(); if (!r || !r.lock) return false; try { await openPw(pw, r.lock); return true; } catch (e) { return false; } }
 async function lockDisable() {
-  await (lockBusy || Promise.resolve());
+  await (lockBusy || Promise.resolve()); await lockSync();
   const r = lockRaw() || {}; delete r.lock; r.profiles = (LOCK.plain || profiles).slice();
   if (!lockPut(r)) return false;
-  LOCK.key = LOCK.meta = LOCK.plain = LOCK.last = null; syncKnown(); return true;
+  LOCK.key = LOCK.meta = LOCK.plain = LOCK.last = LOCK.ids = null; syncKnown(); return true;
 }
 async function lockChange(pw) {
-  await (lockBusy || Promise.resolve());
-  const meta = newMeta(), key = await pwKey(pw, b64d(meta.salt), meta.iter), box = await sealWith(key, JSON.stringify(LOCK.plain || []), meta);
+  await (lockBusy || Promise.resolve()); await lockSync();
+  const meta = newMeta(), key = await pwKey(pw, b64d(meta.salt), meta.iter);
+  await lockSync();   // a save in another tab during the slow key step
+  const box = await sealWith(key, JSON.stringify(LOCK.plain || []), meta);
   const r = lockRaw(); if (!r || !r.lock) return false; r.lock = box;
   if (!lockPut(r)) return false;
-  LOCK.key = key; LOCK.meta = meta; LOCK.last = box.data; return true;
+  LOCK.key = key; LOCK.meta = meta; LOCK.last = box.data; LOCK.ids = new Set((LOCK.plain || []).map(p => p.id)); return true;
 }
 function renderLockCard() {
   const box = $('#lockCard'); if (!box) return;
@@ -13645,11 +13679,12 @@ function initLock() {
     if (e.key !== ST_KEY) return;
     const r = lockRaw();
     if (r && r.lock && (!LOCK.key || r.lock.salt !== (LOCK.meta && LOCK.meta.salt))) { if (!document.querySelector('.pwov.gate')) location.reload(); return; }
-    if (r && r.lock && LOCK.key && r.lock.data !== LOCK.last) {
-      try { const list = JSON.parse(await openWith(LOCK.key, r.lock)); LOCK.plain = list.filter(p => p && p.id && p.date && p.time); LOCK.last = r.lock.data; profiles = LOCK.plain.slice(); syncKnown(); renderProfiles(); } catch (x) { }
-    }
-    if ((!r || !r.lock) && LOCK.key) { LOCK.key = LOCK.meta = LOCK.plain = LOCK.last = null; }
+    if (r && r.lock && LOCK.key && r.lock.data !== LOCK.last) { try { await lockSync(); } catch (x) { } }
+    if ((!r || !r.lock) && LOCK.key) { LOCK.key = LOCK.meta = LOCK.plain = LOCK.last = LOCK.ids = null; }
   });
+  // a tab that slept through another tab's save catches up when it is looked at again
+  const wake = () => { if (LOCK.key && !document.hidden) lockSync().catch(() => { }); };
+  document.addEventListener('visibilitychange', wake); window.addEventListener('focus', wake);
   // optional: lock again after five minutes away
   let away = 0;
   document.addEventListener('visibilitychange', () => {

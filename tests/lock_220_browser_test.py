@@ -115,8 +115,24 @@ async def main():
         await pg2.evaluate("() => __t.fn('newKundli')()"); await pg2.wait_for_timeout(200)
         await pg2.fill('#iName', 'Wenlock Pretend'); await pg2.fill('#iDate', '1977-04-04'); await pg2.fill('#iTime', '04:04')
         await pg2.fill('#iLat', '13.08'); await pg2.fill('#iLon', '80.27'); await pg2.fill('#iTz', '5.5'); await pg2.click('#f button[type=submit]'); await pg2.wait_for_timeout(1200)
+        # a tab in the background may get the news only when it is looked at again (WebKit holds its work until then)
+        await pg.bring_to_front(); await pg.wait_for_timeout(800)
         check('Wenlock Pretend' in await names(pg), f'4 a kundli saved in the other tab appears here ({await names(pg)})')
         await pg2.close()
+        # 4b another tab's sealed list that this tab never heard about (no storage event at all) is kept by this tab's next save
+        n = await pg.evaluate("""async () => { const L = __t.fn('LOCK'), raw = JSON.parse(localStorage.getItem('kundli-maker-v1'));
+            const theirs = JSON.parse(await __t.fn('openWith')(L.key, raw.lock));
+            theirs.push({ id: 'pSilent', name: 'Silent Tabname', gender: 'male', date: '1966-06-06', time: '06:06', place: 'Delhi', lat: 28.61, lon: 77.21, tz: 5.5, zone: 'Asia/Kolkata', node: 'mean', ayan: 'lahiri', rise: 'visible' });
+            raw.lock = await __t.fn('sealWith')(L.key, JSON.stringify(theirs), L.meta);
+            localStorage.setItem('kundli-maker-v1', JSON.stringify(raw)); return theirs.length; }""")
+        await pg.evaluate("() => __t.fn('newKundli')()"); await pg.wait_for_timeout(200)
+        await pg.fill('#iName', 'Ortho Madeup'); await pg.fill('#iDate', '1981-08-18'); await pg.fill('#iTime', '18:18')
+        await pg.fill('#iLat', '19.07'); await pg.fill('#iLon', '72.88'); await pg.fill('#iTz', '5.5'); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(1500)
+        boxed = await pg.evaluate("""async () => { const L = __t.fn('LOCK'), raw = JSON.parse(localStorage.getItem('kundli-maker-v1'));
+            return JSON.parse(await __t.fn('openWith')(L.key, raw.lock)).map(p => p.name); }""")
+        check('Silent Tabname' in boxed and 'Ortho Madeup' in boxed and 'Wenlock Pretend' in boxed and len(boxed) == n + 1, f'4b a save here keeps a list sealed by another tab that sent no event ({boxed})')
+        # back to the four of the next part
+        await pg.evaluate("""async () => { const del = ['Silent Tabname', 'Ortho Madeup']; for (const nm of del) { const p = __t.profiles.find(x => x.name === nm); if (p) { __t.fn('profiles').splice(__t.fn('profiles').indexOf(p), 1); } } __t.fn('saveProfiles')(); await new Promise(r => setTimeout(r, 600)); }""")
 
         # 5 changing the password, turning it off
         await privacy(pg)

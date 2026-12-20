@@ -91,11 +91,10 @@ jobs:
       - name: 2.2.0 features, app lock, side by side, Urdu right to left and the phone checks (WebKit as an iPhone 13), in ${{ matrix.browser }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: |
-          /tmp/venv/bin/python tests/features_220_browser_test.py
-          /tmp/venv/bin/python tests/lock_220_browser_test.py
-          /tmp/venv/bin/python tests/desk_220_browser_test.py
-          /tmp/venv/bin/python tests/urdu_220_browser_test.py
-          /tmp/venv/bin/python tests/mobile_220_browser_test.py
+          # every one runs, so one failure does not hide the others
+          rc=0
+          for t in features lock desk urdu mobile; do echo "== $t"; /tmp/venv/bin/python tests/${t}_220_browser_test.py || rc=1; done
+          exit $rc
       - name: 48 random charts through every screen in ${{ matrix.browser }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tools/audit/sample_audit.py 48
