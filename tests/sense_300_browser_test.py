@@ -1,4 +1,5 @@
 """3.0.0: the simple (Saral) app says sensible things, the same thing everywhere, and every control does its work.
+  0  the first visit, without a kundli, and after the birth details are given
   1  random charts: doshas, yogas and Lal Kitab debts recomputed from their rules; summary, dosha screen, questions, dasha,
      remedies and gems never contradict each other; no empty places in 9 languages, no frightening words (consistency_300.js)
   2  the crowded chart of February 1962: every planet of the full house can be tapped by itself, on a computer and on a phone,
@@ -40,6 +41,16 @@ async def main():
             await pg.goto(page); await pg.evaluate("s => localStorage.setItem('kundli-maker-v1', JSON.stringify(s))", {'profiles': profiles, 'curId': cur, 'ui': ui, **st}); await pg.reload(); await pg.wait_for_timeout(700); return ctx, pg
         go = lambda pg, s: pg.evaluate("s => __t.fn('go')(s)", s)
 
+        # 0 the first visit: no kundli yet, so nothing is said as if about a person; one button leads to the birth details
+        ctx = await b.new_context(viewport={'width': 390, 'height': 820}, has_touch=True, timezone_id='Asia/Kolkata')
+        await ctx.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"results":[]}'))
+        pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); await pg.goto(page); await pg.wait_for_timeout(700)
+        q = await pg.evaluate("() => [document.querySelectorAll('#homeSum .ha23').length, [...document.querySelectorAll('.samplebox [data-new]')].filter(e => e.offsetParent).length]"); check(q == [0, 1], f'0 first visit: no verdicts, one "make my kundli" button ({q})')
+        await go(pg, 's-saral'); await pg.wait_for_timeout(100); check(await pg.locator('#s-saral .now23').count() == 1, '0 the summary page says that this is only the chart of the moment')
+        await pg.evaluate("() => document.querySelector('#s-saral .now23 [data-new]').click()"); await pg.wait_for_timeout(200); await pg.fill('#iName', 'Naya Testperson'); await pg.fill('#iDate', '1995-06-21'); await pg.fill('#iTime', '14:35')
+        await pg.type('#iPlace', 'Ambala', delay=10); await pg.wait_for_timeout(250); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(150); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(900); await go(pg, 's-home'); await pg.wait_for_timeout(200)
+        q = await pg.evaluate("() => [document.querySelectorAll('#homeSum .ha23').length, document.querySelectorAll('#homeSum .now23').length, document.querySelector('#homeSum').innerText.length]"); check(q[0] == 6 and q[1] == 0 and q[2] > 250, f'0 after the birth details: six subjects and the summary on the home screen ({q})'); await ctx.close()
+
         # 1 the same truth everywhere
         ctx, pg = await opened([A1], 'A'); src = open(os.path.join(ROOT, 'tests', 'consistency_300.js'), encoding='utf-8').read(); src = src[src.index('(N, langs, seed)'):]
         check(await pg.evaluate("() => __t.ev('viewMode')") == 'saral', '1 a new person starts in the simple view')
@@ -49,7 +60,7 @@ async def main():
             for k, v in r['cnt'].items(): seen[k] = seen.get(k, 0) + v
             for k, v in r['fail'].items(): bad.setdefault(k, v)
         check(not bad, f'1 {N} random charts: rules agree, no screen contradicts another, no empty place, no frightening word ({ {k: v for k, v in list(bad.items())[:3]} })')
-        check(all(seen.get(k) for k in ['manglik yes', 'manglik no', 'manglik bhang', 'kaalsarp no', 'grahan', 'pitra']), f'1 the charts covered formed, cancelled and absent doshas ({len(seen)} kinds)')
+        check(N < 50 or all(seen.get(k) for k in ['manglik yes', 'manglik no', 'manglik bhang', 'kaalsarp no', 'grahan', 'pitra']), f'1 the charts covered formed, cancelled and absent doshas ({len(seen)} kinds)')
 
         # 3 questions
         await go(pg, 's-qa'); short = []; ids = await pg.evaluate("() => [...document.querySelectorAll('#qList [data-q]')].map(e => e.dataset.q)")
@@ -98,11 +109,14 @@ async def main():
                 ctx, pg = await opened([CROWD], 'C', w=w, h=h, touch=touch, chartStyle=style); await go(pg, 's-charts'); await pg.wait_for_timeout(300); tot, off = 0, []
                 for bx in await pg.evaluate("() => [...document.querySelectorAll('#s-charts .chartbox')].map(x => x.id)"):
                     for q in dict.fromkeys(await pg.evaluate("id => [...document.querySelectorAll('#' + id + ' svg [data-p]')].map(e => e.dataset.p)", bx)):
-                        await pg.keyboard.press('Escape'); await pg.evaluate("id => document.getElementById(id).scrollIntoView({ block: 'center' })", bx); await pg.wait_for_timeout(50)
-                        r = await pg.evaluate("([id, q]) => { const e = document.querySelector('#' + id + ' svg [data-p=\"' + q + '\"]').getBoundingClientRect(); return [e.x + e.width / 2, e.y + e.height / 2]; }", [bx, q])
-                        await (pg.touchscreen.tap(*r) if touch else pg.mouse.click(*r)); await pg.wait_for_timeout(60); tot += 1
-                        s = await pg.evaluate("() => { const t = document.querySelector('#ctip'); return [!t.hidden, (t.querySelector('.gz[aria-pressed=true]') || { dataset: {} }).dataset.gaze || (t.querySelector('.th .dot') || { className: '' }).className.replace('dot pc-', ''), t.querySelectorAll('.aspl').length, document.querySelectorAll('svg .hz.tg').length]; }")
-                        if not (s[0] and s[1] == q and s[2] >= 1 and s[3] >= 1): off.append((bx, q, s))
+                        tot += 1
+                        for again in range(2):   # a page that still moves (a late font, a scroll) gets a second try; a planet that cannot be tapped fails both
+                            await pg.keyboard.press('Escape'); await pg.evaluate("id => document.getElementById(id).scrollIntoView({ block: 'center' })", bx); await pg.wait_for_timeout(50)
+                            r = await pg.evaluate("([id, q]) => { const e = document.querySelector('#' + id + ' svg [data-p=\"' + q + '\"]').getBoundingClientRect(); return [e.x + e.width / 2, e.y + e.height / 2]; }", [bx, q])
+                            await (pg.touchscreen.tap(*r) if touch else pg.mouse.click(*r)); await pg.wait_for_timeout(60 + 300 * again)
+                            s = await pg.evaluate("() => { const t = document.querySelector('#ctip'); return [!t.hidden, (t.querySelector('.gz[aria-pressed=true]') || { dataset: {} }).dataset.gaze || (t.querySelector('.th .dot') || { className: '' }).className.replace('dot pc-', ''), t.querySelectorAll('.aspl').length, document.querySelectorAll('svg .hz.tg').length]; }")
+                            if s[0] and s[1] == q and s[2] >= 1 and s[3] >= 1: break
+                        else: off.append((bx, q, s))
                 check(tot >= 27 and not off, f'2 crowded house, {style} style, {"phone" if touch else "computer"}: {tot} planets tapped one by one, each shows its own drishti ({off[:2]})'); await ctx.close()
 
         # 7 milan

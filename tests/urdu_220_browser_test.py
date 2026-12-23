@@ -39,7 +39,7 @@ def person(pid, name, gender, date, time, place, lat, lon, **kw):
 PEOPLE = [person('pA', 'Arjunraj Testperson', 'male', '1988-08-08', '08:08', 'Jaipur', 26.91, 75.79),
           person('pB', 'Bhavika Samplename', 'female', '1991-01-19', '19:45', 'Lucknow', 26.85, 80.95)]
 # the long readings (in Hinglish until 2.2.0, in Urdu since 3.0.0): only the mantras' Roman spelling stays; checked on their own below
-READINGS = {'s-ppf', 's-bhava', 's-phala', 's-upay'}
+READINGS = {'s-ppf', 's-bhava', 's-phala', 's-upay', 's-saral'}   # (the remedy of the moment carries a mantra)
 # names, units and abbreviations that stay in Roman letters in every language
 KEEP = set('Arjunraj Testperson Bhavika Samplename Jaipur Lucknow Kundli Report Maker Word PDF HTML KP AI Lahiri Chitrapaksha GAST AmK CSL SSL '
            'JHora ChatGPT Letter min Chaldean AES GitHub Pages Fonts github com sumant kundli Issues docx Hindi Hinglish Roman English Sanskrit '
