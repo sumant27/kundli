@@ -1,8 +1,9 @@
 """2.2.0 one-page print and print design, checked in a real browser (Chromium through Playwright prints the PDFs).
 Profiles are made-up people.
 
-  1  The one-page kundli prints on exactly one page, in every app language, with every part turned on, at the largest
-     text size, with and without a logo, on A4 and on Letter
+  1  As set at first the kundli prints on exactly one page, in every app language; with every part ticked it takes as many
+     pages as it needs and the text never shrinks to fit; nothing is cut off at the foot of a page; the printed pages are the
+     pages shown in the preview; with and without a logo, on A4 and on Letter; nothing ticked prints nothing and says so
   2  The header shows the name, contact line and logo that were set, in the chosen colour; parts turned off are not shown
   3  With 'header on the reports' on, the Word report carries the logo and the name, and the HTML report shows them;
      with it off, neither does
@@ -21,6 +22,7 @@ def test_page():
     html = open(os.path.join(ROOT, os.environ.get('APP', 'index.html')), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
+    js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     hook = "\nwindow.__t = { get chart() { return chart; }, fn(n) { try { return eval(n); } catch (e) { return undefined; } } };\n"
     js = js[:-1] + hook + '}'
     d = tempfile.mkdtemp(prefix='kundli-220print-'); f = os.path.join(d, 'index.html')
@@ -33,7 +35,8 @@ def person(pid, name, date, time, place, lat, lon, **kw):
 PEOPLE = [person('p1', 'Ira Testcase Longername Example', '1990-05-22', '10:30', 'New Delhi, Delhi, India', 28.61, 77.21),
           person('p2', 'Bhuvan Madeup', '1966-11-03', '23:55', 'Thiruvananthapuram, Kerala, India', 8.52, 76.94, gender='male'),
           person('p3', 'Unknown Time Sample', '1991-03-04', '12:00', 'Pune', 18.52, 73.86, tu=1)]
-ALL = {k: True for k in ['d1', 'd9', 'moon', 'planets', 'panch', 'avak', 'dasha', 'yoga', 'kala', 'notes']}
+ALL = {k: True for k in ['sum', 'd1', 'd9', 'moon', 'planets', 'panch', 'avak', 'dasha', 'varsha', 'yoga', 'dosh', 'upay', 'kala', 'notes']}
+LANGS = ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']
 
 async def main():
     PAGE = test_page()
@@ -56,22 +59,29 @@ async def main():
             r = PdfReader(io.BytesIO(pdf)); box = r.pages[0].mediabox
             return ok, len(r.pages), (round(float(box.width)), round(float(box.height))), r.pages[0].extract_text() or ''
 
-        # 1 one page everywhere
-        bad = []; n = 0
-        for lang in ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']:
-            await pg.select_option('#uiSel', lang); await pg.wait_for_timeout(250)
-            for pid in ['p1', 'p2', 'p3']:
-                await pg.evaluate("id => __t.fn('openProfile')(id)", pid); await pg.wait_for_timeout(250)
-                ok, np_, size, _ = await pages(); n += 1
-                if not ok or np_ != 1: bad.append((lang, pid, np_))
-        check(not bad, f'1 one page in all 9 languages x 3 kundlis, every part on, text at 125% ({n} PDFs; off: {bad[:4]})')
+        # 1 the pages
+        LOOK = "() => ({ n: document.querySelectorAll('#prOut .op-page').length, over: [...document.querySelectorAll('#prOut .op-page')].map(e => e.scrollHeight - e.clientHeight), fs: [...document.querySelectorAll('#prOut .op-page .op-in')].map(e => parseFloat(getComputedStyle(e).fontSize)) })"
+        bad, n, most, small = [], 0, 0, 99
+        for what, c in [('default', None), ('all', cfg)]:
+            await pg.evaluate("c => { const s = __t.fn('store').get(); if (c) s.printCfg = c; else delete s.printCfg; __t.fn('store').set(s); }", c)
+            for lang in LANGS:
+                await pg.select_option('#uiSel', lang); await pg.wait_for_timeout(250)
+                for pid in ['p1', 'p2', 'p3']:
+                    await pg.evaluate("id => __t.fn('openProfile')(id)", pid); await pg.wait_for_timeout(250)
+                    ok, np_, size, _ = await pages(); v = await pg.evaluate(LOOK); n += 1; most = max(most, np_); small = min([small] + v['fs'])
+                    if not ok or np_ != v['n'] or max(v['over']) > 1 or (what == 'default' and np_ != 1) or np_ > 6: bad.append((what, lang, pid, np_, v))
+        check(not bad, f'1 one page as set at first, up to {most} with every part ticked at 125%; preview and PDF agree, nothing cut off, 9 languages x 3 kundlis ({n} PDFs; off: {bad[:3]})')
+        check(small >= 9.5, f'1 the text never shrinks below a readable size (smallest base size {small:.1f} px)')
+        await pg.evaluate("() => __t.fn('go')('s-print')"); await pg.click('#prNone'); await pg.wait_for_timeout(200)
+        check(await pg.locator('#prOut .op-page').count() == 0 and len(await pg.inner_text('#prOut')) > 10, '1 nothing ticked: no page, and the screen says what to do')
+        await pg.evaluate("c => { const s = __t.fn('store').get(); s.printCfg = c; __t.fn('store').set(s); }", {**cfg, 's': {k: True for k in ['d1', 'd9', 'moon', 'planets', 'yoga', 'notes']}})
         await pg.select_option('#uiSel', 'en'); await pg.wait_for_timeout(200)
         await pg.evaluate("id => __t.fn('openProfile')(id)", 'p1'); await pg.wait_for_timeout(250)
         ok, np_, size, text = await pages()
-        check(np_ == 1 and abs(size[0] - 595) <= 2 and abs(size[1] - 842) <= 2, f'1 A4 page size ({size})')
+        check(np_ <= 2 and abs(size[0] - 595) <= 2 and abs(size[1] - 842) <= 2, f'1 A4 page size ({size})')
         await pg.evaluate("() => { const s = __t.fn('store').get(); s.printCfg.page = 'Letter'; s.printCfg.logo = ''; __t.fn('store').set(s); }")
         ok, np_, size, _ = await pages()
-        check(np_ == 1 and abs(size[0] - 612) <= 2 and abs(size[1] - 792) <= 2, f'1 Letter: one page of Letter size, no logo ({np_}, {size})')
+        check(np_ <= 2 and abs(size[0] - 612) <= 2 and abs(size[1] - 792) <= 2, f'1 Letter pages, no logo ({np_}, {size})')
         await pg.evaluate("l => { const s = __t.fn('store').get(); s.printCfg.page = 'A4'; s.printCfg.logo = l; __t.fn('store').set(s); }", logo)
 
         # 2 header and parts

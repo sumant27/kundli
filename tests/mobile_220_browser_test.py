@@ -7,17 +7,16 @@ an iPhone 13 in WebKit, the engine of every iPhone browser; BROWSER=firefox at p
      1c the same after each button that brings out results or other views (milan, prashna, worksheet, styles, tabs, months)
   2  The home tiles reach every 2.2.0 screen, and a tap on a tile opens it
   3  A kundli without a birth time is made with taps on the form
-  4  Hast rekha with a finger: a line drawn with touch is kept and the page does not scroll while drawing (Chromium sends real
-     touch input; the other engines draw with the mouse)
+  4  Hast rekha: a palm photo is read on the phone, and the picture with the found lines fits the screen
   5  The app lock on a phone: the password box fits the screen, and after a reload the lock screen covers it all and opens
   6  Two kundlis side by side stack one above the other on a phone; the one-page print preview fits the screen width
-Run:  python tests/mobile_220_browser_test.py
+Run:  python tests/mobile_220_browser_test.py      (VIEW=saral: part 1 only, for the simple screens)
 """
 import asyncio, os, re, sys, tempfile
 from playwright.async_api import async_playwright
 
 ROOT = os.environ.get('KUNDLI_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'palm-synthetic.png')
+FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'palm-drawn.jpg')
 fails, passes = [], []
 def check(ok, msg):
     (passes if ok else fails).append(msg); print(('ok   ' if ok else 'FAIL ') + msg)
@@ -26,6 +25,7 @@ def test_page():
     html = open(os.path.join(ROOT, os.environ.get('APP', 'index.html')), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
+    if os.environ.get('VIEW') != 'saral': js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     hook = "\nwindow.__t = { get chart() { return chart; }, get screen() { return screen; }, fn(n) { try { return eval(n); } catch (e) { return undefined; } } };\n"
     js = js[:-1] + hook + '}'
     d = tempfile.mkdtemp(prefix='kundli-220mobile-'); f = os.path.join(d, 'index.html')
@@ -42,10 +42,9 @@ LANGS = ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']
 NEW_SCREENS = ['s-bhrigu', 's-west', 's-palm', 's-work', 's-print', 's-side']   # Kalachakra is a part of the Dasha screen
 # the buttons that bring out more on a screen (results, other tabs and styles): each is pressed and the screen must still fit
 ACTS = {
-  's-home': ['[data-hm="pro"]', '[data-hm="simple"]'], 's-prashna': ['#bKpq'], 's-sbc': ['[data-sbc="now"]', '[data-sbc="both"]'],
+  's-home': ['[data-hm="simple"]', '[data-hm="pro"]'], 's-prashna': ['#bKpq'], 's-sbc': ['[data-sbc="now"]', '[data-sbc="both"]'],
   's-charts': ['[data-degt]', '[data-outert]', '[data-style="south"]', '[data-style="east"]', '[data-style="north"]'],
   's-west': ['[data-hs="E"]', '[data-hs="W"]', '[data-hs="P"]'], 's-work': ['#wkGo'], 's-dasha': ['#dAtGo'],
-  's-palm': ['[data-ptab="1"]', '[data-ptab="2"]', '[data-ptab="3"]', '[data-ptab="0"]', '[data-phelp]', '[data-pmode="mark"]'],
   's-bhrigu': ['#bcpMore'], 's-milan': ['#compGo'], 's-qa': ['#s-qa [data-q]'], 's-gochar': ['#gwM2', '#gwD2'], 's-events': ['#s-events [data-rc]'],
   's-num': ['#nmGo'], 's-cal': ['#calNext', '#calNext'], 's-eph': ['#ephNext'],
   's-khagol': ['#s-khagol [data-kh]:nth-of-type(1)', '#s-khagol [data-kh]:nth-of-type(2)', '#s-khagol [data-kh]:nth-of-type(3)', '#s-khagol [data-kh]:nth-of-type(4)'],
@@ -95,6 +94,8 @@ async def main():
         check(not wide, f'1 no screen scrolls sideways, {len(screens)} screens x {len(LANGS)} languages ({wide[:4]})')
         check(not cut, f'1 nothing sticks out of the screen outside a sideways-scrolling box ({len(cut)}: {cut[:4]})')
 
+        if os.environ.get('VIEW') == 'saral':
+            check(not errs, f'1 no script errors ({errs[:2]})'); await b.close(); print(f'\n{len(passes)} passed, {len(fails)} failed'); sys.exit(1 if fails else 0)
         # 1c results and other views: every button in ACTS pressed in turn, in English and Urdu
         bad3, n3, gone = [], 0, []
         for lang in ['en', 'ur']:
@@ -143,9 +144,9 @@ async def main():
             t = pg.locator(f'#tiles [data-go="{sc}"]'); await t.scroll_into_view_if_needed(); await t.tap(); await pg.wait_for_timeout(350)
             if await pg.evaluate("() => __t.screen") == sc: opened.append(sc)
         check(opened == NEW_SCREENS, f'2 a tap on each tile opens its screen ({opened})')
-        await pg.tap('#bottom [data-go="s-dasha"]'); await pg.wait_for_timeout(500)
+        await pg.evaluate("() => __t.fn('go')('s-dasha')"); await pg.wait_for_timeout(500)
         kc = await pg.evaluate("() => { const e = document.getElementById('kcOut'); const t = e && e.querySelector('table'); return [__t.screen, e ? e.querySelectorAll('tr').length : 0, t ? Math.round(getComputedStyle(t.parentElement).overflowX === 'auto' ? 0 : t.getBoundingClientRect().right - document.documentElement.clientWidth) : -1]; }")
-        check(kc[0] == 's-dasha' and kc[1] > 8 and kc[2] <= 1, f'2 the bottom bar opens Dasha, with the Kalachakra table on the phone ({kc})')
+        check(kc[0] == 's-dasha' and kc[1] > 8 and kc[2] <= 1, f'2 Dasha, with the Kalachakra table on the phone ({kc})')
         bb = await pg.evaluate("() => { const r = document.getElementById('bottom').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), innerHeight, r.width]; }")
         check(bb[1] <= bb[2] + 1 and bb[1] - bb[0] >= 50 and bb[3] >= W - 1, f'2 the bottom bar sits at the foot of the screen ({bb})')
 
@@ -156,7 +157,7 @@ async def main():
         await pg.locator('#iTu').scroll_into_view_if_needed(); await pg.tap('#iTu'); await pg.wait_for_timeout(100)
         await pg.locator('#f button[type=submit]').scroll_into_view_if_needed(); await pg.tap('#f button[type=submit]'); await pg.wait_for_timeout(900)
         st = await pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('kundli-maker-v1')); const q = s.profiles.find(x => x.name === 'Tapwala Testnaam'); return q ? !!q.tu : null; }")
-        await pg.tap('#bottom [data-go="s-dasha"]'); await pg.wait_for_timeout(500)
+        await pg.evaluate("() => __t.fn('go')('s-dasha')"); await pg.wait_for_timeout(500)
         ban = await pg.evaluate("() => document.querySelectorAll('#s-dasha .tuban').length")
         check(st is True and ban > 0, f'3 saved without a time, and the Dasha screen says how far its dates can move (tu={st}, notes {ban})')
 
@@ -164,28 +165,9 @@ async def main():
         await pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('kundli-maker-v1')); s.curId = 'pA'; localStorage.setItem('kundli-maker-v1', JSON.stringify(s)); }")
         await pg.reload(); await pg.wait_for_timeout(700)
         await pg.evaluate("() => __t.fn('go')('s-palm')"); await pg.wait_for_timeout(300)
-        await pg.set_input_files('#palmFile', FIX); await pg.wait_for_timeout(900)
-        await pg.tap('[data-pline="life"]'); await pg.wait_for_timeout(100)
-        await pg.evaluate("() => document.querySelector('#palmCv').scrollIntoView({ block: 'center' })"); await pg.wait_for_timeout(250)
-        x0, y0, wc, hc = await pg.evaluate("() => { const r = document.querySelector('#palmCv').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
-        check(wc <= W + 1 and wc > W * 0.6, f'4 the palm photo fits the phone width ({wc:.0f} of {W} px)')
-        pts = [(x0 + wc * (0.3 + 0.012 * i), y0 + hc * (0.4 + 0.035 * i)) for i in range(12)]
-        sy0 = await pg.evaluate('scrollY')
-        if kind == 'chromium':
-            cdp = await ctx.new_cdp_session(pg)
-            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': pts[0][0], 'y': pts[0][1]}]})
-            for q in pts[1:]:
-                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': q[0], 'y': q[1]}]}); await pg.wait_for_timeout(16)
-            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-        else:
-            await pg.mouse.move(*pts[0]); await pg.mouse.down()
-            for q in pts[1:]: await pg.mouse.move(*q, steps=3)
-            await pg.mouse.up()
-        await pg.wait_for_timeout(200)
-        n = await pg.evaluate("() => { const t = __t.fn('PALM').tr.life; return t ? (Array.isArray(t[0]) ? t.flat().length : t.length) : 0; }")
-        sy1 = await pg.evaluate('scrollY')
-        check(n >= 6, f'4 the line drawn with {"a finger" if kind == "chromium" else "the mouse"} is kept ({n} points)')
-        check(abs(sy1 - sy0) < 2, f'4 the page does not scroll while drawing ({sy0} -> {sy1})')
+        await pg.set_input_files('#plFile', FIX); await pg.wait_for_function("() => { const P = __t.fn('PL23'); return P.cv && !P.busy && (P.res || P.err); }", timeout=90000); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("() => { const P = __t.fn('PL23'), c = document.querySelector('#plCv').getBoundingClientRect(); return [P.err, P.res ? Object.values(P.res.lines).filter(l => l.lv).length : 0, c.width, document.documentElement.scrollWidth]; }")
+        check(not r[0] and r[1] >= 3 and W * 0.6 < r[2] <= W + 1 and r[3] <= W + 1, f'4 the palm photo is read on the phone ({r[1]} lines) and the picture fits ({r[2]:.0f} of {W} px)')
 
         # 5 the app lock on a phone
         await pg.evaluate("() => __t.fn('go')('s-privacy')"); await pg.wait_for_timeout(300)

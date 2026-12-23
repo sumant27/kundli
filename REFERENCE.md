@@ -22,11 +22,13 @@ python tests/sw_upgrade_browser_test.py       # update from the previous release
 node tools/audit/jhora_kalachakra_compare.cjs ASTRO   # Kalachakra dasha against PyJHora on 260 charts (needs the engine file)
 python tests/features_220_browser_test.py      # 2.2.0: no birth time, Western chart, Kalachakra and Bhrigu screens, hast rekha, Milan workings, worksheets
 python tests/lock_220_browser_test.py          # 2.2.0: app lock and password-protected backups
-python tests/print_220_browser_test.py         # 2.2.0: the one-page print in 9 languages, always one page, and the report header
+python tests/print_220_browser_test.py         # the kundli print in 9 languages: one page as it comes, more when more is ticked, never small letters; the report header
 python tests/desk_220_browser_test.py          # 2.2.0: groups, two kundlis side by side, keyboard shortcuts
 python tests/report_220_browser_test.py        # 2.2.0: the new parts in the Word and HTML reports and in what the AI is told
 python tests/urdu_220_browser_test.py          # 2.2.0: Urdu right to left, measurements in order, reports
-python tests/mobile_220_browser_test.py        # 2.2.0: on a phone (Pixel 7; BROWSER=webkit as an iPhone 13): every screen in 9 languages
+python tests/mobile_220_browser_test.py        # on a phone (Pixel 7; BROWSER=webkit as an iPhone 13): every screen in 9 languages (VIEW=saral: the simple view)
+python tests/sense_300_browser_test.py         # 3.0.0: the simple view: rules worked out twice on random charts, no contradictions, crowded house, questions, prashna, events, filters, milan, reports
+python tests/palm_300_browser_test.py          # 3.0.0: hast rekha from a photo
 ```
 
 The released app files have their own workflows (Android, Windows, Mac, iPhone) and the 200 charts run in every language
@@ -49,6 +51,7 @@ Settings used for the references: Lahiri ayanamsa; Swiss Ephemeris apparent geoc
 
 | File | Made by | Contents |
 |---|---|---|
+| `special-reference.json` | `tools/reference/make_special_reference.py` | 21 awkward births (3.0.0): positions, lagna, 81 antardashas each, three solar returns each |
 | `se-reference.json` | `tools/reference/make_se_reference.py` | 300 dates from 1900 to 2098: Sun to Saturn, mean node and true node |
 | `jhora-reference.json` | `tools/reference/make_jhora_reference.py` | 8 charts: positions, D2 to D60, panchang, sunrise and sunset, Ashtakavarga, Vimshottari, Yogini, Ashtottari, Shodashottari and Dwadashottari, Chara dasha (two methods), chara karakas, arudha padas, special lagnas; 1,000 prana-level dasha rows (2 charts); 256 saham values (8 charts) |
 
@@ -160,6 +163,31 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 **Large-sample audit** (`tools/audit/`, logs in `tools/audit/logs/`):
 - `sample_audit.py`: 200 random charts (1900-2099, 55°S to 72°N, 20 beyond the polar circles, mean and true node, three ayanamsas), every screen in one of 9 languages each (Urdu since 2.2.0), a phone-sized window for every fifth chart; checks page errors, broken values, empty screens, card-dasha agreement, repeated sentences, Shadbala sums, Kemadruma on both pages, remedies for all eleven concerns, numerology. The Tests workflow runs it on every change, and 48 charts again in Firefox and in WebKit.
 - (Superseded in 2.1.1: that sample was made without Swiss Ephemeris's data files, see below.) `se_sample.py` + `se_compare.cjs`: 200 random moments against Swiss Ephemeris: planets within 2", mean node 0.1", true node within 33", ascendant within 25" (93" at 66° latitude, where the ascendant moves fastest).
+
+## Changes and checks in 3.0.0
+
+Every screen has two views. **Simple** (the first one a person sees) answers four things in plain words: what this is, what is in this kundli, what it does in life, what to do. **Expert** is the full technical screen of 2.2.0. The simple texts exist in all nine languages; a check compares every language with the English list by key, number of parts and placeholders.
+
+**Conventions, where schools differ**
+
+| Subject | What the app follows |
+|---|---|
+| Ayanamsa | Lahiri (Chitrapaksha) unless another of the six is chosen; the name is shown with the birth details |
+| Manglik | Mars in 1, 2, 4, 7, 8 or 12 from the lagna, the Moon or Venus. Cancelled when Mars is in its own or exaltation sign, is with or looked at by Jupiter, or is in Gemini/Virgo in the 2nd, Aries/Scorpio in the 4th, Cancer/Capricorn in the 7th, Sagittarius/Pisces in the 8th, Taurus/Libra in the 12th; from Venus alone it is called partial |
+| Kaal sarp | all seven planets on one side of the Rahu-Ketu axis, by degree |
+| Kemadruma | nothing but the Sun, Rahu or Ketu in the 2nd, 12th or with the Moon; cancelled by a planet in a kendra from the Moon or the lagna |
+| Lal Kitab rin | the nine widely used rules, by the planets' houses; teachers word them a little differently, and the screen says so |
+| Bhrigu Bindu | half of the arc from Rahu forward through the zodiac to the Moon (mean node, Lahiri) |
+| Bhrigu Chakra Paddhati | first year of life = house 1, then one house a year |
+| Varshphal | the exact return of the sidereal Sun; Muntha moves one sign a year from the lagna |
+| Numbers | moolank from the day, bhagyank from the whole date, naamank by Chaldean values (Pythagorean can be chosen); Lo Shu from the date with moolank and bhagyank |
+| Prashna | the chart of the moment and place of asking; Tajik yogas between the lagna lord and the lord of the matter; KP 1 to 249 stays in the Expert view |
+
+**Against Swiss Ephemeris** (`tests/special_300.test.cjs`, data from `tools/reference/make_special_reference.py`, pyswisseph 2.10.03, Lahiri, mean node): 21 awkward births: eight planets in one house (Feb 1962), 00:00 and 23:59, New York, London and Sydney in summer time, Kathmandu (5:45), Reykjavik (64° N), war time (6:30) in 1943, 1901, 2025, 29 February, near the equator, and births 30 to 60 seconds before and after a change of lagna, of Moon sign and of nakshatra, and 10 minutes around a Sun ingress. Every sign, house, nakshatra, pada and lagna, the start of all 81 antardashas, and the start, lagna, planets and Muntha of the varshphal at 1, 30 and 64 agree. Largest differences: planets 1.1″, lagna 0.4″, dasha 0.14 day, start of a varshphal 11 s.
+
+**The same truth everywhere** (`tests/sense_300_browser_test.py` with `consistency_300.js`): on random charts (dates 1935 to 2024, all latitudes to 58°) the ten doshas, the main yogas and the nine Lal Kitab debts are worked out a second time, apart from the app's code, and compared; the verdict on career, money, marriage, health and studies must be the same in the summary, the questions and the predictions; the level of the running time the same in the summary, on the home screen, in the questions and in the dasha list; the remedies the same in the summary and on the remedy screen; no gem is suggested for a planet that rules only hard houses; no yoga is both formed and not formed; Ashtakavarga adds up to 337; no empty place in nine languages and no word of death or fear.
+
+**Hast rekha** (`tests/palm_300_browser_test.py`): the hand is found with the weights of Google MediaPipe Hands (Apache License 2.0) run by the app's own code on the device; against the original model the 21 points agree within about 1.4 pixels. The palm is straightened, the creases are followed as dark ridges, and a line is reported only when it stands out clearly; otherwise the app says that it is not clear and reads nothing from it. The test uses a palm drawn from scratch (`tools/fixtures/make_palm.py`) with four known creases: they are found on average within 2 to 6 pixels of a 900 pixel photo, and a sun line that is not there is not reported. Blurred, dark, cut and hand-less pictures are turned down with the reason. Palmistry is a tradition, not science; the reading never speaks of the length of life or of illness.
 
 ## Changes and checks in 2.2.0
 

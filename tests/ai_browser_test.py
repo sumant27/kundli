@@ -8,7 +8,9 @@ the way those companies send them.
     answered as a stream, the chart details inside the question.
   - Errors: wrong key, no credit, rate limit and no network each give their own message.
   - "Only for this session": the key goes to session storage, not local storage.
-  - No key: the ChatGPT button copies the question with the chart details and opens chatgpt.com, with nothing in the address.
+  - No key: no "copy it to your chat app" button anywhere; a typed question is answered in place, without any AI or network.
+  - The phone apps: the login opens in the phone's browser with this app's own small page as the way back; that page opens the
+    app again, which takes the code only for the login it started itself.
 Run: python tests/ai_browser_test.py"""
 import asyncio, base64, hashlib, json, os, re, sys, tempfile, threading, functools, http.server, socketserver, urllib.parse
 from playwright.async_api import async_playwright
@@ -23,6 +25,7 @@ def page_dir():
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}')
+    js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     js = js[:-1] + '\nwindow.__t = { go, t };\n}'
     d = tempfile.mkdtemp(prefix='kundli-ai-'); open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html[:m.start(1)] + js + html[m.end(1):])
     return d
@@ -92,7 +95,7 @@ async def make_chart(pg):
 
 async def open_ai_settings(pg):
     await pg.evaluate("__t.go('s-report')"); await pg.wait_for_timeout(200)
-    await pg.evaluate("document.querySelector('#aiSet').open = true"); await pg.wait_for_timeout(100)
+    await pg.evaluate("document.querySelector('#aiSet').open = true; document.querySelectorAll('#aiSet details').forEach(d => { d.open = true; })"); await pg.wait_for_timeout(100)
 
 async def main():
     d = page_dir(); srv, url = serve(d); fake = Fake()
@@ -161,17 +164,42 @@ async def main():
         check(await pg.evaluate("!localStorage.getItem('kundli-ai-v1') && !!sessionStorage.getItem('kundli-ai-v1')"), 'only for this session: key in session storage, not in local storage')
         await ctx.close()
 
-        # ---- no key: the ChatGPT button ----
-        ctx, pg, errs = await fresh()
+        # ---- no key: answered in the app itself, and nothing asks the person to copy anything to a chat app ----
+        ctx, pg, errs = await fresh(); fake.seen = []
         await make_chart(pg); await pg.evaluate("__t.go('s-qa')"); await pg.wait_for_timeout(200)
-        await pg.fill('#iAsk', 'Shaadi kab hogi?')
-        async with ctx.expect_page() as newp:
-            await pg.click('.chatapps[data-kind="ask"] [data-chat="chatgpt"]')
-        np = await newp.value; await np.wait_for_load_state()
-        clip = await pg.evaluate('navigator.clipboard.readText()')
-        check(np.url.startswith('https://chatgpt.com/') and 'Shaadi' not in np.url and 'AI Test' not in np.url, f'chatgpt.com opened with nothing in the address ({np.url})')
-        check('Shaadi kab hogi?' in clip and 'AI Test' in clip, 'question and chart details copied for pasting')
-        check(not errs, f'no script errors {errs[:1]}')
+        await pg.fill('#iAsk', 'Shaadi kab hogi?'); await pg.click('#bQa23'); await pg.wait_for_timeout(300)
+        out = await pg.inner_text('#qAns')
+        check(len(out) > 200 and re.search(r'(19|20)\d\d', out), f'typed question answered in place with a reason and dates ({len(out)} characters)')
+        check(not [x for x in fake.seen if x[0] in ('ask', 'models')], 'nothing sent to any AI company')
+        check(await pg.locator('.chatapps, [data-chat]').count() == 0, 'no chat-app copy buttons on the page')
+        for lang in ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']:
+            await pg.select_option('#uiSel', lang); await pg.evaluate("document.querySelector('#aiSet').open = true"); await pg.wait_for_timeout(150)
+            tx = await pg.evaluate("['aiSetNote','aiNoKey','aiLoginNote'].map(k => __t.t(k)).join(' ')")
+            check('undefined' not in tx and not re.search(r'(copy|कॉपी|نقل).{0,60}(chat app|चैट ऐप|چیٹ ایپ)', tx), f'{lang}: AI texts do not send the person to a chat app')
+        check(not errs, f'no script errors {errs[:1]}'); await ctx.close()
+
+        # ---- the phone apps ----
+        for shell in ['KundliAndroid', 'KundliIOS']:
+            ctx, pg, errs = await fresh(); fake.mode = 'ok'; fake.exchanges = 0
+            await ctx.add_init_script(f'window.{shell} = {{ save() {{}}, print() {{}} }};'); outside = []
+            async def nav(route): outside.append(route.request.url); await route.fulfill(status=204)    # the shell hands this address to the phone's browser
+            await pg.route('https://openrouter.ai/auth?**', nav); await pg.reload(); await pg.wait_for_timeout(700)
+            await make_chart(pg); await pg.evaluate("__t.go('s-qa')"); await pg.click('#bAiCon'); await pg.wait_for_timeout(700)
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(outside[-1]).query)); fake.oauth = q
+            check(q.get('callback_url', '').startswith('https://sumant27.github.io/') and q['callback_url'].endswith('/app-login.html') and len(q.get('state', '')) >= 16, f'{shell}: login address with the way back')
+            # the small page, as the phone's browser shows it
+            lp = await ctx.new_page(); await lp.route('**/app-login.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=open(os.path.join(ROOT, 'app-login.html'), encoding='utf-8').read()))
+            await lp.goto(url.rsplit('/', 1)[0] + '/app-login.html?' + urllib.parse.urlencode({'code': 'TESTCODE123', 'state': q['state']})); await lp.wait_for_timeout(200)
+            href = await lp.get_attribute('#open', 'href'); back = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(href).query))
+            check(href.startswith('io.github.sumant27.kundli://login?') and back == {'code': 'TESTCODE123', 'state': q['state']} and 'code=' not in lp.url, f'{shell}: the page opens the app again with the code'); await lp.close()
+            await pg.evaluate("window.__loginBack('TESTCODE123', 'someone-elses-state')"); await pg.wait_for_timeout(300)
+            check(fake.exchanges == 0 and (await pg.inner_text('#aiState')).startswith(await T(pg, 'aiLoginFail')), f'{shell}: a wrong state is turned down')
+            await pg.evaluate("a => window.__loginBack(a.code, a.state)", back); await pg.wait_for_timeout(1200)
+            saved = await pg.evaluate("JSON.parse(localStorage.getItem('kundli-ai-v1') || 'null')")
+            check(saved and saved.get('key') == 'sk-or-v1-FROMLOGIN' and fake.exchanges == 1 and await pg.is_visible('#bAsk'), f'{shell}: logged in, the AI question button is there')
+            await pg.evaluate("a => window.__loginBack(a.code, a.state)", back); await pg.wait_for_timeout(300)
+            check(fake.exchanges == 1, f'{shell}: the same code is not taken twice'); check(not errs, f'{shell}: no script errors {errs[:1]}')
+            if shell != 'KundliIOS': await ctx.close()
         await ctx.close(); await b.close()
     srv.shutdown()
     print('AI test ' + ('passed' if not fails else f'FAILED ({len(fails)})'))

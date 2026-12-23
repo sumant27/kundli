@@ -15,6 +15,7 @@ def test_page():
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip()
+    js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     hook = "\nwindow.__t = { go, t, A, fn(n) { try { return eval(n); } catch (e) { return undefined; } }, set(n, v) { eval(n + ' = v'); } };\n"
     js = js[:-1] + hook + '}'
     d = tempfile.mkdtemp(prefix='kgeom-'); f = os.path.join(d, 'index.html')

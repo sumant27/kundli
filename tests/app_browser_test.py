@@ -16,6 +16,7 @@ def test_page():
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
+    js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     js = js[:-1] + '\nwindow.__t = { get profiles() { return profiles; }, go, t };\n}'
     d = tempfile.mkdtemp(prefix='kundli-test-'); f = os.path.join(d, 'index.html')
     open(f, 'w', encoding='utf-8').write(html[:m.start(1)] + js + html[m.end(1):])

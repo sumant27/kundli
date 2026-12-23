@@ -6,8 +6,8 @@ BROWSER=firefox or webkit for the others). Profiles are made-up people.
   2  Measurements keep their left-to-right order: every 22°04' on a screen sits in an invisible left-to-right isolate, and a
      chart label reads right to left as one unit with its degrees left to right
   3  The tools' own tables are in Urdu (calendar, numerology, events, gochar and sahams, KP, avakhada, quick questions,
-     privacy): the screens that are not long readings have almost no words in Roman letters; long readings that are still
-     in Hinglish are set left to right
+     privacy): the screens that are not long readings have almost no words in Roman letters; the long readings
+     are in Urdu too (3.0.0)
   4  Leaving Urdu puts everything back: dir=ltr, and new text is no longer touched; coming back to Urdu works again
   5  Reports in Urdu: the Word file keeps each measurement in its own left-to-right run, the HTML file is right to left
      with the measurements isolated
@@ -26,6 +26,7 @@ def test_page():
     html = open(os.path.join(ROOT, os.environ.get('APP', 'index.html')), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
+    js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     hook = "\nwindow.__t = { get chart() { return chart; }, get screen() { return screen; }, fn(n) { try { return eval(n); } catch (e) { return undefined; } } };\n"
     js = js[:-1] + hook + '}'
     d = tempfile.mkdtemp(prefix='kundli-220urdu-'); f = os.path.join(d, 'index.html')
@@ -37,12 +38,12 @@ def person(pid, name, gender, date, time, place, lat, lon, **kw):
     p.update(kw); p.update(id=pid, name=name, gender=gender, date=date, time=time); return p
 PEOPLE = [person('pA', 'Arjunraj Testperson', 'male', '1988-08-08', '08:08', 'Jaipur', 26.91, 75.79),
           person('pB', 'Bhavika Samplename', 'female', '1991-01-19', '19:45', 'Lucknow', 26.85, 80.95)]
-# screens whose long readings are still written in Hinglish for Urdu (said in the release notes)
+# the long readings (in Hinglish until 2.2.0, in Urdu since 3.0.0): only the mantras' Roman spelling stays; checked on their own below
 READINGS = {'s-ppf', 's-bhava', 's-phala', 's-upay'}
 # names, units and abbreviations that stay in Roman letters in every language
 KEEP = set('Arjunraj Testperson Bhavika Samplename Jaipur Lucknow Kundli Report Maker Word PDF HTML KP AI Lahiri Chitrapaksha GAST AmK CSL SSL '
            'JHora ChatGPT Letter min Chaldean AES GitHub Pages Fonts github com sumant kundli Issues docx Hindi Hinglish Roman English Sanskrit '
-           'Punjabi Gujarati Marathi Bengali Tamil Telugu Kannada Malayalam Odia Nepali Urdu Gemini GPT Claude OpenRouter BAV SAV UTC '
+           'Punjabi Gujarati Marathi Bengali Tamil Telugu Kannada Malayalam Odia Nepali Urdu Gemini GPT Claude OpenRouter Authorize BAV SAV UTC '
            'BPHS ASC BCP NASA html AES- Open-Meteo Google Android'.split())
 
 def docx_xml(b):
@@ -101,7 +102,7 @@ async def main():
         txt = await pg.evaluate("() => { const e = document.createElement('div'); e.id = 'isoProbe'; e.textContent = 'کرک 22°04\\' · UTC+5:30'; document.getElementById('main').appendChild(e); return new Promise(r => setTimeout(() => r(e.textContent), 50)); }")
         check(txt == "\u2068کرک \u206622°04'\u2069\u2069 · \u2068\u2066UTC+5:30\u2069\u2069", f'2 new text is marked as it appears ({txt!r})')
 
-        # 3 the tools' tables in Urdu; Hinglish readings left to right
+        # 3 the tools' tables in Urdu; the long readings too
         check(not latin, '3 no Roman-letter words outside names and units on the non-reading screens' + (f': {json.dumps({k: v[:6] for k, v in latin.items()}, ensure_ascii=False)}' if latin else ''))
         await pg.evaluate("() => __t.fn('go')('s-cal')"); await pg.wait_for_timeout(400)
         cal = await pg.evaluate("() => document.getElementById('s-cal').innerText")
@@ -109,9 +110,11 @@ async def main():
         await pg.evaluate("() => __t.fn('go')('s-privacy')"); await pg.wait_for_timeout(300)
         pv = await pg.evaluate("() => (document.querySelector('#pvOut h3') || {}).textContent || ''")
         check(bool(re.search('[\u0600-\u06ff]', pv)), f'3 the privacy page is in Urdu right after loading ({pv[:30]})')
-        await pg.evaluate("() => __t.fn('go')('s-ppf')"); await pg.wait_for_timeout(600)
-        ltr = await pg.evaluate("() => [...document.querySelectorAll('#s-ppf [data-rtl-auto]')].filter(e => e.getAttribute('dir') === 'ltr').length")
-        check(ltr > 0, f'3 a Hinglish reading paragraph is set left to right ({ltr} paragraphs)')
+        left = {}
+        for sc in sorted(READINGS):
+            await pg.evaluate("s => __t.fn('go')(s)", sc); await pg.wait_for_timeout(500)
+            tx = await pg.evaluate("s => document.getElementById(s).innerText", sc); w = [x for x in re.findall(r'[A-Za-z]{3,}', tx) if x not in KEEP]; left[sc] = (len(w), len(tx))
+        check(all(a <= 30 and b > 2000 for a, b in left.values()), f'3 the long readings are in Urdu, not in Hinglish (Roman words, characters: {left})')
 
         # 5 reports in Urdu (before leaving Urdu, with the report language set to Urdu)
         await pg.evaluate("() => { const s = document.querySelector('#iLang'); s.value = 'ur'; s.dispatchEvent(new Event('change', { bubbles: true })); }")

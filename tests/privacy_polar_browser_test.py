@@ -21,6 +21,7 @@ def test_page():
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
+    js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     js = js[:-1] + '\nwindow.__t = { go, get chart() { return chart; }, get profiles() { return profiles; }, aiSet, aiGet, aiSetSession, AI_STORE };\n}'
     d = tempfile.mkdtemp(prefix='kundli-test-'); f = os.path.join(d, 'index.html')
     open(f, 'w', encoding='utf-8').write(html[:m.start(1)] + js + html[m.end(1):])
@@ -55,7 +56,7 @@ async def main():
         for lang in ['hn', 'hi', 'en', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']:
             await pg.select_option('#uiSel', lang); await pg.wait_for_timeout(200)
             txt = await pg.inner_text('#pvOut')
-            check(len(txt) > 900 and not BAD.search(txt) and await pg.locator('#pvOut h3').count() == 9, f'Privacy screen in {lang}')
+            check(len(txt) > 900 and not BAD.search(txt) and await pg.locator('#pvOut h3').count() == 10, f'Privacy screen in {lang}')
         await pg.select_option('#uiSel', 'hn'); await pg.wait_for_timeout(150)
 
         # AI key kept only for the session

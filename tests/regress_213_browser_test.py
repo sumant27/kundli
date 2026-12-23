@@ -22,6 +22,7 @@ def test_page():
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
+    js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     hook = """
 window.__t = { get profiles() { return profiles; }, get curId() { return curId; }, get chart() { return chart; }, get lastMilan() { return lastMilan; },
   go, t, A, compute, openProfile, fn(n) { try { return eval(n); } catch (e) { return undefined; } } };

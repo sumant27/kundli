@@ -7,6 +7,7 @@ import WebKit
 
 let appScheme = "kundli-app"
 let appHost = "app"
+let loginScheme = "io.github.sumant27.kundli"   // the AI login, done in Safari, opens the app again with this address
 let barColor = UIColor(red: 0x6e / 255.0, green: 0x14 / 255.0, blue: 0x23 / 255.0, alpha: 1)
 
 // serves the files in the bundle's www folder; nothing outside that folder can be read
@@ -72,6 +73,22 @@ let pageShim = """
 final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     var web: WKWebView!
     var told = false
+    var ready = false          // the page has loaded and can be called
+    var loginCall: String?     // an AI login that came back before the page was ready
+
+    // Safari hands the one-time code of the AI login back: only plain code characters are let through to the page, and the page
+    // itself takes it only if it started this login (it checks the state and holds the secret)
+    func loginBack(_ url: URL) {
+        guard url.scheme?.lowercased() == loginScheme, url.host == "login",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              let code = items.first(where: { $0.name == "code" })?.value, let st = items.first(where: { $0.name == "state" })?.value,
+              code.range(of: "^[A-Za-z0-9_.~-]{4,300}$", options: .regularExpression) != nil,
+              st.range(of: "^[A-Za-z0-9_.~-]{8,80}$", options: .regularExpression) != nil else { return }
+        print("KUNDLI_LOGIN back")
+        fflush(stdout)
+        let js = "window.__loginBack && window.__loginBack('\(code)','\(st)'); 1"
+        if ready { web.evaluateJavaScript(js, completionHandler: nil) } else { loginCall = js }
+    }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { return .lightContent }
 
@@ -108,6 +125,8 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
 
     // one line on standard output once the app has started inside the page (read by the simulator test)
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        ready = true
+        if let js = loginCall { loginCall = nil; webView.evaluateJavaScript(js, completionHandler: nil) }
         if told { return }
         // the count of screens, how many texts the app's own script has filled in (0 if the script did not run), and whether
         // the page has the browser's own encryption (the app lock needs it; WebKit gives it only to a secure page)
@@ -202,6 +221,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         w.rootViewController = WebController()
         w.makeKeyAndVisible()
         window = w
+        return true
+    }
+
+    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        guard url.scheme?.lowercased() == loginScheme, let c = window?.rootViewController as? WebController else { return false }
+        c.loadViewIfNeeded()
+        c.loginBack(url)
         return true
     }
 }

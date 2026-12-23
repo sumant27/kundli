@@ -3,14 +3,14 @@ Served from a local address, as on GitHub Pages: the previous version is opened,
 the remedy setting that 2.1.1 wrote over the language), then the files are replaced with this version and the page is
 opened again. Checks: the new version shows at once (no stale offline copy), every kundli and setting is still there, the
 language comes back right, the offline copy is the new version, and it opens without internet.
-Run:  OLD_REF=<git commit of the previous release> python tests/sw_upgrade_browser_test.py   (default: v2.1.3's commit)
+Run:  OLD_REF=<git commit of the previous release> python tests/sw_upgrade_browser_test.py   (default: v2.2.0's commit)
 """
 import asyncio, functools, http.server, json, os, re, shutil, socketserver, subprocess, sys, tempfile, threading
 from playwright.async_api import async_playwright
 
 ROOT = os.environ.get('KUNDLI_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.environ.get('KUNDLI_REPO') or ROOT
-OLD_REF = os.environ.get('OLD_REF', '697f430')   # v2.1.3 (the release before this one)
+OLD_REF = os.environ.get('OLD_REF', 'fb3aec7')   # v2.2.0 (the release before this one)
 FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'version.json', 'privacy.html', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'favicon-32.png']
 fails = []
 def check(ok, msg):
@@ -27,7 +27,7 @@ def put_old(dst):
         data = subprocess.run(['git', '-C', REPO, 'show', f'{OLD_REF}:{f}'], capture_output=True, check=True).stdout
         open(os.path.join(dst, f), 'wb').write(data)
 def put_new(dst):
-    for f in FILES: shutil.copyfile(os.path.join(ROOT, f), os.path.join(dst, f))
+    for f in FILES + ['app-login.html']: shutil.copyfile(os.path.join(ROOT, f), os.path.join(dst, f))
 def ver(f): return json.load(open(f))['version']
 
 async def main():

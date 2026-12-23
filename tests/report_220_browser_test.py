@@ -20,6 +20,7 @@ def test_page():
     html = open(os.path.join(ROOT, os.environ.get('APP', 'index.html')), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
+    js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     hook = "\nwindow.__t = { get chart() { return chart; }, fn(n) { try { return eval(n); } catch (e) { return undefined; } } };\n"
     js = js[:-1] + hook + '}'
     d = tempfile.mkdtemp(prefix='kundli-220rep-'); f = os.path.join(d, 'index.html')
@@ -29,8 +30,8 @@ def test_page():
 def person(pid, name, date, time, place, lat, lon, **kw):
     p = dict(place=place, lat=lat, lon=lon, tz=5.5, zone='Asia/Kolkata', node='mean', ayan='lahiri', rise='visible', gender='male')
     p.update(kw); p.update(id=pid, name=name, date=date, time=time); return p
-PALM = {'v': 1, 'hand': 'right', 'dom': 'right', 'ans': {'hand': 'water', 'life': 'deep', 'head': 'gentle', 'heart': 'index', 'fate': 'wrist', 'mJupiter': 'full'}, 'marks': {'star': True}, 'pts': {}, 'tr': {}, 'd': '2026-12-20'}
-PEOPLE = [person('p1', 'Report Testperson', '1985-07-14', '06:15', 'Bhopal', 23.26, 77.41, palm=PALM),
+PALM = {'v': 1, 'd': '2026-12-20', 'hand': 'right', 'dom': 'right', 'age': 41, 'side': 'right', 'm': {'life': 'L', 'arc': 'W', 'head': 'L', 'slope': 'D', 'start': 'J', 'heart': 'L', 'curve': 'U', 'fate': 1, 'tl': 'fate', 'th': [2, 2, 1]}, 'lines': {'life': {'lv': 2}, 'head': {'lv': 2}, 'heart': {'lv': 2}, 'fate': {'lv': 1}, 'sun': {'lv': 0}}}
+PEOPLE = [person('p1', 'Report Testperson', '1985-07-14', '06:15', 'Bhopal', 23.26, 77.41, palm23=PALM),
           person('p2', 'Timeless Example', '1992-02-02', '12:00', 'Surat', 21.17, 72.83, tu=1)]
 
 def docx_text(b):
@@ -63,7 +64,7 @@ async def main():
         check('{md}' not in d and '{ad}' not in d, '1 Word: the Kalachakra now-line is filled in')
         check('Bhrigu Bindu' in d and 'Bhrigu Chakra Paddhati' in d, '1 Word: Bhrigu Bindu and the Bhrigu Chakra year')
         check('All sixteen Tajik yogas of the year' in d, '1 Word: the sixteen Tajik yogas in the year section')
-        check('Hast rekha' in d and ('Water hand' in d or 'water' in d.lower()), '1 Word: the saved hast rekha reading')
+        check('Hast rekha' in d and 'Life line' in d and 'From the' in d, '1 Word: the saved hast rekha reading')
         check('Uranus' not in d and 'Neptune' not in d, '1 Word: no outer planets while they are off')
         # turned on the way the Planets screen does it
         await pg.evaluate("() => __t.fn('go')('s-planets')"); await pg.wait_for_timeout(300)

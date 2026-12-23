@@ -6,7 +6,7 @@ const HTML = fs.existsSync(path.join(ROOT, 'kala22.js')) ? null : fs.readFileSyn
 const block = (s, i) => { let d = 0, j = s.indexOf('{', i), k = j; for (; k < s.length; k++) { if (s[k] === '{') d++; else if (s[k] === '}') { d--; if (!d) break; } } return s.slice(j, k + 1); };
 // a dictionary from its module file, or from the released index.html when the sources are not here (as on GitHub)
 const get = (f, v) => { const s = HTML || fs.readFileSync(path.join(ROOT, f + '.js'), 'utf8'), i = s.indexOf('const ' + v + ' = {'); assert.ok(i >= 0, v + ' not found'); return eval('(' + block(s, i) + ')'); };
-const MODS = [['kala22', 'K22'], ['west22', 'W22'], ['unk22', 'U22'], ['milan22', 'M22'], ['work22', 'WK22'], ['fest22', 'F22'], ['lock22', 'LK22'], ['print22', 'PR22'], ['desk22', 'D22'], ['tajik22', 'TJ16'], ['palm22', 'P22']];
+const MODS = [['kala22', 'K22'], ['west22', 'W22'], ['unk22', 'U22'], ['milan22', 'M22'], ['work22', 'WK22'], ['fest22', 'F22'], ['lock22', 'LK22'], ['print22', 'PR22'], ['desk22', 'D22'], ['tajik22', 'TJ16']];
 const D = Object.fromEntries(MODS.map(([f, v]) => [v, get(f, v)]));
 const ph = s => [...s.matchAll(/\{([a-z0-9]+)\}/gi)].map(m => m[1]).sort().join(',');
 function same(en, x, where, errs) {

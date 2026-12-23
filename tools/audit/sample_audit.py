@@ -13,7 +13,8 @@ For every chart:
   - Neecha Bhanga: a planet with cancelled debilitation is not called weak only for being debilitated
   - remedies: all eleven concerns give a plan with chart-linked planets, steps and a start date (or a reason there is none)
   - numerology with a random mobile number: the advice never calls a number unsuitable when its total suits
-Run:  python tools/audit/sample_audit.py [count] > tools/audit/logs/sample_audit.txt   (BROWSER=firefox or webkit for those engines)
+Run:  python tools/audit/sample_audit.py [count] > tools/audit/logs/sample_audit.txt   (BROWSER=firefox or webkit for those engines;
+      VIEW=saral for the simple screens a new person sees, otherwise the full Expert screens)
 """
 import asyncio, json, os, random, re, sys, tempfile
 from playwright.async_api import async_playwright
@@ -28,6 +29,7 @@ def page_file():
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
     js = m.group(1).rstrip(); assert js.endswith('}'), 'app block end not found'
+    if os.environ.get('VIEW') != 'saral': js = js.replace("s.viewMode === 'expert' || (!s.viewMode && s.homeMode === 'pro')", "s.viewMode !== 'saral'")   # this file reads the full technical screens (Expert view)
     d = tempfile.mkdtemp(prefix='kundli-audit-'); f = os.path.join(d, 'index.html')
     open(f, 'w', encoding='utf-8').write(html[:m.start(1)] + js[:-1] + HOOK + html[m.end(1):])
     return 'file://' + f

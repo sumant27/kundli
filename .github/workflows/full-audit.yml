@@ -1,6 +1,6 @@
 name: 200 charts in every language
 # The 200 random charts of tools/audit/sample_audit.py (dates 1900-2099, 20 beyond the polar circles), each run through every
-# screen in each of the nine languages: 1,800 runs, one language per job. The summary and every log are written into
+# screen in each of the nine languages, in the Expert and in the simple (Saral) view: 3,600 runs, one language and view per job. The summary and every log are written into
 # ci/full-audit/ in this branch.
 on:
   workflow_dispatch:
@@ -20,20 +20,21 @@ jobs:
       fail-fast: false
       matrix:
         lang: [hn, hi, en, sa, ta, te, kn, ml, ur]
+        view: [expert, saral]
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: 200 charts, every screen, language ${{ matrix.lang }}
+      - name: 200 charts, every screen, language ${{ matrix.lang }}, ${{ matrix.view }} view
         run: |
           set -o pipefail
           python3 -m venv /tmp/venv
           /tmp/venv/bin/pip install --quiet playwright
           /tmp/venv/bin/python -m playwright install --with-deps chromium > /dev/null
-          LANGS=${{ matrix.lang }} /tmp/venv/bin/python tools/audit/sample_audit.py 200 | tee audit-${{ matrix.lang }}.txt
+          VIEW=${{ matrix.view }} LANGS=${{ matrix.lang }} /tmp/venv/bin/python tools/audit/sample_audit.py 200 | tee audit-${{ matrix.lang }}-${{ matrix.view }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: audit-${{ matrix.lang }}
-          path: audit-${{ matrix.lang }}.txt
+          name: audit-${{ matrix.lang }}-${{ matrix.view }}
+          path: audit-${{ matrix.lang }}-${{ matrix.view }}.txt
   summary:
     needs: lang
     if: always()
