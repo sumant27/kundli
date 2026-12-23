@@ -83,8 +83,14 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" build/sim/Kundli.app/Info.plist > build/scheme.txt
           grep -q io.github.sumant27.kundli build/scheme.txt
           xcrun simctl openurl "$UDID" "io.github.sumant27.kundli://login?code=test-code-1234&state=abcdefgh1234.en" || true
-          sleep 8
-          if grep -q "KUNDLI_LOGIN back" build/sim-stdout.txt; then echo "login address: reached the app"; else echo "login address: registered; iOS asked before opening"; xcrun simctl io "$UDID" screenshot build/iphone-login.png || true; fi
+          sleep 6
+          xcrun simctl io "$UDID" screenshot build/iphone-login.png || true
+          # the same address given to the app at its start: it must reach the page (which turns down a login it did not start)
+          SIMCTL_CHILD_KUNDLI_TEST_URL="io.github.sumant27.kundli://login?code=test-code-1234&state=abcdefgh1234.en" xcrun simctl launch --stdout="$PWD/build/sim-login.txt" --terminate-running-process "$UDID" io.github.sumant27.kundli
+          ok=0; for i in $(seq 1 30); do if grep -q "KUNDLI_LOGIN page=1" build/sim-login.txt 2>/dev/null; then ok=1; break; fi; sleep 2; done
+          cat build/sim-login.txt || true
+          test "$ok" = 1
+          echo "login address: registered, and it reaches the page"
           xcrun simctl spawn "$UDID" launchctl list > build/launchctl2.txt
           grep -q io.github.sumant27.kundli build/launchctl2.txt
           echo "iPhone simulator test passed"

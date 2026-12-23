@@ -86,8 +86,15 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
               st.range(of: "^[A-Za-z0-9_.~-]{8,80}$", options: .regularExpression) != nil else { return }
         print("KUNDLI_LOGIN back")
         fflush(stdout)
-        let js = "window.__loginBack && window.__loginBack('\(code)','\(st)'); 1"
-        if ready { web.evaluateJavaScript(js, completionHandler: nil) } else { loginCall = js }
+        let js = "window.__loginBack ? (window.__loginBack('\(code)','\(st)'), 1) : 0"
+        if ready { callPage(js) } else { loginCall = js }
+    }
+
+    func callPage(_ js: String) {
+        web.evaluateJavaScript(js) { value, _ in
+            print("KUNDLI_LOGIN page=\((value as? Int) ?? 0)")
+            fflush(stdout)
+        }
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { return .lightContent }
@@ -126,7 +133,7 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
     // one line on standard output once the app has started inside the page (read by the simulator test)
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         ready = true
-        if let js = loginCall { loginCall = nil; webView.evaluateJavaScript(js, completionHandler: nil) }
+        if let js = loginCall { loginCall = nil; callPage(js) }
         if told { return }
         // the count of screens, how many texts the app's own script has filled in (0 if the script did not run), and whether
         // the page has the browser's own encryption (the app lock needs it; WebKit gives it only to a secure page)
@@ -221,6 +228,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         w.rootViewController = WebController()
         w.makeKeyAndVisible()
         window = w
+        #if targetEnvironment(simulator)
+        // the simulator test hands the login address in here: a script cannot press "Open" in the question iOS asks first
+        if let t = ProcessInfo.processInfo.environment["KUNDLI_TEST_URL"], let u = URL(string: t) { _ = self.application(application, open: u) }
+        #endif
         return true
     }
 
