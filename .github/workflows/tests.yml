@@ -59,7 +59,7 @@ jobs:
         run: /tmp/venv/bin/python tests/urdu_220_browser_test.py
       - name: 2.2.0 on a phone (every screen in 9 languages fits; tiles, no-time kundli, hast rekha by touch, app lock, side by side, print preview)
         run: /tmp/venv/bin/python tests/mobile_220_browser_test.py
-      - name: 3.0.0 the simple view (60 random charts: rules recomputed, no screen contradicts another; crowded house; questions; prashna; events; filters; milan; reports)
+      - name: 3.0.0 the simple view (60 random charts, rules recomputed, no screen contradicts another; crowded house; questions; prashna; events; filters; milan; reports)
         run: /tmp/venv/bin/python tests/sense_300_browser_test.py
       - name: 3.0.0 hast rekha from a photo (four drawn creases found by the app itself; bad photos turned down; nothing sent)
         run: /tmp/venv/bin/python tests/palm_300_browser_test.py
