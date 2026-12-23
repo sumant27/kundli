@@ -1,1 +1,1 @@
-success fb3aec7262604713e264d63e3db657e99331ac3c 2026-12-20T11:04:30Z {"version": "2.2.0", "build": 22000}
+failure 8abf2e67dc7391783336f273079c05a70c9a42ee 2026-12-23T19:18:34Z {"version": "3.0.0", "build": 30000}
