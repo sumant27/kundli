@@ -1,10 +1,19 @@
-success 1d45829637e466d0e8578d89227bff5f9135f5f9 2026-12-20T09:34:47Z {"version": "2.2.0", "build": 22000}
-audit-en: runs 200 (200 charts), polar 20, languages en, runs with problems 0
-audit-hi: runs 200 (200 charts), polar 20, languages hi, runs with problems 0
-audit-hn: runs 200 (200 charts), polar 20, languages hn, runs with problems 0
-audit-kn: runs 200 (200 charts), polar 20, languages kn, runs with problems 0
-audit-ml: runs 200 (200 charts), polar 20, languages ml, runs with problems 0
-audit-sa: runs 200 (200 charts), polar 20, languages sa, runs with problems 0
-audit-ta: runs 200 (200 charts), polar 20, languages ta, runs with problems 0
-audit-te: runs 200 (200 charts), polar 20, languages te, runs with problems 0
-audit-ur: runs 200 (200 charts), polar 20, languages ur, runs with problems 0
+failure 8abf2e67dc7391783336f273079c05a70c9a42ee 2026-12-23T19:28:10Z {"version": "3.0.0", "build": 30000}
+audit-en-expert: runs 200 (200 charts), polar 20, languages en, runs with problems 0
+audit-en-saral: runs 200 (200 charts), polar 20, languages en, runs with problems 20
+audit-hi-expert: runs 200 (200 charts), polar 20, languages hi, runs with problems 0
+audit-hi-saral: runs 200 (200 charts), polar 20, languages hi, runs with problems 20
+audit-hn-expert: runs 200 (200 charts), polar 20, languages hn, runs with problems 0
+audit-hn-saral: runs 200 (200 charts), polar 20, languages hn, runs with problems 20
+audit-kn-expert: runs 200 (200 charts), polar 20, languages kn, runs with problems 0
+audit-kn-saral: runs 200 (200 charts), polar 20, languages kn, runs with problems 20
+audit-ml-expert: runs 200 (200 charts), polar 20, languages ml, runs with problems 0
+audit-ml-saral: runs 200 (200 charts), polar 20, languages ml, runs with problems 20
+audit-sa-expert: runs 200 (200 charts), polar 20, languages sa, runs with problems 0
+audit-sa-saral: runs 200 (200 charts), polar 20, languages sa, runs with problems 20
+audit-ta-expert: runs 200 (200 charts), polar 20, languages ta, runs with problems 0
+audit-ta-saral: runs 200 (200 charts), polar 20, languages ta, runs with problems 20
+audit-te-expert: runs 200 (200 charts), polar 20, languages te, runs with problems 0
+audit-te-saral: runs 200 (200 charts), polar 20, languages te, runs with problems 20
+audit-ur-expert: runs 200 (200 charts), polar 20, languages ur, runs with problems 0
+audit-ur-saral: runs 200 (200 charts), polar 20, languages ur, runs with problems 20

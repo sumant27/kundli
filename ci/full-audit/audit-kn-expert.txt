@@ -75,7 +75,7 @@ ok   073 kn 2050-04-18 02:09 lat +26.60 lon -104.71 tz -7 mean/raman yogas 9 war
 ok   074 kn 1935-02-12 20:58 lat +7.10 lon -6.40 tz -0.5 mean/kp yogas 10 war 0 concerns-without-remedy 0
 ok   075 kn 2005-10-02 12:01 lat +28.77 lon -137.30 tz -9 mean/raman yogas 11 war 0 concerns-without-remedy 0
 ok   076 kn 1918-01-09 05:10 lat +15.92 lon +50.22 tz +3.5 true/kp yogas 8 war 0 concerns-without-remedy 0
-ok   077 kn 1943-06-09 00:32 lat -34.00 lon +122.65 tz +8 true/lahiri yogas 5 war 0 concerns-without-remedy 1
+ok   077 kn 1943-06-09 00:32 lat -34.00 lon +122.65 tz +8 true/lahiri yogas 5 war 0 concerns-without-remedy 0
 ok   078 kn 2041-06-25 18:35 lat -12.74 lon +66.09 tz +4.5 true/kp yogas 6 war 0 concerns-without-remedy 2
 ok   079 kn 1972-05-05 20:07 lat +69.14 lon +85.03 tz +5.5 mean/lahiri yogas 6 war 0 concerns-without-remedy 0
 ok   080 kn 2078-01-27 07:53 lat +34.57 lon -88.33 tz -6 mean/lahiri yogas 9 war 0 concerns-without-remedy 1
@@ -89,7 +89,7 @@ ok   087 kn 1963-09-03 08:17 lat +29.46 lon +153.88 tz +10.5 mean/raman yogas 6 
 ok   088 kn 2032-05-04 09:46 lat -40.96 lon -167.49 tz -11 mean/kp yogas 13 war 0 concerns-without-remedy 0
 ok   089 kn 2016-04-17 17:09 lat +70.28 lon -143.63 tz -9.5 true/lahiri yogas 6 war 0 concerns-without-remedy 0
 ok   090 kn 2087-01-12 19:44 lat -22.49 lon -76.73 tz -5 true/lahiri yogas 4 war 0 concerns-without-remedy 1
-ok   091 kn 1926-03-20 06:49 lat -8.27 lon -74.16 tz -5 true/raman yogas 7 war 1 concerns-without-remedy 0
+ok   091 kn 1926-03-20 06:49 lat -8.27 lon -74.16 tz -5 true/raman yogas 7 war 1 concerns-without-remedy 1
 ok   092 kn 2076-03-14 02:46 lat +15.84 lon +54.84 tz +3.5 mean/lahiri yogas 10 war 0 concerns-without-remedy 1
 ok   093 kn 1931-04-28 07:32 lat +43.25 lon -60.35 tz -4 true/lahiri yogas 6 war 0 concerns-without-remedy 0
 ok   094 kn 2010-09-10 03:10 lat -41.34 lon +150.18 tz +10 mean/lahiri yogas 9 war 0 concerns-without-remedy 1
