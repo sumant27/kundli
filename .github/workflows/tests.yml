@@ -24,50 +24,71 @@ jobs:
           /tmp/venv/bin/python -m playwright install --with-deps chromium
           /tmp/venv/bin/python tests/ppf_browser_test.py
       - name: Taps on a phone, chart styles, Varga and Lal Kitab views, backup and restore
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/app_browser_test.py
       - name: Remedies (upay) and the KP significator worksheet
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/upay_kp_browser_test.py
       - name: Privacy controls and births beyond the polar circles
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/privacy_polar_browser_test.py
       - name: Planet cards, readings and remedies agree with each other
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/consistency_browser_test.py
       - name: AI sign-in, own keys, streamed answers and errors, against stand-ins for the AI companies
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/ai_browser_test.py
       - name: The faults found in 2.1.1 (milan roles, late AI replies, summer time, saving, place, language and more)
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/regress_212_browser_test.py
       - name: The faults found in 2.1.2 (birth-time trial minute, seconds, two tabs, long milan list)
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/regress_213_browser_test.py
       - name: Chart labels stay inside their houses (the crowded 1962 chart, 4 to 8 bodies in a sign, marks), 3 styles, 9 languages
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/chart_geometry_browser_test.py
       - name: Switching kundlis leaves nothing behind, on every screen (with and without changed inputs)
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/switch_browser_test.py
       - name: Update from the previous release in a browser that has it saved offline, with saved kundlis
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/sw_upgrade_browser_test.py
       - name: 2.2.0 features (no birth time, Western chart, Kalachakra and Bhrigu, hast rekha, Milan workings, worksheets)
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/features_220_browser_test.py
       - name: 2.2.0 app lock and password-protected backups
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/lock_220_browser_test.py
       - name: 2.2.0 one-page print in 9 languages (always one page) and the report header
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: |
           /tmp/venv/bin/pip install --quiet pypdf
           /tmp/venv/bin/python tests/print_220_browser_test.py
       - name: 2.2.0 groups, two kundlis side by side, keyboard shortcuts
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/desk_220_browser_test.py
       - name: 2.2.0 new parts in the Word and HTML reports and in the AI brief
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/report_220_browser_test.py
       - name: 2.2.0 Urdu right to left (measurements in order, Urdu tables, reports, other languages untouched)
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/urdu_220_browser_test.py
       - name: 2.2.0 on a phone (every screen in 9 languages fits; tiles, no-time kundli, hast rekha by touch, app lock, side by side, print preview)
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/mobile_220_browser_test.py
       - name: 3.0.0 the simple view (60 random charts, rules recomputed, no screen contradicts another; crowded house; questions; prashna; events; filters; milan; reports)
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/sense_300_browser_test.py
       - name: 3.0.0 hast rekha from a photo (four drawn creases found by the app itself; bad photos turned down; nothing sent)
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tests/palm_300_browser_test.py
       - name: 3.0.0 the simple screens on a phone in 9 languages, and switching kundlis in the simple view
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: |
           VIEW=saral /tmp/venv/bin/python tests/mobile_220_browser_test.py
           VIEW=saral /tmp/venv/bin/python tests/switch_browser_test.py
       - name: 200 random charts (dates 1900-2099, 20 beyond the polar circles) through every screen in 9 languages
+        if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tools/audit/sample_audit.py 200
   other-browsers:
     # the same app checks in Firefox and in WebKit (the engine of Safari on iPhone, iPad and Mac)
@@ -85,18 +106,23 @@ jobs:
           /tmp/venv/bin/pip install --quiet playwright
           /tmp/venv/bin/python -m playwright install --with-deps ${{ matrix.browser }}
       - name: Taps, chart styles, backup and restore in ${{ matrix.browser }}
+        if: ${{ !cancelled() }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tests/app_browser_test.py
       - name: The faults found in 2.1.1, in ${{ matrix.browser }}
+        if: ${{ !cancelled() }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tests/regress_212_browser_test.py
       - name: The faults found in 2.1.2, in ${{ matrix.browser }}
+        if: ${{ !cancelled() }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tests/regress_213_browser_test.py
       - name: Chart labels inside their houses, in ${{ matrix.browser }}
+        if: ${{ !cancelled() }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tests/chart_geometry_browser_test.py
       - name: 2.2.0 features, app lock, side by side, Urdu right to left and the phone checks (WebKit as an iPhone 13), in ${{ matrix.browser }}
+        if: ${{ !cancelled() }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: |
           # every one runs, so one failure does not hide the others
@@ -106,5 +132,6 @@ jobs:
           VIEW=saral /tmp/venv/bin/python tests/mobile_220_browser_test.py || rc=1
           exit $rc
       - name: 48 random charts through every screen in ${{ matrix.browser }}
+        if: ${{ !cancelled() }}
         env: { BROWSER: '${{ matrix.browser }}' }
         run: /tmp/venv/bin/python tools/audit/sample_audit.py 48

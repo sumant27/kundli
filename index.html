@@ -13213,10 +13213,10 @@ function onePageHtml(cfg) {
   return { head: head + birth, blocks: [w(chartRow), ...first, w(planets), grid.length ? w(`<div class="op-grid op-g${grid.length}">${grid.join('')}</div>`) : '', ...rest, w(notes)].filter(Boolean),
     foot: `<p class="op-foot">${esc(X.prMade)} · ${esc(t('disclaimer'))}</p>`, empty: !Object.values(S).some(Boolean) };
 }
-// lays the blocks out; only when a hair less room would save a whole page the letters get up to 8% smaller, otherwise the next page is used
+// lays the blocks out; only when a hair less room would save a whole page the letters get a little smaller (up to 12% when that makes it one page), otherwise the next page is used
 function prFit(el, cfg, O) {
   const lay = k => { el.innerHTML = ''; return pages23(el, { ...cfg, size: cfg.size * k }, O.head, O.blocks, O.foot); };
-  const n = lay(1); if (n > 1) for (const k of [0.96, 0.92]) { const m = lay(k); if (m < n) return m; }
+  const n = lay(1); if (n > 1) for (const k of n === 2 ? [0.96, 0.92, 0.88] : [0.96, 0.92]) { const m = lay(k); if (m < n) return m; }
   return n > 1 ? lay(1) : n;
 }
 function renderPrint() {
