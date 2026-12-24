@@ -234,6 +234,20 @@ async def main():
                 if (Object.keys(P[l]).length !== 3 || new Set(Object.values(P[l])).size !== 3) bad.push([l, P[l]]); }
               return { n, bh, bad: bad.slice(0, 4), k: bad.length }; }""")
             check(r['n'] == 630 and r['bh'] > 20 and r['k'] == 0, f"8 {r['n']} pages of other days in nine languages never say today; one word for each colour {r['bad'] if r['k'] else ''}")
+            # the page of a day: four tables, each row with a word, the time each limb ends; on paper a day takes two pages and a month one
+            bad = []
+            for l in 'hn,hi,en,sa,ta,te,kn,ml,ur'.split(','):
+                await g.evaluate("l => { __t(`ui = '${l}'; applyUI()`); __t('openDay31')('2026-12-29'); }", l); await g.wait_for_timeout(120)
+                r = await g.evaluate("() => { const T = [...document.querySelectorAll('#dayOut .pan31 section')].map(s => [...s.querySelectorAll('tr')].map(r => [r.cells[0].textContent.trim(), r.cells[1].textContent.trim()])); return { n: T.map(x => x.length), empty: T.flat().filter(([a, b]) => !a || !b || /undefined|NaN|[{}]/.test(a + b)), tithi: T[0][1][1], dur: T[3][3][1], over: document.documentElement.scrollWidth - innerWidth, head: document.querySelectorAll('#dayOut .pan31 h3').length }; }")
+                if r['head'] != 4 or r['n'][0] != 5 or r['n'][1] < 6 or r['n'][2:] != [5, 8] or r['empty'] or '13:25' not in r['tithi'] or '09:20' not in r['dur'] or '23:08' not in r['dur'] or r['over'] > 0: bad.append((l, r))
+            await g.evaluate("() => { __t(`ui = 'hn'; applyUI()`); }"); check(not bad, f'8 the page of a day in nine languages: limbs with their end, Moon, month, good and avoided times {bad[:2] if bad else ""}')
+            if os.environ.get('BROWSER', 'chromium') == 'chromium':
+                from pypdf import PdfReader
+                import io
+                n = {}
+                for sc, btn in (('s-today', '#dayPrint'), ('s-cal', '#calPrint')):
+                    await go(g, sc); await g.evaluate("b => { window.print = () => {}; document.querySelector(b).click(); }", btn); n[sc] = len(PdfReader(io.BytesIO(await g.pdf(format='A4', prefer_css_page_size=True))).pages); await g.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
+                check(n == {'s-today': 2, 's-cal': 1}, f'8 on paper: a day on two pages, a month on one {n}')
             # a browser without a month field of its own (Firefox, Safari on a computer): the month by its name and the year in two lists
             bad = []
             for sc, f in (('s-cal', '#calMonth'), ('s-eph', '#ephMonth')):

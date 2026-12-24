@@ -131,10 +131,11 @@ async def main():
         ctx, pg = await new_page(b, store={'profiles': [person('N', 'Nora', 'female', '1990-01-15', **NY)], 'curId': 'N'})
         await pg.evaluate("__t.go('s-today')"); await pg.fill('#iDay', '2026-07-01'); await pg.dispatch_event('#iDay', 'change'); await pg.wait_for_timeout(300)
         day, place = await text(pg, '#dayOut'), await text(pg, '#dayPlace')
-        check('05:28 / 20:31' in day and 'UTC-4' in place, f'5 panchang: sunrise/sunset in summer time ({re.search(r"\d\d:\d\d / \d\d:\d\d", day).group(0) if re.search(r"\d\d:\d\d / \d\d:\d\d", day) else "?"}, {place.split("(")[-1]})')
+        # 05:28:40 and 20:31:05 (the method of the US weather service gives the same to a second); from 3.1.1 to the nearest minute, as the panchangs print it
+        check('05:29 / 20:31' in day and 'UTC-4' in place, f'5 panchang: sunrise/sunset in summer time ({re.search(r"\d\d:\d\d / \d\d:\d\d", day).group(0) if re.search(r"\d\d:\d\d / \d\d:\d\d", day) else "?"}, {place.split("(")[-1]})')
         await pg.evaluate("__t.go('s-cal')"); await pg.fill('#calMonth', '2026-07'); await pg.dispatch_event('#calMonth', 'change'); await pg.wait_for_timeout(400)
         cal1 = await pg.evaluate("() => { const c = [...document.querySelectorAll('#calOut .calc')].find(x => (x.querySelector('.cd') || {}).textContent === '1'); return c ? c.textContent : ''; }")
-        check('05:28' in cal1, f'5 calendar: 1 July sunrise in summer time ({re.findall(r"\d\d:\d\d", cal1)})')
+        check('05:29' in cal1, f'5 calendar: 1 July sunrise in summer time ({re.findall(r"\d\d:\d\d", cal1)})')
         await pg.evaluate("__t.go('s-eph')"); await pg.fill('#ephMonth', '2026-03'); await pg.dispatch_event('#ephMonth', 'change'); await pg.wait_for_timeout(400)
         cap = await pg.evaluate("() => { const c = document.querySelector('#ephT caption'); return c ? c.textContent : ''; }")
         check('UTC-5:00' in cap and 'UTC-4:00' in cap, f'5 ephemeris: a month with the clock change shows both offsets ({cap[:60]!r})')
