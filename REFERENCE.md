@@ -31,6 +31,7 @@ python tests/mobile_220_browser_test.py        # on a phone (Pixel 7; BROWSER=we
 python tests/sense_300_browser_test.py         # 3.0.0: the simple view: rules worked out twice on random charts, no contradictions, crowded house, questions, prashna, events, filters, milan, reports
 python tests/palm_300_browser_test.py          # 3.0.0: hast rekha from a photo
 python tests/detail_310_browser_test.py        # 3.1.0: a page for every subject, taps on every planet of every chart, aspects and yogas in words, one word for one time
+python tests/look_311_browser_test.py          # 3.1.1: nothing cut off or empty on any page, the menu of a phone, the short print on two pages
 python3 tools/audit/many/many.py numbers 0 5000      # 3.1.0: random kundlis worked out again by a second program
 python3 tools/audit/many/many.py words 0 5000 hn 2   # 3.1.0: every page of random kundlis read back (hn, hi, en, sa, ta, te, kn, ml, ur)
 ```
@@ -167,6 +168,23 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 **Large-sample audit** (`tools/audit/`, logs in `tools/audit/logs/`):
 - `sample_audit.py`: 200 random charts (1900-2099, 55°S to 72°N, 20 beyond the polar circles, mean and true node, three ayanamsas), every screen in one of 9 languages each (Urdu since 2.2.0), a phone-sized window for every fifth chart; checks page errors, broken values, empty screens, card-dasha agreement, repeated sentences, Shadbala sums, Kemadruma on both pages, remedies for all eleven concerns, numerology. The Tests workflow runs it on every change, and 48 charts again in Firefox and in WebKit.
 - (Superseded in 2.1.1: that sample was made without Swiss Ephemeris's data files, see below.) `se_sample.py` + `se_compare.cjs`: 200 random moments against Swiss Ephemeris: planets within 2", mean node 0.1", true node within 33", ascendant within 25" (93" at 66° latitude, where the ascendant moves fastest).
+
+## Changes and checks in 3.1.1
+
+No calculation and no verdict changed. After 3.1.0 was out, every page was looked at once more the way a person sees it, on a phone and on a laptop. Put right:
+
+- **Finding a page on a phone.** The list of all 43 pages stood about six screens down on the home page. Now the last button of the bar at the foot is *Menu*: it opens the whole list, and a word typed there (in the chosen language, or an everyday English, Hinglish or Hindi word such as "shaadi", "naukri", "grahan") leaves only the pages that belong to it; the ten subjects of life are found by name too. The same search stands over the list beside the page on a computer. The back button of the phone closes the menu first
+- **Tables wider than their place.** Some were cut off at the right edge without a word: the ghati-pal values, the biorhythm table and the transit table on a phone, the dasha tables on a laptop, and in the Expert view of the Western chart the very column that says what an aspect does. Now the words in a table wrap first; when that is not enough, the names in the first column stay in view while the rest slides, and a line above says that there is more
+- **Lists of planets on a phone** take two short lines for each planet instead of seven; the coloured dot no longer floats away from its name
+- **The short print** promises one or two pages, but the parts ticked at the start filled three. The words and the advice of a subject now share a paragraph and the default print fits two pages in every language; the column with the state of each planet, which was empty, is filled
+- **Muhurta** begins with an everyday purpose (marriage) instead of an open list of 114 choices; the lists are there for those who choose themselves and in the Expert view. In the Simple view the result is the date, the time and its length
+- **Jeevan phal** shows the lagna, its lord, the rashi and the nakshatra that its name promises, before the subjects
+- **The Word report** still had the old short list of yogas ("weak: Mercury combust") beside the new one that says yes or no and why; it is gone. Every table gives its columns room by what stands in them (the table of the year's periods took three pages, now one), no row and no chart is cut by the end of a page, the state of each planet is written, a sentence no longer stands as a heading. The file follows Word's own schema (checked with the published XSD)
+- **The saved web report** was wider than a phone, so the phone showed it in tiny letters; now the big planet table becomes a card for each planet there, and the first facts have a line for the name and one for the value
+- **Sarvatobhadra chakra and Vimshopak** have enough room on a laptop, and long nakshatra names stay in one piece
+- Coloured labels no longer break over two lines; a link in the browser's blue has the colour of the app; the table of upagrahas, which stood without a heading in the Simple view, belongs to the Expert view; the selector "see the kundli from" has its name beside it
+
+**The check** (`tests/look_311_browser_test.py`): all 44 screens with their answers brought out, both views, 9 languages, at 360, 820 and 1280 px: nothing cut off without its line, no empty column, no broken label, no unstyled link, no floating dot; the menu with its search, its four ways to close and the back button; the short print of random births in every language, A4 and Letter, never more than two pages. The saved web report is opened on a phone and the Word report is read back in every language: no empty column, no doubled mark, no row or chart that may be cut.
 
 ## Changes and checks in 3.1.0
 

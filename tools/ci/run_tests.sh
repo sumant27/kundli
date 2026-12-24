@@ -17,7 +17,7 @@ case $G in
   engine)   # against saved Swiss Ephemeris, PyJHora and panchang values, and the desktop files
     t node node --test tests/*.cjs; t swiss-1000 node tools/audit/se_compare.cjs ;;
   app)
-    for x in ppf app upay_kp privacy_polar consistency ai regress_212 regress_213 chart_geometry; do p tests/${x}_browser_test.py; done ;;
+    for x in ppf app upay_kp privacy_polar consistency ai regress_212 regress_213 chart_geometry look_311; do p tests/${x}_browser_test.py; done ;;
   screens)
     for x in switch sw_upgrade features_220 lock_220 print_220 desk_220 report_220 urdu_220 sense_300 palm_300 detail_310; do p tests/${x}_browser_test.py; done
     VIEW=saral t switch-saral "$PY" tests/switch_browser_test.py ;;
@@ -31,6 +31,7 @@ case $G in
     for x in app regress_212 regress_213 chart_geometry features_220 lock_220 desk_220 urdu_220 mobile_220 detail_310; do p tests/${x}_browser_test.py; done
     N=30 t sense_300 "$PY" tests/sense_300_browser_test.py; N=30 t palm_300 "$PY" tests/palm_300_browser_test.py
     VIEW=saral t mobile-saral "$PY" tests/mobile_220_browser_test.py; LANGS=hn,te,ur WIDTHS=360,1024 t fit_300 "$PY" tests/fit_300_browser_test.py
+    LANGS=hn,ta,ur WIDTHS=360,1280 N=3 t look_311 "$PY" tests/look_311_browser_test.py
     p tools/audit/sample_audit.py 48 ;;
   *) echo "unknown group $G"; exit 2 ;;
 esac

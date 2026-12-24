@@ -1,0 +1,210 @@
+"""3.1.1: what the eye finds at once, on a phone and on a laptop, in every language. People are made up.
+
+  1  Nothing is cut off without a word: a table (or picture) wider than its place has a line above it that says so, and in the simple
+     view on a phone only a few pages may need that at all. No column has a heading and nothing under it, no coloured label is broken
+     over two lines, no link has the blue of an unstyled page, no dot floats away from the name it belongs to. Every screen, both
+     views, with the answers brought out, in 9 languages
+  2  The menu of a phone: its button opens the list of all pages; every page of the app is in it; a search narrows it, in the chosen
+     language and with everyday words; the ten subjects of life are found by name; a page opens from it, and "back" leads to the page
+     before the menu; the cross, a tap beside it, Escape and the back button close it; nothing behind it can be reached meanwhile.
+     On a wide screen the same list stands beside the page, with the same search
+  3  The short print keeps its word: with the parts chosen at the start it fills two pages at the most, in every language, A4 and
+     Letter, for random births; the state of every planet is written in its table
+  4  The list of planets on a phone takes two or three short lines for each planet
+  5  Muhurta begins with an everyday purpose; its long lists are open only for those who choose themselves or in the Expert view
+  6  The life reading page has the lagna, its lord, the rashi and the nakshatra that its name promises
+  7  The saved web report fits a phone (no table wider than the screen, every fact on lines of its own); in the Word report no column
+     has a heading and nothing under it, no line begins with two marks, no row and no chart is cut by the end of a page, a heading is
+     a name and not a sentence, and the yogas stand there once: with yes or no and the reason
+Run:  python tests/look_311_browser_test.py        (LANGS=hn,hi  WIDTHS=360,1280  VIEWS=saral  PARTS=1,2  to look at a part)"""
+import asyncio, os, random, re, sys, tempfile, zipfile
+from xml.etree import ElementTree
+from playwright.async_api import async_playwright
+
+ROOT = os.environ.get('KUNDLI_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LANGS = (os.environ.get('LANGS') or 'hn,hi,en,sa,ta,te,kn,ml,ur').split(',')
+WIDTHS = [int(x) for x in (os.environ.get('WIDTHS') or '360,820,1280').split(',')]
+VIEWS = (os.environ.get('VIEWS') or 'saral,expert').split(',')
+PARTS = (os.environ.get('PARTS') or '1,2,3,4,5,6,7').split(',')
+fails, passes = [], []
+def check(ok, msg):
+    (passes if ok else fails).append(msg); print(('ok   ' if ok else 'FAIL ') + msg, flush=True)
+
+def test_page():
+    html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    m = [m for m in re.finditer(r'<script>\n(.*?)\n</script>', html, re.S) if 'const LITE' in m.group(1)][0]
+    js = m.group(1).rstrip(); assert js.endswith('}'); js = js[:-1] + '\nwindow.__t = s => eval(s);\n}'
+    f = os.path.join(tempfile.mkdtemp(prefix='kundli-311-'), 'index.html'); open(f, 'w', encoding='utf-8').write(html[:m.start(1)] + js + html[m.end(1):]); return 'file://' + f
+
+def person(pid, name, date, time, **kw):
+    p = dict(place='Jaipur, Rajasthan', lat=26.91, lon=75.79, tz=5.5, zone='Asia/Kolkata', node='mean', ayan='lahiri', rise='visible', gender='male'); p.update(kw); p.update(id=pid, name=name, date=date, time=time); return p
+PEOPLE = [person('pA', 'Asha Sample', '1988-08-08', '08:08', gender='female'), person('pB', 'Bina Samay', '1991-03-04', '12:00')]
+
+# the answers that are brought out before a page is looked at
+PRESS = {'s-prashna': "document.querySelector('#bKpq').click()", 's-work': "document.querySelector('#wkGo')?.click()", 's-dasha': "document.querySelector('#dAtGo')?.click()", 's-bhrigu': "document.querySelector('#bcpMore')?.click()",
+         's-milan': "(() => { const s = document.querySelector('#pSaved'); s.value = 'pB'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#fm').requestSubmit(); })()",
+         's-qa': "document.querySelector('#s-qa [data-q]')?.click()", 's-muhurta': "document.querySelector('#bMh').click()", 's-num': "document.querySelector('#nmGo')?.click()", 's-events': "document.querySelector('#s-events [data-rc]')?.click()"}
+WAIT = {'s-muhurta': 2500, 's-milan': 700, 's-prashna': 500}
+LOOK = r"""() => { const out = [], scr = document.querySelector('section.screen:not([hidden])'); if (!scr) return out;
+  scr.querySelectorAll('details').forEach(d => { d.open = true; }); __t('wideAll')();
+  const vis = e => e.getClientRects().length > 0, short = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''), path = e => { const a = []; for (let x = e; x && x !== scr && a.length < 3; x = x.parentElement) a.push(short(x)); return a.join('<'); };
+  for (const e of scr.querySelectorAll('*')) {
+    if (!vis(e) || e.closest('svg,.op-page')) { if (!(e.tagName === 'TABLE' && vis(e))) continue; }
+    const cs = getComputedStyle(e);
+    if (/auto|scroll|hidden|clip/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 3 && e.clientWidth > 30 && !e.classList.contains('sr') && !e.classList.contains('tpc31') && !/^(SELECT|INPUT|TEXTAREA)$/.test(e.tagName) && !e.closest('.op-page')) {
+      const h = e.firstElementChild, ok = h && h.classList.contains('swipe31') && vis(h) && h.textContent.trim().length > 4 && h.getBoundingClientRect().height < 60;
+      out.push([ok ? 'slides' : 'cut', path(e), `${e.scrollWidth} in ${e.clientWidth}`]);
+    }
+    if (e.tagName === 'TABLE') { const rows = [...e.rows].filter(vis), hd = rows.find(r => r.querySelector('th')); if (hd && rows.length > 2) for (let i = 0; i < hd.cells.length; i++) { if (!vis(hd.cells[i]) || !hd.cells[i].textContent.trim()) continue; const b = rows.filter(r => r !== hd && r.cells.length === hd.cells.length); if (b.length > 1 && b.every(r => !r.cells[i].textContent.trim() && !r.cells[i].querySelector('svg,img,i,span'))) out.push(['empty column', path(e), hd.cells[i].textContent.trim()]); } }
+    if (cs.display === 'inline' && e.getClientRects().length > 1 && parseFloat(cs.borderTopLeftRadius) > 3 && (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0) && e.textContent.trim()) out.push(['broken label', path(e), e.textContent.trim().slice(0, 40)]);
+    if (e.tagName === 'A' && cs.color === 'rgb(0, 0, 238)' && e.textContent.trim()) out.push(['blue link', path(e), e.textContent.trim().slice(0, 40)]);
+    if (e.tagName === 'TD' && cs.display === 'flex' && cs.justifyContent === 'space-between' && [...e.childNodes].filter(x => x.nodeType === 1 ? vis(x) : x.textContent.trim()).length > 1) out.push(['floating parts', path(e), e.textContent.trim().slice(0, 30)]);
+  }
+  return out; }"""
+SLIDES_OK = {'s-eph', 's-bio', 's-ppf', 's-khagol'}     # a month of positions, the curves, the life graph, the cities of an eclipse
+
+async def main():
+    url = test_page()
+    async with async_playwright() as p:
+        b = await getattr(p, os.environ.get('BROWSER', 'chromium')).launch(); errs = []
+        async def opened(ui='hn', view='saral', w=1280, h=900, people=None, extra=None):
+            c = await b.new_context(viewport={'width': w, 'height': h}, timezone_id='Asia/Kolkata', has_touch=w < 700)
+            await c.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"results":[]}'))
+            g = await c.new_page(); g.on('pageerror', lambda e: errs.append(str(e)[:200])); await g.goto(url); pp = people or PEOPLE
+            await g.evaluate("([pp, ui, v, x]) => localStorage.setItem('kundli-maker-v1', JSON.stringify({ profiles: pp, curId: pp[0].id, ui, viewMode: v, ...(x || {}) }))", [pp, ui, view, extra]); await g.reload(); await g.wait_for_timeout(700); return c, g
+        async def go(g, s): await g.evaluate("s => __t('go')(s)", s); await g.wait_for_timeout(120)
+        shown = "() => { const s = [...document.querySelectorAll('section.screen')].find(x => !x.hidden); return s && s.id; }"
+        ids_js = "() => __t('MENU').flatMap(([, i]) => i.map(x => x[0]))"
+
+        if '1' in PARTS:
+            for lang in LANGS:
+                for view in VIEWS:
+                    for w in WIDTHS:
+                        c, g = await opened(lang, view, w, 800); bad, slid = [], set(); ids = ['s-home'] + await g.evaluate(ids_js)
+                        for s in ids:
+                            await go(g, s)
+                            if s in PRESS:
+                                try: await g.evaluate(PRESS[s]); await g.wait_for_timeout(WAIT.get(s, 250))
+                                except Exception as e: bad.append((s, 'press', str(e)[:100]))
+                            for k, pt, x in await g.evaluate(LOOK):
+                                if k == 'slides': slid.add(s)
+                                else: bad.append((s, k, pt, x))
+                        if view == 'saral' and w < 700 and slid - SLIDES_OK: bad.append(('slides on a phone in the simple view', sorted(slid - SLIDES_OK)))
+                        check(not bad, f'1 {lang} {view} {w}: {len(ids)} screens, nothing cut off, empty, broken or unstyled' + (f'; tables that slide, with their hint: {len(slid)}' if not bad else f' {len(bad)}: {bad[:5]}')); await c.close()
+
+        if '2' in PARTS:
+            for lang in LANGS:
+                c, g = await opened(lang, 'saral', 390, 800); bad = []; ids = await g.evaluate(ids_js)
+                await go(g, 's-dasha'); bar = await g.evaluate("() => [...document.querySelectorAll('#bottom button')].map(x => [x.textContent.trim(), Math.round(x.getBoundingClientRect().width), x.scrollWidth <= x.clientWidth + 1])")
+                if len(bar) != 5 or not all(t and ok for t, _, ok in bar): bad.append(('bar', bar))
+                await g.click('#bMenu'); await g.wait_for_timeout(250)
+                st = await g.evaluate("""() => { const s = document.querySelector('#side'), r = s.getBoundingClientRect(), a = [...s.querySelectorAll('a')].filter(x => !x.hidden); return { open: s.classList.contains('open'), w: Math.round(r.width), h: Math.round(r.height), ids: a.map(x => x.dataset.go), names: a.every(x => x.textContent.trim()), tall: a.every(x => x.getBoundingClientRect().height >= 44), wide: s.scrollWidth <= s.clientWidth + 1, main: document.querySelector('#main').inert, foc: s.contains(document.activeElement), here: a.filter(x => x.getAttribute('aria-current')).map(x => x.dataset.go), rtl: getComputedStyle(s).direction, right: Math.round(innerWidth - r.right), left: Math.round(r.left) }; }""")
+                if not st['open'] or set(ids + ['s-home']) != set(st['ids']) or len(st['ids']) != len(set(st['ids'])) or not st['names'] or not st['tall'] or not st['wide'] or not st['main'] or not st['foc'] or st['here'] != ['s-dasha'] or st['h'] < 780: bad.append(('list', {k: v for k, v in st.items() if k != 'ids'}, len(st['ids'])))
+                if (st['right'] if lang == 'ur' else st['left']) != 0: bad.append(('side', st['left'], st['right']))
+                async def found(q):
+                    await g.fill('#sideQ', q); await g.wait_for_timeout(60); return await g.evaluate("() => [...document.querySelectorAll('#side a')].filter(x => !x.hidden).map(x => x.dataset.go || x.dataset.topic)")
+                name = await g.evaluate("() => __t('t')('secMilan')")
+                for q, want in [('milan', 's-milan'), ('SHAADI', 'marriage'), ('naukri', 'career'), ('sade sati', 's-transit'), ('grahan', 's-khagol'), ('पैसा', 'wealth'), ('manglik', 's-dosh'), (name, 's-milan')]:
+                    r = await found(q)
+                    if want not in r or len(r) > 12: bad.append(('search', q, r))
+                if await found('zzqq') or not await g.is_visible('#sideNone'): bad.append('nothing found is not said')
+                r = await found('panchang'); await g.press('#sideQ', 'Enter'); await g.wait_for_timeout(250); sc = await g.evaluate(shown)
+                if sc not in r or await g.evaluate("() => document.querySelector('#side').classList.contains('open') || document.querySelector('#main').inert"): bad.append(('Enter', r, sc))
+                await g.evaluate("() => history.back()"); await g.wait_for_timeout(250)
+                if await g.evaluate(shown) != 's-dasha': bad.append(('back after a page from the menu', await g.evaluate(shown)))
+                # a subject of life opens its own page
+                await g.click('#bMenu'); await found('career'); await g.click('#side a[data-topic=career]'); await g.wait_for_timeout(300)
+                if await g.evaluate(shown) != 's-topic' or await g.evaluate("() => document.querySelector('.tpc31 [aria-pressed=true]').dataset.topic") != 'career': bad.append('subject')
+                await g.evaluate("() => history.back()"); await g.wait_for_timeout(250)
+                # four ways to close it; the page behind stays the same, and the next "back" still works
+                for how in ('cross', 'beside', 'Escape', 'back'):
+                    await g.click('#bMenu'); await g.wait_for_timeout(220)
+                    if how == 'cross': await g.click('#sideX')
+                    elif how == 'beside': await g.mouse.click(6 if lang == 'ur' else 384, 400)
+                    elif how == 'Escape': await g.keyboard.press('Escape')
+                    else: await g.evaluate("() => history.back()")
+                    await g.wait_for_timeout(250); z = await g.evaluate("() => [document.querySelector('#side').classList.contains('open'), document.querySelector('#sideBack').hidden, document.querySelector('#main').inert, document.documentElement.classList.contains('menu-open')]")
+                    if z != [False, True, False, False] or await g.evaluate(shown) != 's-dasha': bad.append((how, z, await g.evaluate(shown)))
+                await g.evaluate("() => history.back()"); await g.wait_for_timeout(250)
+                if await g.evaluate(shown) != 's-home': bad.append(('back to the home page', await g.evaluate(shown)))
+                # turned to a wide window with the menu open: it closes and the list stands beside the page
+                await g.click('#bMenu'); await g.set_viewport_size({'width': 1200, 'height': 800}); await g.wait_for_timeout(300)
+                w = await g.evaluate("() => { const s = document.querySelector('#side'); return [s.classList.contains('open'), getComputedStyle(s).position, document.querySelector('#main').inert, document.querySelector('#sideQ').getClientRects().length > 0, document.querySelector('#sideX').getClientRects().length > 0]; }")
+                if w != [False, 'sticky', False, True, False]: bad.append(('wide', w))
+                await g.fill('#sideQ', 'muhurat'); await g.press('#sideQ', 'Enter'); await g.wait_for_timeout(250); z = [await g.evaluate(shown), await g.input_value('#sideQ')]
+                if z != ['s-muhurta', '']: bad.append(('search beside the page', z))
+                check(not bad, f'2 {lang}: the menu of a phone and the search in it {bad[:3] if bad else f"({len(ids)} pages, 10 subjects)"}'); await c.close()
+
+        if '3' in PARTS:
+            rnd = random.Random(311); out = {}
+            for lang in LANGS:
+                n, bad = 0, []
+                for i in range(int(os.environ.get('N', '6'))):
+                    la, lo = rnd.uniform(8, 34), rnd.uniform(69, 95); who = person('p1', 'Random Sample', f'{rnd.randint(1935, 2022)}-{rnd.randint(1, 12):02d}-{rnd.randint(1, 28):02d}', f'{rnd.randint(0, 23):02d}:{rnd.randint(0, 59):02d}', lat=round(la, 2), lon=round(lo, 2))
+                    c, g = await opened(lang, 'saral', 1280, 900, [who]); await go(g, 's-print'); await g.wait_for_timeout(250)
+                    for page in ('A4', 'Letter'):
+                        await g.select_option('#prPage', page); await g.wait_for_timeout(250)
+                        r = await g.evaluate("""() => { const pg = [...document.querySelectorAll('.op-page')], tb = [...document.querySelectorAll('.op-t')].find(t => t.tHead); return { n: pg.length, over: pg.some(x => x.firstChild.scrollHeight > x.clientHeight), size: parseFloat(getComputedStyle(pg[0].firstChild).fontSize), st: [...tb.tBodies[0].rows].slice(1).map(x => x.cells[6].textContent.trim()), said: document.querySelector('#prCount').textContent }; }""")
+                        out[r['n']] = out.get(r['n'], 0) + 1
+                        if r['n'] > 2 or r['over'] or r['size'] < 12 or len(r['st']) != 9 or not all(r['st']) or not any(len(x) > 1 for x in r['st']): bad.append((who['date'], who['time'], page, r))
+                        n += 1
+                    await c.close()
+                check(not bad, f'3 {lang}: the short print of {n} random births stays within two pages, every planet has its state {bad[:2] if bad else ""}')
+            print('     pages:', out)
+
+        if '4' in PARTS:
+            for lang in LANGS:
+                bad = []
+                for w in (360, 412):
+                    c, g = await opened(lang, 'saral', w, 800)
+                    r = await g.evaluate("() => ({ rows: [...document.querySelector('#homeGrah tbody').rows].map(x => Math.round(x.getBoundingClientRect().height)), dots: [...document.querySelectorAll('#homeGrah .dot')].every(d => { const a = d.getBoundingClientRect(), n = d.nextElementSibling.getBoundingClientRect(); return Math.min(Math.abs(n.left - a.right), Math.abs(a.left - n.right)) < 14; }), over: document.documentElement.scrollWidth - innerWidth })")
+                    if len(r['rows']) != 9 or max(r['rows']) > 104 or not r['dots'] or r['over'] > 0: bad.append((w, 'home', r))
+                    await go(g, 's-planets'); r = await g.evaluate("() => [...document.querySelector('#tPlanets tbody').rows].map(x => Math.round(x.getBoundingClientRect().height))")
+                    if len(r) != 10 or max(r) > 104: bad.append((w, 'planets', r))
+                    await c.close()
+                check(not bad, f'4 {lang}: the planets on a phone in short lines {bad[:2] if bad else ""}')
+
+        if '5' in PARTS:
+            c, g = await opened('hn', 'saral', 390, 800); await go(g, 's-muhurta')
+            see = "() => [document.querySelector('#mhWork').value, document.querySelector('#mhGroups').getClientRects().length > 0]"
+            a = await g.evaluate(see); await g.click('#bMh'); await g.wait_for_timeout(2500)
+            r = await g.evaluate("() => { const t = document.querySelector('.mhres'); return t ? [t.tBodies[0].rows.length, [...t.tHead.rows[0].cells].filter(x => x.getClientRects().length).length, t.scrollWidth <= t.parentNode.clientWidth + 1] : null; }")
+            await g.select_option('#mhWork', 'custom'); d = await g.evaluate(see); await g.select_option('#mhWork', 'griha'); e = await g.evaluate(see)
+            await g.evaluate("() => __t('setMode23')('expert')"); await g.wait_for_timeout(150); f = await g.evaluate(see)
+            check(a == ['vivah', False] and r and r[0] > 5 and r[1] == 3 and r[2] and d == ['custom', True] and e == ['griha', False] and f == ['griha', True], f'5 muhurta: starts with a purpose, short list of dates, the long lists where they belong {(a, r, d, e, f)}'); await c.close()
+
+        if '6' in PARTS:
+            for lang in LANGS:
+                c, g = await opened(lang, 'saral', 390, 800); await go(g, 's-phala')
+                r = await g.evaluate("() => { const t = __t('t'), nm = __t('N')(), ch = __t('chart'), h = [...document.querySelectorAll('#s-phala .srl .s3c h4')].map(x => x.textContent), want = [`${t('lagna')}: ${nm.signs[ch.lagna]}`, `${t('rashi')}: ${nm.signs[ch.moonSign]}`, `${t('nakshatra')}: ${nm.naks[ch.moonNak.index]}`]; return { ok: want.every(w => h.some(x => x.includes(w))), n: h.length, h: h.slice(0, 4), want }; }")
+                check(r['ok'] and r['n'] == 14, f'6 {lang}: the life reading begins with lagna, rashi and nakshatra {"" if r["ok"] and r["n"] == 14 else r}'); await c.close()
+        if '7' in PARTS:
+            tmp = tempfile.mkdtemp(prefix='kundli-rep-')
+            for lang in LANGS:
+                c, g = await opened(lang, 'saral', 1280, 900); bad = []
+                async def got(kind, f):
+                    async with g.expect_download(timeout=120000) as d: await g.evaluate("k => { __t('save')(k); }", kind)
+                    await (await d.value).save_as(f); return f
+                h = await got('html', os.path.join(tmp, f'{lang}.html')); w = await got('docx', os.path.join(tmp, f'{lang}.docx')); await c.close()
+                c = await b.new_context(viewport={'width': 390, 'height': 800}, has_touch=True); g2 = await c.new_page(); await g2.goto('file://' + h); await g2.wait_for_timeout(300)
+                x = await g2.evaluate("() => ({ over: document.documentElement.scrollWidth - innerWidth, facts: [...document.querySelectorAll('#facts .fact')].map(f => f.querySelector('b').getBoundingClientRect().bottom <= f.querySelector('span').getBoundingClientRect().top + 2), glued: [...document.querySelectorAll('.s3rep .tw')].filter(t => { const k = [...t.children].map(e => e.getClientRects()); for (let i = 1; i < k.length; i++) { const a = k[i - 1][k[i - 1].length - 1], b = k[i][0]; if (a && b && Math.abs(a.top - b.top) < 6 && Math.min(Math.abs(b.left - a.right), Math.abs(a.left - b.right)) < 2) return true; } return false; }).length, planets: document.querySelectorAll('table.pt tbody tr').length })")
+                if x['over'] > 0 or len(x['facts']) != 8 or not all(x['facts']) or x['glued'] or x['planets'] != 10: bad.append(('web report', x))
+                await c.close(); N = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'; body = ElementTree.fromstring(zipfile.ZipFile(w).read('word/document.xml'))[0]; txt = lambda e: ''.join(t.text or '' for t in e.iter(N + 't')).strip(); last, tables = '', 0
+                for e in body:
+                    if e.tag == N + 'p':
+                        t = txt(e); st = e.find(f'{N}pPr/{N}pStyle'); last = t or last
+                        if re.match(r'^•\s*[•✓✗]', t) or re.search(r'\*\*|undefined|NaN|\[object|\{\w+\}', t): bad.append(('mark', t[:60]))
+                        if st is not None and st.get(N + 'val') == 'Heading1' and re.search(r'\d\s*[.।۔]\s', t): bad.append(('a sentence as a heading', t[:60]))
+                    elif e.tag == N + 'tbl':
+                        tables += 1; rows = e.findall(N + 'tr'); cells = [[txt(x) for x in r.findall(N + 'tc')] for r in rows]; grid = [int(x.get(N + 'w')) for x in e.find(N + 'tblGrid')]
+                        if any(r.find(f'{N}trPr/{N}cantSplit') is None for r in rows): bad.append(('a row may be cut', last[:40]))
+                        if not 9000 <= sum(grid) <= 9700 or min(grid) < 200: bad.append(('widths', last[:40], grid))
+                        for i, hd in enumerate(cells[0]):
+                            col = [r[i] for r in cells[1:] if len(r) == len(cells[0])]
+                            if hd and len(col) > 1 and not any(col): bad.append(('empty column', last[:40], hd))
+                            if any(re.search(r'\w \*$', x) for x in col): bad.append(('a star without a word', last[:40], hd))
+                        if len(rows) == 4 and len(grid) == 4 and rows[0].find(f'{N}trPr/{N}trHeight') is not None and any(p.find(f'{N}pPr/{N}keepNext') is None for r in rows[:3] for p in r.iter(N + 'p')): bad.append(('a chart may be cut', last[:40]))
+                check(not bad and tables > 40, f'7 {lang}: the saved reports: web page on a phone, {tables} tables in Word {bad[:3] if bad else ""}')
+        check(not errs, f'no page errors {errs[:3]}'); await b.close()
+    print(f'\n{len(passes)} ok, {len(fails)} failed'); sys.exit(1 if fails else 0)
+asyncio.run(main())

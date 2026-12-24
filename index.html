@@ -107,7 +107,7 @@ main{grid-area:main;padding:22px clamp(16px,3vw,34px) 40px;outline:none}
 .charts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 figure{margin:0}
 figcaption{font:400 18px/1.2 "Yatra One",Mukta,serif;color:var(--maroon);margin-bottom:8px}
-.rotsel select{font:14px/1.2 Mukta,system-ui,sans-serif;padding:3px 6px;margin-left:6px;max-width:15em;vertical-align:middle}
+.rotfig{display:flex;flex-direction:column}.rotfig>figcaption{display:contents}#rotCap{font:400 18px/1.2 "Yatra One",Mukta,serif;color:var(--maroon);margin-bottom:8px}.rotfig .rotsel{order:9;justify-content:center;margin-top:10px}.rotsel{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin-top:4px;font:600 13px/1.3 Mukta,system-ui,sans-serif;color:var(--soft)}.rotsel select{font:14px/1.2 Mukta,system-ui,sans-serif;padding:3px 6px;width:auto;max-width:15em}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px 16px;margin-top:14px}
 .fact{border-left:3px solid var(--gold);padding-left:9px}
 .fact b{display:block;font-size:12.5px;color:var(--soft);font-weight:600}
@@ -229,9 +229,9 @@ fieldset.chips legend{font-weight:700;color:var(--maroon);padding:0 6px;font-siz
 .chipb{min-height:36px;padding:4px 10px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);color:var(--soft);font:600 13.5px Mukta,sans-serif;cursor:pointer}
 .chipb[aria-pressed=true]{border-color:var(--red);background:var(--haldi);color:var(--maroon)}
 .lnk{border:0;background:none;color:var(--red);font:700 13px Mukta,sans-serif;cursor:pointer;padding:4px 6px;text-decoration:underline}
-.sbc{display:grid;grid-template-columns:repeat(9,minmax(66px,1fr));border:2px solid var(--chart-line);min-width:602px;background:var(--haldi)}
+.sbc{display:grid;grid-template-columns:repeat(9,minmax(74px,1fr));border:2px solid var(--chart-line);min-width:674px;background:var(--haldi)}
 .sc{border:1px solid color-mix(in srgb,var(--chart-line) 40%,transparent);min-height:62px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11.5px;line-height:1.2;gap:2px}
-.sc .lb{color:var(--ink);font-weight:600;max-width:100%;overflow-wrap:anywhere}.sc.k-n .lb,.sc.k-r .lb{font-size:10.5px}
+.sc .lb{color:var(--ink);font-weight:600;max-width:100%;overflow-wrap:anywhere}.sc.k-n .lb,.sc.k-r .lb{font-size:10.5px}:lang(te) .sc.k-n .lb{font-size:9.5px}
 .sc.k-v .lb,.sc.k-c .lb{font-size:15px;color:var(--maroon)}
 .sc.k-r{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .sc.k-t{background:color-mix(in srgb,var(--red) 8%,transparent)}
@@ -297,7 +297,7 @@ td.hiv{color:var(--red);font-weight:700}td.lov{color:var(--soft)}
   .dtree{grid-template-columns:minmax(0,1fr)}
   .row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   table{font-size:13px}th,td{padding:6px 4px}
-  .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;background:none!important}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:600}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;border:0;padding:2px 0;background:none!important}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:600;margin-inline-end:auto;padding-inline-end:6px}
 }
 @media(max-width:360px){.langsel .lname{max-width:7.2em;padding:4px 22px 4px 8px;font-size:13px;background-position:calc(100% - 7px) 52%}}
 @media(max-width:300px){.tb-act{gap:4px}.tbtn{min-width:38px;padding:6px 7px}.langsel .lname{max-width:6.4em}}
@@ -392,7 +392,7 @@ table.eph td{white-space:nowrap;font-size:13px}table.eph td.ing{background:light
 .gwheel .gw-s{font:600 14.5px Mukta,sans-serif;fill:var(--ink)}.gwheel .gw-h{font:700 13px Mukta,sans-serif;fill:var(--soft)}.gwheel .gw-lg{fill:var(--red)}.gwheel .gw-n{font:600 11px Mukta,sans-serif;fill:var(--soft)}
 .gwheel .gw-asc{stroke:var(--red);stroke-width:1.5;stroke-dasharray:6 4}.gwheel .gw-p{font:700 17px Mukta,sans-serif;paint-order:stroke;stroke:var(--haldi);stroke-width:3px}.gwheel .gw-tk{stroke:var(--ink);stroke-width:2}.gwheel .gw-r{font-size:.62em;fill:#c81e3a}
 .gwheel .gw-c{font:700 18px Mukta,sans-serif;fill:var(--maroon)}.gwheel .gw-c2{font:12px Mukta,sans-serif;fill:var(--soft)}
-.gstrip{display:block;min-width:940px}.gstrip .gs-m{font:600 11px Mukta,sans-serif;fill:var(--soft)}.gstrip .gs-p{font:600 12.5px Mukta,sans-serif;fill:var(--ink)}
+.gstrip{display:block;min-width:900px}.gstrip .gs-m{font:600 11px Mukta,sans-serif;fill:var(--soft)}.gstrip .gs-p{font:600 12.5px Mukta,sans-serif;fill:var(--ink)}
 .gb0{fill:#c42f30}.gb1{fill:#e05a5a}.gb2{fill:#ef9090}.gb3{fill:#f8c6c6}.gb4{fill:light-dark(#efefef,#383838)}.gb5{fill:#b6d5f8}.gb6{fill:#84b9f3}.gb7{fill:#338ced}.gb8{fill:#1b64be}
 .gbt{font:700 10px Mukta,sans-serif;fill:#191919}.gbt0,.gbt1,.gbt7,.gbt8{fill:#fff}.gbt4{fill:light-dark(#191919,#efefef)}
 .gbl{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 4px 0 12px;vertical-align:middle}.gbl.gb2{background:#ef9090}.gbl.gb4{background:light-dark(#efefef,#383838);border:1px solid var(--line)}.gbl.gb7{background:#338ced}
@@ -543,12 +543,33 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
 @media(max-width:600px){.inst2{display:block}.inst2 .btn{width:100%}}
 /* a small phone: the name of the screen stands right below, so the bar gives its room to the name of the person */
 @media(max-width:430px){.bt b{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#bBack[hidden]~.brand #profLine,#bBack:not([hidden])~.brand #tbTitle{display:none}.bt span{font-size:13px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}}
+/* 3.1.1: the list of all pages on a phone, with a search; and the line over a table that is wider than its place */
+.sidetop{position:sticky;top:-8px;z-index:2;background:var(--side);margin:-8px -10px 2px;padding:10px 10px 6px}.sidehd{display:none}.sidetop input{min-height:40px;border-radius:20px;padding:6px 14px;font-size:15px}.side [hidden]{display:none!important}.side>p{margin:12px 10px}
+.swipe31{position:sticky;inset-inline-start:0;display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:2px 0 4px;font-size:12.5px;line-height:1.3;color:var(--soft)}p.swipe31>svg{display:block;width:22px;min-width:0;height:11px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st31 tbody>tr>:first-child,.st31 thead>tr>:first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--panel)}.st31 tbody>tr.now>:first-child{background:var(--haldi)}
+@media(max-width:999px){.side.open{display:block;position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(350px,88vw);height:auto;z-index:60;border:0;box-shadow:0 0 28px rgba(20,5,8,.4);overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom));animation:menuin .16s ease-out}.side.open .sidetop{padding-top:calc(10px + env(safe-area-inset-top))}.side.open .sidehd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font:600 20px 'Yatra One',serif;color:var(--maroon)}.side.open .ibtn{color:var(--ink);font-size:18px}.side.open a{min-height:46px;font-size:16px}.sideback{position:fixed;inset:0;z-index:55;background:rgba(20,5,8,.55)}.sidetop input{font-size:16px;min-height:44px}html.menu-open,html.menu-open body{overflow:hidden}}
+@keyframes menuin{from{transform:translateX(-24px);opacity:.3}to{transform:none;opacity:1}}[dir=rtl] .side.open{animation-name:menuinr}@keyframes menuinr{from{transform:translateX(24px);opacity:.3}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.side.open{animation:none}}
+/* a label with a colour stays in one piece; links in the text have the colour of the app */
+.lgc,.pm{display:inline-block;white-space:nowrap}main p a:not(.btn){color:var(--red)}.cdot{margin:0 4px 0 6px}
+/* words may wrap where that makes a table fit */
+.wrap31 td:not(.n),.wrap31 th,.wrap31 .tag{white-space:normal}.aspt td.small{white-space:normal;min-width:17em}#cd31 td{white-space:normal}@media(min-width:641px){#cd31 td:first-child{min-width:9em}#cd31 td:nth-child(n+2){min-width:13em}}table.mudda td.small::before{content:none!important}#ghKundli td.n{white-space:normal}
+.phl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.phl .lv{order:2}.phl small{order:3;grid-column:1/-1}.phl:not(.mon31){max-width:460px}@media(max-width:480px){.phl li{font-size:14.5px;column-gap:8px}.phl .lv{font-size:12.5px;padding-inline:8px}}
+body.m-saral #mhGroups:not([data-w=custom]){display:none}body.m-saral .mhres :is(td,th):nth-child(n+4){display:none}
+@media(min-width:1100px){.sbcg{grid-template-columns:minmax(0,720px) minmax(0,1fr)}.balg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}#tVim :is(td,th){padding-inline:5px}
+@media(min-width:1100px) and (max-width:1499px){.dtree{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dtree>*,.dtree>:nth-child(n+4){grid-column:auto}}
+@media(min-width:1500px){.dtree table{font-size:14px}.dtree :is(td,th){padding-inline:5px}}
+@media(max-width:400px){.dtree :is(td,th){padding-inline:3px}}
+/* a list of planets on a phone: two short lines each, instead of one line for every column */
+@media(max-width:640px){:is(table.duo31:not(.pt),.m-saral table.pt.duo31),:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>tbody{display:block;width:100%}:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>thead{display:none}:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>tbody>tr{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--line)}:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>tbody>tr>td{display:block;flex:0 1 auto;border:0;padding:1px 0;background:none!important;white-space:normal;text-align:start;font-size:13.5px;color:var(--soft)}:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>tbody>tr>td[data-l]::before{content:attr(data-l) ' ';font-weight:600;margin:0;padding:0}:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>tbody>tr>td:first-child{flex:1 1 44%;font-size:15.5px;color:var(--ink)}:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>tbody>tr>td:nth-child(2){flex:1 1 40%;font-size:15px;color:var(--ink);text-align:end}:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>tbody>tr>td:is(:first-child,:nth-child(2),.nol)::before{content:none}:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>tbody>tr>td.nil,:is(table.duo31:not(.pt),.m-saral table.pt.duo31)>tbody>tr>td:empty{display:none}
+table.aspt.duo31:not(.pt)>tbody>tr>td:nth-child(4){flex-basis:100%;min-width:0;color:var(--ink);font-size:14.5px}
+body.m-saral table.pt.duo31>tbody>tr>td:first-child{flex-basis:34%}body.m-saral table.pt.duo31>tbody>tr>td:nth-child(2){flex:0 1 auto}body.m-saral table.pt.duo31>tbody>tr>td:nth-child(3){flex:1 1 24%;font-size:15px;color:var(--ink);text-align:end}body.m-saral table.pt.duo31>tbody>tr>td:nth-child(3)::before{content:none}body.m-saral table.pt.duo31>tbody>tr>td.xp{display:none}}
+@media print{.swipe31,.sideback{display:none!important}.st31 tbody>tr>:first-child,.st31 thead>tr>:first-child{position:static}}
 
 /* plain colours for browsers without light-dark() (made by build.py) */
 @supports not (color: light-dark(#000, #fff)) {:root{--bg:#ffffff;--ink:#1f1412;--soft:#6b5a55;--line:#ead9cf;--red:#c41e3a;--maroon:#6e1423;--gold:#e79b00;--haldi:#fff4d6;--panel:#fffaf3;--chart-line:#b3192f;--bar:#6e1423;--side:#fff8ee;--hover:#fdecd0;--danger:#b3261e}:root{--p-Sun:#d35400;--p-Moon:#2471a3;--p-Mars:#c0392b;--p-Mercury:#1e8449;--p-Jupiter:#a17a00;--p-Venus:#b0307a;--p-Saturn:#283593;--p-Rahu:#5d6d7e;--p-Ketu:#7e5109}.dosh .tag{background:#eef6ee;color:#1d6b2a}.dosh.d-yes .tag{background:#fdecea;color:#a3271b}.dosh.d-part .tag{background:#fff4e0;color:#8a5a00}.dosh.d-bhang .tag{background:#fff4e0;color:#8a5a00}.pm-g{background:#eef6ee;color:#1d6b2a}.pm-m{background:#fff4e0;color:#8a5a00}.pm-b{background:#fdecea;color:#a3271b}#aiState.ok{color:#1d6b2a}.tag.tag-as{background:#fff1dc;color:#8a4b00}.dtag.dE{background:#eef6ee;color:#1d6b2a}.dtag.dM{background:#fff4e0;color:#8a5a00}.dtag.dB{background:#e9eefc;color:#2a4a9a}.dtag.dC{background:#fdecea;color:#a3271b}.gemv.g-ok{background:#eef6ee}.gemv.g-ask{background:#fff4e0}.gemv.g-no{background:#fdecea}.kqeasy.kq-yes .kqv{color:#1d6b2a}.kqeasy.kq-mixed .kqv{color:#8a5a00}.kqeasy.kq-no .kqv{color:#a3271b}.xvars,.xviz{--s1:#257de0;--s2:#f47230;--s3:#00b894;--grid:#ececec}table.loshu td.miss{background:#faf6f2}.cdot.d-mid{background:#b9b0ac}table.eph td.ing{background:#fff1cc}.gb4{fill:#efefef}.gbt4{fill:#191919}.gbl.gb4{background:#efefef}.tag.t-good{background:#e6f4ea;color:#1d6b2a}.tag.t-mixed{background:#fff4e0;color:#8a5a00}.tag.t-hard{background:#fdecea;color:#a3271b}.khe .tag{background:#eef6ee;color:#1d6b2a}.uprole{background:#eef3fb;color:#1d4f91}.up-pacify .uprole{background:#fbefe9;color:#9a3b13}.up-dasha .uprole{background:#e7f3ec;color:#1b6b43}.up-balance .uprole{background:#f3f1e6;color:#6b5a14}.gemv.g-consider{color:#1d6b2a}.gemv.g-no{color:#9a1f1f}.gemv.g-expert,.gemv.g-node{color:#7a5a00}.kwl-strong{background:#e3f4e8;border-color:#9fd1ad;color:#1d5a2e}.kwl-yes{background:#eef6e9;border-color:#bcdca9;color:#3c5a1d}.kwl-partial{background:#fbf3df;border-color:#e6cf8e;color:#6a4e00}:root{--p-Uranus:#00838f;--p-Neptune:#3949ab;--p-Pluto:#6d4c41}:root{--gd:#17713b;--am:#8a5800;--rd:#b3261e;--gdb:#e3f4e8;--amb:#fdf0d2;--rdb:#fce6e2}:root[data-theme=dark]{--bg:#170b0d;--ink:#f7ece6;--soft:#c8b3ab;--line:#3d2326;--red:#e2475f;--maroon:#f0b7bf;--gold:#f5b731;--haldi:#2a1517;--panel:#211012;--chart-line:#f5b731;--bar:#2a0f13;--side:#1c0c0f;--hover:#33171b;--danger:#ff8a80}:root[data-theme=dark]{--p-Sun:#ff9a4d;--p-Moon:#7fb8e6;--p-Mars:#ff7a6b;--p-Mercury:#5fd38d;--p-Jupiter:#f2c94c;--p-Venus:#f08cc4;--p-Saturn:#9fa8ff;--p-Rahu:#b4c0cc;--p-Ketu:#d9a86a}:root[data-theme=dark] .dosh .tag{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .dosh.d-yes .tag{background:#3d1714;color:#ffab9f}:root[data-theme=dark] .dosh.d-part .tag{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .dosh.d-bhang .tag{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .pm-g{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .pm-m{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .pm-b{background:#3d1714;color:#ffab9f}:root[data-theme=dark] #aiState.ok{color:#9be3a8}:root[data-theme=dark] .tag.tag-as{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .dtag.dE{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .dtag.dM{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .dtag.dB{background:#18223d;color:#a9c0ff}:root[data-theme=dark] .dtag.dC{background:#3d1714;color:#ffab9f}:root[data-theme=dark] .gemv.g-ok{background:#173a1f}:root[data-theme=dark] .gemv.g-ask{background:#3a2a0c}:root[data-theme=dark] .gemv.g-no{background:#3d1714}:root[data-theme=dark] .kqeasy.kq-yes .kqv{color:#9be3a8}:root[data-theme=dark] .kqeasy.kq-mixed .kqv{color:#ffd27a}:root[data-theme=dark] .kqeasy.kq-no .kqv{color:#ffab9f}:root[data-theme=dark] .xvars, :root[data-theme=dark] .xviz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--grid:#3a3133}:root[data-theme=dark] table.loshu td.miss{background:#22181a}:root[data-theme=dark] .cdot.d-mid{background:#6d6260}:root[data-theme=dark] table.eph td.ing{background:#3a2d0c}:root[data-theme=dark] .gb4{fill:#383838}:root[data-theme=dark] .gbt4{fill:#efefef}:root[data-theme=dark] .gbl.gb4{background:#383838}:root[data-theme=dark] .tag.t-good{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .tag.t-mixed{background:#3a2a0c;color:#ffd27a}:root[data-theme=dark] .tag.t-hard{background:#3d1714;color:#ffab9f}:root[data-theme=dark] .khe .tag{background:#173a1f;color:#9be3a8}:root[data-theme=dark] .uprole{background:#1b2a44;color:#a9c8f5}:root[data-theme=dark] .up-pacify .uprole{background:#3a2118;color:#f2b394}:root[data-theme=dark] .up-dasha .uprole{background:#173226;color:#9ad9b6}:root[data-theme=dark] .up-balance .uprole{background:#2f2b1b;color:#e5d28a}:root[data-theme=dark] .gemv.g-consider{color:#9be3a8}:root[data-theme=dark] .gemv.g-no{color:#f3a3a3}:root[data-theme=dark] .gemv.g-expert, :root[data-theme=dark] .gemv.g-node{color:#e6c86e}:root[data-theme=dark] .kwl-strong{background:#1d3a26;border-color:#2f6b40;color:#bfe8cb}:root[data-theme=dark] .kwl-yes{background:#26341c;border-color:#476b2f;color:#d4ebbf}:root[data-theme=dark] .kwl-partial{background:#3a3115;border-color:#6b5a26;color:#f0dc9e}:root[data-theme=dark]{--p-Uranus:#5fd6e0;--p-Neptune:#a5b4ff;--p-Pluto:#d7a98f}:root[data-theme=dark]{--gd:#63d695;--am:#f3bd52;--rd:#ff8d80;--gdb:#12301e;--amb:#33260a;--rdb:#3a1614}@media (prefers-color-scheme: dark) {:root:not([data-theme=light]){--bg:#170b0d;--ink:#f7ece6;--soft:#c8b3ab;--line:#3d2326;--red:#e2475f;--maroon:#f0b7bf;--gold:#f5b731;--haldi:#2a1517;--panel:#211012;--chart-line:#f5b731;--bar:#2a0f13;--side:#1c0c0f;--hover:#33171b;--danger:#ff8a80}:root:not([data-theme=light]){--p-Sun:#ff9a4d;--p-Moon:#7fb8e6;--p-Mars:#ff7a6b;--p-Mercury:#5fd38d;--p-Jupiter:#f2c94c;--p-Venus:#f08cc4;--p-Saturn:#9fa8ff;--p-Rahu:#b4c0cc;--p-Ketu:#d9a86a}:root:not([data-theme=light]) .dosh .tag{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .dosh.d-yes .tag{background:#3d1714;color:#ffab9f}:root:not([data-theme=light]) .dosh.d-part .tag{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .dosh.d-bhang .tag{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .pm-g{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .pm-m{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .pm-b{background:#3d1714;color:#ffab9f}:root:not([data-theme=light]) #aiState.ok{color:#9be3a8}:root:not([data-theme=light]) .tag.tag-as{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .dtag.dE{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .dtag.dM{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .dtag.dB{background:#18223d;color:#a9c0ff}:root:not([data-theme=light]) .dtag.dC{background:#3d1714;color:#ffab9f}:root:not([data-theme=light]) .gemv.g-ok{background:#173a1f}:root:not([data-theme=light]) .gemv.g-ask{background:#3a2a0c}:root:not([data-theme=light]) .gemv.g-no{background:#3d1714}:root:not([data-theme=light]) .kqeasy.kq-yes .kqv{color:#9be3a8}:root:not([data-theme=light]) .kqeasy.kq-mixed .kqv{color:#ffd27a}:root:not([data-theme=light]) .kqeasy.kq-no .kqv{color:#ffab9f}:root:not([data-theme=light]) .xvars, :root:not([data-theme=light]) .xviz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--grid:#3a3133}:root:not([data-theme=light]) table.loshu td.miss{background:#22181a}:root:not([data-theme=light]) .cdot.d-mid{background:#6d6260}:root:not([data-theme=light]) table.eph td.ing{background:#3a2d0c}:root:not([data-theme=light]) .gb4{fill:#383838}:root:not([data-theme=light]) .gbt4{fill:#efefef}:root:not([data-theme=light]) .gbl.gb4{background:#383838}:root:not([data-theme=light]) .tag.t-good{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .tag.t-mixed{background:#3a2a0c;color:#ffd27a}:root:not([data-theme=light]) .tag.t-hard{background:#3d1714;color:#ffab9f}:root:not([data-theme=light]) .khe .tag{background:#173a1f;color:#9be3a8}:root:not([data-theme=light]) .uprole{background:#1b2a44;color:#a9c8f5}:root:not([data-theme=light]) .up-pacify .uprole{background:#3a2118;color:#f2b394}:root:not([data-theme=light]) .up-dasha .uprole{background:#173226;color:#9ad9b6}:root:not([data-theme=light]) .up-balance .uprole{background:#2f2b1b;color:#e5d28a}:root:not([data-theme=light]) .gemv.g-consider{color:#9be3a8}:root:not([data-theme=light]) .gemv.g-no{color:#f3a3a3}:root:not([data-theme=light]) .gemv.g-expert, :root:not([data-theme=light]) .gemv.g-node{color:#e6c86e}:root:not([data-theme=light]) .kwl-strong{background:#1d3a26;border-color:#2f6b40;color:#bfe8cb}:root:not([data-theme=light]) .kwl-yes{background:#26341c;border-color:#476b2f;color:#d4ebbf}:root:not([data-theme=light]) .kwl-partial{background:#3a3115;border-color:#6b5a26;color:#f0dc9e}:root:not([data-theme=light]){--p-Uranus:#5fd6e0;--p-Neptune:#a5b4ff;--p-Pluto:#d7a98f}:root:not([data-theme=light]){--gd:#63d695;--am:#f3bd52;--rd:#ff8d80;--gdb:#12301e;--amb:#33260a;--rdb:#3a1614}}}
 
 /* right-to-left copies of the side rules, for Urdu (made by build.py) */
-[dir=rtl] .langsel .lname{padding:4px 12px 4px 30px;background-position:11px 52%}[dir=rtl] .langsel select{right:0;left:0}[dir=rtl] .side{border-left:1px solid var(--line);border-right:0}[dir=rtl] .rotsel select{margin-right:6px;margin-left:0}[dir=rtl] .fact{border-right:3px solid var(--gold);border-left:0;padding-right:9px;padding-left:0}[dir=rtl] .tsec>input[type=number]{padding-right:4px;padding-left:4px}[dir=rtl] .pmain{text-align:right}[dir=rtl] th,[dir=rtl] td{text-align:right}[dir=rtl] td.n,[dir=rtl] th.n{text-align:left}[dir=rtl] .bar em{text-align:left}[dir=rtl] .q{text-align:right}[dir=rtl] .seg button+button{border-right:1.5px solid var(--red);border-left:0}[dir=rtl] .dot{margin-left:7px;margin-right:0}[dir=rtl] .ctip b{text-align:left}[dir=rtl] .ctip.sheetmode{right:8px !important;left:8px}[dir=rtl] .tiphint{border-right:3px solid #e11d2e;border-left:0}[dir=rtl] .kv th{text-align:right}[dir=rtl] .dlg ol{padding-right:22px;padding-left:0}@media(max-width:999px){[dir=rtl] .bottombar{right:0;left:0}}@media(max-width:600px){[dir=rtl] .langsel .lname{padding:4px 10px 4px 30px}}@media(max-width:360px){[dir=rtl] .langsel .lname{padding:4px 8px 4px 22px;background-position:7px 52%}}[dir=rtl] .dosh{border-right:5px solid var(--line);border-left:1px solid var(--line)}[dir=rtl] .dosh.d-yes{border-right-color:#c0392b;border-left-color:var(--line)}[dir=rtl] .dosh.d-part{border-right-color:#d68910;border-left-color:var(--line)}[dir=rtl] .dosh.d-no{border-right-color:#2e8b3d;border-left-color:var(--line)}[dir=rtl] .dosh.d-bhang{border-right-color:#d68910;border-left-color:var(--line)}[dir=rtl] tr.q-g td:first-child{border-right:4px solid #2e8b3d;border-left:0}[dir=rtl] tr.q-b td:first-child{border-right:4px solid #c0392b;border-left:0}[dir=rtl] tr.q-m td:first-child{border-right:4px solid #d68910;border-left:0}[dir=rtl] .acl{right:0;left:0}[dir=rtl] .lgsum{border-right:5px solid var(--line);border-left:1px solid var(--line)}[dir=rtl] .lgsum.lg-good{border-right-color:#2e8b3d;border-left-color:var(--line)}[dir=rtl] .lgsum.lg-hard{border-right-color:#c0392b;border-left-color:var(--line)}[dir=rtl] .lgnow .lgc{margin-right:6px;margin-left:0}[dir=rtl] .upmine{border-right:5px solid #2e8b3d;border-left:0}[dir=rtl] .uplist{padding-right:18px;padding-left:0}[dir=rtl] .upx{margin-right:6px;margin-left:0}[dir=rtl] .kqeasy{border-right:6px solid var(--line);border-left:0}[dir=rtl] .kqeasy ul{padding-right:18px;padding-left:0}[dir=rtl] .kqeasy.kq-yes{border-right-color:#2e8b3d}[dir=rtl] .kqeasy.kq-mixed{border-right-color:#d68910}[dir=rtl] .kqeasy.kq-no{border-right-color:#c0392b}[dir=rtl] .phlist li{border-right:6px solid var(--line);border-left:0}[dir=rtl] .phlist li.ph-good{border-right-color:#2e8b3d}[dir=rtl] .phlist li.ph-mixed{border-right-color:#d68910}[dir=rtl] .phlist li.ph-hard{border-right-color:#c0392b}[dir=rtl] .phnow{margin-right:4px;margin-left:0}[dir=rtl] .bvc{border-right:5px solid var(--soft,#b9a27a);border-left:1px solid var(--line,#e6d9c3)}[dir=rtl] .bvc.k-good,[dir=rtl] .bvc.v-strong{border-right-color:#2e7d32;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvc.k-care,[dir=rtl] .bvc.v-weak{border-right-color:#c62828;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvc.k-mixed,[dir=rtl] .bvc.v-mixed{border-right-color:#e0a100;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvh .tag{margin-right:auto;margin-left:2px}[dir=rtl] .sw{margin-left:6px;margin-right:0}[dir=rtl] .calc .cd{margin-left:4px;margin-right:0}[dir=rtl] .cdot{margin:0 2px 0 4px}[dir=rtl] .gbl{margin:0 12px 0 4px}[dir=rtl] .twr b{text-align:left}[dir=rtl] .bvc.tp-strong{border-right-color:#2e7d32;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvc.tp-weak{border-right-color:#c62828;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvc.tp-mixed{border-right-color:#e0a100;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .khc td{padding:3px 0 3px 10px}[dir=rtl] .khkv td{padding:4px 0 4px 10px}[dir=rtl] .upsum ul{padding-right:18px;padding-left:0}[dir=rtl] .upwhy ul{padding-right:18px;padding-left:0}[dir=rtl] ul.westkw{padding-right:1.1em;padding-left:0}[dir=rtl] .tucard ul{padding-right:1.1em;padding-left:0}[dir=rtl] table.kv td:first-child{padding-left:14px;padding-right:4px}[dir=rtl] ul.festl{padding-right:1.1em;padding-left:0}[dir=rtl] .op-wrap{transform-origin:top right}
+[dir=rtl] .langsel .lname{padding:4px 12px 4px 30px;background-position:11px 52%}[dir=rtl] .langsel select{right:0;left:0}[dir=rtl] .side{border-left:1px solid var(--line);border-right:0}[dir=rtl] .fact{border-right:3px solid var(--gold);border-left:0;padding-right:9px;padding-left:0}[dir=rtl] .tsec>input[type=number]{padding-right:4px;padding-left:4px}[dir=rtl] .pmain{text-align:right}[dir=rtl] th,[dir=rtl] td{text-align:right}[dir=rtl] td.n,[dir=rtl] th.n{text-align:left}[dir=rtl] .bar em{text-align:left}[dir=rtl] .q{text-align:right}[dir=rtl] .seg button+button{border-right:1.5px solid var(--red);border-left:0}[dir=rtl] .dot{margin-left:7px;margin-right:0}[dir=rtl] .ctip b{text-align:left}[dir=rtl] .ctip.sheetmode{right:8px !important;left:8px}[dir=rtl] .tiphint{border-right:3px solid #e11d2e;border-left:0}[dir=rtl] .kv th{text-align:right}[dir=rtl] .dlg ol{padding-right:22px;padding-left:0}@media(max-width:999px){[dir=rtl] .bottombar{right:0;left:0}}@media(max-width:600px){[dir=rtl] .langsel .lname{padding:4px 10px 4px 30px}}@media(max-width:360px){[dir=rtl] .langsel .lname{padding:4px 8px 4px 22px;background-position:7px 52%}}[dir=rtl] .dosh{border-right:5px solid var(--line);border-left:1px solid var(--line)}[dir=rtl] .dosh.d-yes{border-right-color:#c0392b;border-left-color:var(--line)}[dir=rtl] .dosh.d-part{border-right-color:#d68910;border-left-color:var(--line)}[dir=rtl] .dosh.d-no{border-right-color:#2e8b3d;border-left-color:var(--line)}[dir=rtl] .dosh.d-bhang{border-right-color:#d68910;border-left-color:var(--line)}[dir=rtl] tr.q-g td:first-child{border-right:4px solid #2e8b3d;border-left:0}[dir=rtl] tr.q-b td:first-child{border-right:4px solid #c0392b;border-left:0}[dir=rtl] tr.q-m td:first-child{border-right:4px solid #d68910;border-left:0}[dir=rtl] .acl{right:0;left:0}[dir=rtl] .lgsum{border-right:5px solid var(--line);border-left:1px solid var(--line)}[dir=rtl] .lgsum.lg-good{border-right-color:#2e8b3d;border-left-color:var(--line)}[dir=rtl] .lgsum.lg-hard{border-right-color:#c0392b;border-left-color:var(--line)}[dir=rtl] .lgnow .lgc{margin-right:6px;margin-left:0}[dir=rtl] .upmine{border-right:5px solid #2e8b3d;border-left:0}[dir=rtl] .uplist{padding-right:18px;padding-left:0}[dir=rtl] .upx{margin-right:6px;margin-left:0}[dir=rtl] .kqeasy{border-right:6px solid var(--line);border-left:0}[dir=rtl] .kqeasy ul{padding-right:18px;padding-left:0}[dir=rtl] .kqeasy.kq-yes{border-right-color:#2e8b3d}[dir=rtl] .kqeasy.kq-mixed{border-right-color:#d68910}[dir=rtl] .kqeasy.kq-no{border-right-color:#c0392b}[dir=rtl] .phlist li{border-right:6px solid var(--line);border-left:0}[dir=rtl] .phlist li.ph-good{border-right-color:#2e8b3d}[dir=rtl] .phlist li.ph-mixed{border-right-color:#d68910}[dir=rtl] .phlist li.ph-hard{border-right-color:#c0392b}[dir=rtl] .phnow{margin-right:4px;margin-left:0}[dir=rtl] .bvc{border-right:5px solid var(--soft,#b9a27a);border-left:1px solid var(--line,#e6d9c3)}[dir=rtl] .bvc.k-good,[dir=rtl] .bvc.v-strong{border-right-color:#2e7d32;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvc.k-care,[dir=rtl] .bvc.v-weak{border-right-color:#c62828;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvc.k-mixed,[dir=rtl] .bvc.v-mixed{border-right-color:#e0a100;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvh .tag{margin-right:auto;margin-left:2px}[dir=rtl] .sw{margin-left:6px;margin-right:0}[dir=rtl] .calc .cd{margin-left:4px;margin-right:0}[dir=rtl] .cdot{margin:0 2px 0 4px}[dir=rtl] .gbl{margin:0 12px 0 4px}[dir=rtl] .twr b{text-align:left}[dir=rtl] .bvc.tp-strong{border-right-color:#2e7d32;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvc.tp-weak{border-right-color:#c62828;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .bvc.tp-mixed{border-right-color:#e0a100;border-left-color:var(--line,#e6d9c3)}[dir=rtl] .khc td{padding:3px 0 3px 10px}[dir=rtl] .khkv td{padding:4px 0 4px 10px}[dir=rtl] .upsum ul{padding-right:18px;padding-left:0}[dir=rtl] .upwhy ul{padding-right:18px;padding-left:0}[dir=rtl] ul.westkw{padding-right:1.1em;padding-left:0}[dir=rtl] .tucard ul{padding-right:1.1em;padding-left:0}[dir=rtl] table.kv td:first-child{padding-left:14px;padding-right:4px}[dir=rtl] ul.festl{padding-right:1.1em;padding-left:0}[dir=rtl] .op-wrap{transform-origin:top right}[dir=rtl] .cdot{margin:0 6px 0 4px}
 </style>
 </head>
 <body>
@@ -566,6 +587,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
 </header>
 
 <aside class="side" id="side" aria-label="Menu"></aside>
+<div class="sideback" id="sideBack" hidden></div>
 
 <main id="main" tabindex="-1">
 <div class="modebar" id="modeBar"><span class="small muted" data-t="viewMode"></span><div class="seg" id="homeMode" role="group" aria-label="View"><button type="button" data-hm="simple" data-t="hmSimple"></button><button type="button" data-hm="pro" data-t="hmPro"></button></div></div>
@@ -649,7 +671,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
     <div class="seg" id="sbcShowSeg" role="group" aria-label="Planets"><button type="button" data-sbc="birth" data-t="sbcBirth"></button><button type="button" data-sbc="now" data-t="sbcNow"></button><button type="button" data-sbc="both" data-t="sbcBoth"></button></div>
     <label style="min-width:14em"><span data-t="sbcPick"></span><select id="sbcPick"></select></label>
   </div>
-  <div class="grid2" style="align-items:start"><div class="scroll"><div id="sbcGrid"></div></div><div id="sbcHits"></div></div>
+  <div class="grid2 sbcg" style="align-items:start"><div class="scroll"><div id="sbcGrid"></div></div><div id="sbcHits"></div></div>
 </section>
 
 <section class="screen" id="s-new" hidden>
@@ -715,7 +737,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
   <p class="hint" data-t="chartsNote"></p>
   <p class="hint tiphint" data-t="tipHint"></p>
   <div class="charts4">
-    <figure class="card"><figcaption><span id="rotCap" data-t="chartLagna"></span> <label class="small rotsel"><span class="sr" data-t="rotL"></span><select id="rotSel" aria-label="rotate"></select></label></figcaption><div class="chartbox" id="cLagna"></div></figure>
+    <figure class="card rotfig"><figcaption><span id="rotCap" data-t="chartLagna"></span> <label class="rotsel"><span data-t="rotL"></span><select id="rotSel" aria-label="rotate"></select></label></figcaption><div class="chartbox" id="cLagna"></div></figure>
     <figure class="card"><figcaption data-t="chartMoon"></figcaption><div class="chartbox" id="cMoon"></div></figure>
     <figure class="card"><figcaption data-t="chartD9"></figcaption><div class="chartbox" id="d9box"></div></figure>
     <figure class="card"><figcaption data-t="chalitName"></figcaption><div class="chartbox" id="cChalit"></div></figure>
@@ -726,7 +748,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
 
 <section class="screen" id="s-planets" hidden>
   <h2 data-t="planets"></h2>
-  <div class="scroll card flat"><table class="stack" id="tPlanets"></table></div>
+  <div class="scroll card flat" id="plBox"><table class="stack duo31" id="tPlanets"></table></div>
   <p class="btns" style="margin:8px 0"><button type="button" class="tog" data-outert aria-pressed="false" data-t="outerT"></button></p>
   <div id="outerBox" hidden><h3 data-t="outerL"></h3><p class="hint" data-t="outerNote" style="max-width:80ch"></p><div class="scroll card flat"><table class="mini" id="tOuter"></table></div></div>
   <h3 data-t="basics"></h3>
@@ -940,7 +962,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
   <h2 data-t="balaTitle"></h2>
   <p class="hint" data-t="balaNote" style="max-width:80ch"></p>
   <p class="hint small" data-t="balaNote2" style="max-width:80ch"></p>
-  <div class="grid2" style="margin-top:12px;align-items:stretch">
+  <div class="grid2 balg" style="margin-top:12px;align-items:stretch">
     <div class="card flat"><div id="balaBars"></div><p class="small muted" id="balaLords" style="margin:8px 0 0"></p></div>
     <div class="card flat"><h3 data-t="vimTitle" style="margin-top:4px"></h3><div class="scroll"><table class="mini" id="tVim"></table></div></div>
   </div>
@@ -995,7 +1017,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
   <p class="hint" data-t="gwNote" style="max-width:90ch"></p>
   <div class="gwctl"><button type="button" class="btn ghost sm" id="gwM1" aria-label="-30">&laquo; 30</button><button type="button" class="btn ghost sm" id="gwD1" aria-label="-1">&lsaquo; 1</button><input type="date" id="gwDate" aria-label="date" style="width:auto"><button type="button" class="btn ghost sm" id="gwD2" aria-label="+1">1 &rsaquo;</button><button type="button" class="btn ghost sm" id="gwM2" aria-label="+30">30 &raquo;</button><button type="button" class="btn sm" id="gwPlay"></button><button type="button" class="btn ghost sm" id="gwToday" data-t="gwToday"></button></div>
   <input type="range" id="gwRange" min="-1825" max="1825" step="1" value="0" aria-label="days from today" class="gwrange">
-  <div class="gwgrid"><div class="card flat" id="gwBox"></div><div class="scroll"><table class="mini" id="gwT"></table></div></div>
+  <div class="gwgrid"><div class="card flat" id="gwBox"></div><div class="scroll"><table class="mini duo31" id="gwT"></table></div></div>
   <h3 data-t="gsT"></h3><p class="hint" data-t="gsNote" style="max-width:90ch"></p>
   <div id="gsBox" class="card flat"></div>
 </section>
@@ -1131,7 +1153,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
   <div id="pvOut"></div>
 </section>
 
-<footer class="foot"><span data-t="disclaimer"></span> · <a href="#" id="lPrivacy" data-t="secPrivacy"></a> · <span class="muted">v3.1.0</span></footer>
+<footer class="foot"><span data-t="disclaimer"></span> · <a href="#" id="lPrivacy" data-t="secPrivacy"></a> · <span class="muted">v3.1.1</span></footer>
 </main>
 
 <nav class="bottombar" id="bottom" aria-label="Quick menu"></nav>
@@ -3090,7 +3112,7 @@ function statusTags(q) {
 // today's transits (the screen's table and the HTML download use the same rows)
 function trTableHtml() {
   const nm = N();
-  return `<thead><tr><th>${t('colPlanet')}</th><th>${t('colSign')}</th><th>${t('fromLagna')}</th><th>${t('fromMoon')}</th></tr></thead><tbody>` + A.ALL.map(p => { const q = tr.current[p]; return `<tr><td>${esc(nm.planets[p])}${q.retro && p !== 'Rahu' && p !== 'Ketu' ? ' *' : ''}</td><td>${esc(nm.signs[q.sign])} ${Math.floor(q.deg)}°</td><td class="n">${q.fromLagna}</td><td class="n">${q.fromMoon}</td></tr>`; }).join('') + '</tbody>';
+  return `<thead><tr><th>${t('colPlanet')}</th><th>${t('colSign')}</th><th>${t('fromLagna')}</th><th>${t('fromMoon')}</th></tr></thead><tbody>` + A.ALL.map(p => { const q = tr.current[p]; return `<tr><td>${esc(nm.planets[p])}${q.retro && p !== 'Rahu' && p !== 'Ketu' ? ` (${esc(t('vakriW'))})` : ''}</td><td>${esc(nm.signs[q.sign])} ${Math.floor(q.deg)}°</td><td class="n">${q.fromLagna}</td><td class="n">${q.fromMoon}</td></tr>`; }).join('') + '</tbody>';
 }
 function renderAll() {
   const c = chart, nm = N(), P = c.planets;
@@ -3382,6 +3404,20 @@ function zip(files) {
   return new Blob([...parts, ...central, new Uint8Array(e.buffer)]);
 }
 const xe = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// the columns of a Word table by what stands in them: a short column (a name, a date, a number) keeps its text on one line, the long ones share the rest
+let docxInk = null;
+function docxWide(s, bold) {   // the width of a text at 10 points, in twentieths of a point, a little generous because the reader's letters may be wider than those of this device
+  docxInk = docxInk || document.createElement('canvas').getContext('2d'); docxInk.font = `${bold ? '700 ' : ''}100px Calibri,"Nirmala UI","Noto Sans",sans-serif`;
+  return docxInk.measureText(s).width * 2.12;
+}
+function docxCols(head, rows, total = 9600) {
+  const clean = x => String(x == null ? '' : x).replace(/\*\*/g, ''), sum = a => a.reduce((x, y) => x + y, 0), PAD = 180;
+  const full = [], word = [];
+  head.forEach((h, i) => { let f = docxWide(clean(h), true), w = Math.max(...clean(h).split(/\s+/).map(x => docxWide(x, true))); for (const r of rows) for (const x of [r[i]].flat()) { const c = clean(x); f = Math.max(f, docxWide(c)); for (const y of c.split(/\s+/)) w = Math.max(w, docxWide(y)); } full.push(f + PAD); word.push(w + PAD); });
+  const want = full.map(x => Math.min(x, 9000)); let min = full.map((x, i) => (x <= 1900 ? x : word[i])); if (sum(min) > total) min = word;
+  let W; if (sum(want) <= total) W = want.map(x => x * total / sum(want)); else if (sum(min) >= total) W = min.map(x => x * total / sum(min)); else { const more = want.map((x, i) => Math.max(0, x - min[i])), k = (total - sum(min)) / (sum(more) || 1); W = min.map((x, i) => x + more[i] * k); }
+  return W.map(Math.floor);
+}
 function docxBuilder(rtl, lang = rtl ? 'ur' : '') {
   const body = [], media = [];
   const run1 = (text, o, r) => `<w:r><w:rPr>${o.b ? '<w:b/><w:bCs/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ''}${r ? '<w:rtl/>' : ''}</w:rPr><w:t xml:space="preserve">${xe(text)}</w:t></w:r>`;
@@ -3394,14 +3430,14 @@ function docxBuilder(rtl, lang = rtl ? 'ur' : '') {
     return out + (i < s.length || !out ? run1(s.slice(i), o, true) : '');
   };
   const runs = (text, o) => String(text).split(/(\*\*.+?\*\*)/g).filter(Boolean).map(s => s.startsWith('**') && s.endsWith('**') ? run(s.slice(2, -2), { ...o, b: true }) : run(s, o)).join('');
-  const para = (text, o = {}) => `<w:p><w:pPr>${o.style ? `<w:pStyle w:val="${o.style}"/>` : ''}${o.ind ? `<w:ind w:left="${o.ind}" w:hanging="260"/>` : ''}${o.center ? '<w:jc w:val="center"/>' : ''}${rtl ? '<w:bidi/>' : ''}</w:pPr>${runs(text, o)}</w:p>`;
-  const cell = (content, w, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}${o.vm ? `<w:vMerge${o.vm === 'restart' ? ' w:val="restart"' : ''}/>` : ''}${o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : ''}${o.vc ? '<w:vAlign w:val="center"/>' : ''}</w:tcPr>${(Array.isArray(content) ? content : [content]).map(x => para(x, { b: o.b, center: o.center, sz: o.sz })).join('') || '<w:p/>'}</w:tc>`;
-  const tblPr = `<w:tblPr><w:tblW w:w="5000" w:type="pct"/>${rtl ? '<w:bidiVisual/>' : ''}<w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="D9B59A"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>`;
+  const para = (text, o = {}) => `<w:p><w:pPr>${o.style ? `<w:pStyle w:val="${o.style}"/>` : ''}${o.keep ? '<w:keepNext/>' : ''}${rtl ? '<w:bidi/>' : ''}${o.ind ? `<w:ind w:left="${o.ind}" w:hanging="260"/>` : ''}${o.center ? '<w:jc w:val="center"/>' : ''}</w:pPr>${runs(text, o)}</w:p>`;
+  const cell = (content, w, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}${o.vm ? `<w:vMerge${o.vm === 'restart' ? ' w:val="restart"' : ''}/>` : ''}${o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : ''}${o.vc ? '<w:vAlign w:val="center"/>' : ''}</w:tcPr>${(Array.isArray(content) ? content : [content]).map(x => para(x, { b: o.b, center: o.center, sz: o.sz, keep: o.keep })).join('') || '<w:p/>'}</w:tc>`;
+  const tblPr = `<w:tblPr>${rtl ? '<w:bidiVisual/>' : ''}<w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="D9B59A"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>`;
   return {
     h: (text, lvl) => body.push(para(text, { style: lvl === 0 ? 'Title' : 'Heading' + lvl })),
     p: text => body.push(para(text)),
     center: (text, o) => body.push(para(text, { ...(o || {}), center: true })),
-    bullet: text => body.push(para('• ' + text, { ind: 360 })),
+    bullet: text => { const s = String(text).replace(/^•\s+/, ''); body.push(para((/^[✓✗]/.test(s) ? '' : '• ') + s, { ind: 360 })); },   // a line with a tick or a cross needs no dot before it
     md: md => {
       for (const raw of String(md).split(/\r?\n/)) {
         const l = raw.trim(); if (!l) continue; let m;
@@ -3412,10 +3448,10 @@ function docxBuilder(rtl, lang = rtl ? 'ur' : '') {
       }
     },
     table: (head, rows, widths, fills) => {
-      const W = widths || head.map(() => Math.floor(9600 / head.length));
+      const W = docxCols(head, rows), few = rows.length <= 6;   // a short table stays on one page, and no row is cut in two
       body.push(`<w:tbl>${tblPr}<w:tblGrid>${W.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>` +
-        `<w:tr><w:trPr><w:tblHeader/></w:trPr>${head.map((x, i) => cell(x, W[i], { b: true, fill: 'FBE3C2', sz: 20 })).join('')}</w:tr>` +
-        rows.map((r, ri) => `<w:tr>${r.map((x, i) => cell(x, W[i], { sz: 20, fill: fills && fills[ri] && fills[ri][i] })).join('')}</w:tr>`).join('') + '</w:tbl>', '<w:p/>');
+        `<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${head.map((x, i) => cell(x, W[i], { b: true, fill: 'FBE3C2', sz: 20, keep: true })).join('')}</w:tr>` +
+        rows.map((r, ri) => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((x, i) => cell(x, W[i], { sz: 20, fill: fills && fills[ri] && fills[ri][i], keep: few && ri < rows.length - 1 })).join('')}</w:tr>`).join('') + '</w:tbl>', '<w:p/>');
     },
     img: (bytes, wPx, hPx, maxCx, maxCy) => {
       if (!bytes || !bytes.length) return false;
@@ -3429,12 +3465,12 @@ function docxBuilder(rtl, lang = rtl ? 'ur' : '') {
       return true;
     },
     southChart: (cells, centerLines) => {
-      const W = 2400, row = (inner) => `<w:tr><w:trPr><w:trHeight w:val="1250" w:hRule="atLeast"/></w:trPr>${inner}</w:tr>`, c = s => cell(cells[s], W, { center: true, sz: 19, vc: true });
+      const W = 2400, row = (inner) => `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="1250" w:hRule="atLeast"/></w:trPr>${inner}</w:tr>`, c = (s, last) => cell(cells[s], W, { center: true, sz: 19, vc: true, keep: !last });   // a chart is never spread over two pages
       body.push(`<w:tbl>${tblPr}<w:tblGrid>${[W, W, W, W].map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>` +
         row(c(11) + c(0) + c(1) + c(2)) +
-        row(c(10) + cell(centerLines, W * 2, { span: 2, vm: 'restart', center: true, b: true, vc: true, fill: 'FFF4D6' }) + c(3)) +
-        row(c(9) + cell('', W * 2, { span: 2, vm: 'continue' }) + c(4)) +
-        row(c(8) + c(7) + c(6) + c(5)) + '</w:tbl>', '<w:p/>');
+        row(c(10) + cell(centerLines, W * 2, { span: 2, vm: 'restart', center: true, b: true, vc: true, fill: 'FFF4D6', keep: true }) + c(3)) +
+        row(c(9) + cell('', W * 2, { span: 2, vm: 'continue', keep: true }) + c(4)) +
+        row(c(8, 1) + c(7, 1) + c(6, 1) + c(5, 1)) + '</w:tbl>', '<w:p/>');
     },
     pageBreak: () => body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'),
     build: () => {
@@ -3481,7 +3517,7 @@ async function buildDocx() {
   D.southChart(chartCells(c.d9Lagna, A.ALL.map(p => [p, P[p].d9, null]), nm, T('lagna')), ['D9', '']);
   D.h(T('planets'), 1);
   D.table([T('colPlanet'), T('colSign'), T('colDeg'), T('colNak'), T('colHouse'), T('colStatus'), 'D9 / D10 / D7'],
-    [[T('lagna'), nm.signs[c.lagna], dmsStr(c.lagnaDeg), `${nm.naks[c.lagnaNak.index]} ${c.lagnaNak.pada}`, '1', '', `${nm.signs[c.d9Lagna]} / ${nm.signs[c.d10Lagna]} / ${nm.signs[c.d7Lagna]}`]].concat(A.ALL.map(p => { const q = P[p]; const st = [q.retro && p !== 'Rahu' && p !== 'Ketu' ? T('retro') : '', q.combust ? T('combust') : '', q.dignity ? T(q.dignity) : ''].filter(Boolean).join(', '); return [nm.planets[p], nm.signs[q.sign], dmsStr(q.deg), `${nm.naks[A.NAKS.indexOf(q.nak)]} ${q.pada} (${nm.planets[q.nakLord]})`, String(q.house), st, `${nm.signs[q.d9]} / ${nm.signs[q.d10]} / ${nm.signs[q.d7]}`]; })),
+    [[T('lagna'), nm.signs[c.lagna], dmsStr(c.lagnaDeg), `${nm.naks[c.lagnaNak.index]} ${c.lagnaNak.pada}`, '1', '', `${nm.signs[c.d9Lagna]} / ${nm.signs[c.d10Lagna]} / ${nm.signs[c.d7Lagna]}`]].concat(A.ALL.map(p => { const q = P[p]; const st = [q.retro && p !== 'Rahu' && p !== 'Ketu' ? T('retro') : '', q.combust ? T('combust') : '', (T('sthN') || {})[(proD || A.proDetails(c)).planets[p].sthiti] || (q.dignity ? T(q.dignity) : '')].filter(Boolean).join(', ') || '–'; return [nm.planets[p], nm.signs[q.sign], dmsStr(q.deg), `${nm.naks[A.NAKS.indexOf(q.nak)]} ${q.pada} (${nm.planets[q.nakLord]})`, String(q.house), st, `${nm.signs[q.d9]} / ${nm.signs[q.d10]} / ${nm.signs[q.d7]}`]; })),
     [1250, 1300, 1150, 2100, 650, 1350, 1800]);
   if (typeof rep22Docx === 'function') rep22Docx(D, T, nm, lang, f, 'planets');
   sheetDocx(D, T, nm, lang);
@@ -3513,8 +3549,6 @@ async function buildDocx() {
   D.table([T('colPlanet'), T('colSign'), T('fromLagna'), T('fromMoon')], A.ALL.map(p => { const q = tr.current[p]; return [nm.planets[p], `${nm.signs[q.sign]} ${Math.floor(q.deg)}°`, String(q.fromLagna), String(q.fromMoon)]; }));
   D.h(T('sav'), 1);
   D.table(Array.from({ length: 12 }, (_, i) => String(i + 1)), [Array.from({ length: 12 }, (_, i) => String(c.ashtakavarga.sav[(c.lagna + i) % 12]))]);
-  D.h(T('yogas'), 1);
-  for (const y of c.yogas) D.bullet(`${yogaName(y.key, lang)}: ${yogaNote(y, lang, nm)}`);
   if (typeof rep22Docx === 'function') rep22Docx(D, T, nm, lang, f, 'end');
   if (varsha) {
     D.h(T('varshphal'), 1);
@@ -4321,7 +4355,7 @@ const MENU = [
   ['grpPredict', [['s-topic', 'secTopic', 'layers'], ['s-phala', 'secPhala', 'star'], ['s-palm', 'secPalm', 'palm'], ['s-bhava', 'secBhava', 'planet'], ['s-ppf', 'secPpf', 'hourglass'], ['s-upay', 'secUpay', 'diya'], ['s-dasha', 'secDasha', 'timeline'], ['s-bhrigu', 'secBhrigu', 'bindu'], ['s-transit', 'secTransit', 'orbit'], ['s-gochar', 'secGochar', 'wheel'], ['s-dosh', 'secDosh', 'shield'], ['s-varsha', 'secVarsha', 'calendar'], ['s-prashna', 'secPrashna', 'kpq'], ['s-qa', 'secQa', 'question']]],
   ['grpMore', [['s-milan', 'secMilan', 'rings'], ['s-side', 'secSide', 'side'], ['s-today', 'secToday', 'sun'], ['s-cal', 'secCal', 'calendar'], ['s-muhurta', 'secMuhurta', 'clock'], ['s-eph', 'secEph', 'table'], ['s-khagol', 'secKhagol', 'globe'], ['s-num', 'secNum', 'hash'], ['s-bio', 'secBio', 'wave'], ['s-ghati', 'secGhati', 'hourglass'], ['s-report', 'secReport', 'doc'], ['s-new', 'secNew', 'users'], ['s-privacy', 'secPrivacy', 'shield']]]
 ];
-const BOTTOM = [['s-home', 'secHome', 'home'], ['s-charts', 'secChartsShort', 'chart'], ['s-saral', 'secSaralShort', 'star'], ['s-ppf', 'secPpfShort', 'hourglass'], ['s-new', 'secNew', 'users']];
+const BOTTOM = [['s-home', 'secHome', 'home'], ['s-charts', 'secChartsShort', 'chart'], ['s-saral', 'secSaralShort', 'star'], ['s-ppf', 'secPpfShort', 'hourglass']]; // the fifth button opens the list of all pages (v311.js)
 let screen = 's-home', navDepth = 0, profiles = [], curId = null, editId = null, dSel = null;
 
 const menu = () => MENU.map(([g, items]) => [g, items.filter(x => !(LITE && x[0] === 's-report'))]);
@@ -4332,11 +4366,10 @@ function titleOf(id) {
   return 'Kundli Report Maker';
 }
 function buildNav() {
-  $('#side').innerHTML = `<a href="#" data-go="s-home">${ico('home')}<span>${esc(t('secHome'))}</span></a>` +
-    menu().map(([g, items]) => `<h4>${esc(t(g))}</h4>` + items.map(([id, k, ic]) => `<a href="#" data-go="${id}">${ico(ic)}<span>${esc(t(k))}</span></a>`).join('')).join('');
+  $('#side').innerHTML = menuHtml();
   $('#tiles').innerHTML = menu().map(([g, items]) => `<div class="tgroup"><h3>${esc(t(g))}</h3><div class="tiles">` +
     items.map(([id, k, ic]) => `<a href="#" class="tile" data-go="${id}"><span class="ib">${ico(ic)}</span><span>${esc(t(k))}</span></a>`).join('') + '</div></div>').join('');
-  $('#bottom').innerHTML = BOTTOM.map(([id, k, ic]) => `<button type="button" data-go="${id}">${ico(ic)}<span>${esc(t(k))}</span></button>`).join('');
+  $('#bottom').innerHTML = BOTTOM.map(([id, k, ic]) => `<button type="button" data-go="${id}">${ico(ic)}<span>${esc(t(k))}</span></button>`).join('') + `<button type="button" id="bMenu" aria-haspopup="dialog" aria-expanded="${menuOpen}" aria-controls="side">${ico('menu')}<span>${esc(t('menuT'))}</span></button>`;
   $('#bBack').setAttribute('aria-label', t('back'));
   $('#bInstall').setAttribute('aria-label', t('installBtn')); $('#bInst2').textContent = (INST_P[ui] || INST_P.en).t; $('#bNewTop').setAttribute('aria-label', t('newShort')); $('#bDlTop').setAttribute('aria-label', 'Word ' + t('download')); $('#bPrint').setAttribute('aria-label', t('printBtn'));
   markNav();
@@ -4351,13 +4384,14 @@ function go(id, push = true) {
   if (id === 'lk') { vargaSel = 'lk'; if (chart) renderVargaChart(); id = 's-vargas'; }
   else if (id === 's-vargas' && vargaSel === 'lk') { vargaSel = '9'; if (chart) renderVargaChart(); }
   if ((LITE && id === 's-report') || !document.getElementById(id) || !document.getElementById(id).classList.contains('screen')) id = 's-home';
-  const changed = id !== screen;
+  const changed = id !== screen, fromMenu = menuOpen; if (fromMenu) closeMenu(!changed || !push);
   if (changed && typeof hideTip === 'function' && $('#ctip') && !$('#ctip').hidden) hideTip(); // the box of a planet belongs to its page (3.1.0)
   document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== id; });
   screen = id; markNav();
   if (typeof xOnShow === 'function') xOnShow(id);
-  window.scrollTo(0, 0);
-  if (push && changed) { try { history.pushState({ s: id }, ''); navDepth++; } catch (e) { } }
+  window.scrollTo(0, 0); if (typeof wideAll === 'function') wideAll();
+  // a page opened from the menu takes the menu's step in the history, so "back" goes to the page before it
+  if (push && changed) { try { if (fromMenu && history.state && history.state.m) history.replaceState({ s: id }, ''); else { history.pushState({ s: id }, ''); navDepth++; } } catch (e) { } }
 }
 function goBack() {
   if (navDepth > 0) { try { history.back(); return; } catch (e) { } }
@@ -4460,9 +4494,9 @@ function renderHomeCard(cd) {
     [t('sadeNow'), now >= c.jd ? ss : '-'], [t('manglikShort'), ({ yes: t('doshYes'), no: t('doshNo'), part: t('doshPart'), bhang: t('doshBhang') })[doshas(c).manglik] || t('no')]];
   $('#facts').innerHTML = facts.map(([k, v]) => `<div class="fact"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
   const dd = proD || A.proDetails(c), sth = t('sthN');
-  $('#homeGrah').innerHTML = `<table class="mini stack hg"><thead><tr><th>${esc(t('colPlanet'))}</th><th>${esc(t('colSign'))}</th><th class="n">${esc(t('house'))}</th><th>${esc(t('nakshatra'))}</th><th>${esc(t('cVk'))}</th><th>${esc(t('cAs'))}</th><th>${esc(t('cSthiti'))}</th></tr></thead><tbody>` +
+  $('#homeGrah').innerHTML = `<table class="mini duo31 hg"><thead><tr><th>${esc(t('colPlanet'))}</th><th>${esc(t('colSign'))}</th><th class="n">${esc(t('house'))}</th><th>${esc(t('nakshatra'))}</th><th>${esc(t('cVk'))}</th><th>${esc(t('cAs'))}</th><th>${esc(t('cSthiti'))}</th></tr></thead><tbody>` +
     A.ALL.map(p => { const q = P[p], x = dd.planets[p], vk = (p === 'Rahu' || p === 'Ketu') && c.input.nodeMode !== 'true' ? t('nodeVk') : q.retro ? t('vakriW') : '–', as = p === 'Sun' || p === 'Rahu' || p === 'Ketu' ? '–' : q.combust ? `${t('asatW')} · ${x.sunDist.toFixed(1)}°` : '–';
-      return `<tr><td data-l="${esc(t('colPlanet'))}"><span class="dot pc-${p}"></span><b>${esc(nm.planets[p])}</b></td><td data-l="${esc(t('colSign'))}">${esc(nm.signs[q.sign])} ${dm(q.deg)}</td><td class="n" data-l="${esc(t('house'))}">${q.house}</td><td data-l="${esc(t('nakshatra'))}">${esc(nm.naks[A.NAKS.indexOf(q.nak)])} ${q.pada}</td><td data-l="${esc(t('cVk'))}">${q.retro && ((p !== 'Rahu' && p !== 'Ketu') || c.input.nodeMode === 'true') ? `<span class="tag">${esc(vk)}</span>` : esc(vk)}</td><td data-l="${esc(t('cAs'))}">${q.combust ? `<span class="tag tag-as">${esc(as)}</span>` : esc(as)}</td><td data-l="${esc(t('cSthiti'))}">${esc(x.sthiti ? sth[x.sthiti] : '–')}</td></tr>`; }).join('') + '</tbody></table>';
+      return `<tr><td data-l="${esc(t('colPlanet'))}"><span class="dot pc-${p}"></span><b>${esc(nm.planets[p])}</b></td><td data-l="${esc(t('colSign'))}">${esc(nm.signs[q.sign])} ${dm(q.deg)}</td><td class="n" data-l="${esc(t('house'))}">${q.house}</td><td data-l="${esc(t('nakshatra'))}">${esc(nm.naks[A.NAKS.indexOf(q.nak)])} ${q.pada}</td><td data-l="${esc(t('cVk'))}"${vk === '–' ? ' class="nil"' : q.retro && p !== 'Rahu' && p !== 'Ketu' ? ' class="nol"' : ''}>${q.retro && ((p !== 'Rahu' && p !== 'Ketu') || c.input.nodeMode === 'true') ? `<span class="tag">${esc(vk)}</span>` : esc(vk)}</td><td data-l="${esc(t('cAs'))}" class="${as === '–' ? 'nil' : 'nol'}">${q.combust ? `<span class="tag tag-as">${esc(as)}</span>` : esc(as)}</td><td data-l="${esc(t('cSthiti'))}"${x.sthiti ? '' : ' class="nil"'}>${esc(x.sthiti ? sth[x.sthiti] : '–')}</td></tr>`; }).join('') + '</tbody></table>';
   const name = c.input.name || (inp.isNow ? t('nowName') : t('noName')), bl = birthLine(inp);
   $('#hName').textContent = name;
   $('#hBirth').textContent = bl;
@@ -4533,6 +4567,7 @@ function renderDasha() {
 }
 
 function initShell() {
+  initMenu(); initWide();
   document.querySelectorAll('[data-ic]').forEach(s => { s.outerHTML = ico(s.dataset.ic); });
   $('#logo').innerHTML = LOGO;
   $('#bBack').innerHTML = ico('back');
@@ -4545,7 +4580,7 @@ function initShell() {
   $('#bBack').addEventListener('click', goBack);
   $('#bEdit').addEventListener('click', () => editProfile(curId));
   $('#bDlTop').addEventListener('click', () => save('docx'));
-  window.addEventListener('popstate', e => { navDepth = Math.max(0, navDepth - 1); go((e.state && e.state.s) || 's-home', false); });
+  window.addEventListener('popstate', e => { navDepth = Math.max(0, navDepth - 1); closeMenu(false); go((e.state && e.state.s) || 's-home', false); });
   $('#profSearch').addEventListener('input', renderProfiles);
   $('#profList').addEventListener('click', e => {
     const o = e.target.closest('[data-open]'); if (o) { openProfile(o.dataset.open); return; }
@@ -5428,10 +5463,11 @@ function renderMuhurtaForm() {
   const L = mhLabels(), heads = { wd: t('weekday'), ti: t('tithi'), nk: t('nakshatra'), yg: t('yoga'), kr: t('karana'), lg: t('lagna') };
   $('#mhGroups').innerHTML = Object.keys(L).map(g => `<fieldset class="chips"><legend>${esc(heads[g])} <span class="small muted">(${mhSel[g].size}/${L[g].length})</span> <button type="button" class="lnk" data-mall="${g}">${esc(t('allL'))}</button> <button type="button" class="lnk" data-mnone="${g}">${esc(t('noneL'))}</button></legend>` +
     L[g].map(([v, lab]) => `<button type="button" class="chipb" data-mg="${g}" data-mv="${v}" aria-pressed="${mhSel[g].has(v)}">${esc(lab)}</button>`).join('') + '</fieldset>').join('');
+  $('#mhGroups').dataset.w = mhWorkSel;
   const P = t('mhP'); $('#mhWork').innerHTML = Object.keys(P).map(k => `<option value="${k}">${esc(P[k])}</option>`).join('');
   $('#mhWork').value = mhWorkSel;
 }
-let mhWorkSel = 'custom';
+let mhWorkSel = 'vivah'; applyPreset(mhWorkSel);   // an everyday purpose at the start; its lists are open in the Expert view or with "choose yourself"
 function runMuhurta() {
   const c = chart, inp = mhPlace();
   const from = $('#mhFrom').value, to = $('#mhTo').value;
@@ -6056,7 +6092,9 @@ function milanHtml(mt, lang) {
     (R.notes.length ? `<ul>${R.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') +
     `<h3>${esc(R.T('manglik'))}</h3><ul>${R.mg.map(m => `<li>${esc(m)}</li>`).join('')}</ul><h3>${esc(R.T('pmTitle'))}</h3><p>${esc(R.southCount)}</p>${tb(R.southHead, R.south)}${R.tu.length ? `<h3>${esc(R.tuH)}</h3>${R.tu.map(x => `<p>${esc(x)}</p>`).join('')}` : ''}<h3>${esc(R.whyH)}</h3><ul>${R.why.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p><small>${esc(R.conv)}</small></p><h3>${esc(R.m7H)}</h3><p>${esc(R.m7Note)}</p>${R.m7.map(([w, ls]) => `<h4>${esc(w)}</h4><ul>${ls.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p><small>${esc(R.note)}</small></p><p><small>${esc(R.method)}</small></p>`;
 }
-const REPORT_CSS = `body{font:16px/1.6 "Nirmala UI","Noto Sans",system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1f1412}h1,h2,h3{color:#6e1423}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #e0c8b5;padding:5px 7px;text-align:left}th{background:#fbe3c2}svg{max-width:420px;display:block;margin:10px auto}:root{--chart-line:#b3192f;--soft:#6b5a55;--ink:#1f1412;--maroon:#6e1423}`;
+const REPORT_CSS = `body{font:16px/1.6 "Nirmala UI","Noto Sans",system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1f1412}h1,h2,h3{color:#6e1423}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #e0c8b5;padding:5px 7px;text-align:left}th{background:#fbe3c2}svg{max-width:420px;display:block;margin:10px auto}:root{--chart-line:#b3192f;--soft:#6b5a55;--ink:#1f1412;--maroon:#6e1423}.fact b{display:block;font-size:.82em;color:#6b5a52}.fact span{font-weight:600}#facts{margin:12px 0}table.pt{font-size:11.5px;line-height:1.35}table.pt td,table.pt th{padding:3px 4px}
+@media screen and (max-width:820px){body{margin:12px auto}table:not(.pt) td{min-width:4.6em}table:not(.pt){display:block;overflow-x:auto;max-width:100%}table.pt,table.pt>tbody{display:block;font-size:14px}table.pt>thead{display:none}table.pt tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px 16px;border:1px solid #e0c8b5;border-radius:8px;padding:8px 10px;margin:8px 0}table.pt td{display:flex;justify-content:flex-end;gap:6px;border:0;padding:1px 0}table.pt td::before{content:attr(data-l);color:#6b5a52;margin-inline-end:auto}table.pt td:first-child{grid-column:1/-1;justify-content:flex-start;font-size:1.12em;color:#6e1423}table.pt td:first-child::before,table.pt td:empty{display:none}}
+@media print{table.pt{font-size:9px}table.pt td,table.pt th{padding:2px 3px}}`;
 const htmlLang = l => l === 'hn' ? 'hi-Latn' : l;
 // the milan alone, as Word or HTML, in the report language (the same choice as every other download)
 async function saveMilan(kind) {
@@ -8030,7 +8068,7 @@ function renderGochar() {
   const bav = c.ashtakavarga.bav;
   $('#gwT').innerHTML = `<thead><tr>${X.gwCols.map((h, i) => `<th${i >= 3 ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>` + A.ALL.map(p => {
     const s = A.sgn(P[p]), d = Math.max(0, A.rev(P[p]) - 30 * s), np = A.nakPos(P[p]), nk = np.n, pada = np.pada;
-    return `<tr><td><b class="pc-${p}" style="background:none">${esc(nm.planets[p])}</b>${retro[p] ? ' (R)' : ''}</td><td>${esc(nm.signs[s])} ${Math.floor(d)}°${pad(Math.floor((d % 1) * 60))}'</td><td>${esc(nm.naks[nk])} ${pada}</td><td class="n">${(s - c.lagna + 12) % 12 + 1}</td><td class="n">${(s - c.moonSign + 12) % 12 + 1}</td><td class="n">${bav[p] ? bav[p][s] : '–'}</td></tr>`;
+    return `<tr><td><b class="pc-${p}" style="background:none">${esc(nm.planets[p])}</b>${retro[p] ? ` <span class="tag">${esc(t('vakriW'))}</span>` : ''}</td><td>${esc(nm.signs[s])} ${Math.floor(d)}°${pad(Math.floor((d % 1) * 60))}'</td><td data-l="${esc(X.gwCols[2])}">${esc(nm.naks[nk])} ${pada}</td><td class="n" data-l="${esc(X.gwCols[3])}">${(s - c.lagna + 12) % 12 + 1}</td><td class="n" data-l="${esc(X.gwCols[4])}">${(s - c.moonSign + 12) % 12 + 1}</td><td class="n${bav[p] ? '' : ' nil'}" data-l="${esc(X.gwCols[5])}">${bav[p] ? bav[p][s] : '–'}</td></tr>`;
   }).join('') + '</tbody>';
   $('#gwPlay').textContent = gwTimer ? X.gwPause : X.gwPlay;
   renderGstrip();
@@ -12657,8 +12695,8 @@ function renderWest() {
     rows.map(([lab, p]) => `<tr><td><b class="sp pc-${p}">${esc(lab)}</b></td><td>${esc(nm.signs[Math.floor(W.pts[p] / 30)])}</td><td class="n">${dmsStr(W.pts[p] % 30)}</td><td class="n">${c.lagnaFromMoon ? '–' : W.houseOf(W.pts[p])}</td><td>${esc(W.retro[p] ? X.westRetro : X.westDirect)}</td></tr>`).join('') +
     (c.lagnaFromMoon ? '' : `<tr><td><b>${esc(X.westAscL)}</b></td><td>${esc(nm.signs[Math.floor(W.asc / 30)])}</td><td class="n">${dmsStr(W.asc % 30)}</td><td class="n">1</td><td></td></tr><tr><td><b>${esc(X.westMcL)}</b></td><td>${esc(nm.signs[Math.floor(W.mc / 30)])}</td><td class="n">${dmsStr(W.mc % 30)}</td><td class="n">10</td><td></td></tr>`) + '</tbody></table></div>';
   if (!c.lagnaFromMoon) h += `<h3>${esc(X.westCusps)}</h3><p class="small">${W.cusps.map((L, i) => `<span style="white-space:nowrap">${i + 1}: ${esc(sd(L))}</span>`).join(' · ')}</p>`;
-  h += `<h3>${esc(X.westAsp)}</h3><div class="scroll" style="max-width:980px"><table class="mini aspt"><thead><tr>${[...X.westAspCols.slice(0, 3), X3.b('WX', 'eff')].map((x, i) => `<th${i === 2 ? ' class="n"' : ''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>` +
-    W.asp.sort((a, b) => a.orb - b.orb).map(a => `<tr><td>${esc(nm.planets[a.a])} – ${esc(nm.planets[a.b])}</td><td>${esc(X.aspN[a.k])}</td><td class="n">${a.orb.toFixed(1)}°</td><td class="small"><span class="tag t-${aspKind31(a) === 'e' ? 'good' : 'mixed'}">${esc(X3.b('WX', aspKind31(a)))}</span> ${esc(aspEff31(X3, a))}</td></tr>`).join('') + '</tbody></table></div>';
+  h += `<h3>${esc(X.westAsp)}</h3><div class="scroll" style="max-width:980px"><table class="mini aspt duo31"><thead><tr>${[...X.westAspCols.slice(0, 3), X3.b('WX', 'eff')].map((x, i) => `<th${i === 2 ? ' class="n"' : ''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>` +
+    W.asp.sort((a, b) => a.orb - b.orb).map(a => `<tr><td>${esc(nm.planets[a.a])} – ${esc(nm.planets[a.b])}</td><td>${esc(X.aspN[a.k])}</td><td class="n" data-l="${esc(X.westAspCols[2])}">${a.orb.toFixed(1)}°</td><td class="small"><span class="tag t-${aspKind31(a) === 'e' ? 'good' : 'mixed'}">${esc(X3.b('WX', aspKind31(a)))}</span> ${esc(aspEff31(X3, a))}</td></tr>`).join('') + '</tbody></table></div>';
   h += `<p class="hint" style="max-width:80ch">${esc(X.outerNote)}</p>`;
   box.innerHTML = h;
 }
@@ -13359,7 +13397,7 @@ const prLogoSize = c => { const b = prLogoBytes(c); if (!b || b.length < 24) ret
 
 function onePageHtml(cfg) {
   const c = chart, X = pr22(), nm = N(), P = c.planets, S = cfg.s, f = jd => fmtDate(jd, nm), inp = c.input, px = PX();
-  const now = A.dateToJd(new Date()), cd = A.currentDasha(c, now), sthN = t('sthN') || {};
+  const now = A.dateToJd(new Date()), cd = A.currentDasha(c, now), sthN = t('sthN') || {}, dd = proD || A.proDetails(c);
   const head = `<div class="op-head" style="border-color:${cfg.color}">${cfg.logo ? `<img class="op-logo" src="${cfg.logo}" alt="">` : ''}<div class="op-org">${cfg.name ? `<b style="color:${cfg.color}">${esc(cfg.name)}</b>` : ''}${cfg.contact ? `<span>${esc(cfg.contact)}</span>` : ''}</div></div>`;
   const tu = inp.tu ? `<p class="op-tu">* ${esc((typeof u22 === 'function' ? u22() : {}).tuNote || '')}</p>` : '';
   const birth = `<h1 style="color:${cfg.color}">${esc(X.prTitle)}${inp.name ? ' · ' + esc(inp.name) : ''}</h1><p class="op-birth">${esc(f(c.jd))} · ${inp.tu ? '—' : esc(birthClock(inp))} (${esc(fmtOff(inp.tz))}) · ${esc(inp.place || '')} (${inp.lat}, ${inp.lon}) · ${esc(t('lagna'))}: <b>${esc(nm.signs[c.lagna])}${inp.tu ? '*' : ' ' + dmsStr(c.lagnaDeg)}</b> · ${esc(t('rashi'))}: <b>${esc(nm.signs[c.moonSign])}</b> · ${esc(t('nakshatra'))}: <b>${esc(nm.naks[c.moonNak.index])} ${c.moonNak.pada}</b></p>${tu}`;
@@ -13368,7 +13406,7 @@ function onePageHtml(cfg) {
   const flags = q => [q.retro ? t('vaR') || 'R' : '', q.combust ? t('vaC') || 'C' : ''].filter(Boolean).join(' ');
   const planets = S.planets ? `<table class="op-t"><thead><tr><th>${esc(t('colPlanet'))}</th><th>${esc(t('colSign'))}</th><th>${esc(t('colDeg'))}</th><th>${esc(t('colNak'))}</th><th>${esc(t('colHouse'))}</th><th>${esc(t('cVa') || 'R/C')}</th><th>${esc(t('cSthiti') || '')}</th></tr></thead><tbody>` +
     `<tr><td>${esc(t('lagna'))}</td><td>${esc(nm.signs[c.lagna])}</td><td>${inp.tu ? '—' : dmsStr(c.lagnaDeg)}</td><td>${inp.tu ? '—' : esc(nm.naks[c.lagnaNak.index]) + ' ' + c.lagnaNak.pada}</td><td>1</td><td></td><td></td></tr>` +
-    A.ALL.map(p => { const q = P[p]; return `<tr><td>${esc(nm.planets[p])}</td><td>${esc(nm.signs[q.sign])}</td><td>${dmsStr(q.deg)}</td><td>${esc(nm.naks[A.NAKS.indexOf(q.nak)])} ${q.pada}</td><td>${q.house}</td><td>${esc(flags(q))}</td><td>${esc(sthN[q.dignity] || '')}</td></tr>`; }).join('') + '</tbody></table>' : '';
+    A.ALL.map(p => { const q = P[p]; return `<tr><td>${esc(nm.planets[p])}</td><td>${esc(nm.signs[q.sign])}</td><td>${dmsStr(q.deg)}</td><td>${esc(nm.naks[A.NAKS.indexOf(q.nak)])} ${q.pada}</td><td>${q.house}</td><td>${esc(flags(q))}</td><td>${esc(dd.planets[p].sthiti ? sthN[dd.planets[p].sthiti] : '–')}</td></tr>`; }).join('') + '</tbody></table>' : '';
   const kv = rows => `<table class="op-kv">${rows.filter(r => r[1] != null && r[1] !== '').map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`;
   const pc = c.panchang, E = NAMES.en;
   const panch = S.panch ? `<div><h2 style="color:${cfg.color}">${esc(t('basics'))}</h2>${kv([[t('weekday'), nm.week[pc.weekday]], [t('tithi'), `${(nm.paksha || E.paksha)[pc.paksha]} ${tithiName(pc.tithi, nm.tithi ? nm : E)}`], [t('nakshatra'), `${nm.naks[c.moonNak.index]} ${c.moonNak.pada}`], [t('yoga'), (nm.yoga || E.yoga)[pc.yoga - 1]], [t('karana'), karanaName(pc.karana, nm.karana ? nm : E)], [t('sunrise'), c.sunrise ? fmtTime(c.sunrise) : '—'], [t('sunset') || 'Sunset', c.sunset ? fmtTime(c.sunset) : '—'], [t('ayanamsa'), dmsStr(c.ayanamsaTrue || c.ayanamsa)]])}</div>` : '';
@@ -13392,7 +13430,7 @@ function onePageHtml(cfg) {
 // lays the blocks out; only when a hair less room would save a whole page the letters get a little smaller (up to 12% when that makes it one page), otherwise the next page is used
 function prFit(el, cfg, O) {
   const lay = k => { el.innerHTML = ''; return pages23(el, { ...cfg, size: cfg.size * k }, O.head, O.blocks, O.foot); };
-  const n = lay(1); if (n > 1) for (const k of n === 2 ? [0.96, 0.92, 0.88] : [0.96, 0.92]) { const m = lay(k); if (m < n) return m; }
+  const n = lay(1); if (n > 1) for (const k of n <= 3 ? [0.96, 0.92, 0.88] : [0.96, 0.92]) { const m = lay(k); if (m < n) return m; }
   return n > 1 ? lay(1) : n;
 }
 function renderPrint() {
@@ -13705,7 +13743,7 @@ function tajik16Docx(D, T, nm) {
   const L = T('t16') || {}, X = { ...TJ16.en, ...L, n: { ...TJ16.en.n, ...(L.n || {}) }, r: { ...TJ16.en.r, ...(L.r || {}) }, m: { ...TJ16.en.m, ...(L.m || {}) } };
   const rows = tajik16Rows(v, nm, X);
   D.h(X.t16T, 2); D.p(X.t16Note);
-  if (rows.length) D.table(X.t16Cols, rows.map(r => [r.cells[0] + (r.imp ? ' *' : ''), r.cells[1], r.cells[2], r.cells[3]])); else D.p(X.t16None);
+  if (rows.length) D.table(X.t16Cols, rows.map(r => [r.cells[0] + (r.imp ? ` (${X.t16Key})` : ''), r.cells[1], r.cells[2], r.cells[3]])); else D.p(X.t16None);
 }
 
 // ---------- 2.2.0: the new parts in the Word and HTML reports and in what the AI is told ----------
@@ -27246,7 +27284,8 @@ const SB23 = {
   's-jaimini': X => { const ks = karaks23(X.c); return cards23(X, [intro23(X, 's-jaimini', [X.b('X', 'jAK', 0, { P: X.P(ks[0]), K: X.pw(ks[0], 0) }), X.b('X', 'jAmK', 0, { P: X.P(ks[1]), K: X.pw(ks[1], 0) }), X.b('X', 'jDK', 0, { P: X.P(ks[6]), K: X.pw(ks[6], 0) })], cap23(X.pw(ks[0], 1)) + '.', { q4: [X.b('S', 's-jaimini', 1), X.pw(ks[0], 3)] })], 'one'); },
   's-avak': X => avak23(X),
   's-events': X => events23(X),
-  's-phala': X => `${legend23(X, 'two')}${cards23(X, AREA23.map(k => areaCard23(X, k)))}`,
+  // lagna, its lord, rashi and nakshatra first, then every subject of life
+  's-phala': X => { const c = X.c, it = Object.fromEntries(avakItems23(X).map(k => [k.key, { ...k, q4: '' }])); return `${cards23(X, [c.lagnaFromMoon ? null : { h: `${t('lagna')}: ${X.S(c.lagna)}`, q2: X.u('sLagna', { S: X.S(c.lagna) }), q3: lagTxt23(X, c.lagna) }, it.lagnaL, it.rashi, it.nak].filter(Boolean))}<h3>${esc(t('secTopic'))}</h3>${legend23(X, 'two')}${cards23(X, AREA23.map(k => areaCard23(X, k)))}`; },
   's-topic': X => topicPage31(X),
   's-bhava': X => bhava23(X),
   's-ppf': X => '<div id="ppf23"></div>',
@@ -27354,16 +27393,20 @@ function west23(X) {
 
 // ===================== 3.0.0: birth identity, numbers, the year, matching, prashna, questions, periods =====================
 const PAYA23 = h => [1, 6, 11].includes(h) ? 0 : [2, 5, 9].includes(h) ? 1 : [3, 7, 10].includes(h) ? 2 : 3;
-function avak23(X) {
-  const c = X.c, av = A.avakhada(c), px = l22(PRO, X.lang), V = (k, i) => X.b('V', k, i), it = (k, name, val, own) => ({ h: `${name}: ${val}`, q1: V(k, 0), q2: own || '', q4: V(k, 1) }), T = k => (UI[X.lang] && UI[X.lang][k]) || (FB[X.lang] && UI[FB[X.lang]][k]) || UI.en[k], py = PAYA23(c.planets.Moon.house), ll = A.SIGN_LORD[c.lagna];
+function avakItems23(X) {
+  const c = X.c, av = A.avakhada(c), px = l22(PRO, X.lang), V = (k, i) => X.b('V', k, i), it = (k, name, val, own) => ({ key: k, h: `${name}: ${val}`, q1: V(k, 0), q2: own || '', q4: V(k, 1) }), T = k => (UI[X.lang] && UI[X.lang][k]) || (FB[X.lang] && UI[FB[X.lang]][k]) || UI.en[k], py = PAYA23(c.planets.Moon.house), ll = A.SIGN_LORD[c.lagna];
   const ql = { 4: X.u('useL') };
   const items = [
-    it('rashi', T('rashi'), X.S(c.moonSign), X.u('dK', { P: X.P(av.rashiLord), K: X.pw(av.rashiLord, 0) })), it('nak', T('nakshatra'), `${X.nm.naks[av.nak]} ${av.pada}`, nakTxt23(X, av.nak)),
+    it('rashi', T('rashi'), X.S(c.moonSign), [`${T('lord')}: ${X.P(av.rashiLord)}.`, X.u('dK', { P: X.P(av.rashiLord), K: X.pw(av.rashiLord, 0) })]), it('nak', T('nakshatra'), `${X.nm.naks[av.nak]} ${av.pada}`, [`${T('lord')}: ${X.P(av.nakLord)}.`, nakTxt23(X, av.nak)]),
     it('letter', T('namakshar'), X.lang === 'hi' || X.lang === 'sa' ? av.letterHi : av.letter), it('varna', T('varna'), px.varna[av.varna], V('varna' + av.varna, 0)), it('vashya', T('vashya'), px.vashya[av.vashya], V('vashya' + av.vashya, 0)),
     it('yoni', T('yoniL'), px.yoni[av.yoni], V('yoni' + av.yoni, 0)), it('gana', T('gana'), px.gana[av.gana], V('gana' + av.gana, 0)), it('nadi', T('nadi'), px.nadi[av.nadi], V('nadi' + av.nadi, 0)), it('tatva', T('tatva'), px.tatva[av.tatva], V('tatva' + [0, 1, 2, 3][av.tatva], 0)),
     c.lagnaFromMoon ? null : it('lagnaL', X.b('V', 'lagnaN'), X.P(ll), [X.u('sits', { P: X.P(ll), N: X.O(c.planets[ll].house), T: X.H(c.planets[ll].house) }), pst31(X, ll)]),
     c.lagnaFromMoon ? null : it('paya', T('paya'), T('payaN')[['gold', 'silver', 'copper', 'iron'][py]], V('paya' + py, 0))
   ].filter(Boolean).map(k => ({ ...k, ql }));
+  return items;
+}
+function avak23(X) {
+  const items = avakItems23(X);
   return `${cards23(X, [intro23(X, 's-avak')], 'one')}${cards23(X, [naam31(X)], 'one')}${cards23(X, [...items, ...avakCards31(X)])}<p><button type="button" class="btn alt" data-go="s-num">${esc(t('secNum'))}</button></p>`;
 }
 const numPersonal23 = (d, m, y) => numRed(numRed(d) + numRed(m) + numRed(digSum(String(y))));
@@ -27679,7 +27722,7 @@ function ppfSub23(X, k) {
 // ===================== 3.0.0: the Saral / Expert switch on every screen, chart meanings on tap, print choices, reports =====================
 // In Saral mode a section shows its plain-words page (.srl) and only the parts listed here; everything else (.xp) belongs to Expert.
 const KEEP23 = {
-  's-charts': ['.charts4', '.tiphint'], 's-planets': ['.scroll.card', 'h3[data-t=basics]', '#panchang'], 's-vargas': ['.grid2'], 's-bala': ['.grid2'], 's-gochar': ['.gwctl', '.gwrange', '.gwgrid'],
+  's-charts': ['.charts4', '.tiphint'], 's-planets': ['#plBox', 'h3[data-t=basics]', '#panchang'], 's-vargas': ['.grid2'], 's-bala': ['.grid2'], 's-gochar': ['.gwctl', '.gwrange', '.gwgrid'],
   's-events': '*', 's-bio': '*', 's-ghati': '*', 's-cal': '*', 's-muhurta': '*', 's-khagol': '*', 's-eph': '*', 's-today': '*', 's-side': '*', 's-print': '*', 's-num': ['#numForm'], 's-varsha': ['.grid2'],
   's-milan': ['#fm'], 's-ppf': ['.btns', '#dlStatus2', '.lifecard'], 's-qa': '*', 's-saral': '*', 's-topic': '*', 's-palm': '*'
 };
@@ -27777,7 +27820,7 @@ function gazeBars23() {   // the planet buttons under the charts that have drish
 // sentences joined in one paragraph, each closed with the full stop of its script
 const jn23 = (X, v) => { const st = ['hi', 'sa'].includes(X.lang) ? '।' : X.lang === 'ur' ? '۔' : '.'; return lst23(v).map((s, i, a) => i < a.length - 1 && !/[.।۔!?:]\s*$/.test(s) ? s + st : s).join(' '); };
 function printBlocks23(X, S, col, only) {
-  const h2 = s => `<h2 style="color:${col}">${esc(s)}</h2>`, ln = v => esc(jn23(X, v)), blk = (k, qs) => `<div class="op-b op-s3"><h3>${esc(k.h)}${k.two || (k.lv && k.word !== ' ') ? ` <span class="op-lv op-${k.lv}">${esc(tagTxt31(X, k))}</span>` : ''}</h3>${qs.map(q => lst23(k['q' + q]).length ? `<p>${k.ql && k.ql[q] || q === 4 ? `<b>${esc((k.ql && k.ql[q]) || X.u('q4'))}:</b> ` : ''}${ln(k['q' + q])}</p>` : '').join('')}</div>`, out = [];
+  const h2 = s => `<h2 style="color:${col}">${esc(s)}</h2>`, ln = v => esc(jn23(X, v)), blk = (k, qs) => `<div class="op-b op-s3"><h3>${esc(k.h)}${k.two || (k.lv && k.word !== ' ') ? ` <span class="op-lv op-${k.lv}">${esc(tagTxt31(X, k))}</span>` : ''}</h3>${qs.filter(q => lst23(k['q' + q]).length).map((q, i, l) => { const lab = (k.ql && k.ql[q]) || (q === 4 ? X.u('q4') : ''), run = q === 4 && i && !(k.ql && k.ql[l[i - 1]]); return `${run ? ' ' : `${i ? '</p>' : ''}<p>`}${lab ? `<b>${esc(lab)}:</b> ` : ''}${ln(k['q' + q])}`; }).join('')}${qs.some(q => lst23(k['q' + q]).length) ? '</p>' : ''}</div>`, out = [];   // the advice follows in the same paragraph: on paper every line counts
   const T = k => X.b('PT', k), put = (title, list) => { if (!list.length) return; list[0] = list[0].replace('<div class="op-b', '<div class="op-b op-first').replace('>', `>${h2(title)}`); out.push(...list); };
   // on paper the tag already says "in the kundli" and "now", so the sentence that repeats it is left out, and the longest lists are cut: the first page is for everyone, the tables come after it
   const brief = k => k.area ? { ...k, q3: lst23(k.q3).slice(0, 1) } : k.id === 'su-pow' ? { ...k, q2: lst23(k.q2).slice(0, 5) } : k.id === 'su-care' ? { ...k, q2: lst23(k.q2).slice(0, 5), q4: lst23(k.q4).slice(0, 2) } : k;
@@ -27807,7 +27850,7 @@ function rep23(lang) {
   add(X.u('sumT'), summary23(X)); add(X.u('sNow'), nowCards23(X)); add(X.b('S', 's-transit', 0), transit23(X));
   add(X.u('aspT'), A.ALL.map(p => { const l = aspHouses23(c, p).map(h => aspLine23(X, p, h)); return { h: X.P(p), q2: X.u('sits', { P: X.P(p), N: X.O(c.planets[p].house), T: X.H(c.planets[p].house) }), q3: l.map(x => `${lvWord23(X, x.lv, 'v')}: ${x.t}`) }; }));
   for (const k of AREA23) add(X.L.A[k][0], topicCards31(X, k).map(z => ({ ...z, id: '' })));
-  add(X.b('Y', 'yT'), yogas31(X).filter(y => y.on).map(g => yogCard31(X, g))); add(X.b('YG', 'no'), [{ q2: yogas31(X).filter(y => !y.on).map(y => `${y.name}: ${(y.f.find(f => !f[0]) || y.f[0])[1]}`), ql: { 2: X.b('YG', 'hN') } }]); add(X.b('D', 'cnt', 0, (() => { const d = dosh23(c); return { n: d.filter(x => x.st === 'yes' || x.st === 'part').length, m: d.filter(x => x.st === 'bhang').length, k: d.filter(x => x.st === 'no').length }; })()), dosh23(c).filter(d => d.st !== 'no').map(d => doshCard23(X, d)));
+  add(X.b('Y', 'yT'), yogas31(X).filter(y => y.on).map(g => yogCard31(X, g))); add(X.b('YG', 'no'), [{ q2: yogas31(X).filter(y => !y.on).map(y => `${y.name}: ${(y.f.find(f => !f[0]) || y.f[0])[1]}`), ql: { 2: X.b('YG', 'hN') } }]); { const d = dosh23(c), n = s => d.filter(x => s.includes(x.st)).length; add((UI[X.lang] && UI[X.lang].secDosh) || UI.en.secDosh, [{ ql: { 2: '' }, q2: X.b('D', 'cnt', 0, { n: n(['yes', 'part']), m: n(['bhang']), k: n(['no']) }) }, ...d.filter(x => x.st !== 'no').map(x => doshCard23(X, x))]); }
   if (varsha) add(X.b('PT', 'pVar'), varshaCards23(X, varsha));
   add(X.u('sUpay'), [...upCards23(X, 'general'), gemCard23(X)]);
   return { X, sec, B };
@@ -27820,13 +27863,13 @@ function rows31(X, k) {
 function rep23Docx(D, lang) {
   try {
     const { X, sec } = rep23(lang); D.p(X.u('two')); D.p(X.u('lgR'));
-    sec.forEach(([h, l], i) => { D.h(h, 1); for (const k of l) { if (k.h) D.h(`${k.h}${k.two || (k.lv && k.word !== ' ') ? ` (${tagTxt31(X, k)})` : ''}`, 2); for (let q = 1; q <= 4; q++) { if (q === 3) rows31(X, k).forEach(s => D.bullet(s)); const v = lst23(k['q' + q]); if (!v.length) continue; const lab = k.ql && k.ql[q] != null ? k.ql[q] : X.u('q' + q); if (v.length > 2 && v.join(' ').length > 260) { if (lab) D.p(`**${lab}**`); v.forEach(s => D.bullet(s)); } else D.p(`${lab ? `**${/[?？؟]$/.test(lab) ? lab : lab + ':'}** ` : ''}${jn23(X, v)}`); } } if (i === 0) D.p(X.u('health')); });
+    sec.forEach(([h, l], i) => { D.h(h, 1); for (const k of l) { const tag = k.two || (k.lv && k.word !== ' ') ? tagTxt31(X, k) : ''; if (k.h) D.h(k.h === h && tag ? tag : `${k.h}${tag ? ` (${tag})` : ''}`, 2); for (let q = 1; q <= 4; q++) { if (q === 3) rows31(X, k).forEach(s => D.bullet(s)); const v = lst23(k['q' + q]); if (!v.length) continue; const lab = k.ql && k.ql[q] != null ? k.ql[q] : X.u('q' + q); if (v.length > 2 && v.join(' ').length > 260) { if (lab) D.p(`**${lab}**`); v.forEach(s => D.bullet(s)); } else D.p(`${lab ? `**${/[?？؟]$/.test(lab) ? lab : lab + ':'}** ` : ''}${jn23(X, v)}`); } } if (i === 0) D.p(X.u('health')); });
   } catch (e) { console.error(e); }
 }
 function rep23Html(lang) {
   try { const { X, sec } = rep23(lang); return `<div class="s3rep">${legend23(X, 'two')}${sec.map(([h, l]) => `<h2>${esc(h)}</h2>${cards23(X, l)}`).join('')}<p class="note">${esc(X.u('health'))}</p></div>`; } catch (e) { console.error(e); return ''; }
 }
-const REP23_CSS = '.s3rep .s3c{border:1px solid #ddc7b5;border-inline-start:5px solid #ddc7b5;border-radius:8px;padding:8px 12px;margin:8px 0;break-inside:avoid}.s3rep .s3-g{border-inline-start-color:#1e8449}.s3rep .s3-a{border-inline-start-color:#c98a00}.s3rep .s3-r{border-inline-start-color:#c0392b}.s3rep h4{margin:0;display:inline}.s3rep .s3h{margin-bottom:4px}.s3rep .s3q b{display:block;font-size:.86em;color:#6b5a52}.s3rep .s3q p{margin:2px 0}.s3rep .lv{font-size:.82em;font-weight:700;margin-inline-start:6px}.s3rep .lv-g{color:#1e8449}.s3rep .lv-a{color:#8a5f00}.s3rep .lv-r{color:#b03020}.s3rep .btn,.s3rep button,.s3rep .tpgo{display:none}.s3rep .tw23{margin:2px 0 6px}.s3rep .tw{margin-inline-end:14px}.s3rep .fac31{list-style:none;padding:0;margin:4px 0}.s3rep .fac31 li{margin:3px 0}.s3rep .fac31 .ok b{color:#1e8449}.s3rep .fac31 .no b{color:#b03020}.s3rep .tl31{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:6px 0 2px}.s3rep .t-g{background:#2e8b3d}.s3rep .t-a{background:#d9a13b}.s3rep .t-r{background:#c0392b}.s3rep .tlk31{position:relative;height:18px;font-size:11px;color:#6b5a52}.s3rep .tlk31 span{position:absolute;transform:translateX(-50%)}.s3rep .mtb31{height:10px;border-radius:6px;background:#eee4d8;overflow:hidden;max-width:360px}.s3rep .mtb31 i{display:block;height:100%}.s3rep .phl{list-style:none;padding:0}.s3rep .phl li{margin:3px 0}';
+const REP23_CSS = '.s3rep .s3c{border:1px solid #ddc7b5;border-inline-start:5px solid #ddc7b5;border-radius:8px;padding:8px 12px;margin:8px 0;break-inside:avoid}.s3rep .s3-g{border-inline-start-color:#1e8449}.s3rep .s3-a{border-inline-start-color:#c98a00}.s3rep .s3-r{border-inline-start-color:#c0392b}.s3rep h4{margin:0;display:inline}.s3rep .s3h{margin-bottom:4px}.s3rep .s3q b{display:block;font-size:.86em;color:#6b5a52}.s3rep .s3q p{margin:2px 0}.s3rep .lv{font-size:.82em;font-weight:700;margin-inline-start:6px}.s3rep .lv-g{color:#1e8449}.s3rep .lv-a{color:#8a5f00}.s3rep .lv-r{color:#b03020}.s3rep .btn,.s3rep button,.s3rep .tpgo{display:none}.s3rep .tw23{margin:2px 0 6px}.s3rep .tw{margin-inline-end:14px}.s3rep .tw>*+*{margin-inline-start:6px}.s3rep .fac31{list-style:none;padding:0;margin:4px 0}.s3rep .fac31 li{margin:3px 0}.s3rep .fac31 .ok b{color:#1e8449}.s3rep .fac31 .no b{color:#b03020}.s3rep .tl31{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:6px 0 2px}.s3rep .t-g{background:#2e8b3d}.s3rep .t-a{background:#d9a13b}.s3rep .t-r{background:#c0392b}.s3rep .tlk31{position:relative;height:18px;font-size:11px;color:#6b5a52}.s3rep .tlk31 span{position:absolute;transform:translateX(-50%)}.s3rep .mtb31{height:10px;border-radius:6px;background:#eee4d8;overflow:hidden;max-width:360px}.s3rep .mtb31 i{display:block;height:100%}.s3rep .phl{list-style:none;padding:0}.s3rep .phl li{margin:3px 0}';
 
 // ===================== 3.1.0: one verdict everywhere =====================
 // Two questions are kept apart on every page:
@@ -29298,6 +29341,119 @@ BV_AND.ur = " اور ";
     kn: { lahiri: 'ಲಾಹಿರಿ (ಚಿತ್ರಪಕ್ಷ)', raman: 'ಬಿ.ವಿ. ರಾಮನ್', kp: 'ಕೆಪಿ (ಕೃಷ್ಣಮೂರ್ತಿ)', yukteshwar: 'ಶ್ರೀ ಯುಕ್ತೇಶ್ವರ್', fagan: 'ಫೇಗನ್-ಬ್ರಾಡ್ಲಿ', sayana: 'ಸಾಯನ' },
     ml: { lahiri: 'ലാഹിരി (ചിത്രപക്ഷം)', raman: 'ബി.വി. രാമൻ', kp: 'കെപി (കൃഷ്ണമൂർത്തി)', yukteshwar: 'ശ്രീ യുക്തേശ്വർ', fagan: 'ഫേഗൻ-ബ്രാഡ്‌ലി', sayana: 'സായനം' }
   });
+}
+
+// ===================== 3.1.1: the list of all pages on a phone (Menu), a search in it, and a hint where a table is wider than the screen =====================
+const V311 = {
+  en: { menuT: 'Menu', menuQ: 'Find a page, e.g. {x}', menuNone: 'No page with this name. Try another word.', swipeT: 'Slide sideways to see the rest' },
+  hn: { menuT: 'Menu', menuQ: 'Page khojein, jaise {x}', menuNone: 'Is naam ka koi page nahi mila. Doosra shabd likhein.', swipeT: 'Baaki dekhne ke liye side mein sarkaayein' },
+  hi: { menuT: 'मेन्यू', menuQ: 'पेज खोजें, जैसे {x}', menuNone: 'इस नाम का कोई पेज नहीं मिला। दूसरा शब्द लिखें।', swipeT: 'बाकी देखने के लिए बगल में सरकाएँ' },
+  sa: { menuT: 'सूची', menuQ: 'पृष्ठम् अन्विष्यतु, यथा {x}', menuNone: 'एतन्नाम्ना किमपि पृष्ठं न लब्धम्। अन्यं शब्दं लिखतु।', swipeT: 'शेषं द्रष्टुं पार्श्वे सारयतु' },
+  ta: { menuT: 'மெனு', menuQ: 'பக்கம் தேடுங்கள், எ.கா. {x}', menuNone: 'இந்தப் பெயரில் பக்கம் இல்லை. வேறு சொல் எழுதிப் பாருங்கள்.', swipeT: 'மீதியைக் காண பக்கவாட்டில் நகர்த்துங்கள்' },
+  te: { menuT: 'మెనూ', menuQ: 'పేజీ వెతకండి, ఉదా. {x}', menuNone: 'ఈ పేరుతో పేజీ దొరకలేదు. వేరే పదం రాయండి.', swipeT: 'మిగతాది చూడటానికి పక్కకు జరపండి' },
+  kn: { menuT: 'ಮೆನು', menuQ: 'ಪುಟ ಹುಡುಕಿ, ಉದಾ. {x}', menuNone: 'ಈ ಹೆಸರಿನ ಪುಟ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಪದ ಬರೆಯಿರಿ.', swipeT: 'ಉಳಿದದ್ದನ್ನು ನೋಡಲು ಪಕ್ಕಕ್ಕೆ ಸರಿಸಿ' },
+  ml: { menuT: 'മെനു', menuQ: 'പേജ് തിരയൂ, ഉദാ. {x}', menuNone: 'ഈ പേരിൽ പേജ് കണ്ടില്ല. മറ്റൊരു വാക്ക് എഴുതൂ.', swipeT: 'ബാക്കി കാണാൻ വശത്തേക്ക് നീക്കൂ' },
+  ur: { menuT: 'مینو', menuQ: 'صفحہ تلاش کریں، جیسے {x}', menuNone: 'اس نام کا کوئی صفحہ نہیں ملا۔ دوسرا لفظ لکھیں۔', swipeT: 'باقی دیکھنے کے لیے پہلو میں سرکائیں' }
+};
+for (const [l, o] of Object.entries(V311)) Object.assign(UI[l] || (UI[l] = {}), o);
+ICON.menu = '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>';
+
+// ---------- the menu: beside the page on a wide screen, over it on a phone or tablet ----------
+// everyday words that lead to a page although they are not in its name (English, Hinglish, Hindi); the names themselves are searched in the chosen language and in these three
+const MENU_WORDS = {
+  's-saral': 'summary saar saransh result report सार सारांश', 's-sheet': 'full complete poori ek page पूरी', 's-charts': 'chart lagna navamsa navamsha d1 d9 drishti aspect chandra sudarshan लग्न नवांश दृष्टि', 's-planets': 'grah degree ansh longitude nakshatra planet ग्रह अंश',
+  's-bala': 'shadbala bal strength taqat बल', 's-vargas': 'divisional d10 d7 d9 varga navamsa dashamsa वर्ग', 's-west': 'western tropical sayan aspect drishti asar uranus neptune pluto', 's-work': 'worksheet calculation ganit गणित', 's-print': 'print pdf page प्रिंट', lk: 'lal kitab rin totka लाल किताब',
+  's-kp': 'krishnamurti sub lord cusp', 's-av': 'ashtakavarga yog yoga raj rajyog gajkesari dhan bindu योग राजयोग', 's-sbc': 'sarvatobhadra vedh', 's-jaimini': 'atmakaraka karak arudha', 's-avak': 'avakhada naam naamkaran akshar name letter gana nadi yoni varna paya नाम गण नाड़ी', 's-events': 'note birth time rectification correction janm samay ghatna जन्म समय',
+  's-topic': 'life subject vishay jeevan जीवन विषय', 's-phala': 'prediction phal reading lagna nakshatra rashi swabhav nature फल राशि स्वभाव',
+  's-palm': 'palm hand haath hath rekha हाथ', 's-bhava': 'house bhav planet grah भाव', 's-ppf': 'past present future timeline graph samay kab bhoot vartaman भविष्य समय', 's-upay': 'remedy upaay ratna gem stone mantra daan vrat puja रत्न मंत्र दान', 's-dasha': 'mahadasha antardasha vimshottari yogini period महादशा', 's-bhrigu': 'bhrigu', 's-transit': 'sade sati sadesati dhaiya shani saturn transit गोचर शनि साढ़ेसाती',
+  's-gochar': 'transit wheel graph गोचर', 's-dosh': 'manglik mangal kaal sarp pitra dosha मंगल मांगलिक दोष', 's-varsha': 'annual year yearly saal varsh tajik muntha birthday वर्ष साल', 's-prashna': 'horary question prashna प्रश्न', 's-qa': 'question sawal ask jawab ai सवाल', 's-milan': 'match matching gun guna shaadi vivah marriage rishta compatibility गुण शादी विवाह रिश्ता',
+  's-side': 'compare two dono synastry', 's-today': 'aaj today tithi rahu kaal choghadiya hora abhijit आज तिथि राहु काल', 's-cal': 'calendar festival vrat tyohar ekadashi purnima amavasya month कैलेंडर व्रत त्योहार', 's-muhurta': 'auspicious date shubh griha pravesh naamkaran vivah शुभ', 's-eph': 'ephemeris position table', 's-khagol': 'eclipse grahan sunrise sunset astronomy map sky ग्रहण',
+  's-num': 'numerology ank moolank bhagyank mobile number lucky अंक मूलांक', 's-bio': 'biorhythm', 's-ghati': 'ghati pal ishta kaal convert घटी', 's-report': 'ai report full', 's-new': 'new saved list backup birth details badlein edit delete नई जन्म', 's-privacy': 'privacy password lock data safe गोपनीयता'
+};
+// the ten subjects of life: not in the list, but a search finds them and opens their own page
+const MENU_TOPICS = {
+  edu: 'padhai study school college exam competition education पढ़ाई परीक्षा', career: 'career job naukri kaam business vyapar promotion transfer नौकरी करियर व्यापार', wealth: 'paisa money dhan finance bachat saving karz loan investment kamai income पैसा धन कमाई कर्ज', marriage: 'shaadi vivah marriage love pyaar pyar rishta husband wife pati patni शादी विवाह प्यार पति पत्नी',
+  family: 'family parivar maa pita mother father mata परिवार माता पिता', health: 'health sehat bimari illness doctor सेहत स्वास्थ्य बीमारी', property: 'ghar makaan property zameen land house gaadi car vehicle घर मकान ज़मीन गाड़ी', children: 'santaan bachche child children baby संतान बच्चे', foreign: 'videsh foreign abroad travel yatra visa विदेश यात्रा', spirit: 'shanti adhyatma spiritual meditation peace शांति अध्यात्म'
+};
+const menuNorm = s => String(s).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+const menuKeys = (id, k) => menuNorm([t(k), (UI.en || {})[k], (UI.hn || {})[k], (UI.hi || {})[k], MENU_WORDS[id]].filter(Boolean).join(' '));
+let menuOpen = false;
+function menuHtml() {
+  const row = ([id, k, ic]) => `<a href="#" data-go="${id}" data-k="${esc(menuKeys(id, k))}">${ico(ic)}<span>${esc(t(k))}</span></a>`;
+  const T = l => { try { return s23(l).A; } catch (e) { return null; } }, TA = T(ui), subj = TA ? AREA23.map(k => `<a href="#" class="sub31" data-topic="${k}" data-k="${esc(menuNorm([TA[k][0], ...['en', 'hn', 'hi'].map(l => (T(l) || TA)[k][0]), MENU_TOPICS[k]].join(' ')))}" hidden>${ico('layers')}<span>${esc(TA[k][0])}</span></a>`).join('') : '';
+  const groups = menu(), own = groups.flatMap(([, i]) => i).find(x => x[0] === 's-new');
+  return `<div class="sidetop"><div class="sidehd"><b>${esc(t('menuT'))}</b><button type="button" class="ibtn" id="sideX" aria-label="${esc(t('closeBtn'))}">✕</button></div>` +
+    `<input type="search" id="sideQ" aria-label="${esc(fill22(t('menuQ'), { x: t('secDasha') }))}" placeholder="${esc(fill22(t('menuQ'), { x: t('secDasha') }))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>` +
+    row(['s-home', 'secHome', 'home']) + (own ? row(own) : '') +
+    groups.map(([g, items]) => `<h4>${esc(t(g))}</h4>` + items.filter(x => x !== own).map(x => row(x) + (x[0] === 's-topic' ? subj : '')).join('')).join('') + `<p class="small muted" id="sideNone" role="status" hidden>${esc(t('menuNone'))}</p>`;
+}
+// what is typed narrows the list; every word must be found in the name of the page or in its everyday words, and names that begin with it come first for the Enter key
+function menuFilter() {
+  const box = $('#side'), q = menuNorm($('#sideQ') ? $('#sideQ').value : ''), w = q ? q.split(' ') : []; if (!box) return null;
+  let head = null, n = 0, best = null, bs = 0;
+  for (const e of [...box.children]) {
+    if (e.tagName === 'H4') { head = e; head.hidden = w.length > 0; continue; }
+    if (e.tagName !== 'A') continue;
+    const k = ' ' + e.dataset.k, on = (w.length > 0 || !e.dataset.topic) && w.every(x => k.includes(x)); e.hidden = !on; if (!on) continue;
+    n++; if (head) head.hidden = false;
+    const nm = ' ' + menuNorm(e.textContent), sc = !w.length ? 0 : nm.startsWith(' ' + q) ? 4 : nm.includes(' ' + q) ? 3 : k.includes(' ' + q) ? 2 : 1; if (sc > bs) { bs = sc; best = e; }
+  }
+  const no = $('#sideNone'); if (no) no.hidden = n > 0;
+  return best;
+}
+const menuWide = () => typeof matchMedia === 'function' && matchMedia('(min-width:1000px)').matches;
+function openMenu() {
+  const s = $('#side'); if (!s || menuOpen || menuWide()) return;
+  menuOpen = true; if (typeof hideTip === 'function' && $('#ctip') && !$('#ctip').hidden) hideTip();
+  s.classList.add('open'); s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); $('#sideBack').hidden = false; document.documentElement.classList.add('menu-open');
+  ['.topbar', '#main', '#bottom'].forEach(q => { const e = $(q); if (e) e.inert = true; });
+  if ($('#bMenu')) $('#bMenu').setAttribute('aria-expanded', 'true');
+  $('#sideQ').value = ''; menuFilter(); s.scrollTop = 0; $('#sideX').focus({ preventScroll: true });
+  try { history.pushState({ s: screen, m: 1 }, ''); navDepth++; } catch (e) { }   // so that the back button of the phone closes the menu first
+}
+// back = true: also take the menu's own step out of the history (it is not needed when a page is opened from the menu: that page takes its place)
+function closeMenu(back) {
+  if (!menuOpen) return; menuOpen = false;
+  const s = $('#side'); s.classList.remove('open'); s.removeAttribute('role'); s.removeAttribute('aria-modal'); $('#sideBack').hidden = true; document.documentElement.classList.remove('menu-open');
+  ['.topbar', '#main', '#bottom'].forEach(q => { const e = $(q); if (e) e.inert = false; });
+  $('#sideQ').value = ''; menuFilter();
+  if ($('#bMenu')) { $('#bMenu').setAttribute('aria-expanded', 'false'); if (back) $('#bMenu').focus({ preventScroll: true }); }
+  if (back) { try { if (history.state && history.state.m) history.back(); } catch (e) { } }
+}
+function initMenu() {
+  const s = $('#side'); if (!s) return;
+  document.addEventListener('click', e => { if (e.target.closest('#bMenu')) openMenu(); else if (e.target.closest('#sideX') || e.target.id === 'sideBack') closeMenu(true); });
+  s.addEventListener('input', e => { if (e.target.id === 'sideQ') { menuFilter(); s.scrollTop = 0; } });
+  s.addEventListener('keydown', e => {
+    if (e.target.id !== 'sideQ') return;
+    if (e.key === 'Enter') { const a = menuFilter(); if (a) { e.preventDefault(); e.target.value = ''; menuFilter(); e.target.blur(); a.click(); } }
+    else if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = ''; menuFilter(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) { e.preventDefault(); closeMenu(true); } });
+  if (typeof matchMedia === 'function') { const m = matchMedia('(min-width:1000px)'), f = () => { if (m.matches) closeMenu(true); }; if (m.addEventListener) m.addEventListener('change', f); }
+}
+
+// ---------- a table (or a long picture) wider than its place ----------
+// first the words in its cells may wrap; when that is not enough the table slides: the names in the first column stay in view, and a line above says that there is more
+const wideOver = e => e.scrollWidth - e.clientWidth > 3 && e.clientWidth > 0;
+function wideOne(e) {
+  const h = e.firstElementChild && e.firstElementChild.classList.contains('swipe31') ? e.firstElementChild : null, tbs = e.querySelectorAll('table'), tb = tbs.length === 1 ? tbs[0] : null;
+  if (tb && !tb.classList.contains('eph')) { tb.classList.remove('wrap31'); if (wideOver(e)) { tb.classList.add('wrap31'); if (wideOver(e) && [...tb.rows].some(r => r.cells.length > 5)) tb.classList.remove('wrap31'); } }
+  const more = wideOver(e);
+  if (more && tb) { const c = tb.querySelector('tbody>tr>:first-child'); e.classList.toggle('st31', !!c && c.parentNode.cells.length > 2 && c.offsetWidth < e.clientWidth * .48); } else e.classList.remove('st31');
+  if (more && h) { const x = t('swipeT'); if (h.lastChild.textContent !== x) h.lastChild.textContent = x; return; }   // the language may have changed
+  if (more === !!h) return;
+  if (h) { h.remove(); return; }
+  const p = document.createElement('p'); p.className = 'swipe31'; p.setAttribute('aria-hidden', 'true');
+  p.innerHTML = '<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M6 1.5L1.5 6 6 10.5M1.5 6h21M18 1.5L22.5 6 18 10.5"/></svg><span></span>'; p.lastChild.textContent = t('swipeT'); e.prepend(p);
+}
+function wideAll() { try { document.querySelectorAll('.screen:not([hidden]) :is(.scroll,.tablewrap,.lifesvg)').forEach(e => { if (!e.closest('.op-page') && e.getClientRects().length) wideOne(e); }); } catch (e) { console.error(e); } }
+let wideTm = 0; const wideSoon = () => { if (!wideTm) wideTm = setTimeout(() => { wideTm = 0; wideAll(); }, 80); };
+function initWide() {
+  const m = $('#main'); if (!m || typeof MutationObserver === 'undefined') return;
+  new MutationObserver(r => { if (r.some(x => [...x.addedNodes, ...x.removedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('swipe31'))))) wideAll(); }).observe(m, { childList: true, subtree: true });
+  window.addEventListener('resize', wideSoon); m.addEventListener('toggle', wideSoon, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(wideSoon);
+  wideSoon();
 }
 
 // ---------- wiring ----------
