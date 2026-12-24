@@ -9,6 +9,10 @@ on:
         description: 'Put the finished files into downloads/ of this branch'
         type: boolean
         default: false
+      machine:
+        description: 'macos-15 or macos-26 (Apple chip), macos-15-intel or macos-26-intel (Intel) when the others have a long queue'
+        type: string
+        default: 'macos-15'
 permissions:
   contents: write
 concurrency:
@@ -16,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: ${{ inputs.machine || 'macos-15' }}
     timeout-minutes: 45
     continue-on-error: true
     steps:
