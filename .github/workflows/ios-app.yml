@@ -1,6 +1,7 @@
 name: iPhone app
 # Quiet by design: this runs on a release branch and by hand, never on main. What fails is written into the result file in the branch; the
 # run itself stays green (continue-on-error), so nobody gets a "Run failed" mail for work in progress.
+# Started by hand on the release branch (3.1.0): GitHub has few macOS machines, and a job that waits too long for one is marked as failed.
 on:
   workflow_dispatch:
     inputs:
@@ -8,9 +9,6 @@ on:
         description: 'Put the finished files into downloads/ of this branch'
         type: boolean
         default: false
-  push:
-    branches: ['release-*']
-    paths: ['ios/**', 'index.html', 'manifest.webmanifest', 'version.json', '.github/workflows/ios-app.yml']
 permissions:
   contents: write
 concurrency:
