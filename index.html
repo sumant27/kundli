@@ -480,7 +480,7 @@ table.kc tbody tr{cursor:pointer}table.kc tbody tr.sel td{outline:2px solid var(
 .westw .wa{stroke:var(--soft);stroke-width:1;opacity:.75}.westw .wa.wa-r{stroke:var(--p-Mars)}.westw .wa.wa-b{stroke:var(--p-Moon)}.westw .wa.tight{stroke-width:1.8;opacity:1}
 ul.westkw{margin:0 0 10px;padding-left:1.1em}ul.westkw li{margin:4px 0}
 .screen.tuoff>:not(h2):not(.tuban){display:none!important}
-.tuchk{display:flex;align-items:center;gap:6px;flex-basis:100%;font-size:13.5px;font-weight:500}.tuchk input{width:auto;margin:0}.tuchk label{margin:0;cursor:pointer}
+.tuchk{display:flex;align-items:center;gap:6px;flex-basis:100%;font-size:13.5px;font-weight:500}.tuchk input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--red)}.tuchk label{margin:0;cursor:pointer}
 .tucard ul{margin:4px 0 0;padding-left:1.1em}.tucard li{margin:3px 0}.tucard h4{margin:8px 0 2px}
 .palmwrap{position:relative;width:fit-content;max-width:100%;margin:6px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .palmwrap canvas{display:block;max-width:100%;height:auto}.plleg{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px 14px;margin:8px 0}.plleg i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-inline-end:8px;vertical-align:middle}
@@ -555,7 +555,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
 .wrap31 td:not(.n),.wrap31 th,.wrap31 .tag{white-space:normal}.aspt td.small{white-space:normal;min-width:17em}#cd31 td{white-space:normal}@media(min-width:641px){#cd31 td:first-child{min-width:9em}#cd31 td:nth-child(n+2){min-width:13em}}table.mudda td.small::before{content:none!important}#ghKundli td.n{white-space:normal}
 .phl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.phl .lv{order:2}.phl small{order:3;grid-column:1/-1}.phl:not(.mon31){max-width:460px}@media(max-width:480px){.phl li{font-size:14.5px;column-gap:8px}.phl .lv{font-size:12.5px;padding-inline:8px}}
 body.m-saral #mhGroups:not([data-w=custom]){display:none}body.m-saral .mhres :is(td,th):nth-child(n+4){display:none}
-@media(min-width:1100px){.sbcg{grid-template-columns:minmax(0,720px) minmax(0,1fr)}.balg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}#tVim :is(td,th){padding-inline:5px}.s3day{margin:10px 0 4px;font-size:16px}.mhskip{margin:8px 0 12px}.mhskip p{margin:0 0 4px}.mhskip ul{margin:0;padding-inline-start:18px}.mhskip li{margin:3px 0}
+@media(min-width:1100px){.sbcg{grid-template-columns:minmax(0,720px) minmax(0,1fr)}.balg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}#tVim :is(td,th){padding-inline:5px}:is(input[type=checkbox],input[type=radio]){flex:none}#s-num .srl,#numOut{scroll-margin-top:76px}.s3day{margin:10px 0 4px;font-size:16px}.mhskip{margin:8px 0 12px}.mhskip p{margin:0 0 4px}.mhskip ul{margin:0;padding-inline-start:18px}.mhskip li{margin:3px 0}
 @media(min-width:1100px) and (max-width:1499px){.dtree{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dtree>*,.dtree>:nth-child(n+4){grid-column:auto}}
 @media(min-width:1500px){.dtree table{font-size:14px}.dtree :is(td,th){padding-inline:5px}}
 @media(max-width:400px){.dtree :is(td,th){padding-inline:3px}}
@@ -5038,7 +5038,7 @@ function northChart(lagnaSign, placements, title, o = {}) {
   for (const [p, sign, retro] of placements) { const h = (sign - lagnaSign + 12) % 12 + 1; (byHouse[h] = byHouse[h] || []).push([p, retro]); }
   let hz = '', txt = '';
   for (let h = 1; h <= 12; h++) {
-    const sign = (lagnaSign + h - 1) % 12, [nx, ny] = HN[h], obst = [textBox(String(sign + 1), nx, ny + 5, 14, 600, 'middle')];
+    const sign = (lagnaSign + h - 1) % 12, [nx, ny] = HN[h], nb = textBox(String(sign + 1), nx, ny + 5, 14, 600, 'middle'), obst = [[nb[0] - 3.5, nb[1], nb[2] + 3.5, nb[3]]];   // a little air beside the sign number
     hz += `<polygon class="hz" data-s="${sign}" points="${NPOLY[h]}"/>`;
     txt += `<text x="${nx}" y="${ny + 5}" text-anchor="middle" class="sn">${sign + 1}</text>`;
     // a mark (Muntha) goes 20 units in from the sign number; in the first house it goes past the lagna label instead
@@ -5634,6 +5634,9 @@ function initTools() {
     else return;
     mhWorkSel = 'custom'; renderMuhurtaForm();
   });
+  // an answer belongs to the question it was asked with: a changed form takes the old list away
+  const old = () => { $('#mhOut').innerHTML = ''; };
+  $('#s-muhurta').addEventListener('change', e => { if (e.target.closest('.card')) old(); }); $('#mhGroups').addEventListener('click', e => { if (e.target.closest('button')) old(); });
   $('#bMh').addEventListener('click', runMuhurta);
   $('#mhPlace').addEventListener('input', () => { $('#mhPlace').dataset.auto = '0'; });
   $('#kpqPlace').addEventListener('input', () => { $('#kpqPlace').dataset.auto = '0'; });
@@ -8024,7 +8027,7 @@ function initExtra() {
   on('#bioDate', 'change', () => { xRender('s-bio'); again31('s-bio'); });
   ['#nmName', '#nmDob'].forEach(s => on(s, 'input', e => { e.target.dataset.auto = '0'; }));
   on('#nmSys', 'change', () => xRender('s-num'));
-  on('#numForm', 'submit', e => { e.preventDefault(); xRender('s-num'); });
+  on('#numForm', 'submit', e => { e.preventDefault(); xRender('s-num'); again31('s-num'); const z = viewMode === 'saral' ? document.querySelector('#s-num .srl') : $('#numOut'); if (z && screen === 's-num') z.scrollIntoView({ block: 'start' }); });
   ['#ghH', '#ghM', '#ghS', '#ghG', '#ghP', '#ghV', '#ghDate', '#ghIG', '#ghIP'].forEach(s => on(s, 'input', () => xRender('s-ghati')));
   on('#calMonth', 'change', () => xRender('s-cal')); on('#calOut', 'click', e => { const z = e.target.closest('[data-day]'); if (z) openDay31(z.dataset.day); }); on('#calOut', 'keydown', e => { const z = (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-day]'); if (z) { e.preventDefault(); openDay31(z.dataset.day); } }); on('#calPrev', 'click', () => { xShiftMonth($('#calMonth'), -1); xRender('s-cal'); }); on('#calNext', 'click', () => { xShiftMonth($('#calMonth'), 1); xRender('s-cal'); });
   // phones have no hover: a tap on a calendar day or an ephemeris cell shows the same note the mouse shows
@@ -13510,7 +13513,7 @@ function onePageHtml(cfg) {
 // lays the blocks out; only when a hair less room would save a whole page the letters get a little smaller (up to 12% when that makes it one page), otherwise the next page is used
 function prFit(el, cfg, O) {
   const lay = k => { el.innerHTML = ''; return pages23(el, { ...cfg, size: cfg.size * k }, O.head, O.blocks, O.foot); };
-  const n = lay(1); if (n > 1) for (const k of n <= 3 ? [0.96, 0.92, 0.88] : [0.96, 0.92]) { const m = lay(k); if (m < n) return m; }
+  const n = lay(1); if (n > 1) for (const k of n <= 3 ? [0.96, 0.92, 0.88, 0.84] : [0.96, 0.92]) { const m = lay(k); if (m < n) return m; }
   return n > 1 ? lay(1) : n;
 }
 function renderPrint() {
@@ -27533,7 +27536,24 @@ function num23(X) {
   const cnt = Array(10).fill(0); for (const ch of D.digits + D.mool + D.bhag) cnt[+ch]++;
   const miss = L.filter(n => !cnt[n]); out.push({ h: XT0.numLoShu, q2: miss.length ? V('miss', 0, { x: miss.join(', ') }) : V('miss0'), q4: miss.map(n => `${n}: ${row(n)[6]}.`) });
   const yr = y => { const n = numPersonal23(D.d, D.m, y); return { h: `${y}: ${n} (${pn(n)})`, q1: y === y0 ? V('py') : '', q2: V('pyF', 0, { y }), q3: row(n)[4], q4: row(n)[5] }; };
-  return `${cards23(X, [intro23(X, 's-num')], 'one')}${cards23(X, out)}<h3>${esc(X.u('sNext'))}</h3>${cards23(X, [y0, y0 + 1, y0 + 2].map(yr))}<p class="small muted">${esc(V('note'))}</p>`;
+  const ask = numAsked23(X, D, XT0);
+  return `${cards23(X, [intro23(X, 's-num')], 'one')}${ask.length ? cards23(X, ask) : ''}${cards23(X, out)}<h3>${esc(X.u('sNext'))}</h3>${cards23(X, [y0, y0 + 1, y0 + 2].map(yr))}<p class="small muted">${esc(V('note'))}</p>`;
+}
+// the answers for what was written into the form: mobile, house and vehicle number, the partner, and a list of numbers to choose from
+function numAsked23(X, D, XT0) {
+  const val = id => ($(id) && $(id).value) || '', LV = { best: 'g', good: 'g', neutral: 'a', avoid: 'r' }, w = l => cap23(XT0.numLv[l]), all = [1, 2, 3, 4, 5, 6, 7, 8, 9], top = all.filter(n => numLevel(n, D) === 'best'), aim = (top.length ? top : all.filter(n => numLevel(n, D) === 'good')).join(', '), out = [];
+  for (const [k, id] of [['numMob', '#nmMob'], ['numHouse', '#nmHouse'], ['numVeh', '#nmVeh']]) {
+    const v = val(id).replace(/\D/g, ''); if (!v) continue;
+    const s = digSum(v), n = numRed(s), l = numLevel(n, D), ends = LV[l] !== 'g' && k !== 'numHouse' ? numEndings(v, D) : [];
+    out.push({ h: XT0[k], lv: LV[l], word: w(l), q2: XT0.numSumOf(XT0[k], v.split('').join('+'), s, `${n} (${X.P(NUM_PL[n])})`), q3: l === 'avoid' ? XT0.numAdvBad(n, aim) : l === 'neutral' ? XT0.numAdvBetter(n, aim) : XT0.numAdvOk(n, XT0.numLv[l]),
+      q4: LV[l] === 'g' ? '' : [ends.length ? XT0.numAdvEnd(ends.map(e => `${e.d} (${XT0.numTotal} ${e.root}, ${XT0.numLv[e.level]})`).join(', ')) : '', k === 'numHouse' ? '' : XT0.numAdvKeep] });
+  }
+  const P = dobNums(val('#nmPDob')); if (P) {
+    const a = numRel(D.mool, P.mool), b = numRel(D.bhag, P.bhag), sc = { numFriendly: 2, numNeutral: 1, numHard: 0 }, z = sc[a] + sc[b], q = z >= 3 ? 'numFriendly' : z >= 2 ? 'numNeutral' : 'numHard', who = val('#nmPName').trim();
+    out.push({ h: `${XT0.numPartnerH}${who ? ': ' + who : ''}`, lv: q === 'numFriendly' ? 'g' : q === 'numNeutral' ? 'a' : 'r', word: cap23(XT0[q]), q2: [`${XT0.numMool}: ${D.mool} (${X.P(NUM_PL[D.mool])}) ${XT0.numWith} ${P.mool} (${X.P(NUM_PL[P.mool])}): ${XT0[a]}.`, `${XT0.numBhag}: ${D.bhag} (${X.P(NUM_PL[D.bhag])}) ${XT0.numWith} ${P.bhag} (${X.P(NUM_PL[P.bhag])}): ${XT0[b]}.`], q4: X.b('NM', 'note') });
+  }
+  const C = numCompare(val('#nmCmp'), D); if (C.length) out.push({ h: XT0.numCmpH, q2: C.map(r => `${r.v}: ${r.s} → ${r.root} (${X.P(NUM_PL[r.root])}), ${XT0.numLv[r.level]}.`), q4: XT0.numAdvKeep });
+  return out;
 }
 // ---------- the year ----------
 const VT23 = { career: 10, wealth: 2, marriage: 7, family: 4, health: 1, edu: 5 };

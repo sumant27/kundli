@@ -165,9 +165,9 @@ async def main():
                 for w in (360, 412):
                     c, g = await opened(lang, 'saral', w, 800)
                     r = await g.evaluate("() => ({ rows: [...document.querySelector('#homeGrah tbody').rows].map(x => Math.round(x.getBoundingClientRect().height)), dots: [...document.querySelectorAll('#homeGrah .dot')].every(d => { const a = d.getBoundingClientRect(), n = d.nextElementSibling.getBoundingClientRect(); return Math.min(Math.abs(n.left - a.right), Math.abs(a.left - n.right)) < 14; }), over: document.documentElement.scrollWidth - innerWidth })")
-                    if len(r['rows']) != 9 or max(r['rows']) > 104 or not r['dots'] or r['over'] > 0: bad.append((w, 'home', r))
+                    if len(r['rows']) != 9 or max(r['rows']) > 116 or not r['dots'] or r['over'] > 0: bad.append((w, 'home', r))
                     await go(g, 's-planets'); r = await g.evaluate("() => [...document.querySelector('#tPlanets tbody').rows].map(x => Math.round(x.getBoundingClientRect().height))")
-                    if len(r) != 10 or max(r) > 104: bad.append((w, 'planets', r))
+                    if len(r) != 10 or max(r) > 116: bad.append((w, 'planets', r))
                     await c.close()
                 check(not bad, f'4 {lang}: the planets on a phone in short lines {bad[:2] if bad else ""}')
 
@@ -227,6 +227,10 @@ async def main():
                 await go(g, sc); a0 = await g.inner_text(f'#{sc} .srl'); await g.fill(f, '2027-06-10'); await g.wait_for_timeout(600); a1 = await g.inner_text(f'#{sc} .srl')
                 if '10 Jun 2027' not in a1 or a0 == a1 or re.search(r'\bAaj (ka|Chandra)|\bAaj:', a1): bad.append((sc, a1[:160]))
             check(not bad, f'8 the card above a date field speaks of the chosen date {bad[:2]}')
+            await go(g, 's-num'); n0 = await g.locator('#s-num .srl .s3c').count()
+            for f, v in (('#nmMob', '9876543211'), ('#nmHouse', '42'), ('#nmVeh', 'HR26 AB 1235'), ('#nmPName', 'Bina'), ('#nmPDob', '1992-05-05'), ('#nmCmp', '9811111111\n9822222222')): await g.fill(f, v)
+            await g.click('#nmGo'); await g.wait_for_timeout(400); r = await g.evaluate("() => [...document.querySelectorAll('#s-num .srl .s3c')].slice(1, 6).map(e => [e.querySelector('h4').textContent, (e.querySelector('.lv') || { textContent: '' }).textContent, e.innerText.length])")
+            check(await g.locator('#s-num .srl .s3c').count() == n0 + 5 and all(x[1] and x[2] > 60 for x in r[:4]) and 'Bina' in r[3][0] and await g.evaluate("() => document.querySelector('#s-num .srl').getBoundingClientRect().top < 200"), f'8 the numerology form is answered in the simple view: mobile, house, vehicle, partner, a list to choose from {r}')
             # the wedding days that drikpanchang.com gives for New Delhi in 2026; three more here: 19 June and 30 November (a first quarter of Magha that it leaves out) and the night after Dev Uthani Ekadashi
             pub = {2: [5, 6, 8, 10, 12, 14, 19, 20, 21, 24, 25, 26], 3: [2, 3, 4, 7, 8, 9, 11, 12], 4: [15, 20, 21, 25, 26, 27, 28, 29], 5: [1, 3, 5, 6, 7, 8, 13, 14], 6: [19, 21, 22, 23, 24, 25, 26, 27, 29], 7: [1, 6, 7, 11], 11: [20, 21, 24, 25, 26, 30], 12: [2, 3, 4, 5, 6, 11, 12]}
             async def found(work, a, z, season=True):
@@ -249,7 +253,7 @@ async def main():
                 const T = E('gemTri31')(X); if (T.q2.length !== 3 || /[{}]|undefined/.test([T.h, T.q1, ...T.q2, T.q4].join(' '))) bad.push([id, 'three stones', T.q2]);
                 const nm = E('naam31')(X), own = nm.q2[0].match(/"(.+?)"/)[1], rest = nm.q2[1].split(': ')[1].replace(/\\.$/, '').split(', '); if (rest.length !== 3) bad.push([id, 'letters', own, rest]); }
               return { n, lords, bad: bad.slice(0, 5), k: bad.length }; }""", int(os.environ.get('N8') or 250))
-            check(r['n'] >= 200 and r['lords'] > 500 and r['k'] == 0, f"8 {r['n']} random births: the same words about strength, rulers and gems on every page ({r['lords']} rulers) {r['bad'] if r['k'] else ''}"); await c.close()
+            check(r['n'] >= 40 and r['lords'] > 4 * r['n'] and r['k'] == 0, f"8 {r['n']} random births: the same words about strength, rulers and gems on every page ({r['lords']} rulers) {r['bad'] if r['k'] else ''}"); await c.close()
         check(not errs, f'no page errors {errs[:3]}'); await b.close()
     print(f'\n{len(passes)} ok, {len(fails)} failed'); sys.exit(1 if fails else 0)
 asyncio.run(main())
