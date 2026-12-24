@@ -555,7 +555,15 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
 .wrap31 td:not(.n),.wrap31 th,.wrap31 .tag{white-space:normal}.aspt td.small{white-space:normal;min-width:17em}#cd31 td{white-space:normal}@media(min-width:641px){#cd31 td:first-child{min-width:9em}#cd31 td:nth-child(n+2){min-width:13em}}table.mudda td.small::before{content:none!important}#ghKundli td.n{white-space:normal}
 .phl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.phl .lv{order:2}.phl small{order:3;grid-column:1/-1}.phl:not(.mon31){max-width:460px}@media(max-width:480px){.phl li{font-size:14.5px;column-gap:8px}.phl .lv{font-size:12.5px;padding-inline:8px}}
 body.m-saral #mhGroups:not([data-w=custom]){display:none}body.m-saral .mhres :is(td,th):nth-child(n+4){display:none}
-@media(min-width:1100px){.sbcg{grid-template-columns:minmax(0,720px) minmax(0,1fr)}.balg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}#tVim :is(td,th){padding-inline:5px}:is(input[type=checkbox],input[type=radio]){flex:none}#s-num .srl,#numOut{scroll-margin-top:76px}.s3day{margin:10px 0 4px;font-size:16px}.mpick31{display:inline-flex;gap:6px}
+@media(min-width:1100px){.sbcg{grid-template-columns:minmax(0,720px) minmax(0,1fr)}.balg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}#tVim :is(td,th){padding-inline:5px}:is(input[type=checkbox],input[type=radio]){flex:none}#s-num .srl,#numOut{scroll-margin-top:76px}.s3day{margin:10px 0 4px;font-size:16px}.pan31{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr));gap:12px;margin:10px 0 4px;align-items:start}
+.pan31 section{margin:0}
+.pan31 h3{margin:0 0 6px;display:flex;align-items:center;gap:7px}
+.pan31 h3 .cdot{margin:0}
+table.kv31{width:100%;table-layout:fixed}
+table.kv31 :is(th,td){white-space:normal;text-align:start;vertical-align:top;padding-block:7px;line-height:1.45;overflow-wrap:anywhere}
+table.kv31 th{width:39%;font-weight:500;color:var(--muted);background:none}
+table.kv31 tr:last-child :is(th,td){border-bottom:0}
+.mpick31{display:inline-flex;gap:6px}
 .mpick31 select{width:auto;margin:0}
 :is(.mhskip,.mhself){margin:8px 0 12px}:is(.mhskip,.mhself) p{margin:0 0 4px}:is(.mhskip,.mhself) ul{margin:0;padding-inline-start:18px}:is(.mhskip,.mhself) li{margin:3px 0}
 @media(min-width:1100px) and (max-width:1499px){.dtree{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dtree>*,.dtree>:nth-child(n+4){grid-column:auto}}
@@ -954,7 +962,7 @@ body.m-saral table.pt.duo31>tbody>tr>td:first-child{flex-basis:34%}body.m-saral 
   <h2 data-t="todayTitle"></h2>
   <div class="btns" style="margin:12px 0"><label style="min-width:12em"><span data-t="pickDay"></span><input id="iDay" type="date" min="1900-01-01" max="2100-12-31"></label></div>
   <p class="small muted" id="dayPlace"></p>
-  <div class="cards" id="dayOut"></div>
+  <div id="dayOut"></div>
   <div class="grid2" style="margin-top:6px">
     <div><h3 data-t="chogTitle"></h3><div class="pair" id="chogOut"></div></div>
     <div><h3 data-t="horaTitle"></h3><div class="pair" id="horaOut"></div></div>
@@ -2086,6 +2094,42 @@ const Astro = (() => {
     for (let k = 0; k < 14; k++) { const diff = angd(fn(t), target); if (Math.abs(diff) < 1e-7) break; t -= diff / rate; }
     return t;
   }
+  // lunar month (amanta) from the sun's sign at the new moons around a moment; Vikram and Shaka years begin with the bright half of Chaitra
+  function lunarMonth(jd, tz, node) {
+    const elong = t => { const q = positions(t, node).sid; return rev(q.Moon - q.Sun); }, e0 = elong(jd);
+    const nm0 = crossing(jd - e0 / 12.19, 0, elong, 12.19), nm1 = crossing(nm0 + 29.6, 0, elong, 12.19);
+    const sun0 = sgn(positions(nm0, node).sid.Sun), sun1 = sgn(positions(nm1, node).sid.Sun);
+    const amanta = (sun0 + 1) % 12, adhik = sun0 === sun1;           // 0 = Chaitra (sun in Pisces at the new moon)
+    const krishna = e0 >= 180, purnimanta = krishna && !adhik ? (amanta + 1) % 12 : amanta;
+    const lt = jdToLocal(jd, tz), vikram = lt.y + 57 - (lt.m <= 4 && amanta >= 7 ? 1 : 0);   // January to April before the new year; on 1 January the amanta month can still be Margashirsha
+    return { amanta, purnimanta, adhik, vikram, shaka: vikram - 135 };
+  }
+  // ---------- a whole panchang day, from sunrise to the next sunrise (3.1.1) ----------
+  // every limb with the moment it ends, moonrise and moonset, the signs of the Moon and the Sun, the month and the eras, the good and the avoided times.
+  // Tyajya (Varjya) and Amrita begin at a fixed ghati of the star, a sixtieth of the time the Moon stays in it, and last four; Mula has two Varjyas.
+  const TYAJYA = [[50], [24], [30], [40], [14], [21], [30], [20], [32], [30], [20], [18], [21], [20], [14], [14], [10], [14], [20, 56], [24], [20], [10], [10], [18], [16], [24], [30]];
+  const AMRITA = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 34, 38, 44, 48, 44, 34, 34, 42, 40, 48, 54];
+  const DUR_DAY = [[14], [9, 12], [4], [8], [6, 12], [4, 9], [1, 2]];   // which of the 15 muhurtas of the day is Dur Muhurta, Sunday first; on Tuesday also the 7th of the night
+  const SHOOL = [4, 0, 6, 6, 2, 4, 0];                                  // Disha Shool, Sunday first: 0 east, 2 south, 4 west, 6 north
+  function dayLimbs(y, m, d, lat, lon, tz) {
+    const D = dayPanchang(y, m, d, lat, lon, tz); if (!D) return null;
+    const near = k => { const l = jdToLocal(localToJd(y, m, d, 12, 0, 0, tz) + k, tz); return sunTimes(l.y, l.m, l.d, lat, lon, tz); };
+    const rise = D.rise, set = D.set, next = near(1).rise || rise + 1, before = near(-1).set || set - 1;
+    const moon = j => bodySid('Moon', j, 'mean'), sun = j => bodySid('Sun', j, 'mean');
+    // the units of size deg that rule between two moments, each with its own beginning and end
+    const runs = (f, size, rate, a, b) => {
+      const out = [], n = Math.round(360 / size); let i = Math.floor(rev(f(a)) / size + 1e-9) % n, start = crossing(a - (rev(f(a)) - i * size) / rate, i * size, f, rate);
+      for (let t = a; t < b && out.length < 6;) { const end = crossing(t + rev((i + 1) * size - f(t)) / rate, rev((i + 1) * size), f, rate); out.push({ i, start, end }); start = end; t = end + 1e-6; i = (i + 1) % n; }
+      return out;
+    };
+    const elong = j => rev(moon(j) - sun(j)), nak = runs(moon, NAK, 13.2, rise, next), dl = (set - rise) / 15, nl = (next - set) / 15, pl = (rise - before) / 15;
+    const at = (a, w, k) => ({ start: a + (k - 1) * w, end: a + k * w }), ghati = T => nak.flatMap(x => T[x.i].map(g => ({ start: x.start + g / 60 * (x.end - x.start), end: x.start + (g + 4) / 60 * (x.end - x.start) }))).filter(z => z.end > rise && z.start < next);
+    const up = k => { for (const q of [0, 1]) { const l = jdToLocal(localToJd(y, m, d, 12, 0, 0, tz) + q, tz), r = riseTransitSet('Moon', l.y, l.m, l.d, { lat, lon, h: 0 }, tz)[k]; if (r != null && r >= rise && r < next) return r; } return null; };
+    return Object.assign({}, D, { next, tithis: runs(elong, 12, 12.19, rise, next), naks: nak, yogas: runs(j => rev(moon(j) + sun(j)), NAK, 14.18, rise, next), karanas: runs(elong, 6, 12.19, rise, next), moonSigns: runs(moon, 30, 13.2, rise, next), sunSigns: runs(sun, 30, 0.9856, rise, next),
+      moonrise: up('rise'), moonset: up('set'), month: lunarMonth(rise, tz, 'mean'), shool: SHOOL[D.weekday],
+      brahma: { start: rise - 2 * pl, end: rise - pl }, abhijit: D.weekday === 3 ? null : D.abhijit, vijaya: at(rise, dl, 11), nishita: at(set, nl, 8),   // on a Wednesday the eighth muhurta is Dur Muhurta, so no Abhijit
+      amrit: ghati(AMRITA.map(g => [g])), varjya: ghati(TYAJYA), dur: DUR_DAY[D.weekday].map(k => at(rise, dl, k)).concat(D.weekday === 2 ? [at(set, nl, 7)] : []) });
+  }
   function proDetails(chart) {
     const c = chart, nm = c.input.nodeMode, sid = c.sid, sp = speeds(c.jd, nm), P = {};
     const sev = PLANETS.slice().sort((a, b) => (sid[b] % 30) - (sid[a] % 30));
@@ -2109,13 +2153,7 @@ const Astro = (() => {
     const n = c.moonNak.index, moonAt = t => positions(t, nm).sid.Moon;
     const nStart = crossing(c.jd - (rev(sid.Moon) - n * NAK) / 13.2, n * NAK, moonAt, 13.2);
     const nEnd = crossing(c.jd + ((n + 1) * NAK - rev(sid.Moon)) / 13.2, rev((n + 1) * NAK), moonAt, 13.2);
-    // lunar month (amanta) from the sun's sign at the new moons around birth
-    const elong = t => { const q = positions(t, nm).sid; return rev(q.Moon - q.Sun); };
-    const e0 = rev(sid.Moon - sid.Sun), nm0 = crossing(c.jd - e0 / 12.19, 0, elong, 12.19), nm1 = crossing(nm0 + 29.6, 0, elong, 12.19);
-    const sun0 = sgn(positions(nm0, nm).sid.Sun), sun1 = sgn(positions(nm1, nm).sid.Sun);
-    const amanta = (sun0 + 1) % 12, adhik = sun0 === sun1;           // 0 = Chaitra (sun in Pisces at the new moon)
-    const krishna = e0 >= 180, purnimanta = krishna && !adhik ? (amanta + 1) % 12 : amanta;
-    const lt = jdToLocal(c.jd, c.input.tz), vs = lt.y + 57 - (lt.m <= 4 && amanta >= 9 ? 1 : 0);
+    const { amanta, purnimanta, adhik, vikram: vs } = lunarMonth(c.jd, c.input.tz, nm);
     const mh = (c.moonSign - c.lagna + 12) % 12 + 1;
     const paya = [1, 6, 11].includes(mh) ? 'gold' : [2, 5, 9].includes(mh) ? 'silver' : [3, 7, 10].includes(mh) ? 'copper' : 'iron';
     const v = c.vimshottari, by = v.balanceYears, yy = Math.floor(by), mf = (by - yy) * 12, mm = Math.floor(mf), dd = Math.floor((mf - mm) * 30);
@@ -2764,7 +2802,7 @@ const Astro = (() => {
   // tropical (sayana) longitude of the Sun with nutation, for equinoxes and solstices
   const sunTrue = jd => geoPlace('Sun', jd).lam;
 
-  return { dignity, yogas, COMBUST, manglik, functional, nakInfo, OUTER, outerPlanets, plutoHelio, nutLon, tt, placidus, kalachakra, KC_YEARS, KC_ROWS, KC_GROUP, bhriguBindu, bbTransits, bcpYear, BCP_LORDS, dayRange, nakPos, partOf, vimshottari, yogini, ashtakavarga, panchang, ASPECT, geoPlace, topoPlace, riseTransitSet, twilight, moonPhase, planetInfo, syzygy, lunarEclipse, solarEclipse, solarLocal, solarAt, eclipsesBetween, shadowAxis, gast, nutation, refraction, crossings, rootIn, minIn, ingresses, sunTrue, deltaT, julianDay, moonDist, KM_AU, KARAKA8, AYAN, setAyanamsa, setRiseMode, getAyanMode: () => ayanMode, lahiriBase, signSegments, dayFrame, localDay, upagrahas, bhavaBala, KP249, kpHorary, muhurtaScan, karanaIdx, SBC, sbcNak, sbcVedha, bodySid, ascSidAt, shadbala, vimshopak, prastara, muhurtaTables, VIMSHOPAK, proDetails, MOOLA, KARAKA, VARGAS, varga, vargaTable, chalit, kp, kpLords, kpWork, KP_EVENTS, avakhada, milan, dayPanchang, YONI_NAMES, GANA_NAMES, NADI_NAMES, VARNA_NAMES, VASHYA_NAMES, NAMAKSHAR, NAMAKSHAR_HI, makeChart, transitsNow, currentDasha, varshphal, positions, ascendant, localToJd, jdToLocal, iso, rev, sgn, PLANETS, ALL, SIGN_LORD, NAKS, DASHA_ORDER, DASHA_YEARS, dateToJd, jdToDate, lahiri, YR, FRIEND };
+  return { dignity, yogas, COMBUST, manglik, functional, nakInfo, OUTER, outerPlanets, plutoHelio, nutLon, tt, placidus, kalachakra, KC_YEARS, KC_ROWS, KC_GROUP, bhriguBindu, bbTransits, bcpYear, BCP_LORDS, dayRange, nakPos, partOf, vimshottari, yogini, ashtakavarga, panchang, ASPECT, geoPlace, topoPlace, riseTransitSet, twilight, moonPhase, planetInfo, syzygy, lunarEclipse, solarEclipse, solarLocal, solarAt, eclipsesBetween, shadowAxis, gast, nutation, refraction, crossings, rootIn, minIn, ingresses, sunTrue, deltaT, julianDay, moonDist, KM_AU, KARAKA8, AYAN, setAyanamsa, setRiseMode, getAyanMode: () => ayanMode, lahiriBase, signSegments, dayFrame, localDay, upagrahas, bhavaBala, KP249, kpHorary, muhurtaScan, karanaIdx, SBC, sbcNak, sbcVedha, bodySid, ascSidAt, shadbala, vimshopak, prastara, muhurtaTables, VIMSHOPAK, proDetails, MOOLA, KARAKA, VARGAS, varga, vargaTable, chalit, kp, kpLords, kpWork, KP_EVENTS, avakhada, milan, dayPanchang, dayLimbs, lunarMonth, YONI_NAMES, GANA_NAMES, NADI_NAMES, VARNA_NAMES, VASHYA_NAMES, NAMAKSHAR, NAMAKSHAR_HI, makeChart, transitsNow, currentDasha, varshphal, positions, ascendant, localToJd, jdToLocal, iso, rev, sgn, PLANETS, ALL, SIGN_LORD, NAKS, DASHA_ORDER, DASHA_YEARS, dateToJd, jdToDate, lahiri, YR, FRIEND };
 })();
 if (typeof module !== 'undefined') module.exports = Astro;
 
@@ -3073,6 +3111,7 @@ function dmsStr(x) { const t = Math.round(x * 3600), d = Math.floor(t / 3600), m
 // in force then at the kundli's place (summer time and old changes included)
 const offJd = jd => !chart ? 5.5 : Math.abs(jd - chart.jd) < 1 / 1440 ? chart.input.tz : instantOff(chart.input, jd);
 function fmtDate(jd, nm) { const l = A.jdToLocal(jd, offJd(jd)); return `${l.d} ${(nm || N()).months[l.m - 1]} ${l.y}`; }
+const fmtHM = jd => fmtTime(jd + 1 / 2880);   // to the nearest minute, for sunrise and sunset
 function fmtTime(jd) { const l = A.jdToLocal(jd, offJd(jd)); return `${pad(l.hh)}:${pad(l.mm)}`; }
 function ageAt(jd) { return (jd - chart.jd) / A.YR; }
 function karanaName(k, nm) { const i = k - 1; const arr = nm.karana; if (i === 0) return arr[0]; if (i >= 57) return arr[8 + (i - 57)]; return arr[1 + ((i - 1) % 7)]; }
@@ -3127,7 +3166,7 @@ function renderAll() {
     `<tr><td data-l="${esc(t('colPlanet'))}"><b>${esc(t('lagna'))}</b></td><td data-l="${esc(t('colSign'))}">${esc(nm.signs[c.lagna])}</td><td class="n" data-l="${esc(t('colDeg'))}">${dmsStr(c.lagnaDeg)}</td><td data-l="${esc(t('colNak'))}">${esc(nm.naks[c.lagnaNak.index])} ${c.lagnaNak.pada} · ${esc(nm.short[c.lagnaNak.lord])}</td><td class="n" data-l="${esc(t('colHouse'))}">1</td><td data-l="${esc(t('colStatus'))}"></td><td data-l="D9/D10/D7">${esc(nm.signs[c.d9Lagna])} / ${esc(nm.signs[c.d10Lagna])} / ${esc(nm.signs[c.d7Lagna])}</td></tr>` +
     A.ALL.map(p => { const q = P[p], nk = A.NAKS.indexOf(q.nak); return `<tr><td data-l="${esc(t('colPlanet'))}"><b>${esc(nm.planets[p])}</b></td><td data-l="${esc(t('colSign'))}">${esc(nm.signs[q.sign])}</td><td class="n" data-l="${esc(t('colDeg'))}">${dmsStr(q.deg)}</td><td data-l="${esc(t('colNak'))}">${esc(nm.naks[nk])} ${q.pada} · ${esc(nm.short[q.nakLord])}</td><td class="n" data-l="${esc(t('colHouse'))}">${q.house}</td><td data-l="${esc(t('colStatus'))}">${statusTags(q).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</td><td data-l="D9/D10/D7">${esc(nm.signs[q.d9])} / ${esc(nm.signs[q.d10])} / ${esc(nm.signs[q.d7])}</td></tr>`; }).join('') + '</tbody>';
 
-  const pc = c.panchang, pn = [[t('weekday'), nm.week[pc.weekday]], [t('tithi'), `${nm.paksha[pc.paksha]} ${tithiName(pc.tithi, nm)}`], [t('yoga'), nm.yoga[pc.yoga - 1]], [t('karana'), karanaName(pc.karana, nm)], [t('sunrise'), c.sunrise ? fmtTime(c.sunrise) : '-'], [t('sunset'), c.sunset ? fmtTime(c.sunset) : '-'], [t('ayanamsa'), `${ayanName(c.input.ayan, ui)} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}`]];
+  const pc = c.panchang, pn = [[t('weekday'), nm.week[pc.weekday]], [t('tithi'), `${nm.paksha[pc.paksha]} ${tithiName(pc.tithi, nm)}`], [t('yoga'), nm.yoga[pc.yoga - 1]], [t('karana'), karanaName(pc.karana, nm)], [t('sunrise'), c.sunrise ? fmtHM(c.sunrise) : '-'], [t('sunset'), c.sunset ? fmtHM(c.sunset) : '-'], [t('ayanamsa'), `${ayanName(c.input.ayan, ui)} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}`]];
   const lordRows = Array.from({ length: 12 }, (_, i) => { const s = (c.lagna + i) % 12, L = A.SIGN_LORD[s]; return `${i + 1}: ${nm.signs[s]} → ${nm.planets[L]} (${P[L].house})`; });
   $('#panchang').innerHTML = pn.map(([k, v]) => `<div class="chip"><b class="small muted">${esc(k)}</b><br>${esc(v)}</div>`).join('') + `<div class="chip" style="grid-column:1/-1"><b class="small muted">${esc(t('colHouse'))} → ${esc(t('lord'))}</b><br><span class="small">${lordRows.map(esc).join(' · ')}</span></div>` + (c.polar ? `<div class="chip polar" style="grid-column:1/-1"><span class="small">${esc(polarNote(c))}</span></div>` : '');
 
@@ -3511,7 +3550,7 @@ async function buildDocx() {
   D.table([T('name'), T('date'), T('time'), T('placeL')], [[c.input.name || '-', f(c.jd), `${birthClock(c.input)} (${fmtOff(c.input.tz)})`, `${c.input.place || '-'} (${c.input.lat}, ${c.input.lon})`]]);
   D.table([T('lagna'), T('rashi'), T('nakshatra'), T('sunSign')], [[`${nm.signs[c.lagna]} ${dmsStr(c.lagnaDeg)}`, nm.signs[c.moonSign], `${nm.naks[c.moonNak.index]} ${c.moonNak.pada}`, nm.signs[P.Sun.sign]]]);
   const pc = c.panchang, E = NAMES.en;
-  D.table([T('weekday'), T('tithi'), T('yoga'), T('karana'), T('sunrise'), T('ayanamsa')], [[nm.week[pc.weekday], `${(nm.paksha || E.paksha)[pc.paksha]} ${tithiName(pc.tithi, nm.tithi ? nm : E)}`, (nm.yoga || E.yoga)[pc.yoga - 1], karanaName(pc.karana, nm.karana ? nm : E), c.sunrise ? fmtTime(c.sunrise) : '-', `${ayanName(c.input.ayan, lang)} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}`]]);
+  D.table([T('weekday'), T('tithi'), T('yoga'), T('karana'), T('sunrise'), T('ayanamsa')], [[nm.week[pc.weekday], `${(nm.paksha || E.paksha)[pc.paksha]} ${tithiName(pc.tithi, nm.tithi ? nm : E)}`, (nm.yoga || E.yoga)[pc.yoga - 1], karanaName(pc.karana, nm.karana ? nm : E), c.sunrise ? fmtHM(c.sunrise) : '-', `${ayanName(c.input.ayan, lang)} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}`]]);
   if (typeof rep22Docx === 'function') rep22Docx(D, T, nm, lang, f, 'top');
   rep23Docx(D, lang);
   D.h('D1 – ' + T('lagna'), 2);
@@ -3904,13 +3943,9 @@ function renderPro() {
 function renderDay() {
   const nm = N(), inp = chart.input, v = $('#iDay').value || isoAt(inp), [y, m, d] = v.split('-').map(Number);
   // the offset of the chosen day at this place (summer time), not the offset of the birth day
-  const off = civilOff(inp, v, '12:00'), dp = A.dayPanchang(y, m, d, inp.lat, inp.lon, off);
+  const off = civilOff(inp, v, '12:00');
   $('#dayPlace').textContent = `${t('dayPlace')}: ${inp.place || `${inp.lat}, ${inp.lon}`} (${fmtOff(off)})`;
-  if (!dp) { $('#dayOut').innerHTML = `<p>${esc(t('noData'))}</p>`; renderMuhurta(); return; }
-  const tm = jd => { const l = localAt(inp, jd); return `${pad(l.hh)}:${pad(l.mm)}`; }, span = s => `${tm(s.start)}–${tm(s.end)}`;
-  const items = [[t('weekday'), nm.week[dp.weekday]], [t('tithi'), `${nm.paksha[dp.tithi <= 15 ? 'Shukla' : 'Krishna']} ${tithiName(dp.tithi, nm)}`], [t('nakshatra'), nm.naks[dp.nak.index]], [t('yoga'), nm.yoga[dp.yoga - 1]], [t('karana'), karanaName(dp.karana, nm)], [t('moonIn'), nm.signs[dp.moonSign]], [t('sunrise') + ' / ' + t('sunset'), `${tm(dp.rise)} / ${tm(dp.set)}`], [t('rahuKaal'), span(dp.rahu)], [t('yamaganda'), span(dp.yama)], [t('gulika'), span(dp.gulika)], [t('abhijit'), span(dp.abhijit)]];
-  { const X3 = ctx23(), F = dayFlags31(dp.rise, dp.rise + 1), dt = j => `${fmtDate(j)} ${tm(j)}`, w = (k, o) => X3.b('PB', k, 0, o), P = F.full || F.p[0]; items.push([w('pn'), P ? w('sp', { a: dt(P[0]), b: dt(P[1]) }) : w('no')], [w('bh'), F.h.length ? F.h.map(z => w('sp', { a: dt(z[0]), b: dt(z[1]) })).join('; ') : w('no')]); }
-  $('#dayOut').innerHTML = items.map(([k, val], i) => `<div class="chip"${i === 7 ? ' style="border-color:var(--red)"' : ''}><b class="small muted">${esc(k)}</b><br>${esc(val)}</div>`).join('');
+  $('#dayOut').innerHTML = dayHTML31(inp, y, m, d) || `<p>${esc(t('noData'))}</p>`;
   renderMuhurta();
 }
 // ---------- Kundli Milan: one pair, one set of roles and one result for every view (screen, list, Word, HTML) ----------
@@ -4713,7 +4748,7 @@ function proPlanetTable(stack) {
 function sheetHTML() {
   const c = chart, nm = N(), P = c.planets, d = proD, inp = lastInput || {}, now = A.dateToJd(new Date()), cd = A.currentDasha(c, now);
   const hm = HMONTH_X[ui] || HMONTH[ui === 'hi' ? 'hi' : 'en'], pc = c.panchang, av = A.avakhada(c), px = PX();
-  const tm = jd => jd == null ? '-' : fmtTime(jd);
+  const tm = jd => jd == null ? '-' : fmtHM(jd);
   const ymd = t('ymd').split(' '), bal = d.balance;
   const birth = [[t('name'), c.input.name || (inp.isNow ? t('nowName') : '-')], [t('date'), `${fmtDate(c.jd)} (${nm.week[pc.weekday]})`], [t('time'), `${birthClock(c.input)} (${fmtOff(c.input.tz)})`], [t('placeL'), c.input.place || '-'],
     [t('latlon'), `${c.input.lat}, ${c.input.lon}`], [t('ayanamsa'), `${ayanName(c.input.ayan, ui)} ${dmsStr(c.ayanamsaTrue || c.ayanamsa)}`], [t('lst'), hms(d.lst)], [t('sunrise') + ' / ' + t('sunset'), `${tm(d.rise)} / ${tm(d.set)}`], [t('ishta'), gp(d.ishta)], [t('dinmaan'), gp(d.dinmaan)]];
@@ -5347,7 +5382,7 @@ function renderMuhurta() {
   const v = $('#iDay').value, inp = chart.input; if (!v) return;
   const [y, m, d] = v.split('-').map(Number), mt = A.muhurtaTables(y, m, d, inp.lat, inp.lon, civilOff(inp, v, '12:00')), nm = N();
   if (!mt) { $('#chogOut').innerHTML = ''; $('#horaOut').innerHTML = ''; return; }
-  const tm = jd => { const l = localAt(inp, jd); return `${pad(l.hh)}:${pad(l.mm)}`; }, CN = t('chogN'), good = { Amrit: 'g', Shubh: 'g', Labh: 'g', Char: 'n', Udveg: 'b', Rog: 'b', Kaal: 'b' };
+  const tm = jd => hmAt(inp, jd), CN = t('chogN'), good = { Amrit: 'g', Shubh: 'g', Labh: 'g', Char: 'n', Udveg: 'b', Rog: 'b', Kaal: 'b' };
   const tbl = (arr, head) => `<table class="mini chog"><thead><tr><th colspan="2">${esc(head)}</th></tr></thead><tbody>${arr.map(x => `<tr class="q-${good[x.name]}"><td>${esc(CN[x.name])}</td><td class="n">${tm(x.start)}–${tm(x.end)}</td></tr>`).join('')}</tbody></table>`;
   $('#chogOut').innerHTML = tbl(mt.day, t('dayL')) + tbl(mt.night, t('nightL'));
   const ht = (arr, head) => `<table class="mini"><thead><tr><th colspan="2">${esc(head)}</th></tr></thead><tbody>${arr.map(x => `<tr><td><span class="dot pc-${x.lord}"></span>${esc(nm.planets[x.lord])}</td><td class="n">${tm(x.start)}–${tm(x.end)}</td></tr>`).join('')}</tbody></table>`;
@@ -6270,6 +6305,8 @@ function civilOff(inp, date, time) {
 }
 // a moment shown as a local date and clock time at a kundli's or place's zone
 const localAt = (inp, jd) => A.jdToLocal(jd, instantOff(inp, jd));
+// a clock time to the nearest minute, as the panchangs print it (1/2880 of a day is half a minute)
+const hmAt = (inp, jd) => { const l = localAt(inp, jd + 1 / 2880); return `${String(l.hh).padStart(2, '0')}:${String(l.mm).padStart(2, '0')}`; };
 // today's date (yyyy-mm-dd) at a kundli's or place's zone (not the device's or UTC's date)
 const isoAt = inp => { const l = localAt(inp, A.dateToJd(new Date())); return `${l.y}-${String(l.m).padStart(2, '0')}-${String(l.d).padStart(2, '0')}`; };
 const fmtOff = o => { const sg = o < 0 ? '-' : '+', t = Math.round(Math.abs(o) * 3600), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return `UTC${sg}${h}:${String(m).padStart(2, '0')}${sec ? ':' + String(sec).padStart(2, '0') : ''}`; };
@@ -8003,9 +8040,8 @@ function renderCal() {
       near = ks => [d - 1, d, d + 1].some(z => { const t = new Date(Date.UTC(y, m - 1, z)); return (fest[iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate())] || []).some(x => ks.includes(x[0])); });   // a day named beside this one is not named twice
     const mk = [has(15) && !['buddha', 'guruPurnima', 'sharadPurnima', 'kartikPurnima'].some(k => fk.has(k)) && X.calPurnima + ksh(15), has(30) && X.calAmavasya + ksh(30), !near(['eka']) && has(11, 26) && X.calEkadashi + ksh(within.find(x => x === 11 || x === 26)), sank[d] != null && !near(['makar', 'mesha']) && `${X.calSank} (${nm.signs[sank[d]]})`, ...(F ? fd.map(x => festName(x, F)) : [])].filter(Boolean);
     if (mk.length) marks[d] = mk;
-    const l = localAt(inp, p.rise);
     h += `<div class="calc ${dIso === today ? 'today' : ''}" data-day="${dIso}" role="button" tabindex="0" title="${esc(`${X.calTara}: ${X.taraN[tara]} · ${X.calChandra}: ${ch}`)}"><span class="cd">${d}</span><span class="small muted cw">${esc(nm.week[wd])}</span><span class="cdot d-${k}" aria-hidden="true"></span><span class="small dl">${esc(lab)}</span>` +
-      `<div class="small">${esc(nm.paksha[p.tithi > 15 ? 'Krishna' : 'Shukla'])} ${esc(tithiName(p.tithi, nm))}</div><div class="small">${esc(nm.naks[p.nak.index])}</div><div class="small muted">${esc(X.calRise)} ${pad(l.hh)}:${pad(l.mm)}</div>` +
+      `<div class="small">${esc(nm.paksha[p.tithi > 15 ? 'Krishna' : 'Shukla'])} ${esc(tithiName(p.tithi, nm))}</div><div class="small">${esc(nm.naks[p.nak.index])}</div><div class="small muted">${esc(X.calRise)} ${hmAt(inp, p.rise)}</div>` +
       (mk.length ? `<div class="small mk">${mk.map(esc).join(' · ')}</div>` : '') + '</div>';
   }
   h += '</div>';
@@ -13519,7 +13555,7 @@ function onePageHtml(cfg) {
     A.ALL.map(p => { const q = P[p]; return `<tr><td>${esc(nm.planets[p])}</td><td>${esc(nm.signs[q.sign])}</td><td>${dmsStr(q.deg)}</td><td>${esc(nm.naks[A.NAKS.indexOf(q.nak)])} ${q.pada}</td><td>${q.house}</td><td>${esc(flags(q))}</td><td>${esc(dd.planets[p].sthiti ? sthN[dd.planets[p].sthiti] : '–')}</td></tr>`; }).join('') + '</tbody></table>' : '';
   const kv = rows => `<table class="op-kv">${rows.filter(r => r[1] != null && r[1] !== '').map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`;
   const pc = c.panchang, E = NAMES.en;
-  const panch = S.panch ? `<div><h2 style="color:${cfg.color}">${esc(t('basics'))}</h2>${kv([[t('weekday'), nm.week[pc.weekday]], [t('tithi'), `${(nm.paksha || E.paksha)[pc.paksha]} ${tithiName(pc.tithi, nm.tithi ? nm : E)}`], [t('nakshatra'), `${nm.naks[c.moonNak.index]} ${c.moonNak.pada}`], [t('yoga'), (nm.yoga || E.yoga)[pc.yoga - 1]], [t('karana'), karanaName(pc.karana, nm.karana ? nm : E)], [t('sunrise'), c.sunrise ? fmtTime(c.sunrise) : '—'], [t('sunset') || 'Sunset', c.sunset ? fmtTime(c.sunset) : '—'], [t('ayanamsa'), dmsStr(c.ayanamsaTrue || c.ayanamsa)]])}</div>` : '';
+  const panch = S.panch ? `<div><h2 style="color:${cfg.color}">${esc(t('basics'))}</h2>${kv([[t('weekday'), nm.week[pc.weekday]], [t('tithi'), `${(nm.paksha || E.paksha)[pc.paksha]} ${tithiName(pc.tithi, nm.tithi ? nm : E)}`], [t('nakshatra'), `${nm.naks[c.moonNak.index]} ${c.moonNak.pada}`], [t('yoga'), (nm.yoga || E.yoga)[pc.yoga - 1]], [t('karana'), karanaName(pc.karana, nm.karana ? nm : E)], [t('sunrise'), c.sunrise ? fmtHM(c.sunrise) : '—'], [t('sunset') || 'Sunset', c.sunset ? fmtHM(c.sunset) : '—'], [t('ayanamsa'), dmsStr(c.ayanamsaTrue || c.ayanamsa)]])}</div>` : '';
   const av = A.avakhada(c);
   const avak = S.avak ? `<div><h2 style="color:${cfg.color}">${esc(t('avakTitle') || 'Avakhada')}</h2>${kv([[t('varna'), px.varna[av.varna]], [t('vashya'), px.vashya[av.vashya]], [t('yoniL'), px.yoni[av.yoni]], [t('gana'), px.gana[av.gana]], [t('nadi'), px.nadi[av.nadi]], [t('tatva'), px.tatva[av.tatva]], [t('namakshar'), ui === 'hi' || ui === 'sa' ? av.letterHi : av.letter]])}</div>` : '';
   let dasha = '';
@@ -27535,7 +27571,7 @@ function today23(X) {
   const c = X.c, v = $('#iDay') ? $('#iDay').value : '', L = c.input, n = xToday(L), [y, m, d] = (v || n).split('-').map(Number), dp = A.dayPanchang(y, m, d, L.lat, L.lon, civilOff(L, `${y}-${pad(m)}-${pad(d)}`, '12:00'));
   if (!dp || !dp.rise) return cards23(X, [intro23(X, 's-today')], 'one');
   const F = dayFlags31(dp.rise, dp.rise + 1), ml = A.bodySid('Moon', dp.rise, L.nodeMode), nk = Math.floor(ml / (40 / 3)), ms = Math.floor(ml / 30), D = dayLuck31(c.moonNak.index, c.moonSign, nk, ms), ch = D.ch, good = TARA_OK.includes(D.tara), rk = dp.rahu, P0 = pickDay31(X, '#iDay'), td = z => thatDay31(X, P0, z);
-  return cards23(X, [intro23(X, 's-today', [td(X.b('X', 'tara', 0, { K: X.nm.naks[nk], x: X.b('X', good ? 'tG' : 'tB') })), td(X.b('X', 'moon', 0, { S: X.S(ms), N: X.O(ch) }))], ch === 8 ? td(X.b('X', 'ch8')) : [1, 3, 6, 7, 10, 11].includes(ch) ? td(X.b('X', 'chG')) : '', { lv: { good: 'g', mid: 'a', care: 'r' }[D.k], word: lvWord23(X, { good: 'g', mid: 'a', care: 'r' }[D.k], 'y'), h: `${d} ${X.nm.months[m - 1]} ${y}`, q4: [X.b('S', 's-today', 1), rk ? X.b('X', 'rk', 0, { a: fmtTime(rk.start), b: fmtTime(rk.end) }) : '', F.p.length ? td(X.b('PB', 'pnI')) : '', F.h.length ? td(X.b('PB', 'bhI')) : ''] })], 'one');
+  return cards23(X, [intro23(X, 's-today', [td(X.b('X', 'tara', 0, { K: X.nm.naks[nk], x: X.b('X', good ? 'tG' : 'tB') })), td(X.b('X', 'moon', 0, { S: X.S(ms), N: X.O(ch) }))], ch === 8 ? td(X.b('X', 'ch8')) : [1, 3, 6, 7, 10, 11].includes(ch) ? td(X.b('X', 'chG')) : '', { lv: { good: 'g', mid: 'a', care: 'r' }[D.k], word: lvWord23(X, { good: 'g', mid: 'a', care: 'r' }[D.k], 'y'), h: `${d} ${X.nm.months[m - 1]} ${y}`, q4: [X.b('S', 's-today', 1), rk ? X.b('X', 'rk', 0, { a: hmAt(L, rk.start), b: hmAt(L, rk.end) }) : '', F.p.length ? td(X.b('PB', 'pnI')) : '', F.h.length ? td(X.b('PB', 'bhI')) : ''] })], 'one');
 }
 function west23(X) {
   const W = westData(), sg = l => X.S(Math.floor(A.rev(l) / 30));
@@ -28614,6 +28650,40 @@ async function shareImg31() {
   const blob = new Blob([b], { type: 'image/png' });
   try { const fl = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [fl] }) && matchMedia('(pointer: coarse)').matches) { await navigator.share({ files: [fl], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   await saveOut(name, 'png', () => blob);
+}
+
+// ===================== 3.1.1: a whole day of the panchang, from sunrise to the next sunrise =====================
+// every limb with the time it ends and what comes after it, Sun, Moon and month, the good times and the times to avoid; checked against published days of New Delhi (tests/day_311)
+const DAY31 = {
+  en: { h: ['The five limbs', 'Sun, Moon and month', 'Good times', 'Times to avoid for new work'], up: 'until {t}', th: 'then {x}', mr: 'Moonrise / Moonset', br: 'Brahma muhurta', vj: 'Vijaya muhurta', ni: 'Nishita (midnight)', am: 'Amrit kaal', du: 'Dur muhurta', vr: 'Varjya', ds: 'Disha shool (travel this way is put off)', fs: 'Fasts and festivals', wd: 'not counted on a Wednesday', ft: 'Moonrise and moonset are given for the upper edge of the Moon, as the eye sees it. Some panchangs take the middle of the Moon; their times differ by 4 to 5 minutes.' },
+  hn: { h: ['Panchang ke paanch ang', 'Suraj, Chand aur maas', 'Achhe samay', 'Naye kaam ke liye taalne wale samay'], up: '{t} tak', th: 'phir {x}', mr: 'Chandrodaya / Chandrast', br: 'Brahma muhurta', vj: 'Vijaya muhurta', ni: 'Nishita (aadhi raat)', am: 'Amrit kaal', du: 'Dur muhurta', vr: 'Varjya', ds: 'Disha shool (is taraf ki yatra taalte hain)', fs: 'Vrat aur tyohaar', wd: 'Budhvar ko nahi maante', ft: 'Chandrodaya aur Chandrast Chand ke upari kinare ke hain, jaisa aankh se dikhta hai. Kuch panchang Chand ke beech ka samay dete hain, jo 4-5 minute alag hota hai.' },
+  hi: { h: ['पंचांग के पाँच अंग', 'सूर्य, चंद्र और मास', 'अच्छे समय', 'नए काम के लिए टालने वाले समय'], up: '{t} तक', th: 'फिर {x}', mr: 'चंद्रोदय / चंद्रास्त', br: 'ब्रह्म मुहूर्त', vj: 'विजय मुहूर्त', ni: 'निशीथ काल (आधी रात)', am: 'अमृत काल', du: 'दुर्मुहूर्त', vr: 'वर्ज्य', ds: 'दिशा शूल (इस तरफ़ की यात्रा टालते हैं)', fs: 'व्रत और त्योहार', wd: 'बुधवार को नहीं मानते', ft: 'चंद्रोदय और चंद्रास्त चंद्रमा के ऊपरी किनारे के हैं, जैसा आँख से दिखता है। कुछ पंचांग चंद्रमा के बीच का समय देते हैं, जो 4-5 मिनट अलग होता है।' },
+  sa: { h: ['पञ्चाङ्गस्य पञ्च अङ्गानि', 'सूर्यः चन्द्रः मासः च', 'शुभसमयाः', 'नूतनकार्ये वर्जनीयाः समयाः'], up: '{t} पर्यन्तम्', th: 'ततः {x}', mr: 'चन्द्रोदयः / चन्द्रास्तः', br: 'ब्राह्ममुहूर्तः', vj: 'विजयमुहूर्तः', ni: 'निशीथकालः (अर्धरात्रम्)', am: 'अमृतकालः', du: 'दुर्मुहूर्तः', vr: 'वर्ज्यम्', ds: 'दिक्शूलम् (अस्यां दिशि यात्रां त्यजन्ति)', fs: 'व्रतानि उत्सवाः च', wd: 'बुधवासरे न गण्यते', ft: 'चन्द्रोदयः चन्द्रास्तः च चन्द्रस्य उपरितनप्रान्तस्य स्तः, यथा नेत्रेण दृश्यते। केषुचित् पञ्चाङ्गेषु चन्द्रमध्यस्य समयः भवति, यः 4-5 निमेषैः भिन्नः।' },
+  ta: { h: ['பஞ்சாங்கத்தின் ஐந்து அங்கங்கள்', 'சூரியன், சந்திரன், மாதம்', 'நல்ல நேரங்கள்', 'புதிய செயலுக்குத் தவிர்க்கும் நேரங்கள்'], up: '{t} வரை', th: 'பிறகு {x}', mr: 'சந்திர உதயம் / அஸ்தமனம்', br: 'பிரம்ம முகூர்த்தம்', vj: 'விஜய முகூர்த்தம்', ni: 'நிசீத காலம் (நள்ளிரவு)', am: 'அமிர்த காலம்', du: 'துர்முகூர்த்தம்', vr: 'வர்ஜ்யம் (தியாஜ்யம்)', ds: 'திசை சூலம் (இந்தத் திசைப் பயணத்தைத் தள்ளிப்போடுவார்கள்)', fs: 'விரதங்கள், பண்டிகைகள்', wd: 'புதன்கிழமை கணக்கில் கொள்வதில்லை', ft: 'சந்திர உதயமும் அஸ்தமனமும் கண்ணுக்குத் தெரிவது போல சந்திரனின் மேல் விளிம்புக்குத் தரப்பட்டவை. சில பஞ்சாங்கங்கள் சந்திரனின் நடுப்பகுதியை எடுத்துக்கொள்கின்றன; அவை 4-5 நிமிடம் வேறுபடும்.' },
+  te: { h: ['పంచాంగంలోని ఐదు అంగాలు', 'సూర్యుడు, చంద్రుడు, మాసం', 'మంచి సమయాలు', 'కొత్త పనికి మానుకునే సమయాలు'], up: '{t} వరకు', th: 'తర్వాత {x}', mr: 'చంద్రోదయం / చంద్రాస్తమయం', br: 'బ్రాహ్మీ ముహూర్తం', vj: 'విజయ ముహూర్తం', ni: 'నిశీథ కాలం (అర్ధరాత్రి)', am: 'అమృత కాలం', du: 'దుర్ముహూర్తం', vr: 'వర్జ్యం', ds: 'దిశా శూల (ఈ దిక్కు ప్రయాణం మానుకుంటారు)', fs: 'వ్రతాలు, పండుగలు', wd: 'బుధవారం లెక్కించరు', ft: 'చంద్రోదయం, చంద్రాస్తమయం కంటికి కనిపించినట్లు చంద్రుని పై అంచుకు ఇచ్చినవి. కొన్ని పంచాంగాలు చంద్రుని మధ్యభాగాన్ని తీసుకుంటాయి; వాటి సమయాలు 4-5 నిమిషాలు వేరుగా ఉంటాయి.' },
+  kn: { h: ['ಪಂಚಾಂಗದ ಐದು ಅಂಗಗಳು', 'ಸೂರ್ಯ, ಚಂದ್ರ ಮತ್ತು ಮಾಸ', 'ಒಳ್ಳೆಯ ಸಮಯಗಳು', 'ಹೊಸ ಕೆಲಸಕ್ಕೆ ತಪ್ಪಿಸುವ ಸಮಯಗಳು'], up: '{t} ವರೆಗೆ', th: 'ನಂತರ {x}', mr: 'ಚಂದ್ರೋದಯ / ಚಂದ್ರಾಸ್ತ', br: 'ಬ್ರಾಹ್ಮೀ ಮುಹೂರ್ತ', vj: 'ವಿಜಯ ಮುಹೂರ್ತ', ni: 'ನಿಶೀಥ ಕಾಲ (ಮಧ್ಯರಾತ್ರಿ)', am: 'ಅಮೃತ ಕಾಲ', du: 'ದುರ್ಮುಹೂರ್ತ', vr: 'ವರ್ಜ್ಯ', ds: 'ದಿಕ್ ಶೂಲ (ಈ ದಿಕ್ಕಿನ ಪ್ರಯಾಣ ಮುಂದೂಡುತ್ತಾರೆ)', fs: 'ವ್ರತ ಮತ್ತು ಹಬ್ಬಗಳು', wd: 'ಬುಧವಾರ ಲೆಕ್ಕಕ್ಕೆ ತೆಗೆದುಕೊಳ್ಳುವುದಿಲ್ಲ', ft: 'ಚಂದ್ರೋದಯ ಮತ್ತು ಚಂದ್ರಾಸ್ತ ಕಣ್ಣಿಗೆ ಕಾಣುವಂತೆ ಚಂದ್ರನ ಮೇಲಿನ ಅಂಚಿಗೆ ಕೊಟ್ಟವು. ಕೆಲವು ಪಂಚಾಂಗಗಳು ಚಂದ್ರನ ಮಧ್ಯಭಾಗವನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತವೆ; ಅವುಗಳ ಸಮಯ 4-5 ನಿಮಿಷ ಬೇರೆ ಇರುತ್ತದೆ.' },
+  ml: { h: ['പഞ്ചാംഗത്തിലെ അഞ്ച് അംഗങ്ങൾ', 'സൂര്യൻ, ചന്ദ്രൻ, മാസം', 'നല്ല സമയങ്ങൾ', 'പുതിയ കാര്യത്തിന് ഒഴിവാക്കുന്ന സമയങ്ങൾ'], up: '{t} വരെ', th: 'പിന്നെ {x}', mr: 'ചന്ദ്രോദയം / ചന്ദ്രാസ്തമയം', br: 'ബ്രാഹ്മമുഹൂർത്തം', vj: 'വിജയ മുഹൂർത്തം', ni: 'നിശീഥ കാലം (അർധരാത്രി)', am: 'അമൃത കാലം', du: 'ദുർമുഹൂർത്തം', vr: 'വർജ്യം', ds: 'ദിക്‌ശൂലം (ഈ ദിക്കിലേക്കുള്ള യാത്ര മാറ്റിവയ്ക്കും)', fs: 'വ്രതങ്ങളും ഉത്സവങ്ങളും', wd: 'ബുധനാഴ്ച കണക്കാക്കാറില്ല', ft: 'ചന്ദ്രോദയവും ചന്ദ്രാസ്തമയവും കണ്ണിനു കാണുന്നതുപോലെ ചന്ദ്രന്റെ മുകളിലെ അരികിനുള്ളതാണ്. ചില പഞ്ചാംഗങ്ങൾ ചന്ദ്രന്റെ മധ്യഭാഗം എടുക്കുന്നു; അവയുടെ സമയം 4-5 മിനിറ്റ് വ്യത്യാസപ്പെടും.' },
+  ur: { h: ['پنچانگ کے پانچ انگ', 'سورج، چاند اور مہینہ', 'اچھے وقت', 'نئے کام کے لیے ٹالنے والے وقت'], up: '{t} تک', th: 'پھر {x}', mr: 'چاند نکلنا / ڈوبنا', br: 'برہم مہورت', vj: 'وجے مہورت', ni: 'نشیتھ کال (آدھی رات)', am: 'امرت کال', du: 'دُر مہورت', vr: 'ورجیہ', ds: 'دِشا شول (اس طرف کا سفر ٹالتے ہیں)', fs: 'ورت اور تہوار', wd: 'بدھ کو نہیں مانتے', ft: 'چاند نکلنے اور ڈوبنے کے وقت چاند کے اوپری کنارے کے ہیں، جیسا آنکھ سے دکھتا ہے۔ کچھ پنچانگ چاند کے بیچ کا وقت دیتے ہیں، جو 4-5 منٹ الگ ہوتا ہے۔' }
+};
+// the four tables of a day; null where the Sun neither rises nor sets
+function dayTables31(inp, y, m, d) {
+  const off = civilOff(inp, `${y}-${pad(m)}-${pad(d)}`, '12:00'), L = A.dayLimbs(y, m, d, inp.lat, inp.lon, off); if (!L) return null;
+  const nm = N(), W = DAY31[ui] || DAY31.en, X = ctx23(), f = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]), PB = (k, o) => X.b('PB', k, 0, o), Fs = f22(), hm = HMONTH_X[ui] || HMONTH[ui === 'hi' ? 'hi' : 'en'];
+  // a time of this date alone, a time of another date with its date
+  const dayOf = j => { const l = localAt(inp, j + 1 / 2880); return l.y === y && l.m === m && l.d === d ? '' : `${l.d} ${nm.months[l.m - 1]} `; }, at = j => dayOf(j) + hmAt(inp, j), span = z => `${at(z.start)} – ${dayOf(z.start) === dayOf(z.end) ? hmAt(inp, z.end) : at(z.end)}`, spans = a => a.length ? a.map(z => esc(span(z))).join('<br>') : esc(PB('no'));
+  const list = (a, name) => a.map((z, k) => { const n = esc(name(z.i)), e = z.end < L.next || a.length === 1 ? ` <span class="muted">${esc(f(W.up, { t: at(z.end) }))}</span>` : ''; return k ? f(esc(W.th), { x: n }) + e : `<b>${n}</b>${e}`; }).join('<br>');
+  const tithi = i => `${nm.paksha[i < 15 ? 'Shukla' : 'Krishna']} ${tithiName(i + 1, nm)}`, F = dayFlags31(L.rise, L.next), pan = F.full || F.p[0], day = Object.entries(festivalsIn(y, m, d, 1, inp, (a, b, c) => civilOff(inp, `${a}-${pad(b)}-${pad(c)}`, '12:00'))).flatMap(([, v]) => v), mo = L.month, ad = mo.adhik ? t('adhik') + ' ' : '';
+  const sun = L.sunSigns, one = (k, v) => [k, v];
+  return [
+    [one(t('weekday'), `<b>${esc(nm.week[L.weekday])}</b>`), one(t('tithi'), list(L.tithis, tithi)), one(t('nakshatra'), list(L.naks, i => nm.naks[i])), one(t('yoga'), list(L.yogas, i => nm.yoga[i])), one(t('karana'), list(L.karanas, i => karanaName(i + 1, nm)))],
+    [one(`${t('sunrise')} / ${t('sunset')}`, `${hmAt(inp, L.rise)} / ${hmAt(inp, L.set)}`), one(W.mr, [L.moonrise, L.moonset].map(j => j == null ? '–' : esc(at(j))).join(' / ')), one(t('moonIn'), list(L.moonSigns.filter(z => z.start < L.next), i => nm.signs[i])), one(t('sunSign'), sun.length > 1 ? list(sun, i => nm.signs[i]) : `<b>${esc(nm.signs[sun[0].i])}</b>`), one(t('maas'), esc(`${ad}${hm[mo.purnimanta]} / ${ad}${hm[mo.amanta]}`)), one(t('samvat'), `${mo.vikram} / ${mo.shaka}`), ...(day.length ? [one(W.fs, day.map(x => `<b>${esc(festName(x, Fs))}</b>`).join('<br>'))] : [])],
+    [one(W.br, esc(span(L.brahma))), one(t('abhijit'), L.abhijit ? esc(span(L.abhijit)) : esc(W.wd)), one(W.vj, esc(span(L.vijaya))), one(W.am, spans(L.amrit)), one(W.ni, esc(span(L.nishita)))],
+    [one(t('rahuKaal'), `<b>${esc(span(L.rahu))}</b>`), one(t('yamaganda'), esc(span(L.yama))), one(t('gulika'), esc(span(L.gulika))), one(W.du, spans(L.dur)), one(W.vr, spans(L.varjya)), one(PB('bh'), spans(F.h.map(z => ({ start: z[0], end: z[1] })))), one(PB('pn'), pan ? esc(span({ start: pan[0], end: pan[1] })) : esc(PB('no'))), one(W.ds, esc(X.L.DR[L.shool][0]))]
+  ].map((rows, i) => ({ h: W.h[i], k: ['', '', 'good', 'care'][i], rows })).concat({ note: W.ft });
+}
+function dayHTML31(inp, y, m, d) {
+  const T = dayTables31(inp, y, m, d); if (!T) return null;
+  return `<div class="pan31">${T.slice(0, 4).map(g => `<section class="card flat"><h3>${g.k ? `<span class="cdot d-${g.k}" aria-hidden="true"></span>` : ''}${esc(g.h)}</h3><table class="mini kv31"><tbody>${g.rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${v}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div><p class="small muted">${esc(T[4].note)}</p>`;
 }
 
 // ---------- a small runner for the hand-point network (MediaPipe hand landmark lite, Apache-2.0; weights kept as 8-bit numbers) ----------
