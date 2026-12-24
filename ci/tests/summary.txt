@@ -1,0 +1,112 @@
+d87a2f4b5e1b532c74105e7fad6c036c99687711 2026-12-24T13:06:17Z {"version": "3.1.0", "build": 31000}
+== engine
+ok    node (65 s)
+ok    swiss-1000 (0 s)
+== app
+ok    ppf (22 s)
+ok    app (42 s)
+ok    upay_kp (27 s)
+ok    privacy_polar (39 s)
+ok    consistency (56 s)
+ok    ai (69 s)
+ok    regress_212 (60 s)
+ok    regress_213 (33 s)
+ok    chart_geometry (81 s)
+== screens
+ok    switch (464 s)
+ok    sw_upgrade (10 s)
+ok    features_220 (14 s)
+ok    lock_220 (39 s)
+ok    print_220 (144 s)
+ok    desk_220 (17 s)
+ok    report_220 (8 s)
+ok    urdu_220 (37 s)
+ok    sense_300 (169 s)
+ok    palm_300 (40 s)
+ok    detail_310 (307 s)
+ok    switch-saral (462 s)
+== phone
+ok    mobile_220 (215 s)
+ok    mobile-saral (76 s)
+ok    fit_300 (550 s)
+== random
+ok    many-numbers-0-500 (90 s)
+ok    many-words-0-120-hn-2 (124 s)
+ok    many-words-200-12-en-2 (15 s)
+ok    many-words-200-12-hi-2 (14 s)
+ok    many-words-200-12-ur-2 (15 s)
+ok    many-words-200-12-sa-2 (14 s)
+ok    many-words-200-12-ta-2 (15 s)
+ok    many-words-200-12-te-2 (15 s)
+ok    many-words-200-12-kn-2 (14 s)
+ok    many-words-200-12-ml-2 (15 s)
+FAIL  sample_audit-60
+FAIL 000 hn 1974-12-13 04:52 lat +0.59 lon -141.90 tz -9.5 mean/raman {"up": ["children: Moon role dasha", "children: Mars role dasha"]}
+FAIL 005 te 1956-10-03 14:16 lat +55.43 lon -83.44 tz -5.5 true/raman {"up": ["education: Ketu role dasha", "education: Mercury role dasha"]}
+FAIL 007 ml 1963-08-28 07:15 lat -34.06 lon +76.24 tz +5 mean/lahiri {"up": ["foreign: Rahu role dasha"]}
+FAIL 009 hn 1983-12-19 23:08 lat +70.40 lon +69.54 tz +4.5 mean/lahiri {"up": ["marriage: Mercury role dasha", "marriage: Saturn role dasha", "foreign: Mercury role dasha", "foreign: Saturn role dasha"]}
+FAIL 013 ta 1976-04-11 09:32 lat +15.57 lon -27.68 tz -2 mean/lahiri {"up": ["property: Ketu role dasha", "property: Rahu role dasha", "peace: Ketu role dasha", "peace: Rahu role dasha"]}
+FAIL 017 ur 1999-11-26 05:50 lat -22.23 lon -171.38 tz -11.5 true/lahiri {"up": ["marriage: Mercury role dasha"]}
+FAIL 024 kn 1970-05-10 12:50 lat -49.98 lon +22.61 tz +1.5 true/raman {"up": ["children: Sun role dasha", "children: Venus role dasha", "property: Sun role dasha", "property: Venus role dasha"]}
+FAIL 026 ur 1934-11-15 04:23 lat +12.79 lon +54.55 tz +3.5 true/raman {"up": ["foreign: Saturn role dasha", "foreign: Sun role dasha"]}
+FAIL 028 hi 1945-06-22 01:57 lat -7.80 lon +160.16 tz +10.5 mean/lahiri {"up": ["wealth: Mercury role dasha", "wealth: Sun role dasha", "marriage: Mercury role dasha", "marriage: Sun role dasha", "children: Mercury role dasha", "children: Sun role dasha", "peace: Mercury role dasha", "peace: Sun role dasha"]}
+FAIL 033 kn 1990-09-07 18:21 lat +16.13 lon +16.06 tz +1 true/lahiri {"up": ["property: Mercury role dasha", "property: Sun role dasha"]}
+FAIL 037 hi 1972-12-04 10:25 lat -31.15 lon -62.86 tz -4 mean/lahiri {"up": ["property: Saturn role dasha", "property: Venus role dasha"]}
+FAIL 038 en 2018-07-18 13:09 lat -46.51 lon -39.89 tz -2.5 mean/lahiri {"up": ["marriage: Mercury role dasha", "marriage: Mars role dasha"]}
+== firefox
+ok    app (45 s)
+ok    regress_212 (64 s)
+ok    regress_213 (33 s)
+ok    chart_geometry (129 s)
+ok    features_220 (14 s)
+ok    lock_220 (36 s)
+ok    desk_220 (16 s)
+ok    urdu_220 (36 s)
+ok    mobile_220 (195 s)
+ok    detail_310 (277 s)
+ok    sense_300 (137 s)
+ok    palm_300 (32 s)
+ok    mobile-saral (69 s)
+ok    fit_300 (114 s)
+FAIL  sample_audit-48
+FAIL 000 hn 1974-12-13 04:52 lat +0.59 lon -141.90 tz -9.5 mean/raman {"up": ["children: Moon role dasha", "children: Mars role dasha"]}
+FAIL 005 te 1956-10-03 14:16 lat +55.43 lon -83.44 tz -5.5 true/raman {"up": ["education: Ketu role dasha", "education: Mercury role dasha"]}
+FAIL 007 ml 1963-08-28 07:15 lat -34.06 lon +76.24 tz +5 mean/lahiri {"up": ["foreign: Rahu role dasha"]}
+FAIL 009 hn 1983-12-19 23:08 lat +70.40 lon +69.54 tz +4.5 mean/lahiri {"up": ["marriage: Mercury role dasha", "marriage: Saturn role dasha", "foreign: Mercury role dasha", "foreign: Saturn role dasha"]}
+FAIL 013 ta 1976-04-11 09:32 lat +15.57 lon -27.68 tz -2 mean/lahiri {"up": ["property: Ketu role dasha", "property: Rahu role dasha", "peace: Ketu role dasha", "peace: Rahu role dasha"]}
+FAIL 017 ur 1999-11-26 05:50 lat -22.23 lon -171.38 tz -11.5 true/lahiri {"up": ["marriage: Mercury role dasha"]}
+FAIL 024 kn 1970-05-10 12:50 lat -49.98 lon +22.61 tz +1.5 true/raman {"up": ["children: Sun role dasha", "children: Venus role dasha", "property: Sun role dasha", "property: Venus role dasha"]}
+FAIL 026 ur 1934-11-15 04:23 lat +12.79 lon +54.55 tz +3.5 true/raman {"up": ["foreign: Saturn role dasha", "foreign: Sun role dasha"]}
+FAIL 028 hi 1945-06-22 01:57 lat -7.80 lon +160.16 tz +10.5 mean/lahiri {"up": ["wealth: Mercury role dasha", "wealth: Sun role dasha", "marriage: Mercury role dasha", "marriage: Sun role dasha", "children: Mercury role dasha", "children: Sun role dasha", "peace: Mercury role dasha", "peace: Sun role dasha"]}
+FAIL 033 kn 1990-09-07 18:21 lat +16.13 lon +16.06 tz +1 true/lahiri {"up": ["property: Mercury role dasha", "property: Sun role dasha"]}
+FAIL 037 hi 1972-12-04 10:25 lat -31.15 lon -62.86 tz -4 mean/lahiri {"up": ["property: Saturn role dasha", "property: Venus role dasha"]}
+FAIL 038 en 2018-07-18 13:09 lat -46.51 lon -39.89 tz -2.5 mean/lahiri {"up": ["marriage: Mercury role dasha", "marriage: Mars role dasha"]}
+== webkit
+FAIL  app
+playwright._impl._errors.TimeoutError: Locator.tap: Timeout 30000ms exceeded.
+ok    regress_212 (63 s)
+ok    regress_213 (34 s)
+ok    chart_geometry (258 s)
+ok    features_220 (13 s)
+ok    lock_220 (34 s)
+ok    desk_220 (15 s)
+ok    urdu_220 (37 s)
+ok    mobile_220 (212 s)
+ok    detail_310 (274 s)
+ok    sense_300 (137 s)
+ok    palm_300 (35 s)
+ok    mobile-saral (77 s)
+ok    fit_300 (114 s)
+FAIL  sample_audit-48
+FAIL 000 hn 1974-12-13 04:52 lat +0.59 lon -141.90 tz -9.5 mean/raman {"up": ["children: Moon role dasha", "children: Mars role dasha"]}
+FAIL 005 te 1956-10-03 14:16 lat +55.43 lon -83.44 tz -5.5 true/raman {"up": ["education: Ketu role dasha", "education: Mercury role dasha"]}
+FAIL 007 ml 1963-08-28 07:15 lat -34.06 lon +76.24 tz +5 mean/lahiri {"up": ["foreign: Rahu role dasha"]}
+FAIL 009 hn 1983-12-19 23:08 lat +70.40 lon +69.54 tz +4.5 mean/lahiri {"up": ["marriage: Mercury role dasha", "marriage: Saturn role dasha", "foreign: Mercury role dasha", "foreign: Saturn role dasha"]}
+FAIL 013 ta 1976-04-11 09:32 lat +15.57 lon -27.68 tz -2 mean/lahiri {"up": ["property: Ketu role dasha", "property: Rahu role dasha", "peace: Ketu role dasha", "peace: Rahu role dasha"]}
+FAIL 017 ur 1999-11-26 05:50 lat -22.23 lon -171.38 tz -11.5 true/lahiri {"up": ["marriage: Mercury role dasha"]}
+FAIL 024 kn 1970-05-10 12:50 lat -49.98 lon +22.61 tz +1.5 true/raman {"up": ["children: Sun role dasha", "children: Venus role dasha", "property: Sun role dasha", "property: Venus role dasha"]}
+FAIL 026 ur 1934-11-15 04:23 lat +12.79 lon +54.55 tz +3.5 true/raman {"up": ["foreign: Saturn role dasha", "foreign: Sun role dasha"]}
+FAIL 028 hi 1945-06-22 01:57 lat -7.80 lon +160.16 tz +10.5 mean/lahiri {"up": ["wealth: Mercury role dasha", "wealth: Sun role dasha", "marriage: Mercury role dasha", "marriage: Sun role dasha", "children: Mercury role dasha", "children: Sun role dasha", "peace: Mercury role dasha", "peace: Sun role dasha"]}
+FAIL 033 kn 1990-09-07 18:21 lat +16.13 lon +16.06 tz +1 true/lahiri {"up": ["property: Mercury role dasha", "property: Sun role dasha"]}
+FAIL 037 hi 1972-12-04 10:25 lat -31.15 lon -62.86 tz -4 mean/lahiri {"up": ["property: Saturn role dasha", "property: Venus role dasha"]}
+FAIL 038 en 2018-07-18 13:09 lat -46.51 lon -39.89 tz -2.5 mean/lahiri {"up": ["marriage: Mercury role dasha", "marriage: Mars role dasha"]}
