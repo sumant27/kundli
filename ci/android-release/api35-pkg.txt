@@ -1,4 +1,4 @@
 versionCode=30000 minSdk=24 targetSdk=36
 versionName=3.0.0
-lastUpdateTime=2026-12-24 03:03:23
-firstInstallTime=2026-12-24 03:03:00
+lastUpdateTime=2026-12-24 12:40:05
+firstInstallTime=2026-12-24 12:39:38
