@@ -87,6 +87,9 @@ jobs:
         run: |
           VIEW=saral /tmp/venv/bin/python tests/mobile_220_browser_test.py
           VIEW=saral /tmp/venv/bin/python tests/switch_browser_test.py
+      - name: 3.0.0 words stay inside their boxes (42 screens, 9 languages, 2 views, 320 to 1440 px) and how to install on a phone
+        if: ${{ !cancelled() }}   # one failure does not hide the others
+        run: /tmp/venv/bin/python tests/fit_300_browser_test.py
       - name: 200 random charts (dates 1900-2099, 20 beyond the polar circles) through every screen in 9 languages
         if: ${{ !cancelled() }}   # one failure does not hide the others
         run: /tmp/venv/bin/python tools/audit/sample_audit.py 200
@@ -130,6 +133,7 @@ jobs:
           for t in features lock desk urdu mobile; do echo "== $t"; /tmp/venv/bin/python tests/${t}_220_browser_test.py || rc=1; done
           for t in sense palm; do echo "== $t"; N=30 /tmp/venv/bin/python tests/${t}_300_browser_test.py || rc=1; done
           VIEW=saral /tmp/venv/bin/python tests/mobile_220_browser_test.py || rc=1
+          LANGS=hn,te,ur WIDTHS=360,1024 /tmp/venv/bin/python tests/fit_300_browser_test.py || rc=1
           exit $rc
       - name: 48 random charts through every screen in ${{ matrix.browser }}
         if: ${{ !cancelled() }}
