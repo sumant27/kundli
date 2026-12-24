@@ -555,7 +555,9 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
 .wrap31 td:not(.n),.wrap31 th,.wrap31 .tag{white-space:normal}.aspt td.small{white-space:normal;min-width:17em}#cd31 td{white-space:normal}@media(min-width:641px){#cd31 td:first-child{min-width:9em}#cd31 td:nth-child(n+2){min-width:13em}}table.mudda td.small::before{content:none!important}#ghKundli td.n{white-space:normal}
 .phl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.phl .lv{order:2}.phl small{order:3;grid-column:1/-1}.phl:not(.mon31){max-width:460px}@media(max-width:480px){.phl li{font-size:14.5px;column-gap:8px}.phl .lv{font-size:12.5px;padding-inline:8px}}
 body.m-saral #mhGroups:not([data-w=custom]){display:none}body.m-saral .mhres :is(td,th):nth-child(n+4){display:none}
-@media(min-width:1100px){.sbcg{grid-template-columns:minmax(0,720px) minmax(0,1fr)}.balg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}#tVim :is(td,th){padding-inline:5px}:is(input[type=checkbox],input[type=radio]){flex:none}#s-num .srl,#numOut{scroll-margin-top:76px}.s3day{margin:10px 0 4px;font-size:16px}:is(.mhskip,.mhself){margin:8px 0 12px}:is(.mhskip,.mhself) p{margin:0 0 4px}:is(.mhskip,.mhself) ul{margin:0;padding-inline-start:18px}:is(.mhskip,.mhself) li{margin:3px 0}
+@media(min-width:1100px){.sbcg{grid-template-columns:minmax(0,720px) minmax(0,1fr)}.balg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}#tVim :is(td,th){padding-inline:5px}:is(input[type=checkbox],input[type=radio]){flex:none}#s-num .srl,#numOut{scroll-margin-top:76px}.s3day{margin:10px 0 4px;font-size:16px}.mpick31{display:inline-flex;gap:6px}
+.mpick31 select{width:auto;margin:0}
+:is(.mhskip,.mhself){margin:8px 0 12px}:is(.mhskip,.mhself) p{margin:0 0 4px}:is(.mhskip,.mhself) ul{margin:0;padding-inline-start:18px}:is(.mhskip,.mhself) li{margin:3px 0}
 @media(min-width:1100px) and (max-width:1499px){.dtree{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dtree>*,.dtree>:nth-child(n+4){grid-column:auto}}
 @media(min-width:1500px){.dtree table{font-size:14px}.dtree :is(td,th){padding-inline:5px}}
 @media(max-width:400px){.dtree :is(td,th){padding-inline:3px}}
@@ -7963,10 +7965,21 @@ function dayLuck31(natNak, natSign, nak, sign) {
 }
 function openDay31(day) { $('#iDay').value = day; renderDay(); go('s-today'); window.scrollTo(0, 0); }
 function xMonth(el, inp) { if (!el.value) el.value = isoAt(inp).slice(0, 7); const [y, m] = el.value.split('-').map(Number); return y && m ? [y, m] : null; }
+// a browser without a month field of its own (Firefox and Safari on a computer show a bare text box) gets two lists beside it: the month by its name, and the year
+function monthPick31(el) {
+  if (!el || el.type === 'month') return;
+  let b = el.nextElementSibling; const [y, m] = el.value.split('-').map(Number);
+  if (!b || !b.classList.contains('mpick31')) {
+    b = document.createElement('span'); b.className = 'mpick31'; b.innerHTML = '<select aria-label="month"></select><select aria-label="year"></select>'; el.hidden = true; el.after(b);
+    b.addEventListener('change', e => { e.stopPropagation(); el.value = `${b.lastElementChild.value}-${pad(+b.firstElementChild.value)}`; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  }
+  const opt = (v, w, on) => `<option value="${v}"${on ? ' selected' : ''}>${esc(w)}</option>`, ys = []; for (let k = Math.min(1800, y); k <= Math.max(2100, y); k++) ys.push(k);
+  b.firstElementChild.innerHTML = N().months.map((w, i) => opt(i + 1, w, i + 1 === m)).join(''); b.lastElementChild.innerHTML = ys.map(k => opt(k, k, k === y)).join('');
+}
 function xNextDay(y, m, d) { const t = new Date(Date.UTC(y, m - 1, d + 1)); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
 function xShiftMonth(el, k) { const [y, m] = el.value.split('-').map(Number); if (!y) return; const d = new Date(Date.UTC(y, m - 1 + k, 1)); el.value = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; }
 function renderCal() {
-  const c = chart, X = xT(), nm = N(), inp = c.input, ym = xMonth($('#calMonth'), inp); if (!ym) return;
+  const c = chart, X = xT(), nm = N(), inp = c.input, ym = xMonth($('#calMonth'), inp); if (!ym) return; monthPick31($('#calMonth'));
   const [y, m] = ym, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), natNak = A.NAKS.indexOf(c.planets.Moon.nak), natMS = c.moonSign;
   // every day uses the offset in force on that day at this place (summer time can begin or end within the month)
   const iso = (yy, mm, dd) => `${yy}-${pad(mm)}-${pad(dd)}`, dayOff = (yy, mm, dd) => civilOff(inp, iso(yy, mm, dd), '12:00');
@@ -8005,7 +8018,7 @@ function renderCal() {
 
 // ---------- ephemeris: one month, daily ----------
 function renderEph() {
-  const c = chart, X = xT(), nm = N(), inp = c.input, ym = xMonth($('#ephMonth'), inp); if (!ym) return;
+  const c = chart, X = xT(), nm = N(), inp = c.input, ym = xMonth($('#ephMonth'), inp); if (!ym) return; monthPick31($('#ephMonth'));
   const [y, m] = ym, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), tStr = $('#ephTime').value || '05:30', [hh, mm] = tStr.split(':').map(Number);
   // each row is the clock time on that day at this place, so a month with a summer-time change uses both offsets
   const offs = [], pos = [];

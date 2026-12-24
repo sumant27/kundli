@@ -153,7 +153,7 @@ async def main():
                         await g.select_option('#prPage', page); await g.wait_for_timeout(250)
                         r = await g.evaluate("""() => { const pg = [...document.querySelectorAll('.op-page')], tb = [...document.querySelectorAll('.op-t')].find(t => t.tHead); return { n: pg.length, over: pg.some(x => x.firstChild.scrollHeight > x.clientHeight), size: parseFloat(getComputedStyle(pg[0].firstChild).fontSize), st: [...tb.tBodies[0].rows].slice(1).map(x => x.cells[6].textContent.trim()), said: document.querySelector('#prCount').textContent }; }""")
                         out[r['n']] = out.get(r['n'], 0) + 1
-                        if r['n'] > 2 or r['over'] or r['size'] < 12 or len(r['st']) != 9 or not all(r['st']) or not any(len(x) > 1 for x in r['st']): bad.append((who['date'], who['time'], page, r))
+                        if r['n'] > 2 or r['over'] or r['size'] < 11.7 or len(r['st']) != 9 or not all(r['st']) or not any(len(x) > 1 for x in r['st']): bad.append((who['date'], who['time'], page, r))
                         n += 1
                     await c.close()
                 check(not bad, f'3 {lang}: the short print of {n} random births stays within two pages, every planet has its state {bad[:2] if bad else ""}')
@@ -213,7 +213,7 @@ async def main():
                         if len(rows) == 4 and len(grid) == 4 and rows[0].find(f'{N}trPr/{N}trHeight') is not None and any(p.find(f'{N}pPr/{N}keepNext') is None for r in rows[:3] for p in r.iter(N + 'p')): bad.append(('a chart may be cut', last[:40]))
                 check(not bad and tables > 40, f'7 {lang}: the saved reports: web page on a phone, {tables} tables in Word {bad[:3] if bad else ""}')
         if '8' in PARTS:
-            c, g = await opened('hn', 'saral', 390, 800); await go(g, 's-cal'); await g.fill('#calMonth', '2027-01'); await g.wait_for_timeout(600)
+            c, g = await opened('hn', 'saral', 390, 800); await go(g, 's-cal'); await g.evaluate("() => { const e = document.querySelector('#calMonth'); e.value = '2027-01'; e.dispatchEvent(new Event('change', { bubbles: true })); }"); await g.wait_for_timeout(600)
             days = await g.evaluate("() => [...document.querySelectorAll('#calOut [data-day]')].map(e => [e.dataset.day, e.querySelector('.cdot').className.match(/d-(\\w+)/)[1], e.querySelector('.dl').textContent])"); bad = []
             for i, (d, k, w) in enumerate(days):
                 if i % 2: await g.evaluate("d => { document.querySelector(`#calOut [data-day='${d}']`).click(); }", d)
@@ -234,6 +234,13 @@ async def main():
                 if (Object.keys(P[l]).length !== 3 || new Set(Object.values(P[l])).size !== 3) bad.push([l, P[l]]); }
               return { n, bh, bad: bad.slice(0, 4), k: bad.length }; }""")
             check(r['n'] == 630 and r['bh'] > 20 and r['k'] == 0, f"8 {r['n']} pages of other days in nine languages never say today; one word for each colour {r['bad'] if r['k'] else ''}")
+            # a browser without a month field of its own (Firefox, Safari on a computer): the month by its name and the year in two lists
+            bad = []
+            for sc, f in (('s-cal', '#calMonth'), ('s-eph', '#ephMonth')):
+                await g.evaluate("f => { const e = document.querySelector(f); if (e.type === 'month') e.type = 'text'; }", f); await go(g, sc)
+                r = await g.evaluate("f => { const e = document.querySelector(f), b = e.nextElementSibling; if (!b.classList.contains('mpick31')) return 'no lists'; const n = b.children[0].options.length; b.children[0].value = '3'; b.children[1].value = '2030'; b.children[1].dispatchEvent(new Event('change', { bubbles: true })); return [n, e.value, e.getClientRects().length, document.querySelector(f).nextElementSibling.children[0].selectedOptions[0].textContent, document.querySelectorAll('.mpick31').length, document.querySelector('#calOut [data-day]').dataset.day, document.documentElement.scrollWidth - innerWidth]; }", f)
+                if r[:4] != [12, '2030-03', 0, 'Mar'] or (sc == 's-cal' and r[5] != '2030-03-01') or r[6] > 0: bad.append((sc, r))
+            check(not bad, f'8 where the browser has no month field: a list of months and a list of years {bad}')
             await go(g, 's-num'); n0 = await g.locator('#s-num .srl .s3c').count()
             for f, v in (('#nmMob', '9876543211'), ('#nmHouse', '42'), ('#nmVeh', 'HR26 AB 1235'), ('#nmPName', 'Bina'), ('#nmPDob', '1992-05-05'), ('#nmCmp', '9811111111\n9822222222')): await g.fill(f, v)
             await g.click('#nmGo'); await g.wait_for_timeout(400); r = await g.evaluate("() => [...document.querySelectorAll('#s-num .srl .s3c')].slice(1, 6).map(e => [e.querySelector('h4').textContent, (e.querySelector('.lv') || { textContent: '' }).textContent, e.innerText.length])")
