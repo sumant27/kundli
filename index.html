@@ -250,7 +250,7 @@ fieldset.chips legend{font-weight:700;color:var(--maroon);padding:0 6px;font-siz
 .sheet table{font-size:14px}
 .sheet th,.sheet td{padding:4px 6px}
 .kv th{width:46%;font-size:13px;font-weight:600;color:var(--soft);text-align:left}
-.kv td{font-weight:700}
+.kv td{font-weight:700;overflow-wrap:anywhere}
 .kv tbody tr:nth-child(even) td,.kv tbody tr:nth-child(even) th{background:none}
 table.pt td,table.pt th{white-space:nowrap}
 .mini td,.mini th{white-space:nowrap}
@@ -260,7 +260,7 @@ table.pt td,table.pt th{white-space:nowrap}
 .m-great-friend{color:#0a7a3e}.m-friend{color:#3f8f5a}.m-neutral{color:var(--soft)}.m-enemy{color:#c0581a}.m-great-enemy{color:var(--danger)}
 td.hiv{color:var(--red);font-weight:700}td.lov{color:var(--soft)}
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(20,5,8,.55);display:grid;place-items:center;padding:16px}
-.dlg{max-width:560px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.dlg{max-width:560px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .dlg ol{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
 @media(max-width:1099px){.sh3,.sh3.w1,.sh4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dtree{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
 @media(max-width:700px){.sh3,.sh3.w1,.sh2,.sh4{grid-template-columns:minmax(0,1fr)}.dtree{grid-template-columns:minmax(0,1fr)!important}.charts4 figure:last-child:nth-child(odd){max-width:none}.sh3.shc{grid-template-columns:minmax(0,1fr)}}
@@ -523,7 +523,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
 .bar i{background:var(--am)}.bar i.hi{background:var(--gd)}.bar i.lo{background:var(--rd)}.bar i.mid{background:var(--am)}
 .op-page+.op-page{margin-top:6mm}.op-b{break-inside:avoid;margin:1.2mm 0}.op-s3 h3{font-size:1.02em;margin:.35em 0 .1em}.op-s3 p{margin:.1em 0}.op-lv{font-size:.85em;font-weight:700;margin-inline-start:1.5mm}.op-lv.op-g{color:#17713b}.op-lv.op-a{color:#8a5800}.op-lv.op-r{color:#b3261e}
 @media print{.modebar,.more23b,.gzw{display:none!important}.op-page+.op-page{margin-top:0}.op-page{break-after:page}.op-page:last-child{break-after:auto}}
-@media(max-width:345px){.tile{font-size:12px}}
+@media(max-width:345px){.tile{font-size:12px}.bottombar button{font-size:10.5px;padding-inline:0}}
 .inst2{display:none;margin:16px 0 0}
 @media(max-width:600px){.inst2{display:block}.inst2 .btn{width:100%}}
 /* a small phone: the name of the screen stands right below, so the bar gives its room to the name of the person */
@@ -5184,14 +5184,15 @@ function placeTip(svg, ev) {
   let y = Math.max(70, Math.min(vh - r.height - 8, (ev.clientY || c.top) - 40));
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
 }
-function hideTip() { $('#ctip').hidden = true; clearLines(); tipPinned = false; }
+function hideTip() { clearTimeout(tipTimer); $('#ctip').hidden = true; clearLines(); tipPinned = false; }
 function initChartx() {
   const tip = document.createElement('div'); tip.id = 'ctip'; tip.className = 'ctip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; document.body.appendChild(tip);
   // a planet label wins over its house: a click near the label (not only on the letters) picks the planet
   const nearPlanet = (svg, e) => { let best = null, bd = 1e9; for (const el of svg.querySelectorAll('[data-p]')) { const r = el.getBoundingClientRect(), pad = e.pointerType === 'touch' || matchMedia('(pointer: coarse)').matches ? 20 : 9; if (e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad) { const dd = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)) + 0.01 * Math.hypot(e.clientX - (r.left + r.right) / 2, e.clientY - (r.top + r.bottom) / 2); if (dd < bd) { bd = dd; best = el; } } } return best; };
   const pick = e => { let el = e.target && e.target.closest ? e.target.closest('.chartbox svg [data-p], .chartbox svg [data-s]') : null; if (!el) return null; const svg = el.closest('svg'), cx = svg.dataset.ctx; if (cx === 'kpq') return null; if (!el.dataset.p && e.clientX != null) { const np = nearPlanet(svg, e); if (np) el = np; } return el; };
   document.addEventListener('pointerover', e => { if (e.pointerType === 'touch' || tipPinned) return; const t0 = pick(e); if (t0) showTip(t0, e); });
-  document.addEventListener('pointerout', e => { if (tipPinned) return; const t0 = pick(e); if (!t0) return; const to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.chartbox svg [data-p], .chartbox svg [data-s]') : null; if (!to) tipTimer = setTimeout(hideTip, 120); });
+  // one waiting timer at most: an older one that is forgotten would close the box that a tap has just opened
+  document.addEventListener('pointerout', e => { if (tipPinned || e.pointerType === 'touch') return; const t0 = pick(e); if (!t0) return; const to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.chartbox svg [data-p], .chartbox svg [data-s]') : null; if (!to) { clearTimeout(tipTimer); tipTimer = setTimeout(() => { if (!tipPinned) hideTip(); }, 120); } });
   document.addEventListener('click', e => {
     const t0 = pick(e);
     if (t0) { tipPinned = true; showTip(t0, e); return; }

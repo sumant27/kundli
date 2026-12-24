@@ -26,7 +26,10 @@ def test_page():
     hook = "\nwindow.__t = { get chart() { return chart; }, get screen() { return screen; }, fn(n) { try { return eval(n); } catch (e) { return undefined; } } };\n"
     js = js[:-1] + hook + '}'
     f = os.path.join(tempfile.mkdtemp(prefix='kundli-fit-'), 'index.html')
-    open(f, 'w', encoding='utf-8').write(html[:m.start(1)] + js + html[m.end(1):])
+    out = html[:m.start(1)] + js + html[m.end(1):]
+    # STRETCH=0.03: letters set a little apart, as a stand-in for a phone whose own letters are wider
+    if os.environ.get('STRETCH'): out = out.replace('</style>', 'body *{letter-spacing:%sem}</style>' % float(os.environ['STRETCH']), 1)
+    open(f, 'w', encoding='utf-8').write(out)
     return 'file://' + f
 
 def person(pid, name, gender, date, time, place, lat, lon, **kw):
@@ -125,6 +128,10 @@ async def main():
                 ok = ok and ({'a': 'Chrome', 'i': 'Safari', '': 'Edge'}[want] in g['text']) and g['steps'] == {'a': 3, 'i': 5, '': 5}[want]
                 if not ok or errs: bad.append(f'{dev} {lang} {g} {fit} {errs}')
                 await pg.click('#bInstClose')
+            # a low window (a small laptop, a phone on its side): the panel scrolls and its last button can be reached
+            await pg.set_viewport_size({'width': opt['viewport']['width'], 'height': 420}); await pg.evaluate("w => document.querySelector(w ? '#bInst2' : '#bInstall').click()", want); await pg.wait_for_timeout(250)
+            try: await pg.click('#bInstClose', timeout=3000)
+            except Exception: bad.append(f'{dev}: the close button cannot be reached in a low window')
             await ctx.close()
         ctx = await b.new_context(viewport={'width': 390, 'height': 800}); await ctx.route('**/*', serve); pg = await ctx.new_page()
         await pg.add_init_script("const m = window.matchMedia.bind(window); window.matchMedia = q => /standalone/.test(q) ? { matches: true, addEventListener() {}, addListener() {} } : m(q);")
