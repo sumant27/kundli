@@ -1,0 +1,34 @@
+== numbers 1250
+250 kundlis, 263,610 comparisons, 135 kinds
+largest differences: KP first cusp 0.0000; KP tenth cusp 0.0000; Sun at the year start 0.0089; ascendant 0.0001; ayanamsa 0.0000; conditional dasha end 0.0000; conditional dasha start 0.0000; height of the Sun at rise and set 0.0065; house strength, direction 0.0000; house strength, drishti 0.0000; house strength, lord 0.0850; house strength, sum 0.0000; midheaven 0.0000; position Jupiter 0.1650; position Ketu 0.0000; position Mars 0.0345; position Mercury 0.0096; position Moon 0.0160; position Rahu 0.0000; position Saturn 0.2268; position Sun 0.0089; position Venus 0.0182; shadbala ayana 0.0000; shadbala cheshta 0.0835; shadbala day 0.0000; shadbala dig 0.0000; shadbala drekkana 0.0000; shadbala drik 0.0000; shadbala hora 0.0000; shadbala ishta 0.0000; shadbala kashta 0.0000; shadbala kendradi 0.0000; shadbala month 0.0000; shadbala naisargika 0.0000; shadbala nathonnatha 0.0021; shadbala oja-yugma 0.0000; shadbala paksha 0.0000; shadbala saptavargaja 0.0000; shadbala total 0.0850; shadbala tribhaga 0.0000; shadbala uchcha 0.0000; shadbala war 0.0000; shadbala year 0.0000; year start is near the birthday 0.0168
+cancelled debilitation told differently: 0 []
+no difference
+== words 1250 hn
+hn: 250 births, 4,250 subject time lines, 5,174 care times, 6,765 better times, 10,750 yogas, 41,490 pages, 105,139,590 letters, 170,767 verdicts read, 2,207 words with a last day, 1,788 notes on today, 22,636 periods with a verdict, 29,350 Expert lines with a verdict, 7,191 Expert table rows with a verdict, 2,000 Expert subject verdicts
+no fault
+== words en
+en: 10 births, 170 subject time lines, 266 better times, 234 care times, 430 yogas, 1,654 pages, 3,964,924 letters, 6,575 verdicts read, 89 words with a last day, 882 periods with a verdict, 1,099 Expert lines with a verdict, 285 Expert table rows with a verdict, 80 Expert subject verdicts, 59 notes on today
+no fault
+== words hi
+hi: 10 births, 170 subject time lines, 266 better times, 234 care times, 430 yogas, 1,654 pages, 3,557,276 letters, 6,596 verdicts read, 89 words with a last day, 882 periods with a verdict, 1,120 Expert lines with a verdict, 285 Expert table rows with a verdict, 80 Expert subject verdicts, 59 notes on today
+no fault
+== words ur
+ur: 10 births, 170 subject time lines, 266 better times, 234 care times, 430 yogas, 1,654 pages, 3,525,003 letters, 6,547 verdicts read, 89 words with a last day, 861 periods with a verdict, 1,092 Expert lines with a verdict, 285 Expert table rows with a verdict, 80 Expert subject verdicts, 31 notes on today
+no fault
+== words sa
+sa: 10 births, 170 subject time lines, 266 better times, 234 care times, 430 yogas, 1,654 pages, 3,634,926 letters, 5,050 verdicts read, 89 words with a last day, 495 periods with a verdict, 93 Expert lines with a verdict, 285 Expert table rows with a verdict, 37 notes on today
+no fault
+== words ta
+ta: 10 births, 170 subject time lines, 266 better times, 234 care times, 430 yogas, 1,654 pages, 4,237,250 letters, 6,598 verdicts read, 89 words with a last day, 882 periods with a verdict, 1,122 Expert lines with a verdict, 285 Expert table rows with a verdict, 80 Expert subject verdicts, 59 notes on today
+no fault
+== words te
+te: 10 births, 170 subject time lines, 266 better times, 234 care times, 430 yogas, 1,654 pages, 3,835,286 letters, 6,600 verdicts read, 89 words with a last day, 882 periods with a verdict, 1,124 Expert lines with a verdict, 285 Expert table rows with a verdict, 80 Expert subject verdicts, 59 notes on today
+no fault
+== words kn
+kn: 10 births, 170 subject time lines, 266 better times, 234 care times, 430 yogas, 1,654 pages, 3,624,007 letters, 6,602 verdicts read, 89 words with a last day, 882 periods with a verdict, 1,126 Expert lines with a verdict, 285 Expert table rows with a verdict, 80 Expert subject verdicts, 59 notes on today
+FAULT two verdicts: time: 1
+   #10054 1944-7-17 22:36 21.38,96.16 male 11 ಜೂನ್ 2027 – 19 ಜುಲೈ 2027 | time => ಅತ್ಯುತ್ತಮ [s-varsha, X s-varsha ಕಾಲದಿಂದ ಕಾಲಕ್ಕೆ (ಮುದ್ದಾ ದಶೆ), report] / ಉತ್ತಮ [X s-varsha ಈ ವರ್ಷ ಹೇಗಿದೆ]
+1 kinds of faults
+== words ml
+ml: 10 births, 170 subject time lines, 266 better times, 234 care times, 430 yogas, 1,654 pages, 3,997,230 letters, 6,600 verdicts read, 89 words with a last day, 882 periods with a verdict, 1,124 Expert lines with a verdict, 285 Expert table rows with a verdict, 80 Expert subject verdicts, 59 notes on today
+no fault

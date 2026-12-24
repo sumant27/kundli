@@ -1,19 +1,24 @@
-success a7b534b58d16d3c96a043a423eeb59c73fd5cd91 2026-12-24T02:54:29Z {"version": "3.0.0", "build": 30000}
-audit-en-expert: runs 200 (200 charts), polar 20, languages en, runs with problems 0
-audit-en-saral: runs 200 (200 charts), polar 20, languages en, runs with problems 0
-audit-hi-expert: runs 200 (200 charts), polar 20, languages hi, runs with problems 0
-audit-hi-saral: runs 200 (200 charts), polar 20, languages hi, runs with problems 0
-audit-hn-expert: runs 200 (200 charts), polar 20, languages hn, runs with problems 0
-audit-hn-saral: runs 200 (200 charts), polar 20, languages hn, runs with problems 0
-audit-kn-expert: runs 200 (200 charts), polar 20, languages kn, runs with problems 0
-audit-kn-saral: runs 200 (200 charts), polar 20, languages kn, runs with problems 0
-audit-ml-expert: runs 200 (200 charts), polar 20, languages ml, runs with problems 0
-audit-ml-saral: runs 200 (200 charts), polar 20, languages ml, runs with problems 0
-audit-sa-expert: runs 200 (200 charts), polar 20, languages sa, runs with problems 0
-audit-sa-saral: runs 200 (200 charts), polar 20, languages sa, runs with problems 0
-audit-ta-expert: runs 200 (200 charts), polar 20, languages ta, runs with problems 0
-audit-ta-saral: runs 200 (200 charts), polar 20, languages ta, runs with problems 0
-audit-te-expert: runs 200 (200 charts), polar 20, languages te, runs with problems 0
-audit-te-saral: runs 200 (200 charts), polar 20, languages te, runs with problems 0
-audit-ur-expert: runs 200 (200 charts), polar 20, languages ur, runs with problems 0
-audit-ur-saral: runs 200 (200 charts), polar 20, languages ur, runs with problems 0
+d87a2f4b5e1b532c74105e7fad6c036c99687711 2026-12-24T13:04:47Z {"version": "3.1.0", "build": 31000}
+audit-en-expert: runs 200 (200 charts), polar 20, languages en, runs with problems 38
+audit-en-saral: runs 200 (200 charts), polar 20, languages en, runs with problems 38
+audit-hi-expert: runs 200 (200 charts), polar 20, languages hi, runs with problems 38
+audit-hi-saral: runs 200 (200 charts), polar 20, languages hi, runs with problems 38
+audit-hn-expert: runs 200 (200 charts), polar 20, languages hn, runs with problems 38
+audit-hn-saral: runs 200 (200 charts), polar 20, languages hn, runs with problems 38
+audit-kn-expert: runs 200 (200 charts), polar 20, languages kn, runs with problems 38
+audit-kn-saral: runs 200 (200 charts), polar 20, languages kn, runs with problems 38
+audit-ml-expert: runs 200 (200 charts), polar 20, languages ml, runs with problems 38
+audit-ml-saral: runs 200 (200 charts), polar 20, languages ml, runs with problems 38
+audit-sa-expert: runs 200 (200 charts), polar 20, languages sa, runs with problems 38
+audit-sa-saral: runs 200 (200 charts), polar 20, languages sa, runs with problems 38
+audit-ta-expert: runs 200 (200 charts), polar 20, languages ta, runs with problems 38
+audit-ta-saral: runs 200 (200 charts), polar 20, languages ta, runs with problems 38
+audit-te-expert: runs 200 (200 charts), polar 20, languages te, runs with problems 38
+audit-te-saral: runs 200 (200 charts), polar 20, languages te, runs with problems 38
+audit-ur-expert: runs 200 (200 charts), polar 20, languages ur, runs with problems 38
+audit-ur-saral: runs 200 (200 charts), polar 20, languages ur, runs with problems 38
+20 parts: numbers 5,000 kundlis, 5,271,731 comparisons; words 6,600 births, 112,200 subject time lines, 183,094 better times, 139,276 care times, 283,802 yogas, 1,095,485 pages, 2,724,109,737 letters, 4,480,972 verdicts read, 58,218 words with a last day, 592,941 periods with a verdict, 743,865 Expert lines with a verdict, 191,877 Expert table rows with a verdict, 51,200 Expert subject verdicts, 39,141 notes on today (births by language: en 200, hi 200, hn 5000, kn 200, ml 200, sa 200, ta 200, te 200, ur 200)
+FAIL ci/full-audit/many-1.txt: 9 of 10 parts without a fault; FAULT two verdicts: time: 1
+FAIL ci/full-audit/many-12.txt: 9 of 10 parts without a fault; FAULT two verdicts: time: 1
+FAIL ci/full-audit/many-14.txt: 9 of 10 parts without a fault; FAULT two verdicts: time: 1
+FAIL ci/full-audit/many-5.txt: 9 of 10 parts without a fault; FAULT two verdicts: time: 1
