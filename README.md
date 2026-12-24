@@ -42,7 +42,7 @@ Apps: [Windows (.exe)](downloads/Kundli-Report-Maker-Setup.exe) · [Mac (.dmg)](
 
 ## Languages
 
-Hinglish, Hindi, English, Tamil, Telugu, Kannada, Malayalam and Urdu (right to left) cover every screen, table and reading in both views, and the whole Word report (machine-checked; a native-speaker review is still welcome). Sanskrit covers the whole Simple view and the main Expert screens; the longest Expert readings and some help texts are in Hindi there. Reports in Punjabi, Gujarati, Marathi, Bengali, Odia and Nepali are written by the AI.
+Hinglish, Hindi, English, Sanskrit, Tamil, Telugu, Kannada, Malayalam and Urdu (right to left) cover every screen, table and reading in both views, and the whole Word report (machine-checked; a native-speaker review is still welcome). Reports in Punjabi, Gujarati, Marathi, Bengali, Odia and Nepali are written by the AI.
 
 ## Accuracy checks
 

@@ -89,7 +89,7 @@ async ([v, lang]) => {
     if (!P) { out.up.push(focus + ': no plan'); continue; }
     // no pick is allowed when every linked planet is supportive: then each one must carry the reason it was left out
     if (!P.main.length) { out.upNone = (out.upNone || 0) + 1; if (P.not.some(x => !x.why)) out.up.push(focus + ': planet left out without a reason'); continue; }
-    for (const x of P.main) { if (!x.items || x.items.length < 3) out.up.push(`${focus}: ${x.p} without steps`); if (!x.ev || !x.ev.length) out.up.push(`${focus}: ${x.p} without a chart reason`); if (!['strengthen', 'pacify', 'balance'].includes(x.role)) out.up.push(`${focus}: ${x.p} role ${x.role}`); }
+    for (const x of P.main) { if (!x.items || x.items.length < 3) out.up.push(`${focus}: ${x.p} without steps`); if (!x.ev || !x.ev.length) out.up.push(`${focus}: ${x.p} without a chart reason`); if (x.role === 'dasha' ? !((P.dasha || []).includes(x.p) && P.main.every(z => z.role === 'dasha')) : !['strengthen', 'pacify', 'balance'].includes(x.role)) out.up.push(`${focus}: ${x.p} role ${x.role}`); /* 3.1.0: when no planet asks for care, the rulers of the running period stand alone */ }
   }
   T.setUpFocus('career'); T.renderUpay(); const ut = (document.getElementById('upayBox') || {}).innerText || '';
   if (/\bNaN\b|undefined/.test(ut)) out.up.push('remedy screen text broken');

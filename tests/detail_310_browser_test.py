@@ -15,6 +15,9 @@
      tells the dasha's own part with other words, a long period says when today is of another kind; the rulers of the running dasha
      are looked at for the remedies of the whole life; the note under the house strength is its own; no number is left out of a
      yoga's sentence; planet names have their case endings in Telugu, Kannada and Malayalam
+ 10  The box of a planet closes with its cross and when the page changes, and its name stays in view while it is scrolled; the words
+     of a page change with the language, the note on the AI login too; sentences end with the stop of their script (danda, Urdu
+     marks), never with a Latin one, on the screen, in the Word file and in the HTML report; no Hindi is left in the Sanskrit view
 Run:  python tests/detail_310_browser_test.py"""
 import asyncio, os, re, sys, tempfile
 from playwright.async_api import async_playwright
@@ -152,6 +155,32 @@ async def main():
           const s = l => E("ctx23('" + l + "', chart)").b('UY', 'yD', 0, { P: E("ctx23('" + l + "', chart)").P('Mercury') }); return { bad, te: s('te'), kn: s('kn'), ml: s('ml') }; }""")
         check(not r['bad'], f"9 the house strength and the Bhrigu Bindu each have their own note, in 9 languages ({r['bad']})")
         check('బుధుడి కాలం' in r['te'] and 'ಬುಧನ ಕಾಲ' in r['kn'] and 'ബുധന്റെ കാലം' in r['ml'], '9 planet names take their case endings in Telugu, Kannada and Malayalam'); await c.close()
+        # 10 the box of a planet, the change of language, the stops of each script
+        for w, touch in ((1280, False), (390, True)):
+            c, g = await opened(view='expert', w=w, h=844, touch=touch); await go(g, 's-charts'); lab = g.locator('#s-charts .chartbox svg [data-p="Jupiter"]').first
+            await lab.evaluate("e => e.scrollIntoView({ block: 'center' })"); await g.wait_for_timeout(250)
+            async def tap(q): await (q.tap(force=True) if touch else q.click(force=True)); await g.wait_for_timeout(450)
+            await tap(lab); up = await g.locator('#ctip').is_visible(); x = g.locator('#ctip .tipx'); n = await x.count()
+            still = await g.evaluate("() => { const t = document.querySelector('#ctip'); t.scrollTop = 9999; const a = t.getBoundingClientRect(), b = t.querySelector('.tipx').getBoundingClientRect(); return b.top >= a.top - 9 && b.bottom <= a.bottom && b.width >= 38; }")
+            await tap(x); closed = not await g.locator('#ctip').is_visible(); lines = await g.locator('#s-charts g.asp path.al').count()
+            await tap(lab); again = await g.locator('#ctip').is_visible(); await go(g, 's-dasha'); gone = not await g.locator('#ctip').is_visible()
+            check(up and n == 1 and still and closed and not lines and again and gone, f'10 the box of a planet: cross in view, closes with it and with the page, {"phone" if touch else "computer"} ({[up, n, still, closed, lines, again, gone]})'); await c.close()
+        c, g = await opened(view='expert'); bad = []; note = {}
+        SCAN = r"""async l => { const own = l === 'ur' ? /[\u0600-\u06ff]/ : /[\u0900-\u097f]/, st = l === 'ur' ? /[\u0600-\u06ff)][.,;?](\s|$)/ : /[\u0900-\u097f)][.](\s|$)/, ab = /(डॉ|के|बी|वी|पी|आर|एन|एस|कि|मी|न)[.]/g,
+          HI = /(?<![\p{L}\p{M}])(है|हैं|में|और|यह|नहीं|होता|होती|करें|जाता|जाती|अपने|आपके|लिए)(?![\p{L}\p{M}])/u, out = [];
+          for (const S of document.querySelectorAll('section.screen')) { __t('go')(S.id); await new Promise(r => setTimeout(r, 20)); const w = document.createTreeWalker(S, 4); let n; while ((n = w.nextNode())) { if (n.parentElement.closest('script,style,option,textarea')) continue; const s = n.textContent.replace(/\s+/g, ' ').trim(); if (own.test(s) && st.test(s.replace(ab, ''))) out.push(S.id + ' stop: ' + s.slice(0, 90)); if (l === 'sa' && HI.test(s)) out.push(S.id + ' Hindi: ' + s.slice(0, 90)); } }
+          return out; }"""
+        for lang in LANGS:
+            await g.evaluate("l => { const s = document.querySelector('#uiSel'); s.value = l; s.dispatchEvent(new Event('change', { bubbles: true })); }", lang); await g.wait_for_timeout(500)
+            note[lang] = await g.evaluate("() => document.querySelector('#genStatus').textContent === __t('UI[ui].aiNoKey')")
+            if lang in ('hi', 'sa', 'ur'):
+                r = await g.evaluate(SCAN, lang); bad += [(lang, x) for x in r[:3]]
+                r = await g.evaluate(r"""async l => { document.querySelector('#iLang').value = l; const st = l === 'ur' ? /[\u0600-\u06ff)][.,;?](\s|$)/ : /[\u0900-\u097f)][.](\s|$)/, ab = /(डॉ|के|बी|वी|पी|आर|एन|एस|कि|मी|न)[.]/g, out = [];
+                  const buf = new Uint8Array(await (await __t('buildDocx')()).arrayBuffer()), td = new TextDecoder(), dv = new DataView(buf.buffer); let i = 0, xml = ''; while (i < buf.length - 4 && dv.getUint32(i, true) === 0x04034b50) { const n = dv.getUint32(i + 18, true), fl = dv.getUint16(i + 26, true), xl = dv.getUint16(i + 28, true), at = i + 30 + fl + xl; if (td.decode(buf.slice(i + 30, i + 30 + fl)) === 'word/document.xml') xml = td.decode(buf.slice(at, at + n)); i = at + n; }
+                  const P = xml.split('</w:p>').map(p => (p.match(/<w:t[^>]*>([^<]*)<\/w:t>/g) || []).map(x => x.replace(/<[^>]+>/g, '')).join('')); if (P.length < 500) out.push('Word: only ' + P.length + ' paragraphs');
+                  for (const p of P) if (st.test(p.replace(ab, ''))) out.push('Word: ' + p.slice(0, 90)); return out; }""", lang); bad += [(lang, x) for x in r[:3]]
+        check(all(note.values()), f'10 the note on the AI login follows the language ({[k for k, v in note.items() if not v]})')
+        check(not bad, f'10 Hindi, Sanskrit and Urdu have the stops of their own script on every screen and in Word; no Hindi in the Sanskrit view ({bad[:6]})'); await c.close()
         check(not errs, f'no page errors ({errs[:3]})'); await b.close()
     print(f'\n{len(passes)} passed, {len(fails)} failed'); sys.exit(1 if fails else 0)
 

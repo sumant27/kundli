@@ -2,7 +2,7 @@
 
 This file says what the app's calculations are checked against, how many samples are used, how close they must agree, and where a difference is a known difference of method rather than an error.
 
-Every check below runs automatically on GitHub after each change (the **Tests** workflow), and can be run on any computer:
+Every check below runs on GitHub on the release branch before a version is published (the **Tests** workflow), and can be run on any computer:
 
 ```
 node --test tests/*.cjs                       # engine, dasha, reference data (Shadbala and 240 charts against PyJHora, every
@@ -30,6 +30,9 @@ python tests/fit_300_browser_test.py           # every word inside its box, no t
 python tests/mobile_220_browser_test.py        # on a phone (Pixel 7; BROWSER=webkit as an iPhone 13): every screen in 9 languages (VIEW=saral: the simple view)
 python tests/sense_300_browser_test.py         # 3.0.0: the simple view: rules worked out twice on random charts, no contradictions, crowded house, questions, prashna, events, filters, milan, reports
 python tests/palm_300_browser_test.py          # 3.0.0: hast rekha from a photo
+python tests/detail_310_browser_test.py        # 3.1.0: a page for every subject, taps on every planet of every chart, aspects and yogas in words, one word for one time
+python3 tools/audit/many/many.py numbers 0 5000      # 3.1.0: random kundlis worked out again by a second program
+python3 tools/audit/many/many.py words 0 5000 hn 2   # 3.1.0: every page of random kundlis read back (hn, hi, en, sa, ta, te, kn, ml, ur)
 ```
 
 The released app files have their own workflows (Android, Windows, Mac, iPhone) and the 200 charts run in every language
@@ -199,11 +202,11 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 
 **Against other programs.** *Kundli Chakra* itself cannot be run here (a Windows program that needs a licence). Its public feature list was gone through point by point, and its public printed sample (29 August 1983) agrees in the ascendant (7″), the Moon's nakshatra and pada, the KP star, sub and sub-sub lords, both payas, the varga of the name letter and the hansak. The public sample report of RoxyAPI (4 July 1990) agrees in the divisional charts, the Ashtakavarga with its reductions and the parts of Shadbala to 0.05; only its hora lord is found by the other method named above. The public sample of One Kundli (1 January 2025) agrees in all seven Ashtakavarga tables, the Sarvashtakavarga, the sixteen divisional charts but for two planets that stand at the edge of a part, and in the parts of Shadbala that do not depend on a choice of method (Uchcha, Oja-yugma, Kendradi, Dig, Nathonnatha, Tribhaga, year, month and day lords); its planets lie up to 3.5′ from Swiss Ephemeris, and it takes a Moon one day after the new Moon as malefic, twelve-part horas, a need of 5 instead of 6.5 rupas for the Sun, and all of Aquarius as Saturn's moolatrikona.
 
-**Faults found by these checks and put right**, beyond the points above: KP and Western (Placidus) cusps could be off by up to 3° between 62° and 66° latitude; a cancelled debilitation was judged by three grounds only; a kundli without a birth time stopped the new subject page; the Expert remedies could say "nothing needed" where the Simple view named a remedy, and for the whole life the rulers of the running dasha were looked at only when they were tied to the first house; the note under Bhava bala was that of the Bhrigu Bindu; the last period of a list was cut at the end of the list and judged by that piece; the sentence of the Shakata yoga left out a number; names of planets lacked their case ending in Telugu, Kannada and Malayalam sentences.
+**Faults found by these checks and put right**, beyond the points above: KP and Western (Placidus) cusps could be off by up to 3° between 62° and 66° latitude; a cancelled debilitation was judged by three grounds only; a kundli without a birth time stopped the new subject page; the Expert remedies could say "nothing needed" where the Simple view named a remedy, and for the whole life the rulers of the running dasha were looked at only when they were tied to the first house; the note under Bhava bala was that of the Bhrigu Bindu; the last period of a list was cut at the end of the list and judged by that piece; the sentence of the Shakata yoga left out a number; names of planets lacked their case ending in Telugu, Kannada and Malayalam sentences; sentences in Hindi, Sanskrit and Urdu ended with a Latin full stop where the program had put them together, and dates in an Urdu table came out in the wrong order; the Sanskrit view still showed about 1,600 Hindi words in its Expert screens (now none); the note on the AI login stayed in the old language after a change of language.
 
 **What GitHub runs.** Work happens on a branch `release-...`. There the tests, the 5,000 kundlis and the builds for Windows, Mac, iPhone and Android run and write their results into the branch (folder `ci/`); a check that fails shows in those files and never as a mail. The published branch only receives finished files, and nothing runs on it.
 
-**Not done, and why.** The yearly chart of the Lal Kitab (varshphal by its own table of 120 years) is left out: the tables in circulation differ and no source was found that could be trusted. The Sanskrit view shows the longest Expert readings in Hindi. The wording in the South Indian languages, Urdu and Sanskrit is checked by machine, not yet by native readers. Readings are an interpretive model of the tradition, not measured facts.
+**Not done, and why.** The yearly chart of the Lal Kitab (varshphal by its own table of 120 years) is left out: the tables in circulation differ and no source was found that could be trusted. The wording in the South Indian languages, Urdu and Sanskrit is checked by machine, not yet by native readers. Readings are an interpretive model of the tradition, not measured facts.
 
 ## Changes and checks in 3.0.0
 
@@ -371,8 +374,8 @@ an adhik month. The Ekadashi names are now in each script, not only in Roman let
   every planet off by an unknown amount, so neither is offered.
 - **Four sahams on purpose**: Mrityu, Apamrityu, Bandhana and Paradara (death, untimely death, imprisonment, adultery) are not
   shown; the app gives no death or fear points.
-- **Urdu long readings** and **Sanskrit for the 2.2.0 parts**: Urdu's long readings are in Hinglish and Sanskrit shows the new parts
-  in Hindi, as said above.
+- **Urdu long readings** and **Sanskrit for the 2.2.0 parts**: in 2.2.0 Urdu's long readings were in Hinglish and Sanskrit showed the new parts
+  in Hindi (Urdu was completed in 3.0.0, Sanskrit in 3.1.0).
 
 ## Changes and checks in 2.1.3
 
