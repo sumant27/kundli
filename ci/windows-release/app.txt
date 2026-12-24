@@ -2,14 +2,14 @@ ok   version 3.0.0 (wanted 3.0.0)
 ok   42 screens, 362 texts filled in
 ok   kundli made from the form, chart drawn
 ok   screen s-charts: 8857 characters
-ok   screen s-planets: 2659 characters
+ok   screen s-planets: 2061 characters
 ok   screen s-vargas: 2221 characters
 ok   screen s-dasha: 2135 characters
 ok   screen s-av: 6368 characters
 ok   screen s-kp: 1896 characters
 ok   screen s-jaimini: 762 characters
 ok   screen s-dosh: 2106 characters
-ok   screen s-varsha: 5462 characters
+ok   screen s-varsha: 5410 characters
 ok   screen s-bala: 623 characters
 ok   screen s-ppf: 11325 characters
 ok   screen s-upay: 2210 characters
