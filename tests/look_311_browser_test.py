@@ -16,6 +16,11 @@
   7  The saved web report fits a phone (no table wider than the screen, every fact on lines of its own); in the Word report no column
      has a heading and nothing under it, no line begins with two marks, no row and no chart is cut by the end of a page, a heading is
      a name and not a sentence, and the yogas stand there once: with yes or no and the reason
+  8  What a page says and what it does: a tap on a day of the month opens that day, with the same word for it on both pages; the card
+     above a date field speaks of the chosen date; the muhurta search leaves Kharmas, Chaturmas, the adhik month and the days of a
+     hidden Jupiter or Venus out and says so, and its wedding days of 2026 are among the days published for New Delhi; for random
+     births the page of planet strength and the page of positions name the same strong and weak planets, the list of the houses and
+     the subjects of life say the same about a ruling planet, and no planet that is called a helper has its gem refused
 Run:  python tests/look_311_browser_test.py        (LANGS=hn,hi  WIDTHS=360,1280  VIEWS=saral  PARTS=1,2  to look at a part)"""
 import asyncio, os, random, re, sys, tempfile, zipfile
 from xml.etree import ElementTree
@@ -25,7 +30,7 @@ ROOT = os.environ.get('KUNDLI_ROOT') or os.path.dirname(os.path.dirname(os.path.
 LANGS = (os.environ.get('LANGS') or 'hn,hi,en,sa,ta,te,kn,ml,ur').split(',')
 WIDTHS = [int(x) for x in (os.environ.get('WIDTHS') or '360,820,1280').split(',')]
 VIEWS = (os.environ.get('VIEWS') or 'saral,expert').split(',')
-PARTS = (os.environ.get('PARTS') or '1,2,3,4,5,6,7').split(',')
+PARTS = (os.environ.get('PARTS') or '1,2,3,4,5,6,7,8').split(',')
 fails, passes = [], []
 def check(ok, msg):
     (passes if ok else fails).append(msg); print(('ok   ' if ok else 'FAIL ') + msg, flush=True)
@@ -57,6 +62,8 @@ LOOK = r"""() => { const out = [], scr = document.querySelector('section.screen:
     }
     if (e.tagName === 'TABLE') { const rows = [...e.rows].filter(vis), hd = rows.find(r => r.querySelector('th')); if (hd && rows.length > 2) for (let i = 0; i < hd.cells.length; i++) { if (!vis(hd.cells[i]) || !hd.cells[i].textContent.trim()) continue; const b = rows.filter(r => r !== hd && r.cells.length === hd.cells.length); if (b.length > 1 && b.every(r => !r.cells[i].textContent.trim() && !r.cells[i].querySelector('svg,img,i,span'))) out.push(['empty column', path(e), hd.cells[i].textContent.trim()]); } }
     if (cs.display === 'inline' && e.getClientRects().length > 1 && parseFloat(cs.borderTopLeftRadius) > 3 && (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0) && e.textContent.trim()) out.push(['broken label', path(e), e.textContent.trim().slice(0, 40)]);
+    if (e.classList.contains('lv') && !e.textContent.trim()) out.push(['label without a word', path(e), '']);
+    if (e.tagName === 'INPUT' && /checkbox|radio/.test(e.type) && e.getBoundingClientRect().width < 17) out.push(['squeezed box', path(e), String(Math.round(e.getBoundingClientRect().width))]);
     if (e.tagName === 'A' && cs.color === 'rgb(0, 0, 238)' && e.textContent.trim()) out.push(['blue link', path(e), e.textContent.trim().slice(0, 40)]);
     if (e.tagName === 'TD' && cs.display === 'flex' && cs.justifyContent === 'space-between' && [...e.childNodes].filter(x => x.nodeType === 1 ? vis(x) : x.textContent.trim()).length > 1) out.push(['floating parts', path(e), e.textContent.trim().slice(0, 30)]);
   }
@@ -205,6 +212,44 @@ async def main():
                             if any(re.search(r'\w \*$', x) for x in col): bad.append(('a star without a word', last[:40], hd))
                         if len(rows) == 4 and len(grid) == 4 and rows[0].find(f'{N}trPr/{N}trHeight') is not None and any(p.find(f'{N}pPr/{N}keepNext') is None for r in rows[:3] for p in r.iter(N + 'p')): bad.append(('a chart may be cut', last[:40]))
                 check(not bad and tables > 40, f'7 {lang}: the saved reports: web page on a phone, {tables} tables in Word {bad[:3] if bad else ""}')
+        if '8' in PARTS:
+            c, g = await opened('hn', 'saral', 390, 800); await go(g, 's-cal'); await g.fill('#calMonth', '2027-01'); await g.wait_for_timeout(600)
+            days = await g.evaluate("() => [...document.querySelectorAll('#calOut [data-day]')].map(e => [e.dataset.day, e.querySelector('.cdot').className.match(/d-(\\w+)/)[1]])"); bad = []
+            for i, (d, k) in enumerate(days):
+                if i % 2: await g.evaluate("d => { document.querySelector(`#calOut [data-day='${d}']`).click(); }", d)
+                else: await g.focus(f"#calOut [data-day='{d}']"); await g.keyboard.press('Enter')
+                await g.wait_for_timeout(60); r = await g.evaluate("() => [__t('screen'), document.querySelector('#iDay').value, (document.querySelector('#s-today .srl .s3c').className.match(/s3-(\\w)/) || [])[1], document.querySelector('#s-today .srl h4').textContent]")
+                if r[:3] != ['s-today', d, {'good': 'g', 'mid': 'a', 'care': 'r'}[k]] or not r[3].startswith(str(int(d[8:])) + ' '): bad.append((d, k, r))
+                await go(g, 's-cal')
+            check(len(days) == 31 and not bad and len({k for _, k in days}) == 3, f'8 a tap on a day opens that day, with the same word for it {bad[:3]}')
+            bad = []
+            for sc, f in (('s-today', '#iDay'), ('s-bio', '#bioDate'), ('s-gochar', '#gwDate'), ('s-work', '#wkDate')):
+                await go(g, sc); a0 = await g.inner_text(f'#{sc} .srl'); await g.fill(f, '2027-06-10'); await g.wait_for_timeout(600); a1 = await g.inner_text(f'#{sc} .srl')
+                if '10 Jun 2027' not in a1 or a0 == a1 or re.search(r'\bAaj (ka|Chandra)|\bAaj:', a1): bad.append((sc, a1[:160]))
+            check(not bad, f'8 the card above a date field speaks of the chosen date {bad[:2]}')
+            # the wedding days that drikpanchang.com gives for New Delhi in 2026; three more here: 19 June and 30 November (a first quarter of Magha that it leaves out) and the night after Dev Uthani Ekadashi
+            pub = {2: [5, 6, 8, 10, 12, 14, 19, 20, 21, 24, 25, 26], 3: [2, 3, 4, 7, 8, 9, 11, 12], 4: [15, 20, 21, 25, 26, 27, 28, 29], 5: [1, 3, 5, 6, 7, 8, 13, 14], 6: [19, 21, 22, 23, 24, 25, 26, 27, 29], 7: [1, 6, 7, 11], 11: [20, 21, 24, 25, 26, 30], 12: [2, 3, 4, 5, 6, 11, 12]}
+            async def found(work, a, z, season=True):
+                await g.evaluate("([w, a, z, s]) => { const e = document.querySelector('#mhWork'); e.value = w; e.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#mhFrom').value = a; document.querySelector('#mhTo').value = z; document.querySelector('#mhPlace').value = 'New Delhi, Delhi'; document.querySelector('#mhSeason').checked = s; document.querySelector('#mhOut').innerHTML = ''; document.querySelector('#bMh').click(); }", [work, a, z, season])
+                await g.wait_for_function("() => { const o = document.querySelector('#mhOut'); return o.querySelector('table') || (o.textContent.length > 60 && !o.textContent.includes('…')); }", timeout=60000)
+                return await g.evaluate("() => ({ days: [...document.querySelectorAll('#mhOut tbody tr')].map(r => r.cells[0].textContent.trim()), skip: [...document.querySelectorAll('.mhskip li')].map(x => x.textContent), text: document.querySelector('#mhOut').textContent })")
+            await go(g, 's-muhurta'); mon = {m: i + 1 for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split())}
+            y = await found('vivah', '2026-01-01', '2026-12-31'); ds = [(mon[d.split()[1][:3]], int(d.split()[0])) for d in y['days']]; out = sorted({d for d in ds if d[1] not in pub.get(d[0], [])})
+            names = ['Kharmas', 'Shukra asta', 'Holashtak', 'Kharmas', 'Adhik maas', 'Guru asta', 'Chaturmas', 'Kharmas']
+            check(len(set(ds)) > 20 and not out and [x.split(': ')[1].split(' (')[0] for x in y['skip']] == names, f"8 weddings 2026: {len(set(ds))} days, all of them in the published list, {len(y['skip'])} stretches left out {out[:5] if out else ''}{'' if [x.split(': ')[1].split(' (')[0] for x in y['skip']] == names else y['skip']}")
+            x1 = await found('vivah', '2026-12-17', '2027-01-13'); x2 = await found('vivah', '2026-12-17', '2027-01-13', False); x3 = await found('yatra', '2026-12-17', '2027-01-13')
+            check(not x1['days'] and '14 Jan 2027' in x1['text'] and len(x1['skip']) == 1 and len(x2['days']) > 3 and not x2['skip'] and len(x3['days']) > 3 and not x3['skip'], f"8 Kharmas: no wedding day, the next open day is named; the box brings them back; a journey is free {len(x1['days'])} {len(x2['days'])} {len(x3['days'])}")
+            r = await g.evaluate("""N => { const E = __t; let s = 20261224; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), A = E('A'), bad = []; let n = 0, lords = 0;
+              const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d; };
+              for (let i = 0; i < N; i++) { const inp = { y: ri(1935, 2024), m: ri(1, 12), d: ri(1, 28), hh: ri(0, 23), mm: ri(0, 59), ss: 0, tz: 5.5, lat: ri(8, 34) + rnd(), lon: ri(69, 95) + rnd(), nodeMode: 'mean', ayan: 'lahiri', rise: 'visible', name: 'x', gender: rnd() < .5 ? 'male' : 'female' };
+                const c = A.makeChart(inp), X = E('ctx23')('en', c), SB = E('SB23'), id = JSON.stringify([inp.y, inp.m, inp.d, inp.hh, inp.mm]); n++;
+                const p1 = plain(SB['s-planets'](X)).querySelectorAll('.s3q')[1].textContent, p2 = plain(SB['s-bala'](X)).querySelectorAll('.s3q')[1].textContent, a = p1.match(/Strong: .*? Weak: .*?\\./), b = p2.match(/Strong: .*? Weak: .*?\\./); if (!a || !b || a[0] !== b[0]) bad.push([id, 'strength', a && a[0], b && b[0]]);
+                const H = [...plain(E('bhava23')(X)).querySelectorAll('.s3c')].map(e => e.textContent); for (const k of E('AREA23')) { const z = E('area23')(c, k), it = z.items.find(q => q[1] === 'lord'); if (!it || !it[0]) continue; lords++; const t = E('lordLine23')(X, it[2], it[3], it[0]); if (!H.some(h => h.toLowerCase().includes(t.toLowerCase()))) bad.push([id, k, t]); }
+                const g = E('gems23')(X); for (const [p] of g.X) if (E('kind23')(c, p) === 'good') bad.push([id, 'gem refused to a helper', p]);
+                const T = E('gemTri31')(X); if (T.q2.length !== 3 || /[{}]|undefined/.test([T.h, T.q1, ...T.q2, T.q4].join(' '))) bad.push([id, 'three stones', T.q2]);
+                const nm = E('naam31')(X), own = nm.q2[0].match(/"(.+?)"/)[1], rest = nm.q2[1].split(': ')[1].replace(/\\.$/, '').split(', '); if (rest.length !== 3) bad.push([id, 'letters', own, rest]); }
+              return { n, lords, bad: bad.slice(0, 5), k: bad.length }; }""", int(os.environ.get('N8') or 250))
+            check(r['n'] >= 200 and r['lords'] > 500 and r['k'] == 0, f"8 {r['n']} random births: the same words about strength, rulers and gems on every page ({r['lords']} rulers) {r['bad'] if r['k'] else ''}"); await c.close()
         check(not errs, f'no page errors {errs[:3]}'); await b.close()
     print(f'\n{len(passes)} ok, {len(fails)} failed'); sys.exit(1 if fails else 0)
 asyncio.run(main())

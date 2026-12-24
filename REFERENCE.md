@@ -31,7 +31,8 @@ python tests/mobile_220_browser_test.py        # on a phone (Pixel 7; BROWSER=we
 python tests/sense_300_browser_test.py         # 3.0.0: the simple view: rules worked out twice on random charts, no contradictions, crowded house, questions, prashna, events, filters, milan, reports
 python tests/palm_300_browser_test.py          # 3.0.0: hast rekha from a photo
 python tests/detail_310_browser_test.py        # 3.1.0: a page for every subject, taps on every planet of every chart, aspects and yogas in words, one word for one time
-python tests/look_311_browser_test.py          # 3.1.1: nothing cut off or empty on any page, the menu of a phone, the short print on two pages
+node --test tests/fest_311.test.cjs            # 3.1.1: vrat and tyohar against published lists for New Delhi, India and California, and the years with a special rule
+python tests/look_311_browser_test.py          # 3.1.1: nothing cut off or empty on any page, the menu of a phone, the short print on two pages, pages that do what they say
 python3 tools/audit/many/many.py numbers 0 5000      # 3.1.0: random kundlis worked out again by a second program
 python3 tools/audit/many/many.py words 0 5000 hn 2   # 3.1.0: every page of random kundlis read back (hn, hi, en, sa, ta, te, kn, ml, ur)
 ```
@@ -171,7 +172,26 @@ An outside review (another AI assistant) listed possible faults. Each one was ch
 
 ## Changes and checks in 3.1.1
 
-No calculation and no verdict changed. After 3.1.0 was out, every page was looked at once more the way a person sees it, on a phone and on a laptop. Put right:
+The planets, the dashas, the strengths and the verdicts of a kundli are the ones of 3.1.0. After it was out, every page was looked at once more the way a person sees it, on a phone and on a laptop, and what a page says was compared with what it does and with published lists.
+
+**Dates put right**
+
+- **Vrat and tyohar.** A festival was placed by its tithi at its time of day alone. The panchang texts know more, and without it Raksha Bandhan 2026 stood a day early and Holi, Akshaya Tritiya, Karwa Chauth, Dussehra or Chhath a day off in some years. The rules now: Holika Dahan and Raksha Bandhan keep away from Bhadra (and move to the next day only if Purnima lasts long enough there: three and a half prahars, three muhurtas); Akshaya Tritiya needs three muhurtas after sunrise; when Chaturthi meets no moonrise, Karwa Chauth is the day it rules at sunrise; Dussehra looks at Shravana nakshatra; Janmashtami is the later of two midnights; Chhath goes by the tithi at sunrise; an Ekadashi that rules two sunrises is kept on the second, and one whose Dwadashi touches no sunrise a day earlier, so that the fast can be broken (the Smarta rule)
+- **22 more days** in the month calendar: Lohri, Sheetala Ashtami, Parashurama and Narasimha Jayanti, Vat Savitri, Shani Jayanti, Vat Purnima, Ganga Dussehra (in the adhik month when Jyeshtha comes twice), Rath Yatra, Hariyali and Kajari Teej, Varalakshmi Vratam, Onam, Rishi Panchami, Radha Ashtami, Pitru Paksha and Sarva Pitru Amavasya, Tulsi Vivah, Kaal Bhairav Jayanti, Vivah Panchami, Gita and Dattatreya Jayanti; Purnima, Amavasya and each sankranti stand in the list of the month too
+- **Muhurta** offered wedding days in Kharmas. Now the stretches in which tradition keeps no wedding are left out and named: Kharmas (the Sun in Dhanu or Meena), Chaturmas (Devshayani to Dev Uthani Ekadashi), an adhik month, Jupiter or Venus hidden near the Sun (Jupiter within 11° of it; Venus within 6.6°, or 8° when it runs backwards, which gives the days panchangs print), and Holashtak; for mundan also Dakshinayan; for a vehicle, a business or land only Kharmas and the adhik month; none for a journey or a naming. One box brings them back. If nothing is left, the next open day is named. An hour before sunrise is listed under the evening before, with its own date beside it. The month calendar names the same stretches
+
+**What a page said and what it did**
+
+- "Tap a day" in the month calendar did nothing; it opens that day now, and the word for the day (good, plain, with care) is one judgement on both pages. The day of the birth star is a plain day, never a good one for something new
+- On the pages of a day, of the transit wheel and of the biorhythm the card above went on speaking of today after another date was chosen; the simple view of the worksheet asked for a date and had no field for it
+- The page of planet strength named the planet with the fewest points as the weakest while the page of positions named another (a planet close to the Sun, for example). Both name the same planets now; the order by points stands beside it, with the reason why the two can differ
+- About a ruling planet the list of the houses could say "sits well, in house 11" and a subject of life "in house 11, where it has to work harder". One sentence now, from one judgement: its house and what it can do
+- **Gems.** A planet that rules house 5 or 9 and a hard house too (Jupiter for Leo, Saturn for Virgo and others) was "do not wear" though the cards called it a helper; it is "only after an expert check" or "not needed" now, and no helper has its gem refused. The three stones that most software names (life, benefic, lucky: lords of the lagna, house 5 and house 9) are shown, each with the verdict of this chart
+- **Letters for a name.** The letter of the own quarter was listed again among "the others", and names with it did not come first
+
+**What the eye found**
+
+
 
 - **Finding a page on a phone.** The list of all 43 pages stood about six screens down on the home page. Now the last button of the bar at the foot is *Menu*: it opens the whole list, and a word typed there (in the chosen language, or an everyday English, Hinglish or Hindi word such as "shaadi", "naukri", "grahan") leaves only the pages that belong to it; the ten subjects of life are found by name too. The same search stands over the list beside the page on a computer. The back button of the phone closes the menu first
 - **Tables wider than their place.** Some were cut off at the right edge without a word: the ghati-pal values, the biorhythm table and the transit table on a phone, the dasha tables on a laptop, and in the Expert view of the Western chart the very column that says what an aspect does. Now the words in a table wrap first; when that is not enough, the names in the first column stay in view while the rest slides, and a line above says that there is more
@@ -184,7 +204,9 @@ No calculation and no verdict changed. After 3.1.0 was out, every page was looke
 - **Sarvatobhadra chakra and Vimshopak** have enough room on a laptop, and long nakshatra names stay in one piece
 - Coloured labels no longer break over two lines; a link in the browser's blue has the colour of the app; the table of upagrahas, which stood without a heading in the Simple view, belongs to the Expert view; the selector "see the kundli from" has its name beside it
 
-**The check** (`tests/look_311_browser_test.py`): all 44 screens with their answers brought out, both views, 9 languages, at 360, 820 and 1280 px: nothing cut off without its line, no empty column, no broken label, no unstyled link, no floating dot; the menu with its search, its four ways to close and the back button; the short print of random births in every language, A4 and Letter, never more than two pages. The saved web report is opened on a phone and the Word report is read back in every language: no empty column, no doubled mark, no row or chart that may be cut.
+**The check** (`tests/look_311_browser_test.py`): all 44 screens with their answers brought out, both views, 9 languages, at 360, 820 and 1280 px: nothing cut off without its line, no empty column, no broken label, no unstyled link, no floating dot; the menu with its search, its four ways to close and the back button; the short print of random births in every language, A4 and Letter, never more than two pages. The saved web report is opened on a phone and the Word report is read back in every language: no empty column, no doubled mark, no row or chart that may be cut. A tap on every day of a month, the cards above the date fields, the wedding days of 2026 (all among the days drikpanchang.com gives for New Delhi) and 250 random births on which strength, rulers and gems must be told in the same words on every page.
+
+**The festival dates** (`tests/fest_311.test.cjs`): 79 dates of the drikpanchang.com list for New Delhi 2026, every Ekadashi among them; 39 dates of lists for India 2027; 40 dates for Lancaster, California, 2027 (another latitude, another time zone, summer time); 97 dates of 2012 to 2025 in the very years in which the simple rule of a tithi gives the wrong day; and 1900 to 2199 without a hole: each festival once a year, Holi the day after the fire. Lists differ among themselves: for 2027 the holiday list of the Government of India has Holi on 23 March, the rule of the texts and most panchangs 22 March.
 
 ## Changes and checks in 3.1.0
 
