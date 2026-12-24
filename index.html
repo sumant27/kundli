@@ -555,7 +555,7 @@ body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 
 .wrap31 td:not(.n),.wrap31 th,.wrap31 .tag{white-space:normal}.aspt td.small{white-space:normal;min-width:17em}#cd31 td{white-space:normal}@media(min-width:641px){#cd31 td:first-child{min-width:9em}#cd31 td:nth-child(n+2){min-width:13em}}table.mudda td.small::before{content:none!important}#ghKundli td.n{white-space:normal}
 .phl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.phl .lv{order:2}.phl small{order:3;grid-column:1/-1}.phl:not(.mon31){max-width:460px}@media(max-width:480px){.phl li{font-size:14.5px;column-gap:8px}.phl .lv{font-size:12.5px;padding-inline:8px}}
 body.m-saral #mhGroups:not([data-w=custom]){display:none}body.m-saral .mhres :is(td,th):nth-child(n+4){display:none}
-@media(min-width:1100px){.sbcg{grid-template-columns:minmax(0,720px) minmax(0,1fr)}.balg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}#tVim :is(td,th){padding-inline:5px}:is(input[type=checkbox],input[type=radio]){flex:none}#s-num .srl,#numOut{scroll-margin-top:76px}.s3day{margin:10px 0 4px;font-size:16px}.mhskip{margin:8px 0 12px}.mhskip p{margin:0 0 4px}.mhskip ul{margin:0;padding-inline-start:18px}.mhskip li{margin:3px 0}
+@media(min-width:1100px){.sbcg{grid-template-columns:minmax(0,720px) minmax(0,1fr)}.balg{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}#tVim :is(td,th){padding-inline:5px}:is(input[type=checkbox],input[type=radio]){flex:none}#s-num .srl,#numOut{scroll-margin-top:76px}.s3day{margin:10px 0 4px;font-size:16px}:is(.mhskip,.mhself){margin:8px 0 12px}:is(.mhskip,.mhself) p{margin:0 0 4px}:is(.mhskip,.mhself) ul{margin:0;padding-inline-start:18px}:is(.mhskip,.mhself) li{margin:3px 0}
 @media(min-width:1100px) and (max-width:1499px){.dtree{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dtree>*,.dtree>:nth-child(n+4){grid-column:auto}}
 @media(min-width:1500px){.dtree table{font-size:14px}.dtree :is(td,th){padding-inline:5px}}
 @media(max-width:400px){.dtree :is(td,th){padding-inline:3px}}
@@ -5438,9 +5438,10 @@ function renderLkDasha() {
 // ---------- muhurta finder ----------
 const BAD_YOGA = [1, 6, 9, 10, 13, 15, 17, 19, 27], GOOD_TITHI = [2, 3, 5, 7, 10, 11, 12, 13, 15, 16, 17, 18, 20, 22, 25, 26, 27];
 const range = n => Array.from({ length: n }, (_, i) => i);
+// griha is a new house: the fixed and the soft stars of Muhurta Chintamani (Dhanishta and Shatabhisha are for an old or repaired one)
 const MH_PRESET = {
   vivah: { wd: [1, 3, 4, 5], nk: [3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26], ti: [2, 3, 5, 7, 10, 11, 12, 13, 15, 16, 17, 18, 20, 22, 25] },
-  griha: { wd: [1, 3, 4, 5], nk: [3, 4, 11, 13, 16, 20, 22, 23, 25, 26], ti: [2, 3, 5, 7, 10, 11, 12, 13, 17, 18, 20] },
+  griha: { wd: [1, 3, 4, 5], nk: [3, 4, 11, 13, 16, 20, 25, 26], ti: [2, 3, 5, 7, 10, 11, 12, 13, 17, 18, 20] },
   vahan: { wd: [1, 3, 4, 5], nk: [0, 3, 4, 6, 7, 12, 13, 14, 16, 21, 22, 23, 26], ti: GOOD_TITHI },
   vyapar: { wd: [1, 3, 4, 5], nk: [0, 3, 4, 7, 11, 12, 13, 16, 20, 21, 25, 26], ti: [2, 3, 5, 7, 10, 11, 12, 13, 17, 18, 20] },
   yatra: { wd: [1, 3, 4, 5], nk: [0, 4, 6, 7, 12, 16, 21, 22, 26], ti: [2, 3, 5, 7, 10, 11, 13, 17, 18, 20, 22, 25, 26] },
@@ -5450,8 +5451,10 @@ const MH_PRESET = {
   bhoomi: { wd: [1, 3, 4, 5], nk: [3, 4, 9, 11, 15, 16, 18, 20, 22, 25], ti: [2, 3, 5, 6, 10, 11, 12, 13, 15, 17, 18, 20] }
 };
 // 3.1.1: the stretches of the year in which a work is not kept, whatever the day itself says: Kharmas (the Sun in Dhanu or Meena), Chaturmas
-// (Devshayani to Dev Uthani Ekadashi), an adhik month, Jupiter or Venus hidden near the Sun, Holashtak (north India) and, for mundan, Dakshinayan
-const MH_SEASON = { vivah: ['khar', 'adhik', 'chatur', 'guru', 'shukra', 'hol'], griha: ['khar', 'adhik', 'chatur', 'guru', 'shukra', 'hol'], mundan: ['khar', 'adhik', 'dak', 'guru', 'shukra', 'hol'], vidya: ['khar', 'adhik', 'guru', 'shukra'], vahan: ['khar', 'adhik'], vyapar: ['khar', 'adhik'], bhoomi: ['khar', 'adhik'] };
+// (Devshayani to Dev Uthani Ekadashi), an adhik month, Pitru Paksha, Jupiter or Venus hidden near the Sun, Holashtak (north India) and, for mundan, Dakshinayan
+const MH_SEASON = { vivah: ['khar', 'adhik', 'chatur', 'guru', 'shukra', 'hol'], griha: ['khar', 'adhik', 'chatur', 'guru', 'shukra', 'hol'], mundan: ['khar', 'adhik', 'dak', 'guru', 'shukra', 'hol'], vidya: ['khar', 'adhik', 'pitru', 'guru', 'shukra', 'hol'], vahan: ['khar', 'adhik', 'pitru', 'hol'], vyapar: ['khar', 'adhik', 'pitru', 'hol'], bhoomi: ['khar', 'adhik', 'pitru', 'hol'] };
+// days that tradition counts good in themselves for a work (the three full ones of 'saadhe teen muhurat', and Dhanteras, Vasant Panchami, Dev Uthani where they are kept)
+const MH_SELF = { vivah: ['vasant', 'akshaya', 'devUthani'], griha: ['chaitraNav', 'akshaya', 'dussehra'], vahan: ['chaitraNav', 'akshaya', 'dussehra', 'dhanteras'], vyapar: ['chaitraNav', 'akshaya', 'dussehra', 'dhanteras'], bhoomi: ['chaitraNav', 'akshaya', 'dussehra', 'dhanteras'], vidya: ['vasant', 'akshaya', 'dussehra'] };
 function mhWhy(jd, keys, months) {
   const sun = A.bodySid('Sun', jd, 'mean', true), S = A.sgn(sun), mo = months.find(m => jd >= m.start && jd < m.end) || {}, M = mo.month, ti = tithiAtJd(jd);
   const sep = p => { const d = Math.abs(A.bodySid(p, jd, 'mean', true) - sun) % 360; return d > 180 ? 360 - d : d; };
@@ -5459,6 +5462,7 @@ function mhWhy(jd, keys, months) {
     if (k === 'khar' && (S === 8 || S === 11)) return 'khar:' + S;
     if (k === 'adhik' && mo.adhik) return k;
     if (k === 'chatur' && ((M === 3 && ti >= 10) || (M > 3 && M < 7) || (M === 7 && ti < 10))) return k;
+    if (k === 'pitru' && M === 5 && ti >= 15) return k;   // the dark half after Bhadrapada Purnima
     if (k === 'dak' && S >= 3 && S <= 8) return k;
     if (k === 'guru' && sep('Jupiter') < 11) return k;
     // Venus is out of sight about four days on either side of passing between us and the Sun (then it runs backwards), and about 26 days on the far side
@@ -5519,21 +5523,26 @@ function runMuhurta() {
   if (!(endJd > startJd)) { $('#mhOut').textContent = t('badInput'); return; }
   $('#mhOut').innerHTML = `<p class="status">${esc(t('mhBusy'))}</p>`;
   setTimeout(() => {
-    const keys = mhKeys(), runs = mhRuns(startJd, endJd, keys), open = []; let from0 = startJd; for (const r of runs) { if (r.a > from0) open.push([from0, r.a]); from0 = r.b; } if (from0 < endJd) open.push([from0, endJd]);
-    let res = []; for (const [startJd, endJd] of open) if (res.length <= 300) res.push(...A.muhurtaScan({ startJd, endJd, stepMin: 5, lat: inp.lat, lon: inp.lon, tz: inp.tz, offsetAt: jd => instantOff(inp, jd), weekdays: mhSel.wd, tithis: mhSel.ti, naks: mhSel.nk, yogas: mhSel.yg, karanas: mhSel.kr, lagnas: mhSel.lg,
-      avoidRahu: $('#mhRahu').checked, janmaNak: $('#mhTara').checked ? c.moonNak.index : null, janmaRashi: $('#mhChandra').checked ? c.moonSign : null, daylightOnly: $('#mhDayOnly').checked, max: 300 - Math.min(res.length, 299) }));
+    const lim = viewMode === 'expert' ? 300 : 6000, keys = mhKeys(), runs = mhRuns(startJd, endJd, keys), open = []; let from0 = startJd; for (const r of runs) { if (r.a > from0) open.push([from0, r.a]); from0 = r.b; } if (from0 < endJd) open.push([from0, endJd]);
+    let res = []; for (const [startJd, endJd] of open) if (res.length <= lim) res.push(...A.muhurtaScan({ startJd, endJd, stepMin: 5, lat: inp.lat, lon: inp.lon, tz: inp.tz, offsetAt: jd => instantOff(inp, jd), weekdays: mhSel.wd, tithis: mhSel.ti, naks: mhSel.nk, yogas: mhSel.yg, karanas: mhSel.kr, lagnas: mhSel.lg,
+      avoidRahu: $('#mhRahu').checked, janmaNak: $('#mhTara').checked ? c.moonNak.index : null, janmaRashi: $('#mhChandra').checked ? c.moonSign : null, daylightOnly: $('#mhDayOnly').checked, max: lim - Math.min(res.length, lim - 1) }));   // pieces: the plain view joins them first and then shows the first 300 stretches
     // the plain view tells one stretch of good time once; the Expert view splits it where the lagna, karana or nakshatra changes
     if (viewMode !== 'expert') res = res.reduce((o, w) => { const z = o[o.length - 1]; if (z && w.start - z.end < 1 / 1440 && w.wd === z.wd) z.end = w.end; else o.push({ ...w }); return o; }, []).filter(w => (w.end - w.start) * 1440 >= 20);   // a few minutes are of no use for a ceremony
     const nm = N(), tm = jd => { const l = localAt(inp, jd); return `${pad(l.hh)}:${pad(l.mm)}`; }, dt = jd => { const l = localAt(inp, jd); return `${l.d} ${nm.months[l.m - 1]} ${l.y}`; },
       // a day runs from sunrise to sunrise: an hour before sunrise is listed under the evening before, with its own date beside it
       ds = jd => { const l = localAt(inp, jd); return `${l.d} ${nm.months[l.m - 1]}`; }, dayOf = w => { const l = localAt(inp, w.start); return new Date(Date.UTC(l.y, l.m - 1, l.d)).getUTCDay() === w.wd ? w.start : w.start - 1; };
     const why = k => mhReason(k, nm), skip = runs.length ? `<div class="card flat small mhskip"><p>${esc(t('mhSkipT'))}</p><ul>${runs.map(r => `<li><b>${esc(dt(r.a))} – ${esc(dt(r.b))}</b>: ${esc(why(r.k))}</li>`).join('')}</ul></div>` : '';
+    // the days that are good in themselves, but never one inside a stretch that was just left out
+    let own = ''; if (MH_SELF[mhBase]) try {
+      const F = f22(), at = (y, m, d) => civilOff(inp, `${y}-${pad(m)}-${pad(d)}`, '12:00'), L = Object.entries(festivalsIn(y1, m1, d1, Math.max(1, Math.round(endJd - startJd)), inp, at, new Set(MH_SELF[mhBase]))).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => { const [y, m, d] = k.split('-').map(Number); return { j: A.localToJd(y, m, d, 12, 0, 0, at(y, m, d)), w: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), v }; }).filter(z => !runs.some(r => z.j >= r.a && z.j < r.b));
+      if (L.length) own = `<div class="card flat small mhself"><p>${esc(t('mhSelf'))}</p><ul>${L.map(z => `<li><b>${esc(dt(z.j))}</b> <span class="muted">${esc(nm.week[z.w])}</span>: ${esc(z.v.map(x => festName(x, F)).join(', '))}</li>`).join('')}</ul></div>`;
+    } catch (e) { console.error(e); }
     if (!res.length) {
       // nothing left because the season itself is closed: say from when it is open again
       let nx = ''; if (runs.length && runs[runs.length - 1].b >= endJd - 1e-6) { const late = mhRuns(endJd, endJd + 420, keys); let e = endJd; for (const r of late) { if (r.a > e + 1e-6) break; e = r.b; } if (e < endJd + 419) nx = `<p class="status">${esc(t('mhNext').replace('{d}', dt(e)))}</p>`; }
-      $('#mhOut').innerHTML = `<p class="status">${esc(t('mhNone'))}</p>${nx}${skip}`; return;
+      $('#mhOut').innerHTML = `<p class="status">${esc(t('mhNone'))}</p>${nx}${own}${skip}`; return;
     }
-    $('#mhOut').innerHTML = `<p class="status">${esc(t('mhFound').replace('{n}', res.length > 300 ? '300+' : res.length))}${res.length > 300 ? ' ' + esc(t('mhLimit')) : ''}</p>${skip}<div class="scroll"><table class="mini mhres"><thead><tr><th>${esc(t('mhDate'))}</th><th>${esc(t('mhTime'))}</th><th class="n">${esc(t('mhDur'))}</th><th>${esc(t('tithi'))}</th><th>${esc(t('nakshatra'))}</th><th>${esc(t('yoga'))}</th><th>${esc(t('lagna'))}</th></tr></thead><tbody>` +
+    $('#mhOut').innerHTML = `<p class="status">${esc(t('mhFound').replace('{n}', res.length > 300 ? '300+' : res.length))}${res.length > 300 ? ' ' + esc(t('mhLimit')) : ''}</p>${own}${skip}<div class="scroll"><table class="mini mhres"><thead><tr><th>${esc(t('mhDate'))}</th><th>${esc(t('mhTime'))}</th><th class="n">${esc(t('mhDur'))}</th><th>${esc(t('tithi'))}</th><th>${esc(t('nakshatra'))}</th><th>${esc(t('yoga'))}</th><th>${esc(t('lagna'))}</th></tr></thead><tbody>` +
       res.slice(0, 300).map(w => `<tr><td>${esc(dt(dayOf(w)))} <span class="small muted">${esc(nm.week[w.wd])}</span></td><td>${dt(w.start) !== dt(dayOf(w)) ? `<span class="small muted">${esc(ds(w.start))}</span> ` : ''}${tm(w.start)} – ${dt(w.end) !== dt(w.start) ? `<span class="small muted">${esc(ds(w.end))}</span> ` : ''}${tm(w.end)}</td><td class="n">${((w.end - w.start) * 24).toFixed(1)}</td><td>${esc(`${w.tithi <= 15 ? nm.paksha.Shukla : nm.paksha.Krishna} ${tithiName(w.tithi, nm)}`)}</td><td>${esc(nm.naks[w.nak])}</td><td>${esc(nm.yoga[w.yoga - 1])}</td><td>${esc(nm.signs[w.lag])}</td></tr>`).join('') + '</tbody></table></div>';
   }, 30);
 }
@@ -7666,7 +7675,7 @@ const XT = {
     ghConv: 'Converter', ghH: 'Hours', ghM: 'Minutes', ghS: 'Seconds', ghG: 'Ghati', ghP: 'Pal', ghV: 'Vipal', ghIshta: 'This kundli', ghRev: 'Old kundli: ishta kaal to clock time', ghRevNote: 'Many old kundlis give the birth time as ishta kaal (ghati-pal after sunrise). Enter the date and the ishta kaal; the place is that of this kundli.',
     ghIshtaL: 'Ishta kaal', ghDin: 'Dinmaan (day length)', ghRatri: 'Ratrimaan (night length)', ghRise: 'Sunrise', ghSet: 'Sunset', ghBhayat: 'Bhayat (Moon in nakshatra so far)', ghBhabhog: 'Bhabhog (full nakshatra)', ghClock: 'Clock time', ghPlace: 'Place', ghNoRise: 'No sunrise on this date at this place.',
     calNote: 'Tithi and nakshatra are at sunrise (udaya tithi). The coloured mark is personal: Tara bala (nakshatra counted from your birth nakshatra) and Chandra bala (Moon counted from your Moon sign).',
-    calGood: 'favourable', calMid: 'mixed', calCare: 'go carefully', calPurnima: 'Purnima', calAmavasya: 'Amavasya', calEkadashi: 'Ekadashi', calSank: 'Sankranti', calKshaya: 'kshaya, between two sunrises', xDate: 'Date', calRise: 'Sunrise', calDasha: 'Your dasha this month', calTara: 'Tara', calChandra: 'Chandra bala',
+    calGood: 'favourable', calMid: 'ordinary', calCare: 'care', calPurnima: 'Purnima', calAmavasya: 'Amavasya', calEkadashi: 'Ekadashi', calSank: 'Sankranti', calKshaya: 'kshaya, between two sunrises', xDate: 'Date', calRise: 'Sunrise', calDasha: 'Your dasha this month', calTara: 'Tara', calChandra: 'Chandra bala',
     taraN: ['', 'Janma', 'Sampat', 'Vipat', 'Kshema', 'Pratyari', 'Sadhaka', 'Vadha', 'Mitra', 'Ati-mitra'],
     ephNote: 'Sidereal positions for each day at the chosen local time (time zone of this kundli). R = retrograde; a shaded cell means the planet entered a new sign since the previous day.', ephTime: 'Time', ephAyan: 'Ayanamsa', ephDay: 'Day',
     yanNote: 'The nine planet yantras (3 x 3 squares; every row, column and diagonal gives the same total). They are for worship and meditation: learn the method from a knowledgeable person. Highlighted yantras are for the planets that the Upay page suggests for this kundli.', yanSum: 'Total in each line'
@@ -7696,7 +7705,7 @@ const XT = {
     ghConv: 'Badlein (converter)', ghH: 'Ghante', ghM: 'Minute', ghS: 'Second', ghG: 'Ghati', ghP: 'Pal', ghV: 'Vipal', ghIshta: 'Is kundli ka', ghRev: 'Purani kundli: ishta kaal se ghadi ka samay', ghRevNote: 'Kai purani kundliyon mein janm samay ishta kaal (suryoday ke baad ghati-pal) mein likha hota hai. Tareekh aur ishta kaal daaliye; jagah is kundli wali li jayegi.',
     ghIshtaL: 'Ishta kaal', ghDin: 'Dinmaan (din ki lambai)', ghRatri: 'Ratrimaan (raat ki lambai)', ghRise: 'Suryoday', ghSet: 'Suryast', ghBhayat: 'Bhayat (nakshatra mein ab tak)', ghBhabhog: 'Bhabhog (poora nakshatra)', ghClock: 'Ghadi ka samay', ghPlace: 'Jagah', ghNoRise: 'Is tareekh ko is jagah suryoday nahi hota.',
     calNote: 'Tithi aur nakshatra suryoday ke samay ke hain (udaya tithi). Rang wala nishaan aapke liye hai: Tara bala (aapke janm nakshatra se gina) aur Chandra bala (aapki chandra rashi se gina).',
-    calGood: 'shubh', calMid: 'madhyam', calCare: 'sambhal ke', calPurnima: 'Purnima', calAmavasya: 'Amavasya', calEkadashi: 'Ekadashi', calSank: 'Sankranti', calKshaya: 'kshaya, do suryoday ke beech', xDate: 'Tareekh', calRise: 'Suryoday', calDasha: 'Is mahine aapki dasha', calTara: 'Tara', calChandra: 'Chandra bala',
+    calGood: 'anukool', calMid: 'saadharan', calCare: 'savdhani', calPurnima: 'Purnima', calAmavasya: 'Amavasya', calEkadashi: 'Ekadashi', calSank: 'Sankranti', calKshaya: 'kshaya, do suryoday ke beech', xDate: 'Tareekh', calRise: 'Suryoday', calDasha: 'Is mahine aapki dasha', calTara: 'Tara', calChandra: 'Chandra bala',
     taraN: ['', 'Janma', 'Sampat', 'Vipat', 'Kshema', 'Pratyari', 'Sadhaka', 'Vadha', 'Mitra', 'Ati-mitra'],
     ephNote: 'Har din chune gaye samay par grahon ki sidereal sthiti (is kundli ke time zone mein). R = vakri; rang wala khana matlab grah pichhle din ke baad nayi rashi mein aaya.', ephTime: 'Samay', ephAyan: 'Ayanamsa', ephDay: 'Din',
     yanNote: 'Nau grahon ke yantra (3 x 3 khane; har line, khade aur tirchhe mein jod barabar). Yeh puja aur dhyan ke liye hain: vidhi kisi jaankar se seekhiye. Highlight wale yantra un grahon ke hain jinke upay is kundli ke Upay page par diye gaye hain.', yanSum: 'Har line ka jod'
@@ -7726,7 +7735,7 @@ const XT = {
     ghConv: 'परिवर्तक', ghH: 'घंटे', ghM: 'मिनट', ghS: 'सेकंड', ghG: 'घटी', ghP: 'पल', ghV: 'विपल', ghIshta: 'इस कुंडली का', ghRev: 'पुरानी कुंडली: इष्टकाल से घड़ी का समय', ghRevNote: 'कई पुरानी कुंडलियों में जन्म समय इष्टकाल (सूर्योदय के बाद घटी-पल) में लिखा होता है। तिथि और इष्टकाल डालें; स्थान इसी कुंडली का लिया जाएगा।',
     ghIshtaL: 'इष्टकाल', ghDin: 'दिनमान', ghRatri: 'रात्रिमान', ghRise: 'सूर्योदय', ghSet: 'सूर्यास्त', ghBhayat: 'भयात (नक्षत्र में अब तक)', ghBhabhog: 'भभोग (पूरा नक्षत्र)', ghClock: 'घड़ी का समय', ghPlace: 'स्थान', ghNoRise: 'इस तिथि को इस स्थान पर सूर्योदय नहीं होता।',
     calNote: 'तिथि और नक्षत्र सूर्योदय के समय के हैं (उदया तिथि)। रंगीन चिह्न आपके लिए है: तारा बल (आपके जन्म नक्षत्र से गिना) और चंद्र बल (आपकी चंद्र राशि से गिना)।',
-    calGood: 'शुभ', calMid: 'मध्यम', calCare: 'सँभलकर', calPurnima: 'पूर्णिमा', calAmavasya: 'अमावस्या', calEkadashi: 'एकादशी', calSank: 'संक्रांति', calKshaya: 'क्षय, दो सूर्योदयों के बीच', xDate: 'तारीख', calRise: 'सूर्योदय', calDasha: 'इस महीने आपकी दशा', calTara: 'तारा', calChandra: 'चंद्र बल',
+    calGood: 'अनुकूल', calMid: 'साधारण', calCare: 'सावधानी', calPurnima: 'पूर्णिमा', calAmavasya: 'अमावस्या', calEkadashi: 'एकादशी', calSank: 'संक्रांति', calKshaya: 'क्षय, दो सूर्योदयों के बीच', xDate: 'तारीख', calRise: 'सूर्योदय', calDasha: 'इस महीने आपकी दशा', calTara: 'तारा', calChandra: 'चंद्र बल',
     taraN: ['', 'जन्म', 'संपत्', 'विपत्', 'क्षेम', 'प्रत्यरि', 'साधक', 'वध', 'मित्र', 'अति-मित्र'],
     ephNote: 'हर दिन चुने गए समय पर ग्रहों की निरयण स्थिति (इस कुंडली के समय क्षेत्र में)। R = वक्री; रंगीन खाना यानी ग्रह पिछले दिन के बाद नई राशि में आया।', ephTime: 'समय', ephAyan: 'अयनांश', ephDay: 'दिन',
     yanNote: 'नौ ग्रहों के यंत्र (3 x 3 खाने; हर पंक्ति, स्तंभ और विकर्ण का योग समान)। ये पूजा और ध्यान के लिए हैं: विधि किसी जानकार से सीखें। हाइलाइट किए यंत्र उन ग्रहों के हैं जिनके उपाय इस कुंडली के उपाय पृष्ठ पर दिए गए हैं।', yanSum: 'हर पंक्ति का योग'
@@ -11415,7 +11424,7 @@ southApply('ta', {
     ghRevNote: 'பல பழைய ஜாதகங்கள் பிறந்த நேரத்தை இஷ்ட காலமாக (சூரிய உதயத்துக்குப் பின் நாழிகை-விநாழிகை) தருகின்றன. தேதியையும் இஷ்ட காலத்தையும் உள்ளிடுங்கள்; இடம் இந்த ஜாதகத்துடையது.',
     ghIshtaL: 'இஷ்ட காலம்', ghDin: 'தினமானம் (பகல் நீளம்)', ghRatri: 'ராத்திரிமானம் (இரவு நீளம்)', ghRise: 'சூரிய உதயம்', ghSet: 'சூரிய அஸ்தமனம்', ghBhayat: 'பயாத் (இதுவரை நட்சத்திரத்தில் சந்திரன்)', ghBhabhog: 'பபோக் (முழு நட்சத்திரம்)', ghClock: 'கடிகார நேரம்', ghPlace: 'இடம்', ghNoRise: 'இந்தத் தேதியில் இந்த இடத்தில் சூரிய உதயம் இல்லை.',
     calNote: 'திதியும் நட்சத்திரமும் சூரிய உதயத்தில் (உதய திதி). நிறக் குறி தனிப்பட்டது: தாரா பலம் (உங்கள் பிறப்பு நட்சத்திரத்திலிருந்து எண்ணிய நட்சத்திரம்) மற்றும் சந்திர பலம் (உங்கள் சந்திர ராசியிலிருந்து எண்ணிய சந்திரன்).',
-    calGood: 'சாதகம்', calMid: 'கலவை', calCare: 'கவனமாக', calPurnima: 'பௌர்ணமி', calAmavasya: 'அமாவாசை', calEkadashi: 'ஏகாதசி', calSank: 'சங்கராந்தி', calKshaya: 'க்ஷயம், இரு உதயங்களுக்கு இடையில்', xDate: 'தேதி', calRise: 'சூரிய உதயம்', calDasha: 'இந்த மாதம் உங்கள் தசை', calTara: 'தாரை', calChandra: 'சந்திர பலம்',
+    calGood: 'சாதகம்', calMid: 'சாதாரணம்', calCare: 'கவனம்', calPurnima: 'பௌர்ணமி', calAmavasya: 'அமாவாசை', calEkadashi: 'ஏகாதசி', calSank: 'சங்கராந்தி', calKshaya: 'க்ஷயம், இரு உதயங்களுக்கு இடையில்', xDate: 'தேதி', calRise: 'சூரிய உதயம்', calDasha: 'இந்த மாதம் உங்கள் தசை', calTara: 'தாரை', calChandra: 'சந்திர பலம்',
     taraN: ['', 'ஜன்ம', 'சம்பத்', 'விபத்', 'க்ஷேம', 'பிரத்யரி', 'சாதக', 'வத', 'மித்ர', 'அதி மித்ர'],
     ephNote: 'தேர்ந்த உள்ளூர் நேரத்தில் (இந்த ஜாதகத்தின் நேர மண்டலம்) ஒவ்வொரு நாளுக்குமான நிராயன நிலைகள். வ = வக்ரம்; நிழலிட்ட கட்டம் என்றால் முந்தைய நாளிலிருந்து கிரகம் புதிய ராசிக்கு நுழைந்துள்ளது.',
     ephTime: 'நேரம்', ephAyan: 'அயனாம்சம்', ephDay: 'நாள்',
@@ -11715,7 +11724,7 @@ southApply('te', {
     ghRevNote: 'చాలా పాత జాతకాలు పుట్టిన సమయాన్ని ఇష్టకాలంగా (సూర్యోదయం తర్వాత ఘటి-పల) ఇస్తాయి. తేదీ, ఇష్టకాలం నమోదు చేయండి; స్థలం ఈ జాతకానిది.',
     ghIshtaL: 'ఇష్టకాలం', ghDin: 'దినమానం (పగటి నిడివి)', ghRatri: 'రాత్రిమానం (రాత్రి నిడివి)', ghRise: 'సూర్యోదయం', ghSet: 'సూర్యాస్తమయం', ghBhayat: 'భయాత్ (ఇప్పటివరకు నక్షత్రంలో చంద్రుడు)', ghBhabhog: 'భభోగ్ (పూర్తి నక్షత్రం)', ghClock: 'గడియార సమయం', ghPlace: 'స్థలం', ghNoRise: 'ఈ తేదీన ఈ స్థలంలో సూర్యోదయం లేదు.',
     calNote: 'తిథి, నక్షత్రం సూర్యోదయ సమయానివి (ఉదయ తిథి). రంగు గుర్తు వ్యక్తిగతం: తారాబలం (మీ జన్మ నక్షత్రం నుండి లెక్కించిన నక్షత్రం), చంద్రబలం (మీ చంద్ర రాశి నుండి లెక్కించిన చంద్రుడు).',
-    calGood: 'అనుకూలం', calMid: 'మిశ్రమం', calCare: 'జాగ్రత్త', calPurnima: 'పౌర్ణమి', calAmavasya: 'అమావాస్య', calEkadashi: 'ఏకాదశి', calSank: 'సంక్రాంతి', calKshaya: 'క్షయ, రెండు సూర్యోదయాల మధ్య', xDate: 'తేదీ', calRise: 'సూర్యోదయం', calDasha: 'ఈ నెలలో మీ దశ', calTara: 'తార', calChandra: 'చంద్రబలం',
+    calGood: 'అనుకూలం', calMid: 'సాధారణం', calCare: 'జాగ్రత్త', calPurnima: 'పౌర్ణమి', calAmavasya: 'అమావాస్య', calEkadashi: 'ఏకాదశి', calSank: 'సంక్రాంతి', calKshaya: 'క్షయ, రెండు సూర్యోదయాల మధ్య', xDate: 'తేదీ', calRise: 'సూర్యోదయం', calDasha: 'ఈ నెలలో మీ దశ', calTara: 'తార', calChandra: 'చంద్రబలం',
     taraN: ['', 'జన్మ', 'సంపత్', 'విపత్', 'క్షేమ', 'ప్రత్యరి', 'సాధక', 'వధ', 'మిత్ర', 'అతిమిత్ర'],
     ephNote: 'ఎంచుకున్న స్థానిక సమయంలో (ఈ జాతకం టైమ్ జోన్) ప్రతి రోజుకు నిరయన స్థానాలు. వ = వక్రం; షేడ్ చేసిన గడి అంటే ముందు రోజు నుండి గ్రహం కొత్త రాశిలోకి ప్రవేశించింది.',
     ephTime: 'సమయం', ephAyan: 'అయనాంశం', ephDay: 'రోజు',
@@ -12015,7 +12024,7 @@ southApply('kn', {
     ghRevNote: 'ಹಲವು ಹಳೆಯ ಜಾತಕಗಳು ಹುಟ್ಟಿದ ಸಮಯವನ್ನು ಇಷ್ಟಕಾಲವಾಗಿ (ಸೂರ್ಯೋದಯದ ನಂತರ ಘಟಿ-ಪಲ) ನೀಡುತ್ತವೆ. ದಿನಾಂಕ ಮತ್ತು ಇಷ್ಟಕಾಲ ನಮೂದಿಸಿ; ಸ್ಥಳ ಈ ಜಾತಕದ್ದು.',
     ghIshtaL: 'ಇಷ್ಟಕಾಲ', ghDin: 'ದಿನಮಾನ (ಹಗಲಿನ ಉದ್ದ)', ghRatri: 'ರಾತ್ರಿಮಾನ (ರಾತ್ರಿಯ ಉದ್ದ)', ghRise: 'ಸೂರ್ಯೋದಯ', ghSet: 'ಸೂರ್ಯಾಸ್ತ', ghBhayat: 'ಭಯಾತ್ (ಇಲ್ಲಿಯವರೆಗೆ ನಕ್ಷತ್ರದಲ್ಲಿ ಚಂದ್ರ)', ghBhabhog: 'ಭಭೋಗ್ (ಪೂರ್ಣ ನಕ್ಷತ್ರ)', ghClock: 'ಗಡಿಯಾರದ ಸಮಯ', ghPlace: 'ಸ್ಥಳ', ghNoRise: 'ಈ ದಿನಾಂಕದಂದು ಈ ಸ್ಥಳದಲ್ಲಿ ಸೂರ್ಯೋದಯ ಇಲ್ಲ.',
     calNote: 'ತಿಥಿ ಮತ್ತು ನಕ್ಷತ್ರ ಸೂರ್ಯೋದಯದ ಸಮಯದವು (ಉದಯ ತಿಥಿ). ಬಣ್ಣದ ಗುರುತು ವೈಯಕ್ತಿಕ: ತಾರಾಬಲ (ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ ಎಣಿಸಿದ ನಕ್ಷತ್ರ) ಮತ್ತು ಚಂದ್ರಬಲ (ನಿಮ್ಮ ಚಂದ್ರ ರಾಶಿಯಿಂದ ಎಣಿಸಿದ ಚಂದ್ರ).',
-    calGood: 'ಅನುಕೂಲ', calMid: 'ಮಿಶ್ರ', calCare: 'ಎಚ್ಚರ', calPurnima: 'ಹುಣ್ಣಿಮೆ', calAmavasya: 'ಅಮಾವಾಸ್ಯೆ', calEkadashi: 'ಏಕಾದಶಿ', calSank: 'ಸಂಕ್ರಾಂತಿ', calKshaya: 'ಕ್ಷಯ, ಎರಡು ಸೂರ್ಯೋದಯಗಳ ನಡುವೆ', xDate: 'ದಿನಾಂಕ', calRise: 'ಸೂರ್ಯೋದಯ', calDasha: 'ಈ ತಿಂಗಳು ನಿಮ್ಮ ದಶೆ', calTara: 'ತಾರೆ', calChandra: 'ಚಂದ್ರಬಲ',
+    calGood: 'ಅನುಕೂಲ', calMid: 'ಸಾಮಾನ್ಯ', calCare: 'ಎಚ್ಚರ', calPurnima: 'ಹುಣ್ಣಿಮೆ', calAmavasya: 'ಅಮಾವಾಸ್ಯೆ', calEkadashi: 'ಏಕಾದಶಿ', calSank: 'ಸಂಕ್ರಾಂತಿ', calKshaya: 'ಕ್ಷಯ, ಎರಡು ಸೂರ್ಯೋದಯಗಳ ನಡುವೆ', xDate: 'ದಿನಾಂಕ', calRise: 'ಸೂರ್ಯೋದಯ', calDasha: 'ಈ ತಿಂಗಳು ನಿಮ್ಮ ದಶೆ', calTara: 'ತಾರೆ', calChandra: 'ಚಂದ್ರಬಲ',
     taraN: ['', 'ಜನ್ಮ', 'ಸಂಪತ್', 'ವಿಪತ್', 'ಕ್ಷೇಮ', 'ಪ್ರತ್ಯರಿ', 'ಸಾಧಕ', 'ವಧ', 'ಮಿತ್ರ', 'ಅತಿಮಿತ್ರ'],
     ephNote: 'ಆರಿಸಿದ ಸ್ಥಳೀಯ ಸಮಯದಲ್ಲಿ (ಈ ಜಾತಕದ ಸಮಯ ವಲಯ) ಪ್ರತಿ ದಿನದ ನಿರಯನ ಸ್ಥಾನಗಳು. ವ = ವಕ್ರ; ಛಾಯೆಯ ಕೋಶ ಎಂದರೆ ಹಿಂದಿನ ದಿನದಿಂದ ಗ್ರಹ ಹೊಸ ರಾಶಿಗೆ ಪ್ರವೇಶಿಸಿದೆ.',
     ephTime: 'ಸಮಯ', ephAyan: 'ಅಯನಾಂಶ', ephDay: 'ದಿನ',
@@ -12315,7 +12324,7 @@ southApply('ml', {
     ghRevNote: 'പല പഴയ ജാതകങ്ങളും ജനന സമയം ഇഷ്ടകാലമായി (സൂര്യോദയത്തിനു ശേഷമുള്ള നാഴിക-വിനാഴിക) നൽകുന്നു. തീയതിയും ഇഷ്ടകാലവും നൽകുക; സ്ഥലം ഈ ജാതകത്തിന്റേത്.',
     ghIshtaL: 'ഇഷ്ടകാലം', ghDin: 'ദിനമാനം (പകലിന്റെ ദൈർഘ്യം)', ghRatri: 'രാത്രിമാനം (രാത്രിയുടെ ദൈർഘ്യം)', ghRise: 'സൂര്യോദയം', ghSet: 'സൂര്യാസ്തമയം', ghBhayat: 'ഭയാത് (ഇതുവരെ നക്ഷത്രത്തിൽ ചന്ദ്രൻ)', ghBhabhog: 'ഭഭോഗ് (പൂർണ്ണ നക്ഷത്രം)', ghClock: 'ഘടികാര സമയം', ghPlace: 'സ്ഥലം', ghNoRise: 'ഈ തീയതിയിൽ ഈ സ്ഥലത്ത് സൂര്യോദയമില്ല.',
     calNote: 'തിഥിയും നക്ഷത്രവും സൂര്യോദയ സമയത്തേത് (ഉദയ തിഥി). നിറ അടയാളം വ്യക്തിപരം: താരാബലം (നിങ്ങളുടെ ജന്മ നക്ഷത്രത്തിൽ നിന്ന് എണ്ണിയ നക്ഷത്രം), ചന്ദ്രബലം (നിങ്ങളുടെ ചന്ദ്ര രാശിയിൽ നിന്ന് എണ്ണിയ ചന്ദ്രൻ).',
-    calGood: 'അനുകൂലം', calMid: 'മിശ്രം', calCare: 'ശ്രദ്ധ', calPurnima: 'പൗർണ്ണമി', calAmavasya: 'അമാവാസി', calEkadashi: 'ഏകാദശി', calSank: 'സംക്രാന്തി', calKshaya: 'ക്ഷയം, രണ്ട് സൂര്യോദയങ്ങൾക്കിടയിൽ', xDate: 'തീയതി', calRise: 'സൂര്യോദയം', calDasha: 'ഈ മാസം നിങ്ങളുടെ ദശ', calTara: 'താര', calChandra: 'ചന്ദ്രബലം',
+    calGood: 'അനുകൂലം', calMid: 'സാധാരണം', calCare: 'ശ്രദ്ധ', calPurnima: 'പൗർണ്ണമി', calAmavasya: 'അമാവാസി', calEkadashi: 'ഏകാദശി', calSank: 'സംക്രാന്തി', calKshaya: 'ക്ഷയം, രണ്ട് സൂര്യോദയങ്ങൾക്കിടയിൽ', xDate: 'തീയതി', calRise: 'സൂര്യോദയം', calDasha: 'ഈ മാസം നിങ്ങളുടെ ദശ', calTara: 'താര', calChandra: 'ചന്ദ്രബലം',
     taraN: ['', 'ജന്മ', 'സമ്പത്', 'വിപത്', 'ക്ഷേമ', 'പ്രത്യരി', 'സാധക', 'വധ', 'മിത്ര', 'അതിമിത്ര'],
     ephNote: 'തിരഞ്ഞെടുത്ത പ്രാദേശിക സമയത്ത് (ഈ ജാതകത്തിന്റെ സമയ മേഖല) ഓരോ ദിവസത്തെയും നിരയന സ്ഥാനങ്ങൾ. വ = വക്രം; നിഴലിട്ട കള്ളി എന്നാൽ തലേന്ന് മുതൽ ഗ്രഹം പുതിയ രാശിയിൽ പ്രവേശിച്ചു.',
     ephTime: 'സമയം', ephAyan: 'അയനാംശം', ephDay: 'ദിവസം',
@@ -13144,8 +13153,8 @@ function kaalShare(dt, kaal, tithi, moonrise) {
   for (let i = 0; i < n; i++) { const j = n === 1 ? a : a + (b - a) * i / (n - 1); if (tithiAtJd(j) === tithi) hit++; }
   return hit / n;
 }
-// every festival, ekadashi and vrat between two dates at a place: [{ iso, keys: [...] }]
-function festivalsIn(y0, m0, d0, days, inp, offOf) {
+// every festival, ekadashi and vrat between two dates at a place: [{ iso, keys: [...] }]; with 'only' (a Set of keys of FEST) just those, which is quick for a whole year
+function festivalsIn(y0, m0, d0, days, inp, offOf, only) {
   const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`, dateOf = k => { const t = new Date(Date.UTC(y0, m0 - 1, d0 + k)); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
   const off0 = offOf(...dateOf(0)), j0 = A.localToJd(y0, m0, d0, 0, 0, 0, off0), j1 = j0 + days;
   const months = lunarMonths(j0, j1), out = {}, add = (k, key, extra) => { (out[k] = out[k] || []).push(extra ? [key, extra] : [key]); };
@@ -13173,15 +13182,18 @@ function festivalsIn(y0, m0, d0, days, inp, offOf) {
   const eka = (mo, T) => { let k = pick(mo, T, 'sunrise', 2); if (k == null) return k; const dt = times(k), nx = times(k + 1); if (dt && nx && tithiAtJd(dt.rise) === T && tithiAtJd(nx.rise) === (T + 2) % 30) k--; return k; };
   // the monthly vrats come in every lunar month, an adhik month too (Sankashti on Karwa Chauth day is listed with it)
   const monthly = mo => {
+    if (only) return;
     for (const T of [12, 27]) { const k = pick(mo, T, 'pradosh', 1); if (k != null && k >= 0 && k < days) add(k, 'pradosh'); }
     { const k = pick(mo, 18, 'moonrise', 1); if (k != null && k >= 0 && k < days) add(k, 'sankashti'); }
     { const k = pick(mo, 28, 'nishita', 1); if (k != null && k >= 0 && k < days && !(out[k] || []).some(x => x[0] === 'shivratri')) add(k, 'masikShiv'); }
   };
   const on = (k, key) => { if (k != null && k >= 0 && k < days) add(k, key); };
   for (const mo of months) {
-    if (mo.adhik && mo.month === 2) on(pick(mo, 9, 'sunrise', 1), 'gangaD');   // Ganga Dussehra is kept in the adhik month when Jyeshtha comes twice
+    if (!only && mo.adhik && mo.month === 2) on(pick(mo, 9, 'sunrise', 1), 'gangaD');   // Ganga Dussehra is kept in the adhik month when Jyeshtha comes twice
+    if (only && mo.adhik) continue;
     if (mo.adhik) { for (const [t, nmK] of [[10, 'Padmini'], [25, 'Parama']]) { const k = eka(mo, t); if (k != null && k >= 0 && k < days) add(k, 'eka', nmK); } monthly(mo); continue; }
     for (const [key, M, T, kaal, tie] of FEST) if (M === mo.month) {
+      if (only && !only.has(key)) continue;
       if (key === 'gangaD' && months.some(x => x.adhik && x.month === 2)) continue;
       let k = key === 'devUthani' || key === 'gita' ? eka(mo, T) : pick(mo, T, kaal, tie);
       // Holika Dahan and Raksha Bandhan avoid Bhadra (Vishti karana, the first half of Purnima). When Bhadra fills their time of day,
@@ -13191,11 +13203,14 @@ function festivalsIn(y0, m0, d0, days, inp, offOf) {
       if (key === 'dussehra' && k != null) { const dt = times(k), nx = times(k + 1); if (dt && nx) { const day = (z, f) => z.rise + f * (z.set - z.rise), shr = z => Math.floor(A.bodySid('Moon', day(z, 0.7), 'mean') / (40 / 3)) === 21; if (tithiAtJd(day(nx, 0.2)) === 9 && shr(nx) && !shr(dt)) k++; } }
       if (k != null && k >= 0 && k < days) { add(k, key); if (key === 'holika' && k + 1 < days) add(k + 1, 'holi'); }
     }
+    if (only) continue;
     for (const [T, nmK] of [[10, EKA_S[mo.month]], [25, EKA_K[mo.month]]]) { const k = eka(mo, T); if (k != null && k >= 0 && k < days) add(k, 'eka', nmK); }
     // Varalakshmi vrat: the Friday on or before Shravana Purnima
     if (mo.month === 4) { const k = pick(mo, 14, 'sunrise', 1); if (k != null) { const [y, m, d] = dateOf(k); on(k - (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 2) % 7, 'varalakshmi'); } }
     monthly(mo);
   }
+  const done = () => { const res = {}; for (const [k, v] of Object.entries(out)) { const [y, m, d] = dateOf(+k); res[iso(y, m, d)] = v; } return res; };
+  if (only) return done();
   // Onam: the day of Shravana nakshatra in the solar month of Simha (the later one if it comes twice)
   const thiru = k => { const dt = times(k), nk = j => Math.floor(A.bodySid('Moon', j, 'mean') / (40 / 3)); return !!dt && A.sgn(A.bodySid('Sun', dt.rise, 'mean')) === 4 && (nk(dt.rise) === 21 || (nk(dt.rise) === 20 && nk(dt.next) === 22)); };
   for (let k = 0; k < days; k++) { const m = dateOf(k)[1]; if ((m === 8 || m === 9) && thiru(k) && !thiru(k - 1) && ![26, 27, 28].some(z => thiru(k + z))) add(k, 'onam'); }
@@ -13206,8 +13221,7 @@ function festivalsIn(y0, m0, d0, days, inp, offOf) {
     if (k >= 0 && k < days) add(k, s.sign === 9 ? 'makar' : 'mesha');
     if (s.sign === 9) on(k - 1, 'lohri');   // the evening before Makar Sankranti
   }
-  const res = {}; for (const [k, v] of Object.entries(out)) { const [y, m, d] = dateOf(+k); res[iso(y, m, d)] = v; }
-  return res;
+  return done();
 }
 function festName(x, F, l = ui) { return x[0] === 'eka' ? `${(EKA_N[l] || {})[x[1]] || x[1]} ${F.ekadashi}` : F.fest[x[0]] || F[x[0]] || x[0]; }
 
@@ -14129,7 +14143,7 @@ Object.assign(UI.ur, {
   numAdvMobTip: 'موبائل نمبر ہندسہ بہ ہندسہ نہیں بدلا جا سکتا: نیا نمبر یا دوسری سم لیتے وقت اسے استعمال کریں، اور آپریٹر کے دیے نمبروں میں سے چنیں۔', numAdvKeep: 'صرف علم الاعداد کے لیے چلتا ہوا موبائل نمبر یا رجسٹرڈ گاڑی نمبر نہ چھوڑیں: اسے تب استعمال کریں جب ویسے بھی نیا چن رہے ہوں۔', numCmpL: 'آپ کو پیش کیے گئے نمبر (اختیاری): کئی چسپاں کریں، ہر سطر میں ایک یا کوموں سے الگ، تاکہ دیکھیں کون سا موافق ہے', numCmpH: 'آپ کے ڈالے نمبر، بہترین پہلے', numRelNote: 'اعداد کی دوستی ان کے سیاروں کی فطری دوستی سے ہے (راہو اور کیتو عام رائے سے)۔',
   ghNote: '1 دن = 60 گھٹی؛ 1 گھٹی = 60 پل = 24 منٹ؛ 1 پل = 60 وِپل = 24 سیکنڈ۔ اِشٹ کال طلوع آفتاب سے پیدائش کے لمحے تک کا وقت ہے۔', ghConv: 'تبدیل کار', ghH: 'گھنٹے', ghM: 'منٹ', ghS: 'سیکنڈ', ghG: 'گھٹی', ghP: 'پل', ghV: 'وِپل', ghIshta: 'یہ کنڈلی', ghRev: 'پرانی کنڈلی: اِشٹ کال سے گھڑی کا وقت', ghRevNote: 'بہت سی پرانی کنڈلیاں وقت پیدائش اِشٹ کال (طلوع کے بعد گھٹی پل) میں دیتی ہیں۔ تاریخ اور اِشٹ کال ڈالیں؛ جگہ اسی کنڈلی کی ہے۔',
   ghIshtaL: 'اِشٹ کال', ghDin: 'دن مان (دن کی لمبائی)', ghRatri: 'رات مان (رات کی لمبائی)', ghRise: 'طلوع آفتاب', ghSet: 'غروب آفتاب', ghBhayat: 'بھیات (اب تک نکشتر میں چاند)', ghBhabhog: 'بھبھوگ (پورا نکشتر)', ghClock: 'گھڑی کا وقت', ghPlace: 'جگہ', ghNoRise: 'اس تاریخ کو اس جگہ سورج طلوع نہیں ہوتا۔',
-  calNote: 'تتھی اور نکشتر طلوع آفتاب کے وقت کے ہیں (اُدیہ تتھی)۔ رنگین نشان ذاتی ہے: تارا بل (آپ کے جنم نکشتر سے گنا نکشتر) اور چندر بل (آپ کی چاند راشی سے گنا چاند)۔', calGood: 'موافق', calMid: 'ملا جلا', calCare: 'احتیاط', calPurnima: 'پورنیما', calAmavasya: 'اماوس', calEkadashi: 'ایکادشی', calSank: 'سنکرانتی', calKshaya: 'کشیہ، دو طلوعوں کے درمیان', xDate: 'تاریخ', calRise: 'طلوع آفتاب', calDasha: 'اس مہینے آپ کی دشا', calTara: 'تارا', calChandra: 'چندر بل',
+  calNote: 'تتھی اور نکشتر طلوع آفتاب کے وقت کے ہیں (اُدیہ تتھی)۔ رنگین نشان ذاتی ہے: تارا بل (آپ کے جنم نکشتر سے گنا نکشتر) اور چندر بل (آپ کی چاند راشی سے گنا چاند)۔', calGood: 'موافق', calMid: 'عام', calCare: 'احتیاط', calPurnima: 'پورنیما', calAmavasya: 'اماوس', calEkadashi: 'ایکادشی', calSank: 'سنکرانتی', calKshaya: 'کشیہ، دو طلوعوں کے درمیان', xDate: 'تاریخ', calRise: 'طلوع آفتاب', calDasha: 'اس مہینے آپ کی دشا', calTara: 'تارا', calChandra: 'چندر بل',
   ephNote: 'چنے ہوئے مقامی وقت (اس کنڈلی کا ٹائم زون) پر ہر دن کی نِرین پوزیشنیں۔ و = وکری؛ رنگین خانہ یعنی سیارہ پچھلے دن کے بعد نئی راشی میں داخل ہوا۔', ephTime: 'وقت', ephAyan: 'اینانش', ephDay: 'دن', yanNote: 'نو سیاروں کے ینتر (3 x 3 خانے؛ ہر قطار، کالم اور وتر کا جوڑ ایک)۔ یہ پوجا اور دھیان کے لیے ہیں: طریقہ کسی جاننے والے سے سیکھیں۔ نمایاں ینتر ان سیاروں کے ہیں جو اُپائے صفحہ اس کنڈلی کے لیے بتاتا ہے۔', yanSum: 'ہر لکیر کا کل',
   secGochar: 'گوچر پہیہ اور گراف', gwNote: 'اندرونی دائرہ: پیدائش کے سیارے۔ بیرونی دائرہ: چنی تاریخ کے سیارے۔ راشیوں کے ساتھ اعداد لگن سے آپ کے گھر ہیں؛ چھوٹا دائرہ 27 نکشتر گنتا ہے۔ گوچر چلتا دیکھنے کے لیے سلائیڈر کھینچیں یا پلے دبائیں۔', gwPlay: 'چلائیں', gwPause: 'روکیں', gwToday: 'آج', gwBirth: 'پیدائش', gwTransit: 'گوچر', gwDay: 'دن', gwMonth: 'مہینہ', gwLeg: 'باہر: گوچر · اندر: پیدائش',
   gsT: 'اگلے 12 مہینوں کی گوچر طاقت (اشٹک ورگ)', gsNote: 'ہر خانہ ایک ہفتہ ہے۔ عدد اس راشی میں سیارے کے اپنے اشٹک ورگ پوائنٹ ہیں جس سے وہ گزر رہا ہے: 5 سے 8 سیارے کے نتائج کو سہارا دیتے ہیں، 4 اوسط، 0 سے 3 کمزور۔ راہو اور کیتو کا اپنا اشٹک ورگ نہیں۔',
@@ -15261,6 +15275,7 @@ aspM1|{P} has medium strength, so its gaze has a medium effect.
 aspW1|{P} is weak, so its gaze, good or hard, has only a light effect.
 yg|Favourable day
 ya|Ordinary day
+yr|Day for care
 kd|In your kundli
 nw|Now
 yrw|This year
@@ -16657,6 +16672,7 @@ aspM1|{P} ki taqat beech ki hai, isliye uski nazar ka asar bhi beech ka hai.
 aspW1|{P} kamzor hai, isliye uski nazar ka asar, achha ho ya sakht, halka hi rehta hai.
 yg|Anukool din
 ya|Saadharan din
+yr|Savdhani ka din
 kd|Kundli mein
 nw|Abhi
 yrw|Is saal
@@ -18053,6 +18069,7 @@ aspM1|{P} की ताक़त बीच की है, इसलिए उस
 aspW1|{P} कमज़ोर है, इसलिए उसकी नज़र का असर, अच्छा हो या सख़्त, हल्का ही रहता है।
 yg|अनुकूल दिन
 ya|साधारण दिन
+yr|सावधानी का दिन
 kd|कुंडली में
 nw|अभी
 yrw|इस साल
@@ -19495,6 +19512,7 @@ aspM1|{P} मध्यमबलः अस्ति, अतः तस्य द�
 aspW1|{P} दुर्बलः अस्ति, अतः तस्य दृष्टेः प्रभावः, शुभः कठोरः वा, लघुः एव।
 yg|अनुकूलं दिनम्
 ya|सामान्यं दिनम्
+yr|सावधानं दिनम्
 kd|कुण्डल्याम्
 nw|इदानीम्
 yrw|अस्मिन् वर्षे
@@ -20894,6 +20912,7 @@ aspM1|{P} நடுத்தர பலத்தில் உள்ளது; எ
 aspW1|{P} பலவீனமாக உள்ளது; எனவே அதன் பார்வை நல்லதோ கடுமையோ, விளைவு லேசாகவே இருக்கும்.
 yg|சாதகமான நாள்
 ya|சாதாரண நாள்
+yr|கவனம் தேவைப்படும் நாள்
 kd|ஜாதகத்தில்
 nw|இப்போது
 yrw|இந்த ஆண்டு
@@ -22293,6 +22312,7 @@ aspM1|{P} బలం మధ్యస్థం; కాబట్టి అతని
 aspW1|{P} బలహీనంగా ఉన్నాడు; కాబట్టి అతని దృష్టి మంచిదైనా కఠినమైనా, ప్రభావం తేలికగానే ఉంటుంది.
 yg|అనుకూలమైన రోజు
 ya|సాధారణ రోజు
+yr|జాగ్రత్త అవసరమైన రోజు
 kd|జాతకంలో
 nw|ఇప్పుడు
 yrw|ఈ సంవత్సరం
@@ -23692,6 +23712,7 @@ aspM1|{P} ಮಧ್ಯಮ ಬಲದಲ್ಲಿದೆ; ಆದ್ದರಿಂದ 
 aspW1|{P} ದುರ್ಬಲವಾಗಿದೆ; ಆದ್ದರಿಂದ ಅದರ ದೃಷ್ಟಿ ಒಳ್ಳೆಯದಿರಲಿ ಕಠಿಣವಿರಲಿ, ಪರಿಣಾಮ ಹಗುರವಾಗಿಯೇ ಇರುತ್ತದೆ.
 yg|ಅನುಕೂಲ ದಿನ
 ya|ಸಾಮಾನ್ಯ ದಿನ
+yr|ಎಚ್ಚರ ಬೇಕಾದ ದಿನ
 kd|ಜಾತಕದಲ್ಲಿ
 nw|ಈಗ
 yrw|ಈ ವರ್ಷ
@@ -25091,6 +25112,7 @@ aspM1|{P} ഇടത്തരം ബലത്തിലാണ്; അതിനാ�
 aspW1|{P} ദുർബലമാണ്; അതിനാൽ അതിന്റെ ദൃഷ്ടി നല്ലതായാലും കടുത്തതായാലും ഫലം ലഘുവായിരിക്കും.
 yg|അനുകൂല ദിവസം
 ya|സാധാരണ ദിവസം
+yr|ശ്രദ്ധ വേണ്ട ദിവസം
 kd|ജാതകത്തിൽ
 nw|ഇപ്പോൾ
 yrw|ഈ വർഷം
@@ -26533,6 +26555,7 @@ aspM1|{P} کی طاقت درمیانی ہے، اس لیے اس کی نظر کا 
 aspW1|{P} کمزور ہے، اس لیے اس کی نظر کا اثر، اچھا ہو یا سخت، ہلکا ہی رہتا ہے۔
 yg|موافق دن
 ya|عام دن
+yr|احتیاط کا دن
 kd|کنڈلی میں
 nw|ابھی
 yrw|اس سال
@@ -27499,7 +27522,7 @@ function today23(X) {
   const c = X.c, v = $('#iDay') ? $('#iDay').value : '', L = c.input, n = xToday(L), [y, m, d] = (v || n).split('-').map(Number), dp = A.dayPanchang(y, m, d, L.lat, L.lon, civilOff(L, `${y}-${pad(m)}-${pad(d)}`, '12:00'));
   if (!dp || !dp.rise) return cards23(X, [intro23(X, 's-today')], 'one');
   const F = dayFlags31(dp.rise, dp.rise + 1), ml = A.bodySid('Moon', dp.rise, L.nodeMode), nk = Math.floor(ml / (40 / 3)), ms = Math.floor(ml / 30), D = dayLuck31(c.moonNak.index, c.moonSign, nk, ms), ch = D.ch, good = TARA_OK.includes(D.tara), rk = dp.rahu, P0 = pickDay31(X, '#iDay'), td = z => thatDay31(X, P0, z);
-  return cards23(X, [intro23(X, 's-today', [td(X.b('X', 'tara', 0, { K: X.nm.naks[nk], x: X.b('X', good ? 'tG' : 'tB') })), td(X.b('X', 'moon', 0, { S: X.S(ms), N: X.O(ch) }))], ch === 8 ? td(X.b('X', 'ch8')) : [1, 3, 6, 7, 10, 11].includes(ch) ? td(X.b('X', 'chG')) : '', { lv: { good: 'g', mid: 'a', care: 'r' }[D.k], word: D.k === 'care' ? cap23(xT().calCare) : lvWord23(X, D.k === 'good' ? 'g' : 'a', 'y'), h: `${d} ${X.nm.months[m - 1]} ${y}`, q4: [X.b('S', 's-today', 1), rk ? X.b('X', 'rk', 0, { a: fmtTime(rk.start), b: fmtTime(rk.end) }) : '', F.p.length ? X.b('PB', 'pnI') : '', F.h.length ? X.b('PB', 'bhI') : ''] })], 'one');
+  return cards23(X, [intro23(X, 's-today', [td(X.b('X', 'tara', 0, { K: X.nm.naks[nk], x: X.b('X', good ? 'tG' : 'tB') })), td(X.b('X', 'moon', 0, { S: X.S(ms), N: X.O(ch) }))], ch === 8 ? td(X.b('X', 'ch8')) : [1, 3, 6, 7, 10, 11].includes(ch) ? td(X.b('X', 'chG')) : '', { lv: { good: 'g', mid: 'a', care: 'r' }[D.k], word: lvWord23(X, { good: 'g', mid: 'a', care: 'r' }[D.k], 'y'), h: `${d} ${X.nm.months[m - 1]} ${y}`, q4: [X.b('S', 's-today', 1), rk ? X.b('X', 'rk', 0, { a: fmtTime(rk.start), b: fmtTime(rk.end) }) : '', F.p.length ? td(X.b('PB', 'pnI')) : '', F.h.length ? td(X.b('PB', 'bhI')) : ''] })], 'one');
 }
 function west23(X) {
   const W = westData(), sg = l => X.S(Math.floor(A.rev(l) / 30));
@@ -28944,7 +28967,7 @@ Object.assign(UI.sa, {
   numLoShu: 'लो शू कोष्ठकम् (जन्मदिनाङ्कस्य अङ्काः + मूलाङ्कः + भाग्याङ्कः)', numNone: 'किमपि न', numBestH: 'भवतः अनुकूलाः अङ्काः (जन्मदिनाङ्कात्)', numCmpL: 'भवते दत्ताः सङ्ख्याः (ऐच्छिकम्): बह्व्यः लिखतु, प्रतिपङ्क्ति एका अल्पविरामेण पृथक् वा, का अनुकूला इति पश्यतु',
   ghNote: '1 दिनम् = 60 घट्यः; 1 घटी = 60 पलानि = 24 निमेषाः; 1 पलम् = 60 विपलानि = 24 क्षणाः। इष्टकालः सूर्योदयात् जन्मक्षणपर्यन्तं कालः।', ghConv: 'परिवर्तकः', ghH: 'होराः', ghM: 'निमेषाः', ghS: 'क्षणाः', ghG: 'घटी', ghP: 'पलम्', ghV: 'विपलम्', ghIshta: 'अस्याः कुण्डल्याः', ghRev: 'पुरातनकुण्डली: इष्टकालात् घटिकासमयः',
   ghRevNote: 'बह्वीषु पुरातनकुण्डलीषु जन्मसमयः इष्टकालरूपेण (सूर्योदयात् परं घटी-पलैः) लिखितः भवति। दिनाङ्कम् इष्टकालं च लिखतु; स्थानम् अस्याः एव कुण्डल्याः गृह्यते।', ghIshtaL: 'इष्टकालः', ghDin: 'दिनमानम्', ghRatri: 'रात्रिमानम्', ghRise: 'सूर्योदयः', ghSet: 'सूर्यास्तः', ghBhayat: 'भयातम् (नक्षत्रे एतावत्)', ghBhabhog: 'भभोगः (सम्पूर्णं नक्षत्रम्)', ghClock: 'घटिकासमयः', ghPlace: 'स्थानम्',
-  calNote: 'तिथिः नक्षत्रं च सूर्योदयकालस्य (उदयतिथिः)। वर्णचिह्नं भवतः कृते: ताराबलं (जन्मनक्षत्रात् गणितम्) चन्द्रबलं (भवतः राशेः गणितम्) च।', calGood: 'अनुकूलम्', calMid: 'मिश्रम्', calCare: 'सावधानम्', calPurnima: 'पूर्णिमा', calAmavasya: 'अमावास्या', calEkadashi: 'एकादशी', calSank: 'सङ्क्रान्तिः', calKshaya: 'क्षयः, द्वयोः सूर्योदययोः मध्ये', xDate: 'दिनाङ्कः', calRise: 'सूर्योदयः', calDasha: 'अस्मिन् मासे भवतः दशा', calTara: 'तारा', calChandra: 'चन्द्रबलम्',
+  calNote: 'तिथिः नक्षत्रं च सूर्योदयकालस्य (उदयतिथिः)। वर्णचिह्नं भवतः कृते: ताराबलं (जन्मनक्षत्रात् गणितम्) चन्द्रबलं (भवतः राशेः गणितम्) च।', calGood: 'अनुकूलम्', calMid: 'सामान्यम्', calCare: 'सावधानम्', calPurnima: 'पूर्णिमा', calAmavasya: 'अमावास्या', calEkadashi: 'एकादशी', calSank: 'सङ्क्रान्तिः', calKshaya: 'क्षयः, द्वयोः सूर्योदययोः मध्ये', xDate: 'दिनाङ्कः', calRise: 'सूर्योदयः', calDasha: 'अस्मिन् मासे भवतः दशा', calTara: 'तारा', calChandra: 'चन्द्रबलम्',
   ephNote: 'प्रतिदिनं चितसमये ग्रहाणां निरयणस्थानानि (अस्याः कुण्डल्याः समयक्षेत्रे)। R = वक्री; छायायुक्तः कोष्ठकः नाम ग्रहः पूर्वदिनात् परं नूतनराशिं प्रविष्टः।', ephTime: 'समयः', ephAyan: 'अयनांशः', ephDay: 'दिनम्',
   secGochar: 'गोचरचक्रं रेखाचित्रं च', gwPlay: 'चालयतु', gwToday: 'अद्य', gwBirth: 'जन्म', gwTransit: 'गोचरः', gwDay: 'दिनम्', gwLeg: 'बहिः: गोचरः · अन्तः: जन्म',
   secEvents: 'घटनाः, टिप्पण्यः, जन्मसमयपरीक्षा', evNote: 'जीवनस्य महत्यः घटनाः लिखतु (सेवा, विवाहः, सन्ततिः, गृहपरिवर्तनम्...)। प्रत्येकस्यै घटनायै अनुप्रयोगः तत्कालीनां दशां, तस्याः अधिपतयः तस्याः घटनायाः भावैः सम्बद्धाः न वा इति, गुरुशन्योः युगपत् गोचरं च दर्शयति। बहूनि मेलनानि जन्मसमयं समर्थयन्ति किन्तु न प्रमाणयन्ति, यतः समीपसमयः अपि ताभिः एव घटनाभिः मिलितुं शक्नोति; समीपसमयान् अधः तुलयतु।',
@@ -29478,15 +29501,15 @@ BV_AND.ur = " اور ";
 
 // ===================== 3.1.1: the list of all pages on a phone (Menu), a search in it, and a hint where a table is wider than the screen =====================
 const V311 = {
-  en: { menuT: 'Menu', menuQ: 'Find a page, e.g. {x}', menuNone: 'No page with this name. Try another word.', swipeT: 'Slide sideways to see the rest', balPts: 'By points alone (Shadbala), {P} is highest and {Q} is lowest.', balWhy: 'Before a planet is called strong or weak, its sign and its distance from the Sun are looked at too, so the names can differ from the points.', mhSeason: "Skip Kharmas, Chaturmas, adhik maas and Guru-Shukra asta", mhSkipT: "Left out, because by tradition this work is not kept then:", mhNext: "The next open time begins on {d}.", mhR: {"khar": "Kharmas (Sun in {S})", "chatur": "Chaturmas (Devshayani to Dev Uthani Ekadashi)", "adhik": "Adhik maas (the extra month)", "guru": "Guru asta (Jupiter hidden near the Sun)", "shukra": "Shukra asta (Venus hidden near the Sun)", "hol": "Holashtak (eight days before Holi, kept in north India)", "dak": "Dakshinayan (Sun from Karka to Dhanu)"}, calShut: "Big works such as a wedding are by tradition not kept on these days:" },
-  hn: { menuT: 'Menu', menuQ: 'Page khojein, jaise {x}', menuNone: 'Is naam ka koi page nahi mila. Doosra shabd likhein.', swipeT: 'Baaki dekhne ke liye side mein sarkaayein', balPts: 'Sirf ankon (Shadbala) mein sabse upar {P} hai aur sabse neeche {Q}.', balWhy: 'Mazboot ya kamzor kehne se pehle grah ki rashi aur Surya se doori bhi dekhi jaati hai, isliye naam ankon se alag ho sakte hain.', mhSeason: "Kharmas, Chaturmas, adhik maas aur Guru-Shukra asta chhodein", mhSkipT: "Yeh din chhode gaye, kyonki parampara mein tab yeh kaam nahi rakhte:", mhNext: "Agla khula samay {d} se shuru hota hai.", mhR: {"khar": "Kharmas (Surya {S} mein)", "chatur": "Chaturmas (Devshayani se Dev Uthani Ekadashi tak)", "adhik": "Adhik maas", "guru": "Guru asta (Guru Surya ke paas, dikhta nahi)", "shukra": "Shukra asta (Shukra Surya ke paas, dikhta nahi)", "hol": "Holashtak (Holi se pehle ke aath din, Uttar Bharat mein)", "dak": "Dakshinayan (Surya Kark se Dhanu tak)"}, calShut: "Vivah jaise bade kaam parampara mein in dinon nahi rakhte:" },
-  hi: { menuT: 'मेन्यू', menuQ: 'पेज खोजें, जैसे {x}', menuNone: 'इस नाम का कोई पेज नहीं मिला। दूसरा शब्द लिखें।', swipeT: 'बाकी देखने के लिए बगल में सरकाएँ', balPts: 'केवल अंकों (षड्बल) में सबसे ऊपर {P} है और सबसे नीचे {Q}।', balWhy: 'मज़बूत या कमज़ोर कहने से पहले ग्रह की राशि और सूर्य से दूरी भी देखी जाती है, इसलिए नाम अंकों से अलग हो सकते हैं।', mhSeason: "खरमास, चातुर्मास, अधिक मास और गुरु-शुक्र अस्त छोड़ें", mhSkipT: "ये दिन छोड़े गए, क्योंकि परंपरा में तब यह काम नहीं रखते:", mhNext: "अगला खुला समय {d} से शुरू होता है।", mhR: {"khar": "खरमास (सूर्य {S} में)", "chatur": "चातुर्मास (देवशयनी से देवउठनी एकादशी तक)", "adhik": "अधिक मास", "guru": "गुरु अस्त (गुरु सूर्य के पास, दिखता नहीं)", "shukra": "शुक्र अस्त (शुक्र सूर्य के पास, दिखता नहीं)", "hol": "होलाष्टक (होली से पहले के आठ दिन, उत्तर भारत में)", "dak": "दक्षिणायन (सूर्य कर्क से धनु तक)"}, calShut: "विवाह जैसे बड़े काम परंपरा में इन दिनों नहीं रखते:" },
-  sa: { menuT: 'सूची', menuQ: 'पृष्ठम् अन्विष्यतु, यथा {x}', menuNone: 'एतन्नाम्ना किमपि पृष्ठं न लब्धम्। अन्यं शब्दं लिखतु।', swipeT: 'शेषं द्रष्टुं पार्श्वे सारयतु', balPts: 'केवलं बिन्दुभिः (षड्बलेन) {P} सर्वोपरि अस्ति, {Q} सर्वाधः।', balWhy: 'ग्रहः बलवान् दुर्बलः वा इति कथनात् पूर्वं तस्य राशिः सूर्यात् दूरता च अपि दृश्यते, अतः नामानि बिन्दुभ्यः भिन्नानि भवितुम् अर्हन्ति।', mhSeason: "खरमासं चातुर्मास्यम् अधिकमासं गुरुशुक्रयोः अस्तं च त्यजतु", mhSkipT: "एते दिवसाः त्यक्ताः, यतः परम्परायां तदा एतत् कार्यं न क्रियते:", mhNext: "अग्रिमः मुक्तः कालः {d} इत्यस्मात् दिनाङ्कात् आरभ्यते।", mhR: {"khar": "खरमासः (सूर्यस्य राशिः {S})", "chatur": "चातुर्मास्यम् (देवशयन्याः देवोत्थानैकादशीं यावत्)", "adhik": "अधिकमासः", "guru": "गुरोः अस्तः (गुरुः सूर्यस्य समीपे)", "shukra": "शुक्रस्य अस्तः (शुक्रः सूर्यस्य समीपे)", "hol": "होलाष्टकम् (होलिकायाः पूर्वम् अष्टौ दिवसाः, उत्तरभारते)", "dak": "दक्षिणायनम् (सूर्यः कर्कटात् धनुः यावत्)"}, calShut: "विवाहादीनि महाकार्याणि परम्परायाम् एषु दिनेषु न क्रियन्ते:" },
-  ta: { menuT: 'மெனு', menuQ: 'பக்கம் தேடுங்கள், எ.கா. {x}', menuNone: 'இந்தப் பெயரில் பக்கம் இல்லை. வேறு சொல் எழுதிப் பாருங்கள்.', swipeT: 'மீதியைக் காண பக்கவாட்டில் நகர்த்துங்கள்', balPts: 'புள்ளிகளில் (ஷட்பலம்) மட்டும் பார்த்தால் {P} முதலிடம், {Q} கடைசி இடம்.', balWhy: 'ஒரு கிரகம் பலமானது அல்லது பலவீனமானது என்று சொல்வதற்கு முன் அதன் ராசியும் சூரியனிடமிருந்து உள்ள தூரமும் பார்க்கப்படுகின்றன. அதனால் பெயர்கள் புள்ளிகளிலிருந்து மாறலாம்.', mhSeason: "கர்மாஸ், சாதுர்மாஸ்யம், அதிக மாதம், குரு-சுக்கிர அஸ்தமனத்தைத் தவிர்க்கவும்", mhSkipT: "மரபில் அப்போது இந்தச் செயலை வைப்பதில்லை என்பதால் இந்த நாட்கள் விடப்பட்டன:", mhNext: "அடுத்த திறந்த காலம் {d} அன்று தொடங்குகிறது.", mhR: {"khar": "கர்மாஸ் (சூரியனின் ராசி {S})", "chatur": "சாதுர்மாஸ்யம் (தேவசயனி முதல் தேவோத்தான ஏகாதசி வரை)", "adhik": "அதிக மாதம்", "guru": "குரு அஸ்தமனம் (குரு சூரியனுக்கு அருகில்)", "shukra": "சுக்கிர அஸ்தமனம் (சுக்கிரன் சூரியனுக்கு அருகில்)", "hol": "ஹோலாஷ்டகம் (ஹோலிக்கு முந்தைய எட்டு நாட்கள், வட இந்தியாவில்)", "dak": "தட்சிணாயனம் (சூரியன் கடகம் முதல் தனுசு வரை)"}, calShut: "திருமணம் போன்ற பெரிய செயல்களை மரபில் இந்த நாட்களில் வைப்பதில்லை:" },
-  te: { menuT: 'మెనూ', menuQ: 'పేజీ వెతకండి, ఉదా. {x}', menuNone: 'ఈ పేరుతో పేజీ దొరకలేదు. వేరే పదం రాయండి.', swipeT: 'మిగతాది చూడటానికి పక్కకు జరపండి', balPts: 'బిందువుల్లో (షడ్బలం) మాత్రమే చూస్తే {P} అన్నిటికంటే పైన, {Q} అన్నిటికంటే కింద.', balWhy: 'గ్రహం బలమైనదా బలహీనమైనదా అని చెప్పే ముందు దాని రాశి, సూర్యుడి నుంచి దూరం కూడా చూస్తారు. కాబట్టి పేర్లు బిందువుల కంటే వేరుగా ఉండవచ్చు.', mhSeason: "ఖర్మాసం, చాతుర్మాస్యం, అధిక మాసం, గురు-శుక్ర మౌఢ్యం వదిలేయండి", mhSkipT: "సంప్రదాయంలో అప్పుడు ఈ పని పెట్టుకోరు కాబట్టి ఈ రోజులు వదిలేశాం:", mhNext: "తదుపరి అనువైన కాలం {d} న మొదలవుతుంది.", mhR: {"khar": "ఖర్మాసం (సూర్యుడి రాశి {S})", "chatur": "చాతుర్మాస్యం (దేవశయని నుంచి దేవోత్థాన ఏకాదశి వరకు)", "adhik": "అధిక మాసం", "guru": "గురు మౌఢ్యం (గురువు సూర్యుడికి దగ్గరగా)", "shukra": "శుక్ర మౌఢ్యం (శుక్రుడు సూర్యుడికి దగ్గరగా)", "hol": "హోలాష్టకం (హోలీకి ముందు ఎనిమిది రోజులు, ఉత్తర భారతంలో)", "dak": "దక్షిణాయనం (సూర్యుడు కర్కాటకం నుంచి ధనుస్సు వరకు)"}, calShut: "పెళ్లి వంటి పెద్ద పనులను సంప్రదాయంలో ఈ రోజుల్లో పెట్టుకోరు:" },
-  kn: { menuT: 'ಮೆನು', menuQ: 'ಪುಟ ಹುಡುಕಿ, ಉದಾ. {x}', menuNone: 'ಈ ಹೆಸರಿನ ಪುಟ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಪದ ಬರೆಯಿರಿ.', swipeT: 'ಉಳಿದದ್ದನ್ನು ನೋಡಲು ಪಕ್ಕಕ್ಕೆ ಸರಿಸಿ', balPts: 'ಬಿಂದುಗಳಲ್ಲಿ (ಷಡ್ಬಲ) ಮಾತ್ರ ನೋಡಿದರೆ {P} ಎಲ್ಲಕ್ಕಿಂತ ಮೇಲೆ, {Q} ಎಲ್ಲಕ್ಕಿಂತ ಕೆಳಗೆ.', balWhy: 'ಗ್ರಹ ಬಲವಾದದ್ದು ಅಥವಾ ದುರ್ಬಲ ಎನ್ನುವ ಮೊದಲು ಅದರ ರಾಶಿ ಮತ್ತು ಸೂರ್ಯನಿಂದ ಇರುವ ದೂರವನ್ನೂ ನೋಡಲಾಗುತ್ತದೆ. ಆದ್ದರಿಂದ ಹೆಸರುಗಳು ಬಿಂದುಗಳಿಂದ ಬೇರೆಯಾಗಿರಬಹುದು.', mhSeason: "ಖರ್ಮಾಸ, ಚಾತುರ್ಮಾಸ, ಅಧಿಕ ಮಾಸ, ಗುರು-ಶುಕ್ರ ಅಸ್ತ ಬಿಡಿ", mhSkipT: "ಸಂಪ್ರದಾಯದಲ್ಲಿ ಆಗ ಈ ಕೆಲಸ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಈ ದಿನಗಳನ್ನು ಬಿಡಲಾಗಿದೆ:", mhNext: "ಮುಂದಿನ ಮುಕ್ತ ಕಾಲ {d} ರಂದು ಆರಂಭವಾಗುತ್ತದೆ.", mhR: {"khar": "ಖರ್ಮಾಸ (ಸೂರ್ಯನ ರಾಶಿ {S})", "chatur": "ಚಾತುರ್ಮಾಸ (ದೇವಶಯನಿಯಿಂದ ದೇವೋತ್ಥಾನ ಏಕಾದಶಿವರೆಗೆ)", "adhik": "ಅಧಿಕ ಮಾಸ", "guru": "ಗುರು ಅಸ್ತ (ಗುರು ಸೂರ್ಯನ ಸಮೀಪ)", "shukra": "ಶುಕ್ರ ಅಸ್ತ (ಶುಕ್ರ ಸೂರ್ಯನ ಸಮೀಪ)", "hol": "ಹೋಲಾಷ್ಟಕ (ಹೋಳಿಗೆ ಮುಂಚಿನ ಎಂಟು ದಿನ, ಉತ್ತರ ಭಾರತದಲ್ಲಿ)", "dak": "ದಕ್ಷಿಣಾಯನ (ಸೂರ್ಯ ಕರ್ಕಾಟಕದಿಂದ ಧನುವರೆಗೆ)"}, calShut: "ಮದುವೆಯಂತಹ ದೊಡ್ಡ ಕೆಲಸಗಳನ್ನು ಸಂಪ್ರದಾಯದಲ್ಲಿ ಈ ದಿನಗಳಲ್ಲಿ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ:" },
-  ml: { menuT: 'മെനു', menuQ: 'പേജ് തിരയൂ, ഉദാ. {x}', menuNone: 'ഈ പേരിൽ പേജ് കണ്ടില്ല. മറ്റൊരു വാക്ക് എഴുതൂ.', swipeT: 'ബാക്കി കാണാൻ വശത്തേക്ക് നീക്കൂ', balPts: 'ബിന്ദുക്കളിൽ (ഷഡ്ബലം) മാത്രം നോക്കിയാൽ {P} ഏറ്റവും മുകളിൽ, {Q} ഏറ്റവും താഴെ.', balWhy: 'ഒരു ഗ്രഹം ശക്തമോ ദുർബലമോ എന്ന് പറയുന്നതിന് മുമ്പ് അതിന്റെ രാശിയും സൂര്യനിൽ നിന്നുള്ള ദൂരവും നോക്കും. അതിനാൽ പേരുകൾ ബിന്ദുക്കളിൽ നിന്ന് വ്യത്യസ്തമാകാം.', mhSeason: "ഖർമാസം, ചാതുർമാസ്യം, അധികമാസം, ഗുരു-ശുക്ര മൗഢ്യം ഒഴിവാക്കുക", mhSkipT: "പാരമ്പര്യത്തിൽ അപ്പോൾ ഈ കാര്യം നടത്താറില്ലാത്തതിനാൽ ഈ ദിവസങ്ങൾ ഒഴിവാക്കി:", mhNext: "അടുത്ത തുറന്ന കാലം {d} ന് തുടങ്ങുന്നു.", mhR: {"khar": "ഖർമാസം (സൂര്യന്റെ രാശി {S})", "chatur": "ചാതുർമാസ്യം (ദേവശയനി മുതൽ ദേവോത്ഥാന ഏകാദശി വരെ)", "adhik": "അധികമാസം", "guru": "ഗുരു മൗഢ്യം (വ്യാഴം സൂര്യന് അടുത്ത്)", "shukra": "ശുക്ര മൗഢ്യം (ശുക്രൻ സൂര്യന് അടുത്ത്)", "hol": "ഹോളാഷ്ടകം (ഹോളിക്ക് മുൻപുള്ള എട്ട് ദിവസം, വടക്കേ ഇന്ത്യയിൽ)", "dak": "ദക്ഷിണായനം (സൂര്യൻ കർക്കടകം മുതൽ ധനു വരെ)"}, calShut: "വിവാഹം പോലുള്ള വലിയ കാര്യങ്ങൾ പാരമ്പര്യത്തിൽ ഈ ദിവസങ്ങളിൽ നടത്താറില്ല:" },
-  ur: { menuT: 'مینو', menuQ: 'صفحہ تلاش کریں، جیسے {x}', menuNone: 'اس نام کا کوئی صفحہ نہیں ملا۔ دوسرا لفظ لکھیں۔', swipeT: 'باقی دیکھنے کے لیے پہلو میں سرکائیں', balPts: 'صرف نمبروں (شڈبل) میں سب سے اوپر {P} ہے اور سب سے نیچے {Q}۔', balWhy: 'سیارے کو مضبوط یا کمزور کہنے سے پہلے اس کی راشی اور سورج سے دوری بھی دیکھی جاتی ہے، اس لیے نام نمبروں سے الگ ہو سکتے ہیں۔', mhSeason: "کھرماس، چاتُرماس، ادھک ماس اور گرو شکر است چھوڑیں", mhSkipT: "یہ دن چھوڑے گئے، کیونکہ روایت میں تب یہ کام نہیں رکھتے:", mhNext: "اگلا کھلا وقت {d} سے شروع ہوتا ہے۔", mhR: {"khar": "کھرماس (سورج {S} میں)", "chatur": "چاتُرماس (دیو شینی سے دیو اُٹھانی ایکادشی تک)", "adhik": "ادھک ماس", "guru": "گرو است (گرو سورج کے پاس، نظر نہیں آتا)", "shukra": "شکر است (شکر سورج کے پاس، نظر نہیں آتا)", "hol": "ہولاشٹک (ہولی سے پہلے کے آٹھ دن، شمالی ہند میں)", "dak": "دکشناین (سورج کرک سے دھنو تک)"}, calShut: "شادی جیسے بڑے کام روایت میں ان دنوں نہیں رکھتے:" }
+  en: { menuT: 'Menu', menuQ: 'Find a page, e.g. {x}', menuNone: 'No page with this name. Try another word.', swipeT: 'Slide sideways to see the rest', balPts: 'By points alone (Shadbala), {P} is highest and {Q} is lowest.', balWhy: 'Before a planet is called strong or weak, its sign and its distance from the Sun are looked at too, so the names can differ from the points.', mhSeason: "Skip Kharmas, Chaturmas, adhik maas, Pitru Paksha and Guru-Shukra asta", mhSkipT: "Left out, because by tradition this work is not kept then:", mhNext: "The next open time begins on {d}.", mhR: {"khar": "Kharmas (Sun in {S})", "chatur": "Chaturmas (Devshayani to Dev Uthani Ekadashi)", "adhik": "Adhik maas (the extra month)", "pitru": "Pitru Paksha (the fortnight of shraddha)", "guru": "Guru asta (Jupiter hidden near the Sun)", "shukra": "Shukra asta (Venus hidden near the Sun)", "hol": "Holashtak (eight days before Holi, kept in north India)", "dak": "Dakshinayan (Sun from Karka to Dhanu)"}, mhSelf: "By tradition these days are good in themselves, and many families choose them even without a muhurta:", calShut: "Big works such as a wedding are by tradition not kept on these days:" },
+  hn: { menuT: 'Menu', menuQ: 'Page khojein, jaise {x}', menuNone: 'Is naam ka koi page nahi mila. Doosra shabd likhein.', swipeT: 'Baaki dekhne ke liye side mein sarkaayein', balPts: 'Sirf ankon (Shadbala) mein sabse upar {P} hai aur sabse neeche {Q}.', balWhy: 'Mazboot ya kamzor kehne se pehle grah ki rashi aur Surya se doori bhi dekhi jaati hai, isliye naam ankon se alag ho sakte hain.', mhSeason: "Kharmas, Chaturmas, adhik maas, Pitru Paksha aur Guru-Shukra asta chhodein", mhSkipT: "Yeh din chhode gaye, kyonki parampara mein tab yeh kaam nahi rakhte:", mhNext: "Agla khula samay {d} se shuru hota hai.", mhR: {"khar": "Kharmas (Surya {S} mein)", "chatur": "Chaturmas (Devshayani se Dev Uthani Ekadashi tak)", "adhik": "Adhik maas", "pitru": "Pitru Paksha (shraddh ke din)", "guru": "Guru asta (Guru Surya ke paas, dikhta nahi)", "shukra": "Shukra asta (Shukra Surya ke paas, dikhta nahi)", "hol": "Holashtak (Holi se pehle ke aath din, Uttar Bharat mein)", "dak": "Dakshinayan (Surya Kark se Dhanu tak)"}, mhSelf: "Yeh din parampara mein apne aap shubh maane jaate hain. Kai parivaar inhe bina muhurat dekhe bhi chunte hain:", calShut: "Vivah jaise bade kaam parampara mein in dinon nahi rakhte:" },
+  hi: { menuT: 'मेन्यू', menuQ: 'पेज खोजें, जैसे {x}', menuNone: 'इस नाम का कोई पेज नहीं मिला। दूसरा शब्द लिखें।', swipeT: 'बाकी देखने के लिए बगल में सरकाएँ', balPts: 'केवल अंकों (षड्बल) में सबसे ऊपर {P} है और सबसे नीचे {Q}।', balWhy: 'मज़बूत या कमज़ोर कहने से पहले ग्रह की राशि और सूर्य से दूरी भी देखी जाती है, इसलिए नाम अंकों से अलग हो सकते हैं।', mhSeason: "खरमास, चातुर्मास, अधिक मास, पितृ पक्ष और गुरु-शुक्र अस्त छोड़ें", mhSkipT: "ये दिन छोड़े गए, क्योंकि परंपरा में तब यह काम नहीं रखते:", mhNext: "अगला खुला समय {d} से शुरू होता है।", mhR: {"khar": "खरमास (सूर्य {S} में)", "chatur": "चातुर्मास (देवशयनी से देवउठनी एकादशी तक)", "adhik": "अधिक मास", "pitru": "पितृ पक्ष (श्राद्ध के दिन)", "guru": "गुरु अस्त (गुरु सूर्य के पास, दिखता नहीं)", "shukra": "शुक्र अस्त (शुक्र सूर्य के पास, दिखता नहीं)", "hol": "होलाष्टक (होली से पहले के आठ दिन, उत्तर भारत में)", "dak": "दक्षिणायन (सूर्य कर्क से धनु तक)"}, mhSelf: "ये दिन परंपरा में अपने आप शुभ माने जाते हैं। कई परिवार इन्हें बिना मुहूर्त देखे भी चुनते हैं:", calShut: "विवाह जैसे बड़े काम परंपरा में इन दिनों नहीं रखते:" },
+  sa: { menuT: 'सूची', menuQ: 'पृष्ठम् अन्विष्यतु, यथा {x}', menuNone: 'एतन्नाम्ना किमपि पृष्ठं न लब्धम्। अन्यं शब्दं लिखतु।', swipeT: 'शेषं द्रष्टुं पार्श्वे सारयतु', balPts: 'केवलं बिन्दुभिः (षड्बलेन) {P} सर्वोपरि अस्ति, {Q} सर्वाधः।', balWhy: 'ग्रहः बलवान् दुर्बलः वा इति कथनात् पूर्वं तस्य राशिः सूर्यात् दूरता च अपि दृश्यते, अतः नामानि बिन्दुभ्यः भिन्नानि भवितुम् अर्हन्ति।', mhSeason: "खरमासं चातुर्मास्यम् अधिकमासं पितृपक्षं गुरुशुक्रयोः अस्तं च त्यजतु", mhSkipT: "एते दिवसाः त्यक्ताः, यतः परम्परायां तदा एतत् कार्यं न क्रियते:", mhNext: "अग्रिमः मुक्तः कालः {d} इत्यस्मात् दिनाङ्कात् आरभ्यते।", mhR: {"khar": "खरमासः (सूर्यस्य राशिः {S})", "chatur": "चातुर्मास्यम् (देवशयन्याः देवोत्थानैकादशीं यावत्)", "adhik": "अधिकमासः", "pitru": "पितृपक्षः (श्राद्धदिवसाः)", "guru": "गुरोः अस्तः (गुरुः सूर्यस्य समीपे)", "shukra": "शुक्रस्य अस्तः (शुक्रः सूर्यस्य समीपे)", "hol": "होलाष्टकम् (होलिकायाः पूर्वम् अष्टौ दिवसाः, उत्तरभारते)", "dak": "दक्षिणायनम् (सूर्यः कर्कटात् धनुः यावत्)"}, mhSelf: "एते दिवसाः परम्परायां स्वयमेव शुभाः मन्यन्ते। अनेके परिवाराः मुहूर्तं विनापि एतान् वृण्वन्ति:", calShut: "विवाहादीनि महाकार्याणि परम्परायाम् एषु दिनेषु न क्रियन्ते:" },
+  ta: { menuT: 'மெனு', menuQ: 'பக்கம் தேடுங்கள், எ.கா. {x}', menuNone: 'இந்தப் பெயரில் பக்கம் இல்லை. வேறு சொல் எழுதிப் பாருங்கள்.', swipeT: 'மீதியைக் காண பக்கவாட்டில் நகர்த்துங்கள்', balPts: 'புள்ளிகளில் (ஷட்பலம்) மட்டும் பார்த்தால் {P} முதலிடம், {Q} கடைசி இடம்.', balWhy: 'ஒரு கிரகம் பலமானது அல்லது பலவீனமானது என்று சொல்வதற்கு முன் அதன் ராசியும் சூரியனிடமிருந்து உள்ள தூரமும் பார்க்கப்படுகின்றன. அதனால் பெயர்கள் புள்ளிகளிலிருந்து மாறலாம்.', mhSeason: "கர்மாஸ், சாதுர்மாஸ்யம், அதிக மாதம், பித்ரு பட்சம், குரு-சுக்கிர அஸ்தமனத்தைத் தவிர்க்கவும்", mhSkipT: "மரபில் அப்போது இந்தச் செயலை வைப்பதில்லை என்பதால் இந்த நாட்கள் விடப்பட்டன:", mhNext: "அடுத்த திறந்த காலம் {d} அன்று தொடங்குகிறது.", mhR: {"khar": "கர்மாஸ் (சூரியனின் ராசி {S})", "chatur": "சாதுர்மாஸ்யம் (தேவசயனி முதல் தேவோத்தான ஏகாதசி வரை)", "adhik": "அதிக மாதம்", "pitru": "பித்ரு பட்சம் (சிராத்த நாட்கள்)", "guru": "குரு அஸ்தமனம் (குரு சூரியனுக்கு அருகில்)", "shukra": "சுக்கிர அஸ்தமனம் (சுக்கிரன் சூரியனுக்கு அருகில்)", "hol": "ஹோலாஷ்டகம் (ஹோலிக்கு முந்தைய எட்டு நாட்கள், வட இந்தியாவில்)", "dak": "தட்சிணாயனம் (சூரியன் கடகம் முதல் தனுசு வரை)"}, mhSelf: "இந்த நாட்கள் மரபில் தாமாகவே சுபமானவை எனக் கருதப்படுகின்றன. பல குடும்பங்கள் முகூர்த்தம் பார்க்காமலும் இவற்றைத் தேர்ந்தெடுக்கின்றன:", calShut: "திருமணம் போன்ற பெரிய செயல்களை மரபில் இந்த நாட்களில் வைப்பதில்லை:" },
+  te: { menuT: 'మెనూ', menuQ: 'పేజీ వెతకండి, ఉదా. {x}', menuNone: 'ఈ పేరుతో పేజీ దొరకలేదు. వేరే పదం రాయండి.', swipeT: 'మిగతాది చూడటానికి పక్కకు జరపండి', balPts: 'బిందువుల్లో (షడ్బలం) మాత్రమే చూస్తే {P} అన్నిటికంటే పైన, {Q} అన్నిటికంటే కింద.', balWhy: 'గ్రహం బలమైనదా బలహీనమైనదా అని చెప్పే ముందు దాని రాశి, సూర్యుడి నుంచి దూరం కూడా చూస్తారు. కాబట్టి పేర్లు బిందువుల కంటే వేరుగా ఉండవచ్చు.', mhSeason: "ఖర్మాసం, చాతుర్మాస్యం, అధిక మాసం, పితృ పక్షం, గురు-శుక్ర మౌఢ్యం వదిలేయండి", mhSkipT: "సంప్రదాయంలో అప్పుడు ఈ పని పెట్టుకోరు కాబట్టి ఈ రోజులు వదిలేశాం:", mhNext: "తదుపరి అనువైన కాలం {d} న మొదలవుతుంది.", mhR: {"khar": "ఖర్మాసం (సూర్యుడి రాశి {S})", "chatur": "చాతుర్మాస్యం (దేవశయని నుంచి దేవోత్థాన ఏకాదశి వరకు)", "adhik": "అధిక మాసం", "pitru": "పితృ పక్షం (శ్రాద్ధ రోజులు)", "guru": "గురు మౌఢ్యం (గురువు సూర్యుడికి దగ్గరగా)", "shukra": "శుక్ర మౌఢ్యం (శుక్రుడు సూర్యుడికి దగ్గరగా)", "hol": "హోలాష్టకం (హోలీకి ముందు ఎనిమిది రోజులు, ఉత్తర భారతంలో)", "dak": "దక్షిణాయనం (సూర్యుడు కర్కాటకం నుంచి ధనుస్సు వరకు)"}, mhSelf: "ఈ రోజులను సంప్రదాయంలో స్వయంగా శుభమైనవిగా భావిస్తారు. చాలా కుటుంబాలు ముహూర్తం చూడకుండానే వీటిని ఎంచుకుంటాయి:", calShut: "పెళ్లి వంటి పెద్ద పనులను సంప్రదాయంలో ఈ రోజుల్లో పెట్టుకోరు:" },
+  kn: { menuT: 'ಮೆನು', menuQ: 'ಪುಟ ಹುಡುಕಿ, ಉದಾ. {x}', menuNone: 'ಈ ಹೆಸರಿನ ಪುಟ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಪದ ಬರೆಯಿರಿ.', swipeT: 'ಉಳಿದದ್ದನ್ನು ನೋಡಲು ಪಕ್ಕಕ್ಕೆ ಸರಿಸಿ', balPts: 'ಬಿಂದುಗಳಲ್ಲಿ (ಷಡ್ಬಲ) ಮಾತ್ರ ನೋಡಿದರೆ {P} ಎಲ್ಲಕ್ಕಿಂತ ಮೇಲೆ, {Q} ಎಲ್ಲಕ್ಕಿಂತ ಕೆಳಗೆ.', balWhy: 'ಗ್ರಹ ಬಲವಾದದ್ದು ಅಥವಾ ದುರ್ಬಲ ಎನ್ನುವ ಮೊದಲು ಅದರ ರಾಶಿ ಮತ್ತು ಸೂರ್ಯನಿಂದ ಇರುವ ದೂರವನ್ನೂ ನೋಡಲಾಗುತ್ತದೆ. ಆದ್ದರಿಂದ ಹೆಸರುಗಳು ಬಿಂದುಗಳಿಂದ ಬೇರೆಯಾಗಿರಬಹುದು.', mhSeason: "ಖರ್ಮಾಸ, ಚಾತುರ್ಮಾಸ, ಅಧಿಕ ಮಾಸ, ಪಿತೃ ಪಕ್ಷ, ಗುರು-ಶುಕ್ರ ಅಸ್ತ ಬಿಡಿ", mhSkipT: "ಸಂಪ್ರದಾಯದಲ್ಲಿ ಆಗ ಈ ಕೆಲಸ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಈ ದಿನಗಳನ್ನು ಬಿಡಲಾಗಿದೆ:", mhNext: "ಮುಂದಿನ ಮುಕ್ತ ಕಾಲ {d} ರಂದು ಆರಂಭವಾಗುತ್ತದೆ.", mhR: {"khar": "ಖರ್ಮಾಸ (ಸೂರ್ಯನ ರಾಶಿ {S})", "chatur": "ಚಾತುರ್ಮಾಸ (ದೇವಶಯನಿಯಿಂದ ದೇವೋತ್ಥಾನ ಏಕಾದಶಿವರೆಗೆ)", "adhik": "ಅಧಿಕ ಮಾಸ", "pitru": "ಪಿತೃ ಪಕ್ಷ (ಶ್ರಾದ್ಧದ ದಿನಗಳು)", "guru": "ಗುರು ಅಸ್ತ (ಗುರು ಸೂರ್ಯನ ಸಮೀಪ)", "shukra": "ಶುಕ್ರ ಅಸ್ತ (ಶುಕ್ರ ಸೂರ್ಯನ ಸಮೀಪ)", "hol": "ಹೋಲಾಷ್ಟಕ (ಹೋಳಿಗೆ ಮುಂಚಿನ ಎಂಟು ದಿನ, ಉತ್ತರ ಭಾರತದಲ್ಲಿ)", "dak": "ದಕ್ಷಿಣಾಯನ (ಸೂರ್ಯ ಕರ್ಕಾಟಕದಿಂದ ಧನುವರೆಗೆ)"}, mhSelf: "ಈ ದಿನಗಳನ್ನು ಸಂಪ್ರದಾಯದಲ್ಲಿ ತಾವಾಗಿಯೇ ಶುಭವೆಂದು ಭಾವಿಸುತ್ತಾರೆ. ಅನೇಕ ಕುಟುಂಬಗಳು ಮುಹೂರ್ತ ನೋಡದೆಯೂ ಇವುಗಳನ್ನು ಆರಿಸಿಕೊಳ್ಳುತ್ತವೆ:", calShut: "ಮದುವೆಯಂತಹ ದೊಡ್ಡ ಕೆಲಸಗಳನ್ನು ಸಂಪ್ರದಾಯದಲ್ಲಿ ಈ ದಿನಗಳಲ್ಲಿ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ:" },
+  ml: { menuT: 'മെനു', menuQ: 'പേജ് തിരയൂ, ഉദാ. {x}', menuNone: 'ഈ പേരിൽ പേജ് കണ്ടില്ല. മറ്റൊരു വാക്ക് എഴുതൂ.', swipeT: 'ബാക്കി കാണാൻ വശത്തേക്ക് നീക്കൂ', balPts: 'ബിന്ദുക്കളിൽ (ഷഡ്ബലം) മാത്രം നോക്കിയാൽ {P} ഏറ്റവും മുകളിൽ, {Q} ഏറ്റവും താഴെ.', balWhy: 'ഒരു ഗ്രഹം ശക്തമോ ദുർബലമോ എന്ന് പറയുന്നതിന് മുമ്പ് അതിന്റെ രാശിയും സൂര്യനിൽ നിന്നുള്ള ദൂരവും നോക്കും. അതിനാൽ പേരുകൾ ബിന്ദുക്കളിൽ നിന്ന് വ്യത്യസ്തമാകാം.', mhSeason: "ഖർമാസം, ചാതുർമാസ്യം, അധികമാസം, പിതൃപക്ഷം, ഗുരു-ശുക്ര മൗഢ്യം ഒഴിവാക്കുക", mhSkipT: "പാരമ്പര്യത്തിൽ അപ്പോൾ ഈ കാര്യം നടത്താറില്ലാത്തതിനാൽ ഈ ദിവസങ്ങൾ ഒഴിവാക്കി:", mhNext: "അടുത്ത തുറന്ന കാലം {d} ന് തുടങ്ങുന്നു.", mhR: {"khar": "ഖർമാസം (സൂര്യന്റെ രാശി {S})", "chatur": "ചാതുർമാസ്യം (ദേവശയനി മുതൽ ദേവോത്ഥാന ഏകാദശി വരെ)", "adhik": "അധികമാസം", "pitru": "പിതൃപക്ഷം (ശ്രാദ്ധ ദിവസങ്ങൾ)", "guru": "ഗുരു മൗഢ്യം (വ്യാഴം സൂര്യന് അടുത്ത്)", "shukra": "ശുക്ര മൗഢ്യം (ശുക്രൻ സൂര്യന് അടുത്ത്)", "hol": "ഹോളാഷ്ടകം (ഹോളിക്ക് മുൻപുള്ള എട്ട് ദിവസം, വടക്കേ ഇന്ത്യയിൽ)", "dak": "ദക്ഷിണായനം (സൂര്യൻ കർക്കടകം മുതൽ ധനു വരെ)"}, mhSelf: "ഈ ദിവസങ്ങൾ പാരമ്പര്യത്തിൽ സ്വയം ശുഭമായി കരുതുന്നു. പല കുടുംബങ്ങളും മുഹൂർത്തം നോക്കാതെയും ഇവ തിരഞ്ഞെടുക്കുന്നു:", calShut: "വിവാഹം പോലുള്ള വലിയ കാര്യങ്ങൾ പാരമ്പര്യത്തിൽ ഈ ദിവസങ്ങളിൽ നടത്താറില്ല:" },
+  ur: { menuT: 'مینو', menuQ: 'صفحہ تلاش کریں، جیسے {x}', menuNone: 'اس نام کا کوئی صفحہ نہیں ملا۔ دوسرا لفظ لکھیں۔', swipeT: 'باقی دیکھنے کے لیے پہلو میں سرکائیں', balPts: 'صرف نمبروں (شڈبل) میں سب سے اوپر {P} ہے اور سب سے نیچے {Q}۔', balWhy: 'سیارے کو مضبوط یا کمزور کہنے سے پہلے اس کی راشی اور سورج سے دوری بھی دیکھی جاتی ہے، اس لیے نام نمبروں سے الگ ہو سکتے ہیں۔', mhSeason: "کھرماس، چاتُرماس، ادھک ماس، پتر پکش اور گرو شکر است چھوڑیں", mhSkipT: "یہ دن چھوڑے گئے، کیونکہ روایت میں تب یہ کام نہیں رکھتے:", mhNext: "اگلا کھلا وقت {d} سے شروع ہوتا ہے۔", mhR: {"khar": "کھرماس (سورج {S} میں)", "chatur": "چاتُرماس (دیو شینی سے دیو اُٹھانی ایکادشی تک)", "adhik": "ادھک ماس", "pitru": "پتر پکش (شرادھ کے دن)", "guru": "گرو است (گرو سورج کے پاس، نظر نہیں آتا)", "shukra": "شکر است (شکر سورج کے پاس، نظر نہیں آتا)", "hol": "ہولاشٹک (ہولی سے پہلے کے آٹھ دن، شمالی ہند میں)", "dak": "دکشناین (سورج کرک سے دھنو تک)"}, mhSelf: "یہ دن روایت میں خود ہی شبھ مانے جاتے ہیں۔ کئی خاندان انہیں مہورت دیکھے بغیر بھی چنتے ہیں:", calShut: "شادی جیسے بڑے کام روایت میں ان دنوں نہیں رکھتے:" }
 };
 for (const [l, o] of Object.entries(V311)) Object.assign(UI[l] || (UI[l] = {}), o);
 ICON.menu = '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>';
@@ -29520,12 +29543,12 @@ const GT31 = {
 
 // ---------- a page read for another day than today: the words that change ----------
 const TD31 = {
-  en: [["Today's star", "The star of that day"], ["sign today", "sign on that day"], ["Today the Moon", "On that day the Moon"], ["Today:", "That day:"]],
+  en: [["Today's star", "The star of that day"], ["sign today", "sign on that day"], ["Today the Moon", "On that day the Moon"], ["Today:", "That day:"], ["today", "that day"]],
   hn: [["Aaj ka", "Us din ka"], ["Aaj", "Us din"]],
   hi: [["आज का", "उस दिन का"], ["आज", "उस दिन"]],
   sa: [["अद्यतनं", "तस्य दिनस्य"], ["अद्य", "तस्मिन् दिने"]],
   ta: [["இன்றைய", "அந்த நாளின்"], ["இன்று", "அன்று"]],
-  te: [["ఇవాళ్టి", "ఆ రోజు"], ["ఇవాళ", "ఆ రోజు"]],
+  te: [["ఇవాళ్టి", "ఆ రోజు"], ["ఇవాళ", "ఆ రోజు"], ["ఈ రోజు", "ఆ రోజు"]],
   kn: [["ಇಂದಿನ", "ಆ ದಿನದ"], ["ಇಂದು", "ಆ ದಿನ"]],
   ml: [["ഇന്നത്തെ", "ആ ദിവസത്തെ"], ["ഇന്ന്", "അന്ന്"]],
   ur: [["آج کا", "اس دن کا"], ["آج", "اس دن"]]

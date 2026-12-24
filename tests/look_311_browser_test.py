@@ -214,19 +214,26 @@ async def main():
                 check(not bad and tables > 40, f'7 {lang}: the saved reports: web page on a phone, {tables} tables in Word {bad[:3] if bad else ""}')
         if '8' in PARTS:
             c, g = await opened('hn', 'saral', 390, 800); await go(g, 's-cal'); await g.fill('#calMonth', '2027-01'); await g.wait_for_timeout(600)
-            days = await g.evaluate("() => [...document.querySelectorAll('#calOut [data-day]')].map(e => [e.dataset.day, e.querySelector('.cdot').className.match(/d-(\\w+)/)[1]])"); bad = []
-            for i, (d, k) in enumerate(days):
+            days = await g.evaluate("() => [...document.querySelectorAll('#calOut [data-day]')].map(e => [e.dataset.day, e.querySelector('.cdot').className.match(/d-(\\w+)/)[1], e.querySelector('.dl').textContent])"); bad = []
+            for i, (d, k, w) in enumerate(days):
                 if i % 2: await g.evaluate("d => { document.querySelector(`#calOut [data-day='${d}']`).click(); }", d)
                 else: await g.focus(f"#calOut [data-day='{d}']"); await g.keyboard.press('Enter')
-                await g.wait_for_timeout(60); r = await g.evaluate("() => [__t('screen'), document.querySelector('#iDay').value, (document.querySelector('#s-today .srl .s3c').className.match(/s3-(\\w)/) || [])[1], document.querySelector('#s-today .srl h4').textContent]")
-                if r[:3] != ['s-today', d, {'good': 'g', 'mid': 'a', 'care': 'r'}[k]] or not r[3].startswith(str(int(d[8:])) + ' '): bad.append((d, k, r))
+                await g.wait_for_timeout(60); r = await g.evaluate("() => [__t('screen'), document.querySelector('#iDay').value, (document.querySelector('#s-today .srl .s3c').className.match(/s3-(\\w)/) || [])[1], document.querySelector('#s-today .srl h4').textContent, document.querySelector('#s-today .srl .lv').textContent.trim().toLowerCase()]")
+                if r[:3] != ['s-today', d, {'good': 'g', 'mid': 'a', 'care': 'r'}[k]] or not r[3].startswith(str(int(d[8:])) + ' ') or not r[4].startswith(w): bad.append((d, k, w, r))
                 await go(g, 's-cal')
-            check(len(days) == 31 and not bad and len({k for _, k in days}) == 3, f'8 a tap on a day opens that day, with the same word for it {bad[:3]}')
+            check(len(days) == 31 and not bad and len({k for _, k, _ in days}) == 3, f'8 a tap on a day opens that day, with the same word for it {bad[:3]}')
             bad = []
             for sc, f in (('s-today', '#iDay'), ('s-bio', '#bioDate'), ('s-gochar', '#gwDate'), ('s-work', '#wkDate')):
                 await go(g, sc); a0 = await g.inner_text(f'#{sc} .srl'); await g.fill(f, '2027-06-10'); await g.wait_for_timeout(600); a1 = await g.inner_text(f'#{sc} .srl')
                 if '10 Jun 2027' not in a1 or a0 == a1 or re.search(r'\bAaj (ka|Chandra)|\bAaj:', a1): bad.append((sc, a1[:160]))
             check(not bad, f'8 the card above a date field speaks of the chosen date {bad[:2]}')
+            # ten weeks of days in every language: a page of another day never says "today" (Bhadra, Panchak and the eighth Moon are among them), and the word of the day has its colour
+            r = await g.evaluate("""() => { const W = { en: /today/i, hn: /\\baaj\\b/i, hi: /आज/, sa: /अद्य/, ta: /இன்று|இன்றைய/, te: /ఇవాళ|ఈ రోజు/, kn: /ಇಂದು|ಇಂದಿನ/, ml: /ഇന്ന്|ഇന്നത്തെ/, ur: /آج/ }, bad = [], P = {}, d = document.createElement('div'); let n = 0, bh = 0;
+              for (const l of Object.keys(W)) { P[l] = {}; for (let i = 0; i < 70; i++) { const t = new Date(Date.UTC(2027, 2, 1 + i)).toISOString().slice(0, 10); document.querySelector('#iDay').value = t; d.innerHTML = __t('today23')(__t('ctx23')(l, __t('chart'))); n++; const s = d.textContent, w = d.querySelector('.lv').textContent, k = d.querySelector('.lv').className.match(/lv-(\\w)/)[1]; if (/Bhadra/.test(s)) bh++;
+                if (W[l].test(s) || /undefined|\\{\\w\\}/.test(s)) bad.push([l, t, s.match(W[l]) && s.slice(Math.max(0, s.search(W[l]) - 40), s.search(W[l]) + 60)]); if ((P[l][k] = P[l][k] || w) !== w) bad.push([l, t, k, w, P[l][k]]); }
+                if (Object.keys(P[l]).length !== 3 || new Set(Object.values(P[l])).size !== 3) bad.push([l, P[l]]); }
+              return { n, bh, bad: bad.slice(0, 4), k: bad.length }; }""")
+            check(r['n'] == 630 and r['bh'] > 20 and r['k'] == 0, f"8 {r['n']} pages of other days in nine languages never say today; one word for each colour {r['bad'] if r['k'] else ''}")
             await go(g, 's-num'); n0 = await g.locator('#s-num .srl .s3c').count()
             for f, v in (('#nmMob', '9876543211'), ('#nmHouse', '42'), ('#nmVeh', 'HR26 AB 1235'), ('#nmPName', 'Bina'), ('#nmPDob', '1992-05-05'), ('#nmCmp', '9811111111\n9822222222')): await g.fill(f, v)
             await g.click('#nmGo'); await g.wait_for_timeout(400); r = await g.evaluate("() => [...document.querySelectorAll('#s-num .srl .s3c')].slice(1, 6).map(e => [e.querySelector('h4').textContent, (e.querySelector('.lv') || { textContent: '' }).textContent, e.innerText.length])")
@@ -236,11 +243,18 @@ async def main():
             async def found(work, a, z, season=True):
                 await g.evaluate("([w, a, z, s]) => { const e = document.querySelector('#mhWork'); e.value = w; e.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#mhFrom').value = a; document.querySelector('#mhTo').value = z; document.querySelector('#mhPlace').value = 'New Delhi, Delhi'; document.querySelector('#mhSeason').checked = s; document.querySelector('#mhOut').innerHTML = ''; document.querySelector('#bMh').click(); }", [work, a, z, season])
                 await g.wait_for_function("() => { const o = document.querySelector('#mhOut'); return o.querySelector('table') || (o.textContent.length > 60 && !o.textContent.includes('…')); }", timeout=60000)
-                return await g.evaluate("() => ({ days: [...document.querySelectorAll('#mhOut tbody tr')].map(r => r.cells[0].textContent.trim()), skip: [...document.querySelectorAll('.mhskip li')].map(x => x.textContent), text: document.querySelector('#mhOut').textContent })")
+                return await g.evaluate("() => ({ days: [...document.querySelectorAll('#mhOut tbody tr')].map(r => r.cells[0].textContent.trim()), skip: [...document.querySelectorAll('.mhskip li')].map(x => x.textContent), own: [...document.querySelectorAll('.mhself li')].map(x => x.textContent), text: document.querySelector('#mhOut').textContent })")
             await go(g, 's-muhurta'); mon = {m: i + 1 for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split())}
             y = await found('vivah', '2026-01-01', '2026-12-31'); ds = [(mon[d.split()[1][:3]], int(d.split()[0])) for d in y['days']]; out = sorted({d for d in ds if d[1] not in pub.get(d[0], [])})
             names = ['Kharmas', 'Shukra asta', 'Holashtak', 'Kharmas', 'Adhik maas', 'Guru asta', 'Chaturmas', 'Kharmas']
             check(len(set(ds)) > 20 and not out and [x.split(': ')[1].split(' (')[0] for x in y['skip']] == names, f"8 weddings 2026: {len(set(ds))} days, all of them in the published list, {len(y['skip'])} stretches left out {out[:5] if out else ''}{'' if [x.split(': ')[1].split(' (')[0] for x in y['skip']] == names else y['skip']}")
+            # house warming: the days published for New Delhi in 2026 (lists after Drik Panchang); this list is the stricter one, with no day of its own
+            pub = {2: [6, 11, 19, 20, 21, 25, 26], 3: [4, 5, 6, 9, 13, 14], 4: [20], 5: [4, 8, 13], 6: [24, 26, 27], 7: [1, 2, 6], 11: [11, 14, 20, 21, 25, 26], 12: [2, 3, 4, 11, 12, 18, 19, 30]}
+            y = await found('griha', '2026-01-01', '2026-12-31'); ds = {(mon[d.split()[1][:3]], int(d.split()[0])) for d in y['days']}; out = sorted(d for d in ds if d[1] not in pub.get(d[0], []))
+            check(len(ds) > 6 and not out, f'8 house warming 2026: {len(ds)} days, all of them in the published list {out[:5] if out else ""}')
+            # a whole year of vehicle days: the list goes on to December, Pitru Paksha is left out, and the days that are good in themselves are named
+            y = await found('vahan', '2026-01-01', '2026-12-31'); ds = {(mon[d.split()[1][:3]], int(d.split()[0])) for d in y['days']}; sk = [x.split(': ')[1].split(' (')[0] for x in y['skip']]
+            check({m for m, _ in ds} >= {1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12} and not [d for d in ds if (9, 27) <= d <= (10, 9)] and 'Pitru Paksha' in sk and [' '.join(x.split()[:3]) for x in y['own']] == ['19 Apr 2026', '20 Oct 2026', '6 Nov 2026'], f"8 vehicle days 2026: {len(ds)} days in {len({m for m, _ in ds})} months, {sk}, {y['own']}")
             x1 = await found('vivah', '2026-12-17', '2027-01-13'); x2 = await found('vivah', '2026-12-17', '2027-01-13', False); x3 = await found('yatra', '2026-12-17', '2027-01-13')
             check(not x1['days'] and '14 Jan 2027' in x1['text'] and len(x1['skip']) == 1 and len(x2['days']) > 3 and not x2['skip'] and len(x3['days']) > 3 and not x3['skip'], f"8 Kharmas: no wedding day, the next open day is named; the box brings them back; a journey is free {len(x1['days'])} {len(x2['days'])} {len(x3['days'])}")
             r = await g.evaluate("""N => { const E = __t; let s = 20261224; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), A = E('A'), bad = []; let n = 0, lords = 0;
