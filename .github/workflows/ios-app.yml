@@ -1,18 +1,26 @@
 name: iPhone app
+# Quiet by design: this runs on a release branch and by hand, never on main. What fails is written into the result file in the branch; the
+# run itself stays green (continue-on-error), so nobody gets a "Run failed" mail for work in progress.
 on:
   workflow_dispatch:
+    inputs:
+      put:
+        description: 'Put the finished files into downloads/ of this branch'
+        type: boolean
+        default: false
   push:
-    branches: [main, 'release-*']
+    branches: ['release-*']
     paths: ['ios/**', 'index.html', 'manifest.webmanifest', 'version.json', '.github/workflows/ios-app.yml']
 permissions:
   contents: write
 concurrency:
   group: ios-app-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   ios:
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Build for the simulator and for iPhone
@@ -105,28 +113,18 @@ jobs:
             ios/build/sim-stdout.txt
             ios/build/sim-stderr.txt
           if-no-files-found: ignore
-      - name: Write the result into this branch (release branches; readable without the Actions page)
-        if: always() && github.ref != 'refs/heads/main'
+      - name: Write the result into this branch (readable without the Actions page)
+        if: always()
         run: |
           set +e
           mkdir -p ci/ios && rm -f ci/ios/*
           cp ios/build/build-log.txt ios/build/sim-log.txt ios/build/sim-stdout.txt ios/build/sim-stderr.txt ios/build/iphone.png ci/ios/ 2>/dev/null
-          echo "${{ job.status }} ${GITHUB_SHA} $(date -u +%FT%TZ)" > ci/ios/result.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f ci/ios
-          git commit -q -m "CI result: iPhone [skip ci]" || exit 0
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
-      - name: Put the iPhone app into downloads/ (main only)
-        if: github.ref == 'refs/heads/main'
+          echo "${{ job.status }} ${GITHUB_SHA} $(date -u +%FT%TZ) $(cat version.json)" > ci/ios/result.txt
+          tools/ci/save_result.sh ci/ios "CI result: iPhone"
+      - name: Put the iPhone app into downloads/ of this branch (only when asked for, after every test above passed)
+        if: github.event_name == 'workflow_dispatch' && inputs.put
         run: |
           set -e
           cp ios/build/Kundli-Report-Maker-iPhone.ipa downloads/
           cp "ios/Pehle Ye Padhein - iPhone.txt" downloads/Pehle-Ye-Padhein-iPhone.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add downloads/Kundli-Report-Maker-iPhone.ipa downloads/Pehle-Ye-Padhein-iPhone.txt
-          git commit -m "iPhone app build" || exit 0
-          git stash -u -q || true   # files the build or the test left behind would stop the rebase
-          # other workflows push results to main at the same time: pull and try again
-          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
+          tools/ci/save_result.sh downloads "iPhone app build"

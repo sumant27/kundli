@@ -52,11 +52,11 @@ async def main():
             # 9 px (nearPlanet), which is what this checks. A tap without force would be refused by the test tool itself.
             await (lab.tap(force=True) if touch else lab.click(force=True)); await pg.wait_for_timeout(700)
             if not touch: await pg.mouse.move(3, 3); await pg.wait_for_timeout(400)
-            check(await svg.locator('g.asp line').count() >= 3 and await pg.locator('#ctip').is_visible(), f'{label}: planet box and drishti arrows stay after a {"tap" if touch else "click"}')
+            check(await svg.locator('g.asp path.al').count() >= 3 and await pg.locator('#ctip').is_visible(), f'{label}: planet box and drishti arrows stay after a {"tap" if touch else "click"}')
             # the pointer left a label twice just before the tap (seen once in 40 runs of WebKit): no forgotten timer may close the new box
             await lab.evaluate("""async e => { document.querySelector('#s-home h2').click(); const out = () => e.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' }));
               out(); await new Promise(r => setTimeout(r, 30)); out(); await new Promise(r => setTimeout(r, 30)); e.dispatchEvent(new MouseEvent('click', { bubbles: true })); }"""); await pg.wait_for_timeout(350)
-            check(await svg.locator('g.asp line').count() >= 3 and await pg.locator('#ctip').is_visible(), f'{label}: no forgotten timer closes the planet box')
+            check(await svg.locator('g.asp path.al').count() >= 3 and await pg.locator('#ctip').is_visible(), f'{label}: no forgotten timer closes the planet box')
             hz = svg.locator('.hz').nth(3); await (hz.tap(force=True) if touch else hz.click(force=True)); await pg.wait_for_timeout(500)
             check(await pg.locator('#ctip').is_visible(), f'{label}: house box after a tap')
             await pg.evaluate("__t.go('s-charts')"); await pg.wait_for_timeout(300)

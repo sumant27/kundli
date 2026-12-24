@@ -85,6 +85,7 @@ async def main():
                     txt = await pg.evaluate("""s => { const out = [], w = document.createTreeWalker(document.getElementById(s), NodeFilter.SHOW_TEXT);
                       for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (!e || e.closest('svg')) continue; if (e.checkVisibility ? !e.checkVisibility() : e.closest('[hidden]')) continue; out.push(n.data); }
                       return out.join(' '); }""", sc)
+                    txt = re.sub(r"[\u0900-\u097F\s\u2066-\u2069]+\([A-Za-z \u2066-\u2069]+\)", ' ', txt)   # a mantra stands in Devanagari with its sound in Roman letters beside it
                     bad = [x for x in re.findall(r"[A-Za-z][A-Za-z'’-]{2,}", txt) if x not in KEEP and not re.match(r'^Arj|^Arr', x)]
                     if bad: latin[sc] = bad
         check(not wide, f'1 no screen is wider than the window at 390 or 1280 px ({len(screens)} screens; {wide[:3]})')
@@ -98,6 +99,11 @@ async def main():
         await pg.evaluate("() => __t.fn('go')('s-home')"); await pg.wait_for_timeout(300)
         lab = await pg.evaluate("""() => { const t = document.querySelector('#s-home svg tspan.pc'); const dg = t && t.querySelector('tspan.dg');
             return t ? { first: t.textContent.charCodeAt(0), last: t.textContent.charCodeAt(t.textContent.length - 1), dg: dg ? dg.textContent : '' } : null; }""")
+        # a date with an Urdu month reads from right to left: the day stands to the right of the month, the month to the right of the year
+        dates = await pg.evaluate("""() => { const out = { n: 0, bad: [] }; __t.fn('go')('s-dasha');
+          for (const e of document.querySelectorAll('#s-dasha td.n')) { const t = e.firstChild; if (!t || t.nodeType !== 3 || !e.getClientRects().length) continue; const m = t.data.match(/(\\d{1,2})( )([\\u0600-\\u06ff]+) (\\d{4})/); if (!m) continue; const at = (i, l) => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + l); return r.getBoundingClientRect(); }, i = m.index, d = at(i, m[1].length), mo = at(i + m[1].length + 1, m[3].length), y = at(i + m[0].length - 4, 4); out.n++; if (!(d.left >= mo.right - 1 && mo.left >= y.right - 1)) out.bad.push(t.data); }
+          return out; }""")
+        check(dates['n'] > 20 and not dates['bad'], f"2 dates in the tables read right to left ({dates['n']} dates; {dates['bad'][:3]})")
         check(lab and lab['first'] == 0x2067 and lab['last'] == 0x2069 and '\u2066' in lab['dg'], f'2 a chart label is one right-to-left unit with its degrees left to right ({lab})')
         txt = await pg.evaluate("() => { const e = document.createElement('div'); e.id = 'isoProbe'; e.textContent = 'کرک 22°04\\' · UTC+5:30'; document.getElementById('main').appendChild(e); return new Promise(r => setTimeout(() => r(e.textContent), 50)); }")
         check(txt == "\u2068کرک \u206622°04'\u2069\u2069 · \u2068\u2066UTC+5:30\u2069\u2069", f'2 new text is marked as it appears ({txt!r})')

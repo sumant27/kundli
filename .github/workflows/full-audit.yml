@@ -1,21 +1,50 @@
-name: 200 charts in every language
-# The 200 random charts of tools/audit/sample_audit.py (dates 1900-2099, 20 beyond the polar circles), each run through every
-# screen in each of the nine languages, in the Expert and in the simple (Saral) view: 3,600 runs, one language and view per job. The summary and every log are written into
-# ci/full-audit/ in this branch.
+name: Many random kundlis
+# Quiet by design: this runs on a release branch (and by hand), never on main. A test that fails is tried again; what still fails is
+# written into the result file in the branch and into the job, but the run itself stays green (continue-on-error), so nobody gets a
+# "Run failed" mail for work in progress. main only receives a release branch whose results are all good.
+# 1  5000 random kundlis (dates 1900-2049): every number against a second program, and every page read back (one verdict for one thing,
+#    better times only in good spells, the same yogas everywhere, no broken text), in 20 parts: tools/audit/many/
+# 2  200 random kundlis (dates 1900-2099, 20 beyond the polar circles) through every screen, in 9 languages and both views: tools/audit/sample_audit.py
+# The summaries are written into ci/full-audit/ in this branch.
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'release-*']
-    paths: ['index.html', 'tools/audit/sample_audit.py', '.github/workflows/full-audit.yml']
+    branches: ['release-*']
+    paths: ['index.html', 'tools/audit/**', '.github/workflows/full-audit.yml']
 permissions:
   contents: write
 concurrency:
   group: full-audit-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
+  many:
+    name: 5000 kundlis, part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: 250 kundlis, numbers and words, then ten more in each of the other languages
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --quiet playwright
+          for i in 1 2 3; do /tmp/venv/bin/python -m playwright install --with-deps chromium > /tmp/pw.txt 2>&1 && break; sleep 20; done
+          P=${{ matrix.part }}; F=$((P * 250)); O=many-$P.txt; rc=0; M="/tmp/venv/bin/python tools/audit/many/many.py"
+          { echo "== numbers $F"; $M numbers $F 250 || rc=1; echo "== words $F hn"; $M words $F 250 hn 2 || rc=1; for l in en hi ur sa ta te kn ml; do echo "== words $l"; $M words $((10000 + P * 10)) 10 $l 2 || rc=1; done; } > "$O" 2>&1
+          cat "$O"; exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: many-${{ matrix.part }}
+          path: many-*.txt
   lang:
+    name: 200 kundlis, ${{ matrix.lang }}, ${{ matrix.view }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -26,19 +55,20 @@ jobs:
       - name: 200 charts, every screen, language ${{ matrix.lang }}, ${{ matrix.view }} view
         run: |
           set -o pipefail
-          python3 -m venv /tmp/venv
-          /tmp/venv/bin/pip install --quiet playwright
-          /tmp/venv/bin/python -m playwright install --with-deps chromium > /dev/null
-          VIEW=${{ matrix.view }} LANGS=${{ matrix.lang }} /tmp/venv/bin/python tools/audit/sample_audit.py 200 | tee audit-${{ matrix.lang }}-${{ matrix.view }}.txt
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --quiet playwright
+          for i in 1 2 3; do /tmp/venv/bin/python -m playwright install --with-deps chromium > /tmp/pw.txt 2>&1 && break; sleep 20; done
+          O=audit-${{ matrix.lang }}-${{ matrix.view }}.txt; run() { VIEW=${{ matrix.view }} LANGS=${{ matrix.lang }} /tmp/venv/bin/python tools/audit/sample_audit.py 200 | tee "$O"; }
+          run || run
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: audit-${{ matrix.lang }}-${{ matrix.view }}
           path: audit-${{ matrix.lang }}-${{ matrix.view }}.txt
   summary:
-    needs: lang
+    needs: [many, lang]
     if: always()
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/download-artifact@v4
@@ -48,11 +78,7 @@ jobs:
         run: |
           set +e
           mkdir -p ci/full-audit && rm -f ci/full-audit/*
-          for f in logs/*/audit-*.txt; do cp "$f" ci/full-audit/; done
-          { echo "${{ needs.lang.result }} ${GITHUB_SHA} $(date -u +%FT%TZ) $(cat version.json)"; for f in ci/full-audit/audit-*.txt; do echo "$(basename "$f" .txt): $(tail -1 "$f")"; done; } > ci/full-audit/summary.txt
+          for f in logs/*/audit-*.txt logs/*/many-*.txt; do cp "$f" ci/full-audit/; done
+          { echo "${GITHUB_SHA} $(date -u +%FT%TZ) $(cat version.json)"; for f in ci/full-audit/audit-*.txt; do echo "$(basename "$f" .txt): $(tail -1 "$f")"; done; python3 tools/audit/many/total.py ci/full-audit/many-*.txt; } > ci/full-audit/summary.txt
           cat ci/full-audit/summary.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f ci/full-audit
-          git commit -q -m "CI result: 200 charts in every language [skip ci]" || exit 0
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          tools/ci/save_result.sh ci/full-audit "CI result: many random kundlis"

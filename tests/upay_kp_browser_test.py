@@ -65,6 +65,8 @@ LOGIC = r"""
       out.n++;
       if (JSON.stringify(P) !== JSON.stringify(P2)) out.bad.push(`not deterministic ${c.input.name} ${f}`);
       if (P.main.length > 3) out.bad.push(`more than 3 picks ${f}`);
+      // nothing asks for care: the rulers of the running period are given, never an empty page; and only then
+      if (!P.main.length) out.bad.push(`no remedy at all ${f}`); if (P.main.some(k => k.role === 'dasha')) { out.dasha = (out.dasha || 0) + 1; if (P.main.some(k => k.role !== 'dasha' || !P.dasha.slice(0, 2).includes(k.p))) out.bad.push(`dasha remedy without need ${f}`); }
       if (prev && JSON.stringify(prev.houses) !== JSON.stringify(P.houses)) out.focusDiff++;
       prev = P;
       if (f === 'career' && !P.houses.some(x => x.h === 10)) out.bad.push('career without house 10');
@@ -85,7 +87,7 @@ LOGIC = r"""
       for (const k of P.main) {
         if (!k.items.length) out.bad.push('pick without items');
         // tied to this kundli: seva for the house the planet sits in, and a start on its weekday in Shukla paksha, not before the date asked
-        if (!k.items.includes(`${k.p}.seva.${k.role}.${c.planets[k.p].house}`)) out.bad.push(`no seva for ${k.p} in house ${c.planets[k.p].house}`);
+        if (!k.items.includes(`${k.p}.seva.${k.role === 'dasha' ? 'balance' : k.role}.${c.planets[k.p].house}`)) out.bad.push(`no seva for ${k.p} in house ${c.planets[k.p].house}`);
         const st = k.start, DAY = { Sun: 0, Moon: 1, Mars: 2, Mercury: 3, Jupiter: 4, Venus: 5, Saturn: 6, Rahu: 6, Ketu: 2 };
         if (!st || st.b <= asOf || st.a - asOf > 70) out.bad.push(`start of ${k.p}: ${JSON.stringify(st)}`);
         else { const l = A.jdToLocal(st.a, c.input.tz), dp = A.dayPanchang(l.y, l.m, l.d, c.input.lat, c.input.lon, c.input.tz);
@@ -178,6 +180,7 @@ async def main():
         check(not r['bad'], f"remedy rules hold for {r['n']} plans: " + '; '.join(r['bad'][:5]))
         check(r['strongLL'] > 0, f"strong lagna lords seen and none got an automatic gem ({r['strongLL']})")
         check(r['gemOk'] > 0, f"gems offered only where every rule allows ({r['gemOk']} offers)")
+        check(r.get('dasha', 0) > 0, f"a plan is never empty: the rulers of the running period are given when nothing asks for care ({r.get('dasha')})")
         check(r['focusDiff'] > 100, f"the concern changes the houses looked at ({r['focusDiff']})")
         check(r['boundary'], 'the plan follows the dasha on each side of a boundary date')
         check(r['polar'], 'no KP worksheet near the poles, and no error')

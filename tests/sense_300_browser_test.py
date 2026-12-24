@@ -49,7 +49,7 @@ async def main():
         await go(pg, 's-saral'); await pg.wait_for_timeout(100); check(await pg.locator('#s-saral .now23').count() == 1, '0 the summary page says that this is only the chart of the moment')
         await pg.evaluate("() => document.querySelector('#s-saral .now23 [data-new]').click()"); await pg.wait_for_timeout(200); await pg.fill('#iName', 'Naya Testperson'); await pg.fill('#iDate', '1995-06-21'); await pg.fill('#iTime', '14:35')
         await pg.type('#iPlace', 'Ambala', delay=10); await pg.wait_for_timeout(250); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(150); await pg.click('#f button[type=submit]'); await pg.wait_for_timeout(900); await go(pg, 's-home'); await pg.wait_for_timeout(200)
-        q = await pg.evaluate("() => [document.querySelectorAll('#homeSum .ha23').length, document.querySelectorAll('#homeSum .now23').length, document.querySelector('#homeSum').innerText.length]"); check(q[0] == 6 and q[1] == 0 and q[2] > 250, f'0 after the birth details: six subjects and the summary on the home screen ({q})'); await ctx.close()
+        q = await pg.evaluate("() => [document.querySelectorAll('#homeSum .ha23').length, document.querySelectorAll('#homeSum .now23').length, document.querySelector('#homeSum').innerText.length]"); check(q[0] == 10 and q[1] == 0 and q[2] > 250, f'0 after the birth details: ten subjects and the summary on the home screen ({q})'); await ctx.close()
 
         # 1 the same truth everywhere
         ctx, pg = await opened([A1], 'A'); src = open(os.path.join(ROOT, 'tests', 'consistency_300.js'), encoding='utf-8').read(); src = src[src.index('(N, langs, seed)'):]
@@ -115,7 +115,7 @@ async def main():
                             r = await pg.evaluate("([id, q]) => { const e = document.querySelector('#' + id + ' svg [data-p=\"' + q + '\"]').getBoundingClientRect(); return [e.x + e.width / 2, e.y + e.height / 2]; }", [bx, q])
                             await (pg.touchscreen.tap(*r) if touch else pg.mouse.click(*r)); await pg.wait_for_timeout(60 + 300 * again)
                             s = await pg.evaluate("() => { const t = document.querySelector('#ctip'); return [!t.hidden, (t.querySelector('.gz[aria-pressed=true]') || { dataset: {} }).dataset.gaze || (t.querySelector('.th .dot') || { className: '' }).className.replace('dot pc-', ''), t.querySelectorAll('.aspl').length, document.querySelectorAll('svg .hz.tg').length]; }")
-                            if s[0] and s[1] == q and s[2] >= 1 and s[3] >= 1: break
+                            if s[0] and s[1] == q and s[2] >= 1 and (s[3] >= 1 or bx == 'sudBox'): break   # the Sudarshan wheel has no straight lines to draw; its box still tells the drishti
                         else: off.append((bx, q, s))
                 check(tot >= 27 and not off, f'2 crowded house, {style} style, {"phone" if touch else "computer"}: {tot} planets tapped one by one, each shows its own drishti ({off[:2]})'); await ctx.close()
 

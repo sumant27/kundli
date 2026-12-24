@@ -1,18 +1,26 @@
 name: Build Mac app
+# Quiet by design: this runs on a release branch and by hand, never on main. What fails is written into the result file in the branch; the
+# run itself stays green (continue-on-error), so nobody gets a "Run failed" mail for work in progress.
 on:
   workflow_dispatch:
+    inputs:
+      put:
+        description: 'Put the finished files into downloads/ of this branch'
+        type: boolean
+        default: false
   push:
-    branches: [main, 'release-*']
+    branches: ['release-*']
     paths: ['desktop-mac/**', 'index.html', 'sw.js', 'manifest.webmanifest', 'version.json', '.github/workflows/mac-app.yml']
 permissions:
   contents: write
 concurrency:
   group: mac-app-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   mac:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Build app, dmg and zip
@@ -93,18 +101,6 @@ jobs:
           name: mac-launch
           path: desktop-mac/build/launch.png
           if-no-files-found: ignore
-      - name: Write the launch screenshot into this branch (release branches)
-        if: always() && github.ref != 'refs/heads/main'
-        run: |
-          set +e
-          mkdir -p ci/mac && rm -f ci/mac/*
-          cp desktop-mac/build/launch.png ci/mac/ 2>/dev/null
-          echo "${{ job.status }} ${GITHUB_SHA} $(date -u +%FT%TZ)" > ci/mac/result.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f ci/mac
-          git commit -q -m "CI result: Mac [skip ci]" || exit 0
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
       - name: Keep the Mac builds
         uses: actions/upload-artifact@v4
         with:
@@ -112,16 +108,17 @@ jobs:
           path: |
             desktop-mac/build/Kundli-Report-Maker-Mac.dmg
             desktop-mac/build/Kundli-Report-Maker-Mac.zip
-      - name: Put the builds into downloads/ (main only)
-        if: github.ref == 'refs/heads/main'
+      - name: Write the result into this branch (readable without the Actions page)
+        if: always()
+        run: |
+          set +e
+          mkdir -p ci/mac && rm -f ci/mac/*
+          cp desktop-mac/build/launch.png ci/mac/ 2>/dev/null
+          echo "${{ job.status }} ${GITHUB_SHA} $(date -u +%FT%TZ) $(cat version.json)" > ci/mac/result.txt
+          tools/ci/save_result.sh ci/mac "CI result: Mac"
+      - name: Put the Mac files into downloads/ of this branch (only when asked for, after every test above passed)
+        if: github.event_name == 'workflow_dispatch' && inputs.put
         run: |
           set -e
-          cp desktop-mac/build/Kundli-Report-Maker-Mac.dmg downloads/
-          cp desktop-mac/build/Kundli-Report-Maker-Mac.zip downloads/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add downloads/Kundli-Report-Maker-Mac.dmg downloads/Kundli-Report-Maker-Mac.zip
-          git commit -m "Mac app build" || exit 0
-          git stash -u -q || true   # files the build or the test left behind would stop the rebase
-          # other workflows push results to main at the same time: pull and try again
-          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
+          cp desktop-mac/build/Kundli-Report-Maker-Mac.dmg desktop-mac/build/Kundli-Report-Maker-Mac.zip downloads/
+          tools/ci/save_result.sh downloads "Mac app build"

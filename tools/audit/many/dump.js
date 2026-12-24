@@ -1,0 +1,20 @@
+// The app's own numbers for many random births (1900-2049, up to 66 degrees), one line for each, read by check.py: "<first> <count>"
+const [f0, n0] = (__ARGS__ || '0 2').split(' ').map(Number), OUT = [], PI = p => A.ALL.indexOf(p), r6 = x => x == null ? null : Math.round(x * 1e7) / 1e7;
+let sd = 1; const rnd = () => { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; };
+for (let i = f0; i < f0 + n0; i++) {
+  sd = (i + 1) * 7919 + 101; rnd(); rnd(); rnd();
+  const far = rnd() < 0.12, b = { y: 1900 + Math.floor(rnd() * 150), m: 1 + Math.floor(rnd() * 12), d: 1 + Math.floor(rnd() * 28), hh: Math.floor(rnd() * 24), mm: Math.floor(rnd() * 60), ss: 0, lat: Math.round((far ? 50 + rnd() * 16 : rnd() < 0.6 ? 8 + rnd() * 27 : -50 + rnd() * 100) * 1e4) / 1e4, lon: Math.round((rnd() < 0.6 ? 68 + rnd() * 29 : -180 + rnd() * 360) * 1e4) / 1e4, nodeMode: 'mean', ayan: 'lahiri', rise: 'visible', gender: rnd() < 0.5 ? 'male' : 'female' };
+  b.tz = b.lat > 7 && b.lon > 67 && b.lon < 98 ? 5.5 : Math.max(-12, Math.min(14, Math.round(b.lon / 15)));
+  const c = A.makeChart(b), P = c.planets, ps = A.positions(c.jd, 'mean'), as = A.ascendant(c.jd, b.lat, b.lon), kp = A.kp(c), pro = A.proDetails(c), vt = A.vargaTable(c), E = yogEv31(c), v = A.varshphal(c, 20 + Math.floor(rnd() * 40)), sh = shodhana31(c);
+  const SB = A.shadbala(c, { bhavaHouses: null }), SP = ['uchcha', 'sapta', 'oja', 'kendradi', 'drekkana', 'dig', 'natho', 'paksha', 'tribhaga', 'abda', 'masa', 'vara', 'hora', 'ayana', 'yuddha', 'chesta', 'naisargika', 'drik', 'total', 'ishta', 'kashta'];
+  const three = l => l.map(m => [PI(m.lord), m.start, m.end]);
+  OUT.push(JSON.stringify({ i, b: [b.y, b.m, b.d, b.hh, b.mm, b.tz, b.lat, b.lon, b.gender === 'female' ? 1 : 0], jd: c.jd, ay: c.ayanamsa, tr: A.ALL.map(p => r6(ps.trop[p])), sid: A.ALL.map(p => c.sid[p]), asc: as.asc, mc: as.mc, as: c.ascSid, lg: c.lagna,
+    pl: A.ALL.map(p => [P[p].sign, P[p].house, A.NAKS.indexOf(P[p].nak), P[p].pada, PI(P[p].nakLord), P[p].retro ? 1 : 0, P[p].combust ? 1 : 0, P[p].dignity]), vt: Object.fromEntries(Object.entries(vt).map(([k, o]) => [k, [o.lagna, ...A.ALL.map(p => o[p])]])),
+    bav: A.PLANETS.map(p => c.ashtakavarga.bav[p]), sav: c.ashtakavarga.sav, sh, pan: [c.panchang.tithi, c.panchang.paksha, c.panchang.yoga, c.panchang.karana, c.panchang.weekday], sun: [c.sunrise, c.sunset], pol: c.polar ? 1 : 0,
+    vim: c.vimshottari.periods.map(m => [PI(m.lord), m.start, m.end, m.ads.map(a => [PI(a.lord), a.start])]), pd: c.vimshottari.periods[2].ads[3].pds.map(x => [PI(x.lord), x.start]), yog: c.yogini.slice(0, 12).map(y => [PI(y.lord), y.start, y.end]),
+    avk: A.avakhada(c), kc: Object.values(kp.cusps), kl: Object.values(kp.cuspLords).map(o => [PI(o.sign), PI(o.star), PI(o.sub), PI(o.subsub)]), kpl: A.ALL.map(p => { const o = kp.lords[p]; return [PI(o.sign), PI(o.star), PI(o.sub), PI(o.subsub)]; }), kar: A.ALL.map(p => pro.planets[p].karaka || ''), lun: [pro.amanta, pro.purnimanta, pro.adhik ? 1 : 0, pro.vikram, pro.shaka], mg: [c.manglik.lagna, c.manglik.moon, c.manglik.venus],
+    ye: YK31.filter(k => E[k].on), nb: nabhasa31(c).k, eng: [...new Set(c.yogas.map(y => y.key))], asp: A.ALL.map(p => aspHouses23(c, p)), dosh: Object.fromEntries(dosh23(c).map(d => [d.k, d.st])), st: A.ALL.map(p => phSt(c, p)), sb: A.PLANETS.map(p => SP.map(k => r6(SB.planets[p][k]))), sl: [SB.yearLord, SB.monthLord, SB.weekLord, SB.horaLord, SB.triLord].map(PI), bh: Object.values(A.bhavaBala(c, SB)).slice(0, 12).map(x => [r6(x.madhya), r6(x.adhipati), r6(x.dig), r6(x.drishti), r6(x.total)]),
+    ss: c.saturn.cycles.map(x => x.parts.map(z => [z.start, z.end, z.phase])), dy: c.saturn.dhaiya.map(z => [z.start, z.end, z.phase]), cd: Object.fromEntries(Object.keys(CD31).map(k => { const r = condDasha31(c, k); return [k, [r.ok ? 1 : 0, three(r.list.slice(0, 9))]]; })), sho: three(shodashottari(c).slice(0, 9)), dwa: three(dwadashottari(c).slice(0, 9)),
+    va: [v.age, v.jd, v.muntha, v.munthaHouse, v.varshaLagna, A.PLANETS.map(p => v.positions[p].sign)] }));
+}
+return OUT.join('\n');

@@ -24,7 +24,7 @@
       const adj = ['Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].some(p => [2, 12].includes(hs(p, S('Moon')))), wm = ['Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].some(p => same(p, 'Moon')), kn = ['Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].some(p => KEN.includes(hs(p, S('Moon'))) || KEN.includes(hs(p, c.lagna)));
       const km = adj || wm ? 'no' : kn ? 'bhang' : 'yes'; if (D.kemadruma.st !== km) F('kemadruma', `${id} ${D.kemadruma.st} ${km} with ${wm}`); C('kemadruma ' + D.kemadruma.st);
       // 2. yogas again
-      const Y = E('yogas23')(X), ab = E('yogAbsent23')(X), yk = new Set(Y.map(y => y.k)); const gk = KEN.includes(hs('Jupiter', S('Moon'))); if (yk.has('gk') !== gk) F('gajakesari', id); C('gk ' + gk);
+      const all31 = E('yogas31')(X), Y = all31.filter(y => y.on), ab = all31.filter(y => !y.on), yk = new Set(Y.map(y => y.k)); const gk = KEN.includes(hs('Jupiter', S('Moon'))); if (yk.has('gk') !== gk) F('gajakesari', id); C('gk ' + gk);
       if (yk.has('bu') !== same('Sun', 'Mercury')) F('budhaditya', id); if (yk.has('cm') !== same('Moon', 'Mars')) F('chandramangal', id);
       const own = { Mars: [0, 7, 9], Mercury: [2, 5], Jupiter: [8, 11, 3], Venus: [1, 6, 11], Saturn: [9, 10, 6] }, mp = { ru: 'Mars', bh: 'Mercury', ha: 'Jupiter', ma: 'Venus', sh: 'Saturn' };
       for (const k in mp) { const p = mp[k], on = own[p].includes(S(p)) && KEN.includes(P[p].house); if (yk.has(k) !== on) F('mahapurush ' + k, id); }

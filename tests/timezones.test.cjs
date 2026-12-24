@@ -17,35 +17,38 @@ const SEC = 1 / 3600;
 //    change from local mean time.
 const skip = c => (c.zone === 'Asia/Kolkata' && c.date < '1906') || (c.zone === 'Asia/Kuala_Lumpur' && c.date < '1901-01-02');
 
-test(`clock times with one possible offset match the IANA database (${ref.source})`, () => {
-  let n = 0;
+// The time zone database itself is corrected a few times a year (2026f moved the 1965 change of Sao Paulo, for example). When this Node
+// carries another edition than the reference, a handful of zones may differ; with the same edition nothing may.
+const REFTZ = (ref.source.match(/\b(20\d\d[a-z])\b/) || [])[1], sameTz = process.versions.tz === REFTZ;
+const judge = (t, bad, n) => { const z = [...new Set(bad.map(b => b.split(' ')[0]))]; if (bad.length) t.diagnostic(`Node has ${process.versions.tz}, the reference ${REFTZ}: ${bad.length} of ${n} differ, zones ${z.join(', ')}; e.g. ${bad[0]}`); assert.ok(!bad.length || (!sameTz && z.length <= 3 && bad.length < n / 100), bad.slice(0, 5).join('; ')); };
+
+test(`clock times with one possible offset match the IANA database (${ref.source})`, t => {
+  let n = 0; const bad = [];
   for (const c of ref.cases) {
     if (skip(c)) continue; n++;
     const o = zoneOffset(c.zone, c.date, c.time, 0);
-    assert.ok(o != null && Math.abs(o - c.offsets[0]) < SEC, `${c.zone} ${c.date} ${c.time} (${c.kind}): app ${o}, IANA ${c.offsets[0]}`);
-    assert.strictEqual(zoneClock(c.zone, c.date, c.time, 0), '', `${c.zone} ${c.date} ${c.time} wrongly flagged`);
+    if (!(o != null && Math.abs(o - c.offsets[0]) < SEC)) bad.push(`${c.zone} ${c.date} ${c.time} (${c.kind}): app ${o}, IANA ${c.offsets[0]}`);
+    else if (zoneClock(c.zone, c.date, c.time, 0) !== '') bad.push(`${c.zone} ${c.date} ${c.time} wrongly flagged`);
   }
-  assert.ok(n > 14000, `only ${n} cases`);
+  assert.ok(n > 14000, `only ${n} cases`); judge(t, bad, n);
 });
 
-test('a clock time that came twice (clocks went back) is flagged, and the first one is used', () => {
-  let n = 0;
+test('a clock time that came twice (clocks went back) is flagged, and the first one is used', t => {
+  let n = 0; const bad = [];
   for (const c of ref.special.filter(c => c.kind === 'twice')) {
     if (skip(c)) continue; n++;
-    assert.strictEqual(zoneClock(c.zone, c.date, c.time, 0), 'twice', `${c.zone} ${c.date} ${c.time}`);
-    assert.ok(Math.abs(zoneOffset(c.zone, c.date, c.time, 0) - Math.max(...c.offsets)) < SEC, `${c.zone} ${c.date} ${c.time}`);
+    if (zoneClock(c.zone, c.date, c.time, 0) !== 'twice' || !(Math.abs(zoneOffset(c.zone, c.date, c.time, 0) - Math.max(...c.offsets)) < SEC)) bad.push(`${c.zone} ${c.date} ${c.time}`);
   }
-  assert.ok(n > 1500);
+  assert.ok(n > 1500); judge(t, bad, n);
 });
 
-test('a clock time that never came (clocks went forward) is flagged and read with the offset from before the change', () => {
-  let n = 0;
+test('a clock time that never came (clocks went forward) is flagged and read with the offset from before the change', t => {
+  let n = 0; const bad = [];
   for (const c of ref.special.filter(c => c.kind === 'never')) {
     if (skip(c) || (c.zone === 'Asia/Kolkata' && c.date === '1906-01-01')) continue; n++;   // India: IST from 1 Jan 1906
-    assert.strictEqual(zoneClock(c.zone, c.date, c.time, 0), 'never', `${c.zone} ${c.date} ${c.time}`);
-    assert.ok(Math.abs(zoneOffset(c.zone, c.date, c.time, 0) - c.change[0]) < SEC, `${c.zone} ${c.date} ${c.time}`);
+    if (zoneClock(c.zone, c.date, c.time, 0) !== 'never' || !(Math.abs(zoneOffset(c.zone, c.date, c.time, 0) - c.change[0]) < SEC)) bad.push(`${c.zone} ${c.date} ${c.time}`);
   }
-  assert.ok(n > 1500);
+  assert.ok(n > 1500); judge(t, bad, n);
 });
 
 test('India before 1906: local mean time of the birthplace, to the second', () => {
