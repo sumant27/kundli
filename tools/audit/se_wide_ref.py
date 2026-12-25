@@ -36,7 +36,8 @@ for _ in range(NB):
     pk = {k: sid(jd, i) for k, i in {**P, 'Rahu': swe.MEAN_NODE}.items()}; r['pl'] = {k: lords(L) for k, L in pk.items()}
     r['ho'] = {k: next(h + 1 for h in range(12) if (L - cu[h]) % 360 < (cu[(h + 1) % 12] - cu[h]) % 360) for k, L in pk.items()}
     r['trop'] = {k: r7(swe.calc_ut(jd, i, SW)[0][0]) for k, i in P.items()}
-    swe.set_sid_mode(swe.SIDM_LAHIRI); age = rnd.randint(1, 90); s0 = sid(jd, 0); t = jd + age * 365.256363
+    swe.set_sid_mode(swe.SIDM_LAHIRI); r['bh'] = [[r7(x) for x in swe.houses_ex(jd, lat, lon, q, swe.FLG_SIDEREAL)[0]] for q in (b'O', b'S')]   # middles and beginnings of the houses after Sripati
+    age = rnd.randint(1, 90); s0 = sid(jd, 0); t = jd + age * 365.256363
     for _k in range(8): v = swe.calc_ut(t, 0, SI | swe.FLG_SPEED)[0]; t += (((s0 - v[0] + 540) % 360) - 180) / v[3]
     r['ret'] = [age, round(t, 6), r7(swe.houses_ex(t, lat, lon, b'P', swe.FLG_SIDEREAL)[1][0]), [r7(sid(t, i)) for i in P.values()]]
     r['rt'] = {k: [rt(jd, i, geo, f) for f in (swe.CALC_RISE, swe.CALC_SET, swe.CALC_MTRANSIT)] for k, i in P.items()}; swe.set_topo(lon, lat, 0); r['sky'] = {}

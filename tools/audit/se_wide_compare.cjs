@@ -16,6 +16,7 @@ function compare(file, page) {
     const [y, m, d, hh, mm, lat, lon] = r.in, at = r.in.join(' '), inp = { y, m, d, hh, mm, ss: 0, tz: 0, lat, lon, nodeMode: 'mean' }, pl = { lat, lon }, jd = A.localToJd(y, m, d, hh, mm, 0, 0);
     for (const k in r.ay) put(`Moon with the ayanamsa ${k} (")`, 3, ang(A.makeChart({ ...inp, ayan: k }).sid.Moon, r.ay[k]) * 3600, at);
     const c = A.makeChart({ ...inp, ayan: 'lahiri' }), k = A.kp(c);
+    const ch = A.chalit(c); for (let h = 1; h <= 12; h++) { put('Bhava chalit after Sripati: middles and borders (")', 20, ang(ch.madhya[h], r.bh[0][h - 1]) * 3600, at + ' house ' + h); put('Bhava chalit after Sripati: middles and borders (")', 20, ang(ch.sandhi[h === 1 ? 12 : h - 1], r.bh[1][h - 1]) * 3600, at + ' house ' + h); }
     for (let h = 1; h <= 12; h++) { put('KP cusps, Placidus (")', 20, ang(k.cusps[h], r.cusp[h - 1]) * 3600, at + ' house ' + h); lords('KP star, sub and sub-sub lord of a cusp', k.cuspLords[h], r.cl[h - 1], at + ' house ' + h); }
     for (const p of PK) { lords('KP star, sub and sub-sub lord of a planet', k.lords[p], r.pl[p], at + ' ' + p); same('KP house of a planet', k.occ[p] === r.ho[p], at + ' ' + p); }
     for (const p of P) put('tropical places (")', 5, ang(A.geoPlace(p, jd).lam, r.trop[p]) * 3600, at + ' ' + p);

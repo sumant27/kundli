@@ -4,12 +4,13 @@
   2  On random births the block says the same as the planet table; "now" says the same as the list of dates on the sky page and as the muhurta page
   3  The page in nine languages, both views, on a phone and a computer: full text, nothing sticks out; the table of the simple view shows both states
   4  From the first page a button leads to it; a question typed about it ("shani kab tak vakri hai") is answered; without a kundli only the sky of now is shown
+  5  Every date of the sky page for 2026, 2027 and 2028 against Swiss Ephemeris (tests/sky-dates-reference.json, made by tools/audit/se_dates_ref.py)
 Run:  python tests/gati_311_browser_test.py        (PARTS=1,3 to look at a part; BROWSER=firefox)"""
 import asyncio, datetime, json, os, re, sys, tempfile
 from playwright.async_api import async_playwright
 
 ROOT = os.environ.get('KUNDLI_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PARTS = (os.environ.get('PARTS') or '1,2,3,4').split(',')
+PARTS = (os.environ.get('PARTS') or '1,2,3,4,5').split(',')
 ALL = ['en', 'hn', 'hi', 'sa', 'ta', 'te', 'kn', 'ml', 'ur']
 fails, passes = [], []
 def check(ok, msg):
@@ -80,6 +81,13 @@ async def main():
             check(z[0] == 's-planets' and -5 < z[1] < 160 and not out, f'4 the button on the first page leads to the block, and typed questions are answered {z} {out[:2]}'); await c.close()
             c, g = await opened('hn', people=()); await g.evaluate("__t('go')('s-planets')"); await g.wait_for_timeout(300); a = await g.inner_text('#gatiBox'); await g.evaluate("__t('go')('s-qa')"); await g.fill('#iAsk', 'budh vakri kab hai'); await g.click('#bQa23'); await g.wait_for_timeout(150); q = await g.inner_text('#qAns')
             check('Janm ke samay' not in a and 'abhi, 13 Apr 2027 tak' in a and 'Janm ke samay' not in q and '9 Feb 2027' in q, f'4 without a kundli: the sky of now only {a[:60]!r} {q[:80]!r}'); await c.close()
+        if '5' in PARTS:
+            D = json.load(open(os.path.join(ROOT, 'tests', 'sky-dates-reference.json'))); c, g = await opened(w=1200, lang='en')
+            r = await g.evaluate("""D => { const E = __t, A = E('A'), en = E('N')(), ev31 = E('khEvents'), pl = { lat: 28.6358, lon: 77.2245, tz: 5.5, h: 0, tzAt: () => 5.5 }, LIM = { rashi: 40, sank: 1, nak: 45, vakri: 8, elong: 8, opp: 3, yuti: 8, moon: 0.5, season: 1, apsis: 40 }, bad = [], mx = {}; let n = 0;
+              const cat = { rashi: e => e.c === 'rashi', sank: e => e.c === 'sun+rashi', nak: e => e.c === 'nak', vakri: e => e.c === 'vakri', elong: e => e.c === 'khagol' && /farthest from the Sun/.test(e.s), opp: e => e.c === 'khagol' && /pposi/.test(e.s), yuti: e => e.c === 'yuti', moon: e => e.c === 'moon', season: e => e.c === 'sun', apsis: e => e.c === 'khagol' && / km/.test(e.s) };
+              for (const y in D) { const ev = ev31(+y, pl).map(e => ({ jd: e.jd, c: e.cats.join('+'), s: e.mk(en) })); for (const k in cat) { const L = ev.filter(cat[k]).map(e => e.jd), R = D[y][k]; if (L.length !== R.length) { bad.push([y, k, L.length + ' here', R.length + ' there']); continue; } for (const t of R) { const e = Math.min(...L.map(x => Math.abs(x - t))) * 1440; n++; mx[k] = Math.max(mx[k] || 0, +e.toFixed(1)); if (e > LIM[k]) bad.push([y, k, A.iso(t, 5.5), e]); } } }
+              return [n, bad.slice(0, 6), mx]; }""", D)
+            check(r[0] > 700 and not r[1], f'5 the sky page 2026 to 2028: {r[0]} dates as in Swiss Ephemeris; the largest differences in minutes {r[2]} {r[1]}'); await c.close()
         await b.close()
     check(not errs, f'no page errors {errs[:3]}')
     print(f'\n{len(passes)} ok, {len(fails)} failed'); [print('FAIL', f) for f in fails]; sys.exit(1 if fails else 0)

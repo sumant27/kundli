@@ -258,12 +258,14 @@ The planets, the dashas, the strengths and the verdicts of a kundli are the ones
 | End of tithi, karana, nakshatra, yoga and Moon sign on 4,000 days and places | 42,151 | 3.2 seconds |
 | Sunrise, sunset; rising, setting; transit | 8,000; 55,906; 27,981 | 10 seconds; 47 seconds (far from the equator, where the path is flat); 0.3 seconds |
 | KP: cusps; star, sub and sub-sub lords; houses of the planets | 48,000; 80,000; 32,000 | 17″, average 0.6″; none away from an edge; none |
+| Bhava chalit after Sripati: middles and borders of the houses | 72,000 | 8″ |
 | Varshphal: the moment of the year; its planets | 4,000; 28,000 | 13 seconds, average 4; 8″ |
 | Altitude and azimuth; brightness | 56,000; 20,000 | 3.7″; 0.002 magnitudes |
 | Solar eclipses as seen from 1,200 places; all 458 lunar eclipses 1900 to 2099 | 5,421; 1,491 | 5 seconds, size 0.002; 8 seconds, size 0.001 |
+| Every date of the sky page in sixteen years from 1951 to 2061: changes of sign and nakshatra, stations, greatest distance from the Sun, oppositions, meetings of planets, full and new moons, equinoxes and solstices, the Moon nearest and farthest | 4,037 | none missing, none too many; 26 minutes where a planet turns on an edge, 19 for the nearest and farthest Moon, otherwise about two; new and full moons 3 seconds |
 | Ayanamsas: Lahiri, Raman, KP, Yukteshwar, Fagan-Bradley | 20,000 | 1.6″ (the Moon's own difference) |
 
-`tools/audit/se_wide_ref.py` makes the data, `tools/audit/se_wide_compare.cjs` compares; the log of 525,049 values is `tools/audit/logs/se_wide_4000.txt`, a smaller set (26,000 values) is a test.
+`tools/audit/se_wide_ref.py` makes the data, `tools/audit/se_wide_compare.cjs` compares; the log of 525,049 values is `tools/audit/logs/se_wide_4000.txt`, a smaller set (29,000 values) is a test.
 
 **Against PyJHora, the open port of Jagannatha Hora** (5.0.8.5)
 
@@ -272,6 +274,7 @@ The planets, the dashas, the strengths and the verdicts of a kundli are the ones
 | 6,000 births (500 with the Moon and 500 with the lagna right at an edge): Vimshottari, Shodashottari, Dwadashottari antardashas, Yogini, sunrise and sunset | 576,000 | all equal |
 | Fifteen divisional charts; panchang; Ashtakavarga; karakas; arudhas; Ashtottari; Chara dasha in two schools | 1,229,518 | equal, or on two sides of an edge (the two programs' places are up to a minute of arc apart: geometric there, apparent here), or one of the named conventions above (`logs/jhora_wide_6000.txt`) |
 | Shadbala of 2,000 births, every part; Kalachakra dasha of 2,000 births | 224,000; 180,000 | as in 2.1.1: equal or explained; all equal |
+| Lunar month and extra (adhik) month of 4,000 dates | 8,000 | equal; on one day the new moon falls two minutes after sunrise |
 | Another 6,000 births: Panchottari, Shatabdika, Chaturashiti-sama, Dwisaptati-sama, Shat-trimsha-sama and their conditions; Shodhya Pinda; Vimshopaka in four sets of charts; Bhava, Hora, Ghati, Sree and Indu lagna; Bhrigu Bindu; upagrahas of the Sun and Gulika; Rahu kaal, Yamaganda, Gulika, Abhijit; 24 horas; 16 choghadiyas; 22 yogas whose rule is the same in both; Manglik from three places, Guru Chandal, Shrapit | 1,070,476 | all equal (`logs/jhora_second_6000.txt`, `tests/jhora_second_browser_test.py`) |
 
 **What these comparisons brought out, and what was put right**
