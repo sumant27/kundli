@@ -4,7 +4,7 @@ largest differences: KP first cusp 0.0000; KP tenth cusp 0.0000; Sun at the year
 cancelled debilitation told differently: 0 []
 no difference
 == words 3250 hn
-hn: 250 births, 4,250 subject time lines, 7,274 better times, 4,999 care times, 10,750 yogas, 41,488 pages, 105,504,031 letters, 169,858 verdicts read, 2,459 words with a last day, 22,625 periods with a verdict, 7,205 Expert table rows with a verdict, 2,000 Expert subject verdicts, 28,931 Expert lines with a verdict, 1,624 notes on today
+hn: 250 births, 4,250 subject time lines, 7,274 better times, 4,999 care times, 10,750 yogas, 41,488 pages, 105,504,017 letters, 169,858 verdicts read, 2,459 words with a last day, 22,625 periods with a verdict, 7,205 Expert table rows with a verdict, 2,000 Expert subject verdicts, 28,931 Expert lines with a verdict, 1,624 notes on today
 no fault
 == words en
 en: 10 births, 170 subject time lines, 292 better times, 114 care times, 430 yogas, 1,653 pages, 4,031,615 letters, 6,748 verdicts read, 99 words with a last day, 880 periods with a verdict, 1,188 Expert lines with a verdict, 290 Expert table rows with a verdict, 80 Expert subject verdicts, 28 notes on today
