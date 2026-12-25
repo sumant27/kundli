@@ -1,20 +1,20 @@
 ok   version 3.1.1 (wanted 3.1.1)
 ok   43 screens, 370 texts filled in
 ok   kundli made from the form, chart drawn
-ok   screen s-charts: 10851 characters
-ok   screen s-planets: 4157 characters
+ok   screen s-charts: 10839 characters
+ok   screen s-planets: 4105 characters
 ok   screen s-vargas: 3247 characters
-ok   screen s-dasha: 2248 characters
-ok   screen s-av: 11168 characters
+ok   screen s-dasha: 2269 characters
+ok   screen s-av: 11153 characters
 ok   screen s-kp: 3309 characters
 ok   screen s-jaimini: 758 characters
 ok   screen s-dosh: 2125 characters
-ok   screen s-varsha: 6093 characters
-ok   screen s-bala: 1010 characters
-ok   screen s-ppf: 12460 characters
-ok   screen s-upay: 3413 characters
-ok   screen s-phala: 8563 characters
-ok   screen s-khagol: 994 characters
+ok   screen s-varsha: 6136 characters
+ok   screen s-bala: 1018 characters
+ok   screen s-ppf: 13247 characters
+ok   screen s-upay: 3434 characters
+ok   screen s-phala: 9317 characters
+ok   screen s-khagol: 992 characters
 ok   the kundli is still saved after the app is opened again
 ok   no script errors []
 served app test passed
