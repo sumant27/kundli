@@ -1,4 +1,4 @@
-328446d9397c027f410ba6e20af90fb4ad5c8711 2026-12-25T07:55:40Z {"version": "3.1.1", "build": 31101}
+669a459f2b15f750fb3d6a0b371f13681be78dc7 2026-12-25T08:27:39Z {"version": "3.1.1", "build": 31101}
 audit-en-expert: runs 200 (200 charts), polar 20, languages en, runs with problems 0
 audit-en-saral: runs 200 (200 charts), polar 20, languages en, runs with problems 0
 audit-hi-expert: runs 200 (200 charts), polar 20, languages hi, runs with problems 0
@@ -17,5 +17,5 @@ audit-te-expert: runs 200 (200 charts), polar 20, languages te, runs with proble
 audit-te-saral: runs 200 (200 charts), polar 20, languages te, runs with problems 0
 audit-ur-expert: runs 200 (200 charts), polar 20, languages ur, runs with problems 0
 audit-ur-saral: runs 200 (200 charts), polar 20, languages ur, runs with problems 0
-20 parts: numbers 5,000 kundlis, 5,271,731 comparisons; words 6,600 births, 112,200 subject time lines, 183,089 better times, 139,277 care times, 283,802 yogas, 1,095,485 pages, 2,751,113,102 letters, 4,484,752 verdicts read, 64,818 words with a last day, 600,893 periods with a verdict, 764,924 Expert lines with a verdict, 191,875 Expert table rows with a verdict, 52,800 Expert subject verdicts, 39,532 notes on today (births by language: en 200, hi 200, hn 5000, kn 200, ml 200, sa 200, ta 200, te 200, ur 200)
+20 parts: numbers 5,000 kundlis, 5,271,731 comparisons; words 6,600 births, 112,200 subject time lines, 183,089 better times, 139,276 care times, 283,802 yogas, 1,095,485 pages, 2,751,118,688 letters, 4,484,754 verdicts read, 64,818 words with a last day, 600,893 periods with a verdict, 764,926 Expert lines with a verdict, 191,875 Expert table rows with a verdict, 52,800 Expert subject verdicts, 39,532 notes on today (births by language: en 200, hi 200, hn 5000, kn 200, ml 200, sa 200, ta 200, te 200, ur 200)
 many random kundlis: no difference, no fault
