@@ -53,7 +53,7 @@ Hinglish, Hindi, English, Sanskrit, Tamil, Telugu, Kannada, Malayalam and Urdu (
 |---|---|---|
 | **Swiss Ephemeris** | 20,000 random births from 1900 to 2099, the whole world | the planets within 5 arc seconds (on average under 1), retrograde and combust: not one different; their first and last day: within minutes |
 | **Swiss Ephemeris** | 525,000 more values: KP cusps and lords, varshphal, rising and setting, the limbs of a day, eclipses, every sign change of Saturn, Jupiter, Rahu and Ketu in 300 years | all within seconds or minutes, the limits stand in the test |
-| **PyJHora** (Jagannatha Hora's method) | 12,000 random births: dashas, divisional charts, panchang, Ashtakavarga, Shodhya Pinda, Vimshopaka, special lagnas, times of a day, yogas, Manglik; 11,664 pairs for the milan | equal, or a difference with a name in [REFERENCE.md](REFERENCE.md) |
+| **PyJHora** (Jagannatha Hora's method) | 18,000 random births: dashas, divisional charts, panchang, Ashtakavarga, Shodhya Pinda, Vimshopaka, special lagnas, times of a day, yogas, ties of lords (Raja yoga), friendship, drishti, Mudda dasha, argala, Manglik; 11,664 pairs for the milan | equal, or a difference with a name in [REFERENCE.md](REFERENCE.md) |
 | **A second program**, written apart from the app | 5,000 random kundlis, 5.27 million numbers | no difference |
 | **Published almanacs** (Drik Panchang and others) | panchang times, festivals, eclipses, wedding days, the days on which Jupiter and Venus cannot be seen | to the day, the times within two minutes |
 | **The app against itself** | every page of 5,000 kundlis read back by the machine | no two pages contradict each other |

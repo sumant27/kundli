@@ -1,0 +1,16 @@
+ok   Raja yoga: which lords are tied, in the engine: 5985 compared, 0 unlike 
+ok   Raja yoga: which lords are tied, on the cards: 5985 compared, 0 unlike 
+ok   Dharma-Karmadhipati, in the engine and on the cards: 5985 compared, 0 unlike 
+ok   friendship in five steps: 251370 compared, 0 unlike 
+ok   whom a planet looks at: 41895 compared, 0 unlike 
+ok   sign drishti of Jaimini: 53865 compared, 0 unlike 
+ok   Mudda dasha: lords of the year in order: 5985 compared, 0 unlike 
+ok   Mudda dasha: days of a period: 41895 compared, 0 unlike 
+ok   all planets on one side of the nodes: 5985 compared, 0 unlike 
+ok   Gand Mool: 5985 compared, 0 unlike 
+ok   argala on the lagna and what obstructs it: 23940 compared, 0 unlike 
+ok   Tajik: closing in, moving apart or no aspect: 63390 compared, 0 unlike 
+ok   512265 values of 6000 births, 15 of them left out (a body on the edge of a sign or nakshatra) 12
+ok   no page errors []
+
+14 ok, 0 failed

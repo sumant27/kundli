@@ -37,6 +37,9 @@ node --test tests/fest_311.test.cjs            # 3.1.1: vrat and tyohar against 
 python tests/typed_311_browser_test.py         # 3.1.1: everyday words, questions, festival dates and place names in ten scripts, as people type them
 python tests/gati_311_browser_test.py          # 3.1.1: who is retrograde or combust, from when until when, against Swiss Ephemeris; the block in nine languages
 python tests/jhora_second_browser_test.py      # 3.1.1: conditional dashas, Shodhya Pinda, Vimshopaka, special lagnas, times of a day, yogas, against PyJHora
+python tests/jhora_third_browser_test.py       # 3.1.1: ties of lords, friendship, drishti, Mudda dasha, argala, Tajik pairs, against PyJHora
+python tests/views_311_browser_test.py         # 3.1.1: what one page says, every other page says: 24 parts
+python tests/jump_311_browser_test.py          # 3.1.1: a button that leads to a place on another page shows its heading
 node tools/audit/se_wide_compare.cjs           # 3.1.1: KP, varshphal, rising and setting, the limbs of a day, eclipses, sign changes, against Swiss Ephemeris (also tests/se_wide.test.cjs)
 node --test tests/tara_311.test.cjs            # 3.1.1: from when until when Jupiter and Venus cannot be seen, against published dates of six cities
 python tests/look_311_browser_test.py          # 3.1.1: nothing cut off or empty on any page, the menu of a phone, the short print on two pages, pages that do what they say
@@ -291,6 +294,33 @@ Conventions in which the two programs differ on purpose: in the reductions of th
 
 **The question box** understands many more ways of asking: misspellings of a phone ("shadhi", "nokri"), sentences in which one word could mislead (194 of them are a test), and questions about another person ("mere bete ki shaadi kab hogi"), which are not answered from the open kundli without asking first whose kundli to take. A question for a remedy opens the remedies of that very subject.
 
+### Build 31102: a third look with Jagannatha Hora's method, and every page read against every other
+
+**Two rules of yogas were wrong or too narrow, here and in the audit program alike**, so the audit could not see them. That is why a third comparison was made with a program written by other people.
+
+- **The exchange of signs (Parivartana)** has its name from the two houses whose signs are swapped, that is from the houses in which the two planets stand (Phaladeepika 6.32 to 34: 28 pairs Maha, 8 Khala, 30 Dainya). Every house the two planets rule was looked at before, so in about 12 of 100 kundlis an exchange carried another name than it should.
+- **Raja yoga and Dharma-Karmadhipati** ask for a tie (sambandha) between two lords: together in a sign, in each other's signs, or looking at each other. Looking at each other was taken as facing each other (7th) only. Mars and Saturn can do it without facing: Saturn in the 4th from Mars sees it with its 10th drishti and is seen with the 4th drishti of Mars. About 5 of 100 kundlis have a Raja yoga of this kind. The four ties are worked out in one place now, for the yogas, their cards and the strength of a planet.
+
+**The third comparison with PyJHora** (6,000 births, 512,265 values, none unlike; `logs/jhora_third_6000.txt`, `tests/jhora_third_browser_test.py`, `tools/audit/jhora_third_ref.py`): which lords are tied (Raja yoga, Dharma-Karmadhipati), the five-fold friendship, whom a planet looks at, the sign drishti of Jaimini, the yearly Mudda dasha with its days, all planets on one side of the nodes, Gand Mool, argala on the lagna, and which planets of a chart close in on each other by the Tajik rule. The tables behind Amrit kaal, Varjya and Disha shool are the same in both programs. Where the two differ on purpose: PyJHora gives Vrishchika and Kumbha the stronger of two lords, the app one (Mars, Saturn: BPHS 4); it counts planets in neighbouring signs among the Tajik pairs, which the Tajika Neelakanthi leaves without drishti; and Dur muhurta follows the published panchangs here (Thursday the 6th and 12th muhurta, Friday the 4th and 9th).
+
+**Every page read against every other.** The whole text was read for five made-up kundlis (a child, three adults, a woman of 73), and a machine then asked the same of many (`tests/views_311_browser_test.py`, 24 parts). Where two pages told one thing in two ways, one way was kept:
+
+- the **better times** of a subject are one list on its card, in the answer to a question, on its own page and in the full view, for all ten subjects, inside the ages the subject is about; a child is not told about marriage before that age, and where the span is shorter than twenty years the heading says the ages
+- the time of a subject looks at the **running planet's own standing** as well as at the subject: the period of a planet whose card calls it a helper is no time for care in its own subject unless the year asks for it, and a planet that needs care does not turn a time good by itself
+- the word on a planet is that of its own card everywhere: on the page of a subject, on the remedies page, in the reports' lists, in the answers
+- the **king of the year** in the answer about a calendar year is given with the dates of the years of life it touches, as on the Varshphal page
+- the line that counts the **doshas** counts a light one among the light ones, as its card words it, and the stronger ones stand first
+- a dosha that is cancelled asks for no remedy on any page; the reason beside a chosen remedy speaks of this kundli, not of the lagna in general
+- the end of the running part and of the whole of Sade Sati are told with the day; the ages of the dashas are completed years on every page; one sidereal time; one rounding of degrees and minutes; one mark for retrograde
+- **how strong a planet is**: its own or exaltation sign makes good one weakness (a low Shadbala, or closeness to the Sun), so an exalted planet with a low Shadbala is of ordinary strength and is no longer called weak; two weaknesses together still make it weak; Mercury, which is never far from the Sun, is not weak by its combustion alone. The sentence about its sign and the one about its weakness are now joined ("still, its full strength does not come through")
+- **the year chart as a reason of a time** has the same word as on the page of that year: an antardasha or a phase can run through several years, and the average of their charts was told as "this year's chart supports it". Now the years that support (or ask for care) are named with their dates
+- two reasons that seem to oppose each other in one phase (Saturn in a good place and Dhaiya, a helping and a pressing Yogini period) hold one after the other; they now carry their dates in every phase
+- the line of better times names every stretch that holds one of the "most useful" times
+- a cancelled debilitation is a weak yoga when its planet is weak for another reason (combust, low Shadbala): before, the yoga was called strong while the planet's card said weak
+- a remedy says "weak" only of a planet whose card says so, and a helper that is strong gets no remedy to strengthen it
+- "support comes from" and "pressure comes from" say on what: the house of the subject. So Saturn can be a good main planet of a career and still press on its house
+- the strength of the houses says whose strength it uses: the lord of the sign in which the bhava madhya falls (BPHS), which can be another planet than the lord of the house when the lagna stands at the edge of its sign
+
 ## Changes and checks in 3.1.0
 
 **One word for one thing.** Until 3.0.0 each page judged time by its own method, so one page could say "good time" and another "care" for the same months. Now one time line of the whole life is made first and every page reads from it: the Vimshottari mahadasha and antardasha lords (their lordship, place, dignity, yogas, Shadbala and more), the Yogini dasha, the transits of Saturn and Jupiter from the Moon with their Ashtakavarga points, and the year chart (weight 0.25). Pieces shorter than 100 days are folded into their neighbour and, from ten days on, still listed inside it. Ten subjects of life have a line of their own on top of it (the ties of the running planets to the subject, Jupiter and the double transit). The rules the pages keep:
@@ -306,7 +336,8 @@ Conventions in which the two programs differ on purpose: in the reductions of th
 | Subject | What the app follows |
 |---|---|
 | Yogas | 42 named yogas and the 32 Nabhasa yogas from BPHS, Brihat Jataka, Phaladeepika and B.V. Raman's *Three Hundred Important Combinations*; the rule used stands on each card. A yoga is "there" when its rule is met; "strong", "medium" or "weak" says how well its planets can give it (debilitated, combust, Shadbala under 90 % of the need, or in houses 6, 8, 12) |
-| Neecha Bhanga | six grounds, each told with its planet: the lord of the sign, the planet exalted there, or the lord of the planet's own exaltation sign in a kendra from the lagna or the Moon; the sign's lord with it or looking at it; the planet exalted there with it; exchange with the sign's lord. One ground is medium, two or more strong |
+| Neecha Bhanga | six grounds, each told with its planet: the lord of the sign, the planet exalted there, or the lord of the planet's own exaltation sign in a kendra from the lagna or the Moon; the sign's lord with it or looking at it; the planet exalted there with it; exchange with the sign's lord. One ground is medium, two or more strong; when the planet is combust or its Shadbala is under 90 % of the need, the yoga is weak |
+| Strength of a planet in one word | strong: Shadbala 125 % of the need or more, or 100 % in its own, moolatrikona or exaltation sign; weak: debilitated without cancellation, combust (Mercury excepted) or Shadbala under 90 %, where a sign of its own or of exaltation makes good one of the last two; a combust planet other than Mercury is never strong. Rahu and Ketu by house: 3, 6, 10, 11 strong, 8 and 12 weak |
 | Combust | within 12° (Moon), 17° (Mars), 14° (Mercury, 12° when retrograde), 11° (Jupiter), 10° (Venus, 8° when retrograde), 15° (Saturn) of the Sun, as in the Surya Siddhanta |
 | Reductions of the Ashtakavarga | Trikona, then Ekadhipatya, then Rashi and Graha pinda after BPHS; the sum is the Shodhya Pinda |
 | Conditional dashas | the condition and the counting of BPHS 46; shown as "applies" or "does not apply" with the condition written out |

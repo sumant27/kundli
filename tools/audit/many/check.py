@@ -200,13 +200,13 @@ def yogas(c, strong, female):
         s0 = sg[p]; dl = LORD[s0]; ex = [q for q in EXALT if EXALT[q] == s0]; el = LORD[EXALT[p]]; cand = [dl, el] + ex
         return any(h[q] in KEN or c.frm(q, MO) in KEN for q in cand) or c.sees(dl, p) or c.swap(p, dl) or c.tog(dl, p)
     c.nbrule = {p: nb(p) for p in range(7) if c.deb(p)}
-    pair = lambda a, b: a != b and (c.tog(a, b) or c.opp(a, b) or c.swap(a, b))
+    pair = lambda a, b: a != b and (c.tog(a, b) or c.opp(a, b) or c.swap(a, b) or (c.sees(a, b) and c.sees(b, a)))   # the ties of BPHS: together, looking at each other (for Mars and Saturn also 4th and 10th), exchange
     add('rj', any(pair(c.lord(a), c.lord(b)) for a in KEN for b in (1, 5, 9)))
     add('yk', any(set(c.owns(p)) & {4, 7, 10} and set(c.owns(p)) & {5, 9} for p in range(7))); add('dk', pair(c.lord(9), c.lord(10)))
     add('dh', any(c.lord(a) != c.lord(b) and c.tog(c.lord(a), c.lord(b)) for a in (2, 11) for b in (1, 5, 9)))
     for a in range(7):
         for b in range(a + 1, 7):
-            if c.swap(a, b): o = set(c.owns(a) + c.owns(b)); Y.add('dp' if o & {6, 8, 12} else 'kp' if 3 in o else 'mp')
+            if c.swap(a, b): o = {h[a], h[b]}; Y.add('dp' if o & {6, 8, 12} else 'kp' if 3 in o else 'mp')   # the two houses whose signs are swapped (Phaladeepika 6.32)
     m2, m12 = any(c.frm(p, MO) == 2 for p in five), any(c.frm(p, MO) == 12 for p in five); add('du', m2 and m12); add('su', m2 and not m12); add('an', m12 and not m2)
     s2, s12 = any(c.frm(p, SU) == 2 for p in five), any(c.frm(p, SU) == 12 for p in five); add('ub', s2 and s12); add('ve', s2 and not s12); add('vo', s12 and not s2)
     add('ad', sum(c.frm(p, MO) in (6, 7, 8) for p in BEN) >= 2); add('ld', sum(h[p] in (6, 7, 8) for p in BEN) >= 2 and not any(h[p] in (6, 7, 8) for p in HARD))
