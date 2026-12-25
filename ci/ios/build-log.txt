@@ -4,31 +4,31 @@ swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 cla
 Target: x86_64-apple-macosx15.0
 build/sim/Kundli.app/Info.plist: OK
 total 456
-drwxr-xr-x  9 runner  staff     288 Dec 25 08:02 .
-drwxr-xr-x  5 runner  staff     160 Dec 25 08:02 ..
--rw-r--r--  1 runner  staff    5626 Dec 25 08:01 AppIcon60x60@2x.png
--rw-r--r--  1 runner  staff    7117 Dec 25 08:01 AppIcon76x76@2x~ipad.png
--rw-r--r--  1 runner  staff   51135 Dec 25 08:02 Assets.car
--rw-r--r--  1 runner  staff    3062 Dec 25 08:02 Info.plist
--rwxr-xr-x  1 runner  staff  153672 Dec 25 08:01 Kundli
--rw-r--r--  1 runner  staff       8 Dec 25 08:02 PkgInfo
-drwxr-xr-x  9 runner  staff     288 Dec 25 08:01 www
+drwxr-xr-x  9 runner  staff     288 Dec 25 12:30 .
+drwxr-xr-x  5 runner  staff     160 Dec 25 12:30 ..
+-rw-r--r--  1 runner  staff    5626 Dec 25 12:29 AppIcon60x60@2x.png
+-rw-r--r--  1 runner  staff    7117 Dec 25 12:29 AppIcon76x76@2x~ipad.png
+-rw-r--r--  1 runner  staff   51135 Dec 25 12:30 Assets.car
+-rw-r--r--  1 runner  staff    3062 Dec 25 12:30 Info.plist
+-rwxr-xr-x  1 runner  staff  153672 Dec 25 12:29 Kundli
+-rw-r--r--  1 runner  staff       8 Dec 25 12:30 PkgInfo
+drwxr-xr-x  9 runner  staff     288 Dec 25 12:29 www
 build/device/Kundli.app/Info.plist: OK
 total 512
-drwxr-xr-x  9 runner  staff     288 Dec 25 08:02 .
-drwxr-xr-x  5 runner  staff     160 Dec 25 08:02 ..
--rw-r--r--  1 runner  staff    5626 Dec 25 08:02 AppIcon60x60@2x.png
--rw-r--r--  1 runner  staff    7117 Dec 25 08:02 AppIcon76x76@2x~ipad.png
--rw-r--r--  1 runner  staff   51135 Dec 25 08:02 Assets.car
--rw-r--r--  1 runner  staff    3041 Dec 25 08:02 Info.plist
--rwxr-xr-x  1 runner  staff  181840 Dec 25 08:02 Kundli
--rw-r--r--  1 runner  staff       8 Dec 25 08:02 PkgInfo
-drwxr-xr-x  9 runner  staff     288 Dec 25 08:02 www
-total 5240
-drwxr-xr-x  7 runner  staff      224 Dec 25 08:02 .
-drwxr-xr-x  7 runner  staff      224 Dec 25 08:01 ..
--rw-r--r--  1 runner  staff     1595 Dec 25 08:02 build-log.txt
-drwxr-xr-x  5 runner  staff      160 Dec 25 08:02 device
-drwxr-xr-x  3 runner  staff       96 Dec 25 08:02 ipa
--rw-r--r--  1 runner  staff  2675737 Dec 25 08:02 Kundli-Report-Maker-iPhone.ipa
-drwxr-xr-x  5 runner  staff      160 Dec 25 08:02 sim
+drwxr-xr-x  9 runner  staff     288 Dec 25 12:30 .
+drwxr-xr-x  5 runner  staff     160 Dec 25 12:30 ..
+-rw-r--r--  1 runner  staff    5626 Dec 25 12:30 AppIcon60x60@2x.png
+-rw-r--r--  1 runner  staff    7117 Dec 25 12:30 AppIcon76x76@2x~ipad.png
+-rw-r--r--  1 runner  staff   51135 Dec 25 12:30 Assets.car
+-rw-r--r--  1 runner  staff    3041 Dec 25 12:30 Info.plist
+-rwxr-xr-x  1 runner  staff  181840 Dec 25 12:30 Kundli
+-rw-r--r--  1 runner  staff       8 Dec 25 12:30 PkgInfo
+drwxr-xr-x  9 runner  staff     288 Dec 25 12:30 www
+total 5256
+drwxr-xr-x  7 runner  staff      224 Dec 25 12:30 .
+drwxr-xr-x  7 runner  staff      224 Dec 25 12:28 ..
+-rw-r--r--  1 runner  staff     1595 Dec 25 12:30 build-log.txt
+drwxr-xr-x  5 runner  staff      160 Dec 25 12:30 device
+drwxr-xr-x  3 runner  staff       96 Dec 25 12:30 ipa
+-rw-r--r--  1 runner  staff  2685390 Dec 25 12:30 Kundli-Report-Maker-iPhone.ipa
+drwxr-xr-x  5 runner  staff      160 Dec 25 12:30 sim
