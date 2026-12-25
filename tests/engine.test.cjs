@@ -123,7 +123,7 @@ test('Shadbala year and month lords follow Raman\'s Ahargana (PyJHora agrees on 
 
 test('Mercury counts as a malefic only when it shares its sign with more malefics', () => {
   // 1918 example: with the Sun alone -> malefic (above). 2026-12-11 Delhi noon: check against the rule directly
-  for (const [y, m, d] of [[1991, 8, 27], [2000, 1, 1], [2014, 11, 11], [2026, 12, 11]]) {
+  for (const [y, m, d] of [[1988, 8, 8], [2000, 1, 1], [2014, 11, 11], [2026, 12, 11]]) {
     const c = A.makeChart({ y, m, d, hh: 12, mm: 0, ss: 0, tz: 5.5, lat: 28.6, lon: 77.2, name: 'm' }), s = A.shadbala(c), sg = p => Math.floor(c.sid[p] / 30);
     const wax = ((c.sid.Moon - c.sid.Sun) % 360 + 360) % 360 < 180, ben = q => q === 'Jupiter' || q === 'Venus' || (q === 'Moon' && wax);
     const w = A.ALL.filter(q => q !== 'Mercury' && sg(q) === sg('Mercury')), nb = w.filter(ben).length, nm = w.length - nb;

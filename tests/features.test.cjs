@@ -72,7 +72,7 @@ test('Lal Kitab rin rules pick the classical combinations', () => {
 
 test('Numerology: the total decides; new endings keep the prefix; pasted numbers are ranked best first', () => {
   const N = new Function('A', '$', cut('const NUM_CH = ', 'function renderNum()') + '; return { dobNums, numLevel, numEndings, numCompare, digSum, numRed };')(A, () => null);
-  const D = N.dobNums('1991-08-27');
+  const D = N.dobNums('1988-08-08');
   const ends = N.numEndings('987654321', D);
   for (const e of ends) { assert.equal(N.numRed(N.digSum('98765432' + e.d)), e.root); assert.ok(['best', 'good'].includes(N.numLevel(e.root, D))); }
   assert.ok(ends.every((e, i) => i === 0 || !(e.level === 'best' && ends[i - 1].level === 'good')), 'best endings first');

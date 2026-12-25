@@ -79,7 +79,7 @@ async def main():
         # Varga and Lal Kitab: the heading, introduction, picker and panels follow the chosen chart, in every language
         ctx = await new_ctx(b, viewport={'width': 1280, 'height': 900}); pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto(page); await pg.wait_for_timeout(700); await make_chart(pg, 'Varga', '1991-08-27', '08:05', False)
+        await pg.goto(page); await pg.wait_for_timeout(700); await make_chart(pg, 'Varga', '1988-08-08', '08:08', False)
         for lang in await pg.evaluate("[...document.querySelectorAll('#uiSel option')].map(o => o.value)"):
             await pg.select_option('#uiSel', lang); await pg.wait_for_timeout(150)
             want = await pg.evaluate("({ lk: __t.t('lalkitabName'), v: __t.t('vargaTitle'), lkN: __t.t('lkScreenNote'), vN: __t.t('vargaNote') })")
