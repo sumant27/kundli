@@ -74,3 +74,13 @@ test('the Vikram year: one change a year, with the bright half of Chaitra; early
   }
   assert.deepStrictEqual(bad.slice(0, 5), []);
 });
+
+test('sign changes of Jupiter, Saturn and the mean node, and a rising sign, as published', () => {
+  // panchangbodh.com (Jupiter to the minute, the days for Saturn), ajmerastro.com (Rahu), drikpanchang.com (Vrishchika lagna in New Delhi)
+  const T = 5.5, at = (y, m, d, h, i) => A.localToJd(y, m, d, h, i, 0, T), bad = [], seg = (p, a, b) => A.signSegments(p, a, b, 5, 'mean').slice(1);
+  const J = seg('Jupiter', at(2025, 11, 1, 0, 0), at(2028, 1, 1, 0, 0)), S = seg('Saturn', at(2027, 1, 1, 0, 0), at(2028, 1, 1, 0, 0)), R = seg('Rahu', at(2026, 6, 1, 0, 0), at(2028, 12, 1, 0, 0));
+  for (const [list, sign, j, tol] of [[J, 2, at(2025, 12, 5, 17, 25), 3], [J, 3, at(2026, 6, 2, 1, 50), 3], [J, 4, at(2026, 10, 31, 12, 2), 3], [J, 3, at(2027, 1, 25, 1, 31), 3], [R, 9, at(2026, 12, 5, 22, 33), 3], [J, 5, at(2027, 11, 26, 12, 0), 720], [S, 11, at(2027, 10, 20, 12, 0), 720], [R, 8, at(2028, 6, 24, 12, 0), 720]])
+    if (!list.some(z => z.sign === sign && Math.abs(z.start - j) * 1440 <= tol)) bad.push([sign, show(j, T), list.map(z => z.sign + ' ' + show(z.start, T)).join(', ')]);
+  for (const [j, s] of [[at(2026, 12, 25, 4, 15), 6], [at(2026, 12, 25, 4, 20), 7], [at(2026, 12, 25, 6, 33), 7], [at(2026, 12, 25, 6, 39), 8]]) if (Math.floor(A.ascSidAt(j, DELHI[0], DELHI[1]) / 30) !== s) bad.push(['lagna', show(j, T), s]);
+  assert.deepStrictEqual(bad, []);
+});
