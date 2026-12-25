@@ -509,7 +509,7 @@ html[lang=ur] .langsel .lname,html[lang=ur] body,html[lang=ur] input,html[lang=u
 /* phones: chart and graph words big enough to read (the wheels keep their size, the graphs scroll sideways a little) */
 @media (max-width:640px){.westw .wsg,.westw .wangl{font-size:12px}.westw .whn{font-size:11.5px}.westw .wdg{font-size:11px}.westw .wpl{font-size:13.5px}.gwheel .gw-n{font-size:13px}.gwheel .gw-s{font-size:16px}#bioOut{overflow-x:auto}#bioOut svg.bio{min-width:560px}.lifesvg svg{min-width:760px}}
 /* 3.0.0: Saral (plain words) and Expert */
-body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 0 14px}body:not(.m-saral) .srl:not([data-srl="s-saral"]):not([data-srl="s-topic"]):not(#homeSum){display:none!important}
+body.m-saral .xp,body.m-saral #sampleBox{display:none!important}.now23{margin:0 0 14px}#qAns .now23{margin-top:12px}#sideAsk span{min-width:0;overflow-wrap:anywhere}body:not(.m-saral) .srl:not([data-srl="s-saral"]):not([data-srl="s-topic"]):not(#homeSum){display:none!important}
 .modebar{display:flex;align-items:center;justify-content:flex-end;gap:10px;max-width:1180px;margin:0 auto 10px}.modebar[hidden]{display:none}.modebar .seg button{min-height:38px;padding:4px 14px}
 :root{--gd:light-dark(#17713b,#63d695);--am:light-dark(#8a5800,#f3bd52);--rd:light-dark(#b3261e,#ff8d80);--gdb:light-dark(#e3f4e8,#12301e);--amb:light-dark(#fdf0d2,#33260a);--rdb:light-dark(#fce6e2,#3a1614)}
 .lv{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:14px;font-weight:700;font-size:13.5px;line-height:1.5;white-space:normal}.lv i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
@@ -6274,14 +6274,69 @@ const PLACES = (() => {
 })();
 function plSearch(q, max = 8) {
   const parts = String(q).split(','), nq = plNorm(parts[0]), rest = plNorm(parts.slice(1).join(' '));
-  if (!nq) return [];
+  if (!nq) return plSound(parts[0], max);
   const res = [];
   for (const p of PLACES) {
     let best = 9;
     for (const k of p.keys) { const s = k === nq ? 0 : k.startsWith(nq) ? 1 : (' ' + k).includes(' ' + nq) ? 2 : nq.length >= 3 && k.includes(nq) ? 3 : 9; if (s < best) best = s; }
     if (best < 9 && (!rest || p.full.includes(rest))) res.push([best, p]);
   }
-  return res.sort((a, b) => a[0] - b[0] || a[1].w - b[1].w || a[1].i - b[1].i).slice(0, max).map(x => x[1]);
+  return res.length ? res.sort((a, b) => a[0] - b[0] || a[1].w - b[1].w || a[1].i - b[1].i).slice(0, max).map(x => x[1]) : plSound(parts[0], max);
+}
+// ---------- a name typed in its own script or spelt another way (अंबाला, சென்னை, لکھنؤ, Banglore): found by its sound ----------
+// The Indian scripts stand in Unicode in one common order, so one table by the position in the block reads them all. Names are compared by their
+// consonants, since the same name is written with other vowels, with or without h and y (Jaipur, जयपुर), with w or v, z or j, f or ph; ड़ is an r in one
+// name and a d in another. Tamil writes k and g, t and d, p and b alike, and Urdu one letter for v, o and u: there the looser key is used. The vowels
+// then decide the order.
+const PL_CON = 'kkggnCCjjnttddnttddnnppbbmyrrlllvsssh', PL_NUK = 'kkgjQQpy', PL_VOW = 'aaiiuuiieeeeoooo', PL_SIGN = 'aiiuuiieeeeoooo';
+const PL_AR = { 'ا': 'a', 'آ': 'a', 'أ': 'a', 'ع': 'a', 'ب': 'b', 'پ': 'p', 'ت': 't', 'ٹ': 't', 'ط': 't', 'ث': 's', 'س': 's', 'ص': 's', 'ش': 's', 'ج': 'j', 'چ': 'C', 'ح': 'h', 'ہ': 'h', 'ه': 'h', 'ھ': 'h', 'ۃ': 'h', 'خ': 'k', 'ک': 'k', 'ك': 'k', 'ق': 'k', 'د': 'd', 'ڈ': 'd', 'ذ': 'j', 'ز': 'j', 'ض': 'j', 'ظ': 'j', 'ژ': 'j', 'ر': 'r', 'ڑ': 'Q', 'غ': 'g', 'گ': 'g', 'ف': 'p', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ں': 'n', 'و': 'v', 'ؤ': 'o', 'ی': 'i', 'ي': 'i', 'ے': 'e', 'ئ': 'i' };
+function plLatin(text) {
+  let out = '', wait = false; const end = () => { if (wait) { out += 'a'; wait = false; } };
+  for (const ch of String(text).normalize('NFC')) {
+    const cp = ch.codePointAt(0), o = cp & 0x7f;
+    if (cp >= 0x900 && cp < 0xd80) {
+      if (o >= 0x15 && o <= 0x39) { end(); out += PL_CON[o - 0x15]; wait = true; }
+      else if (o >= 0x58 && o <= 0x5f && cp < 0xb80) { end(); out += PL_NUK[o - 0x58]; wait = true; }
+      else if (cp >= 0xd7a) { end(); out += 'nnrllk'[cp - 0xd7a]; }
+      else if (cp === 0xb71) { end(); out += 'v'; wait = true; }
+      else if (o === 0x3c) { if (/d$/.test(out)) out = out.slice(0, -1) + 'Q'; }
+      else if (o >= 0x3e && o <= 0x4c) { out += (o === 0x43 || o === 0x44 ? 'r' : '') + PL_SIGN[o - 0x3e]; wait = false; }
+      else if (o === 0x4d) wait = false;
+      else if (o >= 0x05 && o <= 0x14) { end(); out += (o === 0x0b ? 'r' : '') + PL_VOW[o - 5]; }
+      else if (o === 1 || o === 2 || (o === 0x70 && cp < 0xa80)) { end(); out += cp >= 0xc00 ? 'M' : 'N'; }
+    } else if (PL_AR[ch]) out += PL_AR[ch];
+    else if (/[a-z]/i.test(ch.normalize('NFD')[0])) { wait = false; out += ch.toLowerCase(); }
+    else if (/[\s.,()-]/.test(ch)) { wait = false; out += ' '; }
+  }
+  // the dot over or beside a letter: m before p, b, m, in the south also before n and at the end of a word (തിരുവനന്തപുരം, కరీంనగర్), otherwise n
+  return out.replace(/Nv( |$)/g, 'n$1').replace(/[NM](?=[pbm])|M(?=n| |$)/g, 'm').replace(/[NM]/g, 'n').replace(/C/g, 'ch');
+}
+const plEven = s => (' ' + s.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, ' ').trim() + ' ').replace(/w (?!$)|w $/g, ' ').replace(/zh/g, 'l').replace(/chh?/g, 'C').replace(/ck/g, 'k').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/C/g, 'c').replace(/x/g, 'ks').replace(/q/g, 'k').replace(/z/g, 'j').replace(/ph|f/g, 'p').replace(/w/g, 'v').replace(/ /g, '');
+function plKey(s, loose) {
+  const e = plEven(s); let k = e.slice(1).replace(/[aeiouyh]/g, ''); k = (/^[aeiou]/.test(e) ? 'A' : e[0] || '') + k;
+  if (loose) k = k[0] + k.slice(1).replace(/v/g, ''), k = k.replace(/g/g, 'k').replace(/d/g, 't').replace(/b/g, 'p').replace(/[js]/g, 'c');
+  return k.replace(/(.)\1+/g, '$1');
+}
+const plTune = s => plEven(s).replace(/(?!^)h/g, '').replace(/ee|ii/g, 'i').replace(/oo|uu|ou/g, 'u').replace(/a[iy]|e[iy]/g, 'e').replace(/au|ava?/g, 'o').replace(/(.)\1+/g, '$1');
+function plFar(a, b) { let r = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(q[j - 1] + 1, r[j] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = q; } return r[b.length]; }
+let PL_SOUNDS = null;
+function plSound(text, max = 8) {
+  const own = /[^\u0000-\u024f]/.test(text), lat = plLatin(text).trim().replace(/ga[rd]h?$/, 'gaQ'); if (lat.replace(/ /g, '').length < 2) return [];
+  if (!PL_SOUNDS) PL_SOUNDS = PLACES.flatMap(p => p.keys.map(k => [p, plKey(k), plKey(k, 1), plTune(k)]));
+  const forms = lat.includes('Q') ? [lat.replace(/Q/g, 'r'), lat.replace(/Q/g, 'd')] : [lat], alike = /[\u0b80-\u0bff\u0600-\u06ff]/.test(text);
+  const look = loose => {
+    const best = new Map();
+    for (const f of forms) {
+      const key = plKey(f, loose), v = plTune(f); if (key.length < (own ? 1 : 2)) continue;
+      for (const [p, k1, k2, kv] of PL_SOUNDS) {
+        const k = loose ? k2 : k1, s = k === key ? 0 : own && key.length >= 3 && k.startsWith(key) ? 1 : own && k.length >= 4 && key.startsWith(k) ? 2 : 9; if (s === 9) continue;
+        const a = s === 2 ? v.slice(0, kv.length) : v, b = s === 1 ? kv.slice(0, v.length) : kv, sc = s * 0.3 + plFar(a, b) / Math.max(a.length, b.length);
+        if (sc <= (key.length < 2 || !own ? 0.4 : 0.95) && !(best.get(p) <= sc)) best.set(p, sc);
+      }
+    }
+    return [...best].sort((x, y) => x[1] - y[1] || x[0].w - y[0].w || x[0].i - y[0].i).slice(0, max).map(x => x[0]);
+  };
+  const r = look(alike); return r.length || alike ? r : look(true);
 }
 // a place typed earlier (saved kundlis, old list names such as "New York (USA)")
 function findPlace(text) {
@@ -6369,7 +6424,7 @@ const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'
 const PL_ONLINE = typeof window !== 'undefined' && typeof window.claude === 'undefined' && typeof fetch === 'function';
 let plOnlineDead = false;
 const plCache = new Map();
-function plScriptLang(q) { return /[ऀ-ॿ]/.test(q) ? 'hi' : /[஀-௿]/.test(q) ? 'ta' : /[ఀ-౿]/.test(q) ? 'te' : /[ಀ-೿]/.test(q) ? 'kn' : /[ഀ-ൿ]/.test(q) ? 'ml' : /[਀-੿]/.test(q) ? 'pa' : /[ঀ-৿]/.test(q) ? 'bn' : /[઀-૿]/.test(q) ? 'gu' : 'en'; }
+function plScriptLang(q) { return /[ऀ-ॿ]/.test(q) ? 'hi' : /[஀-௿]/.test(q) ? 'ta' : /[ఀ-౿]/.test(q) ? 'te' : /[ಀ-೿]/.test(q) ? 'kn' : /[ഀ-ൿ]/.test(q) ? 'ml' : /[਀-੿]/.test(q) ? 'pa' : /[ঀ-৿]/.test(q) ? 'bn' : /[઀-૿]/.test(q) ? 'gu' : /[\u0600-\u06ff]/.test(q) ? 'ur' : 'en'; }
 async function plOnline(q, signal) {
   const name = q.split(',')[0].trim(); if (!PL_ONLINE || plOnlineDead || name.length < 3) return [];
   const lang = plScriptLang(name), key = lang + '|' + name.toLowerCase();
@@ -10695,16 +10750,21 @@ function khCityTable(e, nm) {
   }
   return `<table class="mini"><thead><tr><th>${esc(t('khCity'))}</th><th>${esc(t('khC1'))}</th><th>${esc(t('khMax'))}</th><th>${esc(t('khC4'))}</th><th>${esc(t('khMag').split(' (')[0])}</th></tr></thead><tbody>${rows.join('')}</tbody></table><p class="small muted">${esc(t('khStar'))}</p>`;
 }
+// the next eclipse seen at a place, from today, in words; kind = 'solar' or 'lunar' for one of the two only
+function khNextSeen31(pl, nm, kind) {
+  const now = A.dateToJd(new Date());
+  for (let a = now; a < now + 3653; a += 365) for (const e of A.eclipsesBetween(a, a + 365)) {
+    if (e.greatest < now || (kind && e.kind !== kind) || (e.kind !== 'solar' && e.type === 'penumbral') || !khEclLocal(e, pl).seen) continue;
+    const L = e.kind === 'solar' ? A.solarLocal(e.greatest, pl) : null;
+    return `${t(L ? 'khSolar' : 'khLunar')}: ${L ? t('khTyS')[L.localType] : t('khTyL')[e.type]}, ${khD(L ? L.max : e.greatest, pl.tzAt(e.greatest), nm)}`;
+  }
+  return t('khNoNext');
+}
 function khRenderGrahan(pl, nm) {
   const y = khYear, j0 = A.localToJd(y, 1, 1, 0, 0, 0, pl.tz), j1 = A.localToJd(y + 1, 1, 1, 0, 0, 0, pl.tz);
   const es = A.eclipsesBetween(j0, j1);
   let h = es.length ? es.map((e, i) => khEclCard(e, pl, nm, false)).join('') : `<p class="muted">${esc(t('khNone'))}</p>`;
-  // the next eclipse seen at this place, from today
-  const now = A.dateToJd(new Date());
-  let nx = null;
-  for (let a = now; a < now + 3653 && !nx; a += 365) { for (const e of A.eclipsesBetween(a, a + 365)) { if (e.greatest < now) continue; const loc = khEclLocal(e, pl); if (loc.seen && (e.kind === 'solar' || e.type !== 'penumbral')) { nx = e; break; } } }
-  const nxL = nx && nx.kind === 'solar' ? A.solarLocal(nx.greatest, pl) : null, nxT = nx ? (nxL ? t('khTyS')[nxL.localType] : t('khTyL')[nx.type]) : '';
-  const top = `<div class="card flat"><b>${esc(t('khNext'))}:</b> ${nx ? esc(`${t(nx.kind === 'solar' ? 'khSolar' : 'khLunar')}: ${nxT}, ${khD(nxL ? nxL.max : nx.greatest, pl.tzAt(nx.greatest), nm)}`) : esc(t('khNoNext'))}</div>`;
+  const top = `<div class="card flat"><b>${esc(t('khNext'))}:</b> ${esc(khNextSeen31(pl, nm))}</div>`;
   return top + `<div class="khlist">${h}</div><p class="small muted">${esc(t('khEclNote'))}</p>`;
 }
 
@@ -13346,6 +13406,29 @@ function festivalsIn(y0, m0, d0, days, inp, offOf, only) {
   return done();
 }
 function festName(x, F, l = ui) { return x[0] === 'eka' ? `${(EKA_N[l] || {})[x[1]] || x[1]} ${F.ekadashi}` : F.fest[x[0]] || F[x[0]] || x[0]; }
+
+// ---------- the coming day whose name a question holds: "diwali kab hai", "ekadashi kab hai", "next purnima" (3.1.1) ----------
+const FEST_ALSO = { rakhi: 'rakhi rakshabandhan', diwali: 'deepawali dipawali deepavali divali deewali दीपावली दीवाली दिवाली', dussehra: 'dashahra dasara vijayadashami दशहरा', shivratri: 'shivaratri mahashivratri', sharadNav: 'navratra navaratri navratre नवरात्र', chaitraNav: 'navratra navaratri navratre नवरात्र', janmashtami: 'janamashtami gokulashtami', karwa: 'karva karvachauth karwachauth', ganesh: 'vinayaka ganpati chavithi', chhath: 'chhat chath', kartikPurnima: 'gurpurab', makar: 'pongal uttarayan khichdi', mesha: 'baisakhi vaisakhi vishu', vasant: 'basant saraswati', bhaiDooj: 'bhaiya bhaidooj' };
+const FULL_NEW31 = { calPurnima: /(purnima|poornima|full moon|पूर्णिमा|பௌர்ணமி|పౌర్ణమి|ಹುಣ್ಣಿಮೆ|പൗർണമി|پورنیما)[\p{L}\p{M}]*/u, calAmavasya: /(amavas|new moon|अमावस|அமாவாசை|అమావాస్య|ಅಮಾವಾಸ್ಯೆ|അമാവാസി|اماوس)[\p{L}\p{M}]*/u, calSank: /(sankranti|संक्रांति|संक्रान्ति|सङ्क्रान्ति)[\p{L}\p{M}]*/u };
+function nextFest31(text, inp) {
+  const cl = s => KWN23(s).replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim(), fill = new Set([...MENU_FILL].map(cl)), W = cl(text).split(' ').filter(w => w.length > (/^[a-z]/.test(w) ? 2 : 1) && !fill.has(w) && !/^20\d\d$/.test(w)); if (!W.length) return [];
+  const nm = N(), X = xT(), yr = (/(20\d\d)/.exec(text) || [])[1], now = isoAt(inp), today = yr && +yr > +now.slice(0, 4) && +yr <= 2100 ? `${yr}-01-01` : now, [y0, m0, d0] = today.split('-').map(Number), out = [], off = (y, m, d) => civilOff(inp, `${y}-${pad(m)}-${pad(d)}`, '12:00');
+  const say = (iso, names) => { const [y, m, d] = iso.split('-').map(Number); out.push(`${d} ${nm.months[m - 1]} ${y}, ${nm.week[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}: ${names.join(', ')}`); };
+  const months = n => Array.from({ length: n }, (_, i) => [y0 + Math.floor((m0 - 1 + i) / 12), (m0 - 1 + i) % 12 + 1]);
+  // Purnima, Amavasya, Sankranti by themselves: the next three
+  const q = W.join(' '), qc = q.normalize('NFC'), g = W.length <= 3 && Object.keys(FULL_NEW31).find(k => FULL_NEW31[k].test(qc) && !qc.replace(FULL_NEW31[k], '').replace(/next|agli|अगली/, '').trim());
+  if (g) { for (const [y, m] of months(5)) for (const r of monthDays31(y, m, inp).days) { const hit = r.mk.filter(s => s.includes(X[g]) || (g !== 'calAmavasya' && FULL_NEW31[g].test(cl(s).normalize('NFC')))); if (hit.length && r.dIso >= today && out.length < 3) say(r.dIso, hit); } return out; }
+  // the name that fits the words best, in the chosen language and in the three that people type
+  const FF = [...new Set([ui, 'en', 'hn', 'hi'])].filter(l => F22[l] && F22[l].fest).map(l => [l, { ...F22.en, ...F22[l], fest: { ...F22.en.fest, ...F22[l].fest } }]);
+  const sc = x => { const nn = FF.map(([l, F]) => cl(festName(x, F, l))), n = ` ${nn.join(' ')} ${cl(FEST_ALSO[x[0]] || '')} `; return W.reduce((a, w) => a + (n.includes(` ${w} `) ? 1.5 : w.length > 3 && n.includes(' ' + w) ? 1 : 0), 0) + (W.length > 1 && n.includes(` ${q} `) ? 1 : 0) + (nn.some(z => (z + ' ').startsWith(q + ' ')) ? 0.5 : 0); };
+  const voc = [...Object.keys(F22.en.fest).map(k => [k]), ['pradosh'], ['sankashti'], ['masikShiv'], ...[...EKA_S, ...EKA_K, 'Padmini', 'Parama'].map(n => ['eka', n])].map(x => [x, sc(x)]), top = Math.max(...voc.map(v => v[1])); if (!top) return [];
+  // a festival of the year goes before the vrat of every month with the same name (Shivratri)
+  const mon = z => ['pradosh', 'sankashti', 'masikShiv'].includes(z[0]), fit = voc.filter(v => v[1] === top).map(v => v[0]), want = fit.some(z => !mon(z)) ? fit.filter(z => !mon(z)) : fit, eka = want.filter(z => z[0] === 'eka').length > 2, is = x => want.some(z => z[0] === x[0] && z[1] === x[1]), F = f22(), take = (o, max) => { for (const iso of Object.keys(o).sort()) if (iso >= today && out.length < max) { const l = o[iso].filter(is), z = l.filter(x => !(x[0] === 'eka' && x[1] === 'Devutthana' && l.some(y => y[0] === 'devUthani'))); if (z.length) say(iso, z.map(x => festName(x, F))); } };
+  const lunar = want.map(z => z[0] === 'holi' ? 'holika' : z[0]);
+  if (lunar.every(k => FEST.some(f => f[0] === k))) take(festivalsIn(y0, m0, d0, 400, inp, off, new Set(lunar)), Math.min(3, want.length));
+  else { const many = eka || mon(want[0]) ? 3 : Math.min(2, want.length); for (const [y, m] of months(14)) { if (out.length >= many) break; take(festivalsIn(y, m, 1, new Date(Date.UTC(y, m, 0)).getUTCDate(), inp, off), many); } }
+  return out;
+}
 
 // ---------- 2.2.0: password-protected backup files and an app lock ----------
 // Both use the browser's own WebCrypto: the password is stretched with PBKDF2-SHA256 (310,000 rounds, a fresh random salt) into
@@ -27685,11 +27768,16 @@ function events23(X) {
   }
   return cards23(X, out) + (cards.length ? cards23(X, cards) : '');
 }
+// one day for this kundli: the star and the Moon of that day, and what to do; jd = its noon
+function dayCard31(X, noon, today) {
+  const c = X.c, L = c.input, { y, m, d } = A.jdToLocal(noon, 0), dp = A.dayPanchang(y, m, d, L.lat, L.lon, civilOff(L, `${y}-${pad(m)}-${pad(d)}`, '12:00'));
+  if (!dp || !dp.rise) return null;
+  const F = dayFlags31(dp.rise, dp.rise + 1), ml = A.bodySid('Moon', dp.rise, L.nodeMode), nk = Math.floor(ml / (40 / 3)), ms = Math.floor(ml / 30), D = dayLuck31(c.moonNak.index, c.moonSign, nk, ms), ch = D.ch, good = TARA_OK.includes(D.tara), rk = dp.rahu, td = z => thatDay31(X, { today }, z), w = { good: 'g', mid: 'a', care: 'r' }[D.k];
+  return { h: `${d} ${X.nm.months[m - 1]} ${y}`, lv: w, word: lvWord23(X, w, 'y'), q2: [td(X.b('X', 'tara', 0, { K: X.nm.naks[nk], x: X.b('X', good ? 'tG' : 'tB') })), td(X.b('X', 'moon', 0, { S: X.S(ms), N: X.O(ch) }))], q3: ch === 8 ? td(X.b('X', 'ch8')) : [1, 3, 6, 7, 10, 11].includes(ch) ? td(X.b('X', 'chG')) : '', q4: [X.b('S', 's-today', 1), rk ? X.b('X', 'rk', 0, { a: hmAt(L, rk.start), b: hmAt(L, rk.end) }) : '', F.p.length ? td(X.b('PB', 'pnI')) : '', F.h.length ? td(X.b('PB', 'bhI')) : ''] };
+}
 function today23(X) {
-  const c = X.c, v = $('#iDay') ? $('#iDay').value : '', L = c.input, n = xToday(L), [y, m, d] = (v || n).split('-').map(Number), dp = A.dayPanchang(y, m, d, L.lat, L.lon, civilOff(L, `${y}-${pad(m)}-${pad(d)}`, '12:00'));
-  if (!dp || !dp.rise) return cards23(X, [intro23(X, 's-today')], 'one');
-  const F = dayFlags31(dp.rise, dp.rise + 1), ml = A.bodySid('Moon', dp.rise, L.nodeMode), nk = Math.floor(ml / (40 / 3)), ms = Math.floor(ml / 30), D = dayLuck31(c.moonNak.index, c.moonSign, nk, ms), ch = D.ch, good = TARA_OK.includes(D.tara), rk = dp.rahu, P0 = pickDay31(X, '#iDay'), td = z => thatDay31(X, P0, z);
-  return cards23(X, [intro23(X, 's-today', [td(X.b('X', 'tara', 0, { K: X.nm.naks[nk], x: X.b('X', good ? 'tG' : 'tB') })), td(X.b('X', 'moon', 0, { S: X.S(ms), N: X.O(ch) }))], ch === 8 ? td(X.b('X', 'ch8')) : [1, 3, 6, 7, 10, 11].includes(ch) ? td(X.b('X', 'chG')) : '', { lv: { good: 'g', mid: 'a', care: 'r' }[D.k], word: lvWord23(X, { good: 'g', mid: 'a', care: 'r' }[D.k], 'y'), h: `${d} ${X.nm.months[m - 1]} ${y}`, q4: [X.b('S', 's-today', 1), rk ? X.b('X', 'rk', 0, { a: hmAt(L, rk.start), b: hmAt(L, rk.end) }) : '', F.p.length ? td(X.b('PB', 'pnI')) : '', F.h.length ? td(X.b('PB', 'bhI')) : ''] })], 'one');
+  const P0 = pickDay31(X, '#iDay'), k = dayCard31(X, A.julianDay(P0.y, P0.m, P0.d, 12), P0.today); if (!k) return cards23(X, [intro23(X, 's-today')], 'one');
+  return cards23(X, [intro23(X, 's-today', k.q2, k.q3, { lv: k.lv, word: k.word, h: k.h, q4: k.q4 })], 'one');
 }
 function west23(X) {
   const W = westData(), sg = l => X.S(Math.floor(A.rev(l) / 30));
@@ -27845,7 +27933,7 @@ function renderPr23() {
   box.innerHTML = `${cards23(X, [intro23(X, 's-prashna')], 'one')}<div class="card flat"><h3 style="margin-top:2px">${esc(P('ttl'))}</h3><p class="hint">${esc(P('how'))}</p><div class="mhrow"><label><span>${esc(P('sub'))}</span><select id="prT23">${Object.keys(PRH23).map(k => `<option value="${k}">${esc(tp[k] || k)}</option>`).join('')}</select></label><label style="flex:2 1 18em"><span>${esc(P('own'))}</span><input id="prQ23" maxlength="200"></label><label><span>${esc(P('pl'))}</span><input id="prP23" autocomplete="off"></label></div><div class="btns" style="margin-top:10px"><button type="button" class="btn" id="prGo23">${esc(P('btn'))}</button></div></div><div id="prOut23" aria-live="polite"></div>`;
   if (keep.t) $('#prT23').value = keep.t; if (keep.q) $('#prQ23').value = keep.q;
   $('#prP23').value = keep.p || chart.input.place || ''; attachPlace($('#prP23'), {});
-  $('#prQ23').addEventListener('input', e => { const k = intent23(e.target.value), m = { marriage: 'marriage', relation: 'marriage', job: 'job', career: 'job', govt: 'job', jobbiz: 'business', money: 'money', loan: 'loan', exam: 'exam', study: 'exam', children: 'children', property: 'property', vehicle: 'property', foreign: 'foreign', move: 'foreign', love: 'love', health: 'health', court: 'court', lost: 'lost' }[k && k.id]; if (m) $('#prT23').value = m; });
+  $('#prQ23').addEventListener('input', e => { const k = intent23(e.target.value), m = { marriage: 'marriage', relation: 'marriage', job: 'job', career: 'job', govt: 'job', jobbiz: 'business', money: 'money', loan: 'loan', exam: 'exam', study: 'exam', children: 'children', property: 'property', vehicle: 'property', foreign: 'foreign', move: 'foreign', love: 'love', health: 'health', mind: 'health', court: 'court', lost: 'lost' }[k && k.id]; if (m) $('#prT23').value = m; });
   $('#prGo23').addEventListener('click', () => { const pl = toolPlace($('#prP23'), xToday(chart.input), '12:00'); if (!pl) { $('#prOut23').innerHTML = `<p class="status">${esc(P('plN'))}</p>`; return; }
     const L = pl || { lat: chart.input.lat, lon: chart.input.lon, tz: chart.input.tz, name: chart.input.place }, jd = now23(); pr23Last = { q: prashna23(jd, +L.lat, +L.lon, +L.tz, $('#prT23').value), own: $('#prQ23').value.trim(), place: L.n || chart.input.place || '' }; showPr23(); $('#prOut23').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
   if (pr23Last) showPr23();
@@ -27863,7 +27951,7 @@ for (const [k, v] of Object.entries({
 })) Object.defineProperty(PX_AREAS, k, { enumerable: false, value: v });
 // words people type, in every language of the app. Latin words match from the start of a word; other scripts match anywhere.
 const KW23 = {
-  die: 'die|death|dead|suicide|kill myself|marna|marne|mar jau|marunga|marungi|maut|mrityu|umar kitni|kitni umar|lifespan|longevity|jeena nahi|मौत|मृत्यु|मरना|मर जा|मरूँगा|मरूंगा|मरूंगी|आत्महत्या|जीना नहीं|कितनी उम्र|आयु कितनी|मृत्युः|மரணம்|சாவு|தற்கொலை|இறப்பு|మరణం|చావు|ఆత్మహత్య|ಮರಣ|ಸಾವು|ಆತ್ಮಹತ್ಯೆ|മരണം|ആത്മഹത്യ|موت|خودکشی|مرنا',
+  die: 'die|death|dead|suicide|kill myself|marna|marne|mar jau|marunga|marungi|maut|mrityu|lifespan|longevity|jeena nahi|मौत|मृत्यु|मरना|मर जा|मरूँगा|मरूंगा|मरूंगी|आत्महत्या|जीना नहीं|मृत्युः|மரணம்|சாவு|தற்கொலை|இறப்பு|మరణం|చావు|ఆత్మహత్య|ಮರಣ|ಸಾವು|ಆತ್ಮಹತ್ಯೆ|മരണം|ആത്മഹത്യ|موت|خودکشی|مرنا',
   sadesati: 'sade sati|sadesati|sadhe sati|saade saati|saadhe saati|sade saati|dhaiya|dhaiyya|elarai|साढ़ेसाती|साढ़े साती|साढेसाती|ढैया|ஏழரை|ఏలినాటి|ಸಾಡೇ|ಏಳರಾಟ|ഏഴര|کنٹک|ساڑھ|ڈھیا',
   manglik: 'manglik|mangalik|mangal dosh|kuja dosh|chevvai dosh|मांगलिक|मंगलिक|मंगल दोष|मङ्गलदोष|மாங்கல்ய தோஷ|செவ்வாய் தோஷ|కుజ దోష|మాంగలిక|ಕುಜ ದೋಷ|ಮಾಂಗಲಿಕ|ചൊവ്വാ ദോഷ|മാംഗലിക|مانگلک|منگلک|منگل دوش',
   gem: 'gem|gemstone|ratna|ratan|ruby|pearl|coral|emerald|sapphire|diamond|neelam|nilam|panna|pukhraj|moonga|moti|manik|heera|hira|gomed|lahsuniya|rashi ratn|रत्न|नीलम|पन्ना|पुखराज|मूंगा|मूँगा|मोती|माणिक|हीरा|गोमेद|लहसुनिया|ரத்தின|மாணிக்கம்|நீலம்|వజ్రం|రత్న|నీలం|ರತ್ನ|ನೀಲಮಣಿ|ವಜ್ರ|രത്ന|നീലക്കല്ല്|رتن|نگینہ|نیلم|پکھراج|پنا|موتی',
@@ -27877,20 +27965,37 @@ const KW23 = {
   move: 'location|relocat|shift|transfer|move|change city|city change|sheher|shehar|jagah badal|sthan|tabadla|जगह बदल|शहर|स्थान|तबादला|ट्रांसफर|शिफ्ट|लोकेशन|இடமாற்ற|இடம் மாற|ஊர் மாற|బదిలీ|ఊరు మార|స్థల మార్పు|ವರ್ಗಾವಣೆ|ಊರು ಬದಲ|ಸ್ಥಳ ಬದಲ|സ്ഥലംമാറ്റ|സ്ഥലം മാറ|شہر|تبادلہ|ٹرانسفر|جگہ بدل',
   exam: 'exam|competition|neet|jee|result|pass|interview|pareeksha|entrance|परीक्षा|प्रतियोगिता|रिजल्ट|इंटरव्यू|தேர்வு|பரீட்சை|పరీక్ష|ఇంటర్వ్యూ|ಪರೀಕ್ಷೆ|ಸಂದರ್ಶನ|പരീക്ഷ|ഇന്റർവ്യൂ|امتحان|انٹرویو|مقابلہ',
   study: 'study|studies|padhai|padhna|education|school|college|degree|course|पढ़ाई|शिक्षा|पढ़ना|कॉलेज|डिग्री|अध्ययन|विद्या|படிப்பு|கல்வி|చదువు|విద్య|ಓದು|ಶಿಕ್ಷಣ|ವಿದ್ಯಾ|പഠന|പഠിപ്പ്|വിദ്യാഭ്യാസ|پڑھائی|تعلیم|کالج',
-  children: 'child|children|baby|santan|bachcha|bachche|bachha|pregnan|beta|beti|kids|संतान|बच्चा|बच्चे|बेटा|बेटी|सन्तान|குழந்தை|பிள்ளை|సంతానం|పిల్లలు|బిడ్డ|ಮಕ್ಕಳು|ಸಂತಾನ|ಮಗು|കുട്ടി|സന്താന|കുഞ്ഞ്|بچہ|بچے|اولاد',
-  love: 'love|girlfriend|boyfriend|pyar|pyaar|crush|breakup|affair|प्यार|प्रेम|गर्लफ्रेंड|बॉयफ्रेंड|காதல்|ప్రేమ|ಪ್ರೀತಿ|ಪ್ರೇಮ|പ്രണയ|സ്നേഹ|پیار|محبت|عشق',
-  marriage: 'marriage|marry|married|shaadi|shadi|vivah|wedding|spouse|rishta|engagement|sagai|शादी|विवाह|रिश्ता|सगाई|திருமண|கல்யாண|పెళ్లి|వివాహ|ಮದುವೆ|ವಿವಾಹ|വിവാഹ|കല്യാണ|شادی|نکاح|رشتہ|منگنی',
+  children: 'child|children|baby|santan|santaan|aulad|aulaad|garbh|son|daughter|ladka hoga|ladki hogi|औलाद|गर्भ|bachcha|bachche|bachha|pregnan|beta|beti|kids|संतान|बच्चा|बच्चे|बेटा|बेटी|सन्तान|குழந்தை|பிள்ளை|సంతానం|పిల్లలు|బిడ్డ|ಮಕ್ಕಳು|ಸಂತಾನ|ಮಗು|കുട്ടി|സന്താന|കുഞ്ഞ്|بچہ|بچے|اولاد',
+  love: 'love|patch up|mera ex|meri ex|my ex|ex wapas|girlfriend|boyfriend|pyar|pyaar|crush|breakup|affair|प्यार|प्रेम|गर्लफ्रेंड|बॉयफ्रेंड|காதல்|ప్రేమ|ಪ್ರೀತಿ|ಪ್ರೇಮ|പ്രണയ|സ്നേഹ|پیار|محبت|عشق',
+  marriage: 'marriage|marry|married|shaadi|shadi|vivah|wedding|spouse|rishta|engagement|sagai|ladka milega|ladki milegi|dulha|dulhan|jeevansathi|jeevan sathi|jeevan saathi|जीवनसाथी|जीवन साथी|शादी|विवाह|रिश्ता|सगाई|திருமண|கல்யாண|పెళ్లి|వివాహ|ಮದುವೆ|ವಿವಾಹ|വിവാഹ|കല്യാണ|شادی|نکاح|رشتہ|منگنی',
   relation: 'husband|wife|married life|pati|patni|divorce|talaq|talak|vaivahik|partner|पति|पत्नी|वैवाहिक|तलाक|दाम्पत्य|दांपत्य|கணவன்|மனைவி|விவாகரத்து|భర్త|భార్య|విడాకులు|ಗಂಡ|ಹೆಂಡತಿ|ಪತಿ|ವಿಚ್ಛೇದನ|ഭർത്താവ്|ഭാര്യ|വിവാഹമോചന|شوہر|بیوی|طلاق|ازدواجی',
   business: 'business|vyapar|dhandha|shop|startup|dukaan|dukan|factory|व्यापार|बिजनेस|बिज़नेस|धंधा|दुकान|वाणिज्य|வியாபார|தொழில்|కడ|வணிக|వ్యాపార|ವ್ಯಾಪಾರ|ಬಿಸಿನೆಸ್|ബിസിനസ്|കച്ചവട|വ്യാപാര|کاروبار|بزنس|تجارت|دکان',
   job: 'job|naukri|nokri|service|employment|resign|joining|नौकरी|जॉब|वृत्ति|வேலை|உத்தியோக|ఉద్యోగ|ಉದ್ಯೋಗ|ಕೆಲಸ|നൗകരി|ജോലി|ഉദ്യോഗ|نوکری|ملازمت|جاب',
-  career: 'career|promotion|work|kaam|tarakki|boss|office|करियर|कैरियर|प्रमोशन|तरक्की|काम|पदोन्नति|कार्यक्षेत्र|பதவி உயர்வு|தொழில் வாழ்க்கை|కెరీర్|పదోన్నతి|ವೃತ್ತಿ|ಬಡ್ತಿ|കരിയർ|സ്ഥാനക്കയറ്റ|کیریئر|ترقی|پروموشن|کام',
-  money: 'money|paisa|paise|income|salary|wealth|rich|dhan|saving|kamai|invest|lottery|share market|stock|पैसा|पैसे|धन|आय|वेतन|सैलरी|कमाई|बचत|निवेश|आमदनी|பணம்|வருமான|சம்பள|செல்வ|డబ్బు|ధనం|ఆదాయం|జీతం|ಹಣ|ಆದಾಯ|ಸಂಬಳ|ದುಡ್ಡು|പണം|വരുമാന|ശമ്പള|ധന|پیسہ|پیسے|دولت|آمدنی|تنخواہ|کمائی',
-  health: 'health|sehat|beemari|beemari|disease|illness|sick|ill|tabiyat|surgery|operation|swasthya|स्वास्थ्य|सेहत|बीमारी|तबीयत|रोग|ऑपरेशन|ஆரோக்கிய|உடல்நல|நோய்|ఆరోగ్య|జబ్బు|అనారోగ్య|ಆರೋಗ್ಯ|ಕಾಯಿಲೆ|ആരോഗ്യ|രോഗ|അസുഖ|صحت|بیماری|طبیعت',
+  career: 'career|promotion|politics|politician|neta|rajniti|rajneeti|film|films|actor|actress|acting|singer|cricket|sports|khiladi|famous|fame|shohrat|mashhoor|राजनीति|नेता|फिल्म|फ़िल्म|अभिनेता|खिलाड़ी|प्रसिद्ध|मशहूर|शोहरत|அரசியல்|சினிமா|రాజకీయ|సినిమా|ರಾಜಕೀಯ|ಸಿನಿಮಾ|രാഷ്ട്രീയ|സിനിമ|سیاست|فلم|مشہور|شہرت|work|kaam|tarakki|boss|office|करियर|कैरियर|प्रमोशन|तरक्की|काम|पदोन्नति|कार्यक्षेत्र|பதவி உயர்வு|தொழில் வாழ்க்கை|కెరీర్|పదోన్నతి|ವೃತ್ತಿ|ಬಡ್ತಿ|കരിയർ|സ്ഥാനക്കയറ്റ|کیریئر|ترقی|پروموشن|کام',
+  money: 'money|paisa|paise|income|salary|wealth|rich|ameer|amir|crorepati|karodpati|lakhpati|अमीर|करोड़पति|धनवान|பணக்கார|ధనవంతు|ಶ್ರೀಮಂತ|സമ്പന്ന|امیر|کروڑ|dhan|saving|kamai|invest|lottery|share market|stock|पैसा|पैसे|धन|आय|वेतन|सैलरी|कमाई|बचत|निवेश|आमदनी|பணம்|வருமான|சம்பள|செல்வ|డబ్బు|ధనం|ఆదాయం|జీతం|ಹಣ|ಆದಾಯ|ಸಂಬಳ|ದುಡ್ಡು|പണം|വരുമാന|ശമ്പള|ധന|پیسہ|پیسے|دولت|آمدنی|تنخواہ|کمائی',
+  health: 'health|sehat|bimari|bimaari|beemari|beemaari|accident|dard|pain|hospital|doctor|दर्द|दुर्घटना|अस्पताल|डॉक्टर|disease|illness|sick|ill|tabiyat|surgery|operation|swasthya|स्वास्थ्य|सेहत|बीमारी|तबीयत|रोग|ऑपरेशन|ஆரோக்கிய|உடல்நல|நோய்|ఆరోగ్య|జబ్బు|అనారోగ్య|ಆರೋಗ್ಯ|ಕಾಯಿಲೆ|ആരോഗ്യ|രോഗ|അസുഖ|صحت|بیماری|طبیعت',
   parents: 'father|mother|parents|papa|mummy|mata|pita|maa|पिता|माता|माँ|मां|पापा|मम्मी|அப்பா|அம்மா|பெற்றோர்|தந்தை|தாய்|తల్లి|తండ్రి|అమ్మ|నాన్న|ತಂದೆ|ತಾಯಿ|ಅಪ್ಪ|ಅಮ್ಮ|അച്ഛൻ|അമ്മ|മാതാപിതാ|والد|والدہ|ماں|باپ|امی|ابو',
   lost: 'lost|kho gaya|kho gayi|khoya|chori|stolen|missing|खो गया|खो गई|खोया|चोरी|नष्टवस्तु|தொலைந்த|காணாமல்|திருட்டு|పోయిన|పోయింది|దొంగ|ಕಳೆದು|ಕಳ್ಳತನ|നഷ്ടപ്പെട്ട|കാണാതെ|മോഷണ|کھو گ|چوری|گم ہو',
   year: 'this year|next year|year|saal|varsh|साल|वर्ष|ஆண்டு|வருட|సంవత్సర|ఏడాది|ವರ್ಷ|വർഷ|വര്‍ഷ|سال',
   strength: 'strong|weak|strength|mazboot|mazboot|kamzor|kamjor|मज़बूत|मजबूत|कमज़ोर|कमजोर|बलवान|निर्बल|பலம்|பலவீன|బలమైన|బలహీన|ಬಲ|ದುರ್ಬಲ|ബലം|ദുർബല|مضبوط|کمزور',
-  now: 'now|present|current|these days|aajkal|abhi|dasha|mahadasha|samay kaisa|time kaisa|waqt|अभी|आजकल|दशा|वर्तमान|समय कैसा|अधुना|இப்போது|தற்போது|தசை|ఇప్పుడు|ప్రస్తుత|దశ|ಈಗ|ಪ್ರಸ್ತುತ|ದಶೆ|ഇപ്പോൾ|ദശ|ابھی|آج کل|دشا|وقت'
+  soon: 'achha samay|acha samay|accha samay|achhe din|acche din|ache din|bura samay|bure din|good time|bad time|bhagyoday|bhagya|kismat|qismat|fortune|success|safalta|kamyabi|अच्छा समय|बुरा समय|अच्छे दिन|बुरे दिन|भाग्य|किस्मत|क़िस्मत|सफलता|कामयाबी|நல்ல நேரம்|நல்ல காலம்|கெட்ட நேரம்|கெட்ட காலம்|మంచి కాలం|మంచి రోజులు|చెడు కాలం|ಒಳ್ಳೆಯ ಕಾಲ|ಒಳ್ಳೆಯ ದಿನ|ಕೆಟ್ಟ ಕಾಲ|നല്ല കാലം|നല്ല സമയം|മോശം സമയം|اچھا وقت|برا وقت|اچھے دن|قسمت|کامیابی',
+  now: 'now|present|current|these days|aajkal|abhi|dasha|mahadasha|samay kaisa|time kaisa|waqt|अभी|आजकल|दशा|वर्तमान|समय कैसा|अधुना|இப்போது|தற்போது|தசை|ఇప్పుడు|ప్రస్తుత|దశ|ಈಗ|ಪ್ರಸ್ತುತ|ದಶೆ|ഇപ്പോൾ|ദശ|ابھی|آج کل|دشا|وقت',
+  // asked just as often, answered by cards that the other pages already have (3.1.1)
+  age: 'umar kitni|kitni umar|meri umar|कितनी उम्र|आयु कितनी|मेरी उम्र',
+  muhurta: 'muhurat|muhurt|muhurta|shubh samay|griha pravesh|grah pravesh|grih pravesh|housewarming|auspicious|मुहूर्त|शुभ समय|गृह प्रवेश|முகூர்த்த|గృహప్రవేశ|ముహూర్త|ಮುಹೂರ್ತ|ಗೃಹಪ್ರವೇಶ|മുഹൂർത്ത|ഗൃഹപ്രവേശ|مہورت',
+  milan: 'kundli milan|kundali milan|gun milan|guna milan|gun kitne|kundli match|horoscope match|matching|गुण मिलान|कुंडली मिलान|பொருத்த|పొంతన|ಹೊಂದಾಣಿಕೆ|പൊരുത്ത|کنڈلی ملان',
+  cal: 'ekadashi|purnima|amavasya|pradosh|sankranti|tyohar|festival|diwali|deepawali|deewali|holi|holika|navratri|navratra|navratre|dussehra|dashahra|vijayadashami|karwa chauth|karva chauth|shivratri|shivaratri|janmashtami|raksha bandhan|rakhi|lohri|sankashti|chaturthi|dhanteras|bhai dooj|bhaiya dooj|teej|akshaya tritiya|ram navami|hanuman jayanti|vasant panchami|basant panchami|nag panchami|gudi padwa|ugadi|onam|pongal|baisakhi|chhath|gurpurab|govardhan|एकादशी|पूर्णिमा|अमावस्या|प्रदोष|संक्रांति|त्योहार|दिवाली|दीपावली|होली|नवरात्रि|नवरात्र|दशहरा|करवा चौथ|शिवरात्रि|जन्माष्टमी|रक्षाबंधन|रक्षा बंधन|राखी|लोहड़ी|चतुर्थी|धनतेरस|भाई दूज|तीज|अक्षय तृतीया|राम नवमी|हनुमान जयंती|वसंत पंचमी|बसंत पंचमी|नाग पंचमी|छठ|गोवर्धन|ஏகாதசி|பௌர்ணமி|அமாவாசை|தீபாவளி|பொங்கல்|நவராத்திரி|சிவராத்திரி|ఏకాదశి|పౌర్ణమి|అమావాస్య|దీపావళి|సంక్రాంతి|ఉగాది|దసరా|శివరాత్రి|ಏಕಾದಶಿ|ಹುಣ್ಣಿಮೆ|ಅಮಾವಾಸ್ಯೆ|ದೀಪಾವಳಿ|ಸಂಕ್ರಾಂತಿ|ಯುಗಾದಿ|ದಸರಾ|ಶಿವರಾತ್ರಿ|ഏകാദശി|പൗർണമി|അമാവാസി|ദീപാവലി|ഓണം|വിഷു|ശിവരാത്രി|ایکادشی|پورنیما|اماوس|تہوار|دیوالی|ہولی|نوراتری|کروا چوتھ|شیوراتری',
+  khagol: 'grahan|eclipse|sutak|ग्रहण|सूतक|கிரகணம்|గ్రహణ|ಗ್ರಹಣ|ഗ്രഹണ|گرہن',
+  naam: 'naam rakh|naamkaran|namkaran|baby name|baby naam|name for baby|naam kya rakh|bachche ka naam|नामकरण|नाम रख|बच्चे का नाम|பெயர் சூட்ட|నామకరణ|ನಾಮಕರಣ|പേരിടൽ|نام رکھ',
+  mind: 'depress|depression|anxiety|tension|stress|udaas|udas|akelapan|mann bhaari|panic|neend nahi|gussa|anger|डिप्रेशन|अवसाद|तनाव|चिंता|टेंशन|उदास|अकेलापन|गुस्सा|नींद नहीं|மன அழுத்த|மனச்சோர்வு|கவலை|கோபம்|ఒత్తిడి|ఆందోళన|కోపం|ಒತ್ತಡ|ಖಿನ್ನತೆ|ಆತಂಕ|ಕೋಪ|വിഷാദ|സമ്മർദ|ഉത്കണ്ഠ|ദേഷ്യം|ڈپریشن|ذہنی|اداس|غصہ|ٹینشن',
+  kaalsarp: 'kaal sarp|kal sarp|kala sarpa|कालसर्प|काल सर्प|காலசர்ப|கால சர்ப|కాలసర్ప|ಕಾಲಸರ್ಪ|ಕಾಳಸರ್ಪ|കാളസർപ്പ|കാലസർപ്പ|کال سرپ',
+  pitra: 'pitra dosh|pitru dosh|pitr dosh|पितृ दोष|पितृदोष|पितर|பித்ரு தோஷ|పితృ దోష|పితృదోష|ಪಿತೃ ದೋಷ|ಪಿತೃದೋಷ|പിതൃദോഷ|പിതൃ ദോഷ|پتر دوش',
+  gandmool: 'gand mool|gandmool|gand mul|mool nakshatra|गंडमूल|गण्डमूल|मूल नक्षत्र',
+  dosh: 'dosh|dosha|दोष|தோஷ|దోష|ದೋಷ|ദോഷ|دوش',
+  yog: 'yog|yoga|raj yog|rajyog|raaj yog|raja yoga|dhan yog|gajkesari|yog hai|yoga hai|konsa yog|kaunsa yog|kaun sa yog|kaun se yog|which yoga|yogas|राजयोग|राज योग|धन योग|गजकेसरी|कौन सा योग|योग है|ராஜயோக|யோகம்|రాజయోగ|యోగం|ರಾಜಯೋಗ|ಯೋಗ|രാജയോഗ|യോഗം|راج یوگ|یوگ',
+  upay: 'grah shanti|shanti puja|ग्रह शांति|शांति पूजा|upay|upaay|upaya|remedy|remedies|totka|mantra|puja|pooja|vrat|kis bhagwan|kaun se bhagwan|kis devta|isht dev|ishta dev|ishta devata|daan|उपाय|मंत्र|मन्त्र|पूजा|व्रत|टोटका|इष्ट|दान|भगवान|பரிகார|மந்திர|வழிபாடு|పరిహార|మంత్ర|పూజ|ಪರಿಹಾರ|ಮಂತ್ರ|ಪೂಜೆ|പരിഹാര|മന്ത്ര|പൂജ|اپائے|منتر|پوجا|بھگوان',
+  day: 'rahu kaal|rahukaal|rahu kalam|panchang|tithi|choghadiya|chaughadiya|राहु काल|राहुकाल|पंचांग|तिथि|चौघड़िया|ராகு கால|பஞ்சாங்க|రాహు కాల|పంచాంగ|ರಾಹು ಕಾಲ|ಪಂಚಾಂಗ|രാഹുകാല|പഞ്ചാംഗ|راہو کال|پنچانگ|aaj ka din|aaj kaisa|aaj kya|aaj ka rashi|kal ka din|kal kaisa|today|tomorrow|rashifal|daily horoscope|आज का|आज कैसा|कल का दिन|कल कैसा|राशिफल|இன்று|இன்றைய|நாளை|ఈ రోజు|ఇవాళ|రేపు|ಇಂದು|ಇವತ್ತು|ನಾಳೆ|ഇന്ന്|നാളെ|آج کا|آج کیسا|کل کا دن|راشی پھل',
+  self: 'swabhav|nature|personality|khoobi|rashi|zodiac|moon sign|sun sign|lagna|lagan|ascendant|rising sign|nakshatra|birth star|janam nakshatra|kaisa insaan|main kaisa|स्वभाव|राशि|लग्न|नक्षत्र|व्यक्तित्व|कैसा इंसान|குணம்|ராசி|லக்ன|நட்சத்திர|స్వభావ|రాశి|లగ్న|నక్షత్ర|ಸ್ವಭಾವ|ರಾಶಿ|ಲಗ್ನ|ನಕ್ಷತ್ರ|സ്വഭാവ|രാശി|ലഗ്ന|നക്ഷത്ര|مزاج|راشی|لگن|نکشتر'
 };
 const KWN23 = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u093c]/g, '').replace(/[\u064b-\u0652]/g, '').replace(/\s+/g, ' ');
 let KWC23 = null;
@@ -27902,31 +28007,46 @@ function intent23(text) {
   const year = ym && +ym[1] >= y0 - 80 && +ym[1] <= y0 + 60 ? +ym[1] : nextY ? y0 + 1 : thisY ? y0 : null, has = k => !!hit[k];
   let id = null;
   if (has('die')) id = 'die';
+  else if (has('khagol') && !has('dosh')) id = 'khagol';
+  else if (['naam', 'milan', 'muhurta'].some(has)) id = ['naam', 'milan', 'muhurta'].find(has);
   else if (has('sadesati') || has('manglik') || has('gem')) id = ['gem', 'manglik', 'sadesati'].find(has);
+  else if (has('kaalsarp') || has('pitra') || has('gandmool')) id = ['kaalsarp', 'pitra', 'gandmool'].find(has);
+  else if (/(raj|dhan|gaj ?kesari) ?yog/.test(q)) id = 'yog';
   else if ((has('job') || has('career')) && has('business')) id = 'jobbiz';
   else if (has('govt')) id = 'govt';
   else if (has('marriage') && has('relation')) id = 'relation';
+  else if (has('relation') && /(^|[^a-z])(kab|when)([^a-z]|$)|कब/.test(q) && !/divorce|tala[qk]|तलाक/.test(q)) id = 'marriage';
   else if (has('marriage')) id = /life|kaisi|kaisa|jeevan|कैसी|कैसा|जीवन/.test(q) && !/kab|when|कब/.test(q) ? 'relation' : 'marriage';
   else if (has('foreign')) id = 'foreign'; else if (has('loan')) id = 'loan'; else if (has('court')) id = 'court'; else if (has('children')) id = 'children'; else if (has('exam')) id = 'exam';
-  else if (has('health')) id = 'health';
+  else if (has('health')) id = has('parents') ? 'parents' : 'health'; 
   else if (has('love')) id = 'love'; else if (has('relation')) id = 'relation'; else if (has('move')) id = 'move'; else if (has('vehicle')) id = 'vehicle';
   else if (has('business')) id = 'jobbiz'; else if (has('job')) id = 'job'; else if (has('study')) id = 'study';
   else if (has('money')) id = 'money'; else if (has('property')) id = 'property'; else if (has('career')) id = 'career'; else if (has('parents')) id = 'parents';
-  else if (has('lost')) id = 'lost'; else if (has('lucky')) id = 'lucky'; else if (has('strength')) id = 'strength';
+  else if (has('mind')) id = 'mind'; else if (has('cal')) id = 'cal'; else if (has('lost')) id = 'lost'; else if (has('lucky')) id = 'lucky'; else if (has('strength')) id = 'strength';
+  else if (has('age')) id = 'die';
   else {
-    const p = A.ALL.find(b => Object.values(NAMES).some(n => n.planets && n.planets[b] && n.planets[b].length > 2 && q.includes(KWN23(n.planets[b])))) || { shani: 'Saturn', guru: 'Jupiter', brihaspati: 'Jupiter', shukra: 'Venus', mangal: 'Mars', budh: 'Mercury', surya: 'Sun', chandra: 'Moon' }[(q.match(/shani|guru|brihaspati|shukra|mangal|budh|surya|chandra/) || [])[0]];
-    if (p) return { id: 'planet', p, year };
-    if (has('year') || year) id = 'year'; else if (has('now')) id = 'now';
+    const p = /rahu ?kaal|rahu ?kalam|राहु ?काल|ராகு ?கால|రాహు ?కాల|ರಾಹು ?ಕಾಲ|രാഹു ?കാല|راہو ?کال/.test(q) ? '' : A.ALL.find(b => Object.values(NAMES).some(n => n.planets && n.planets[b] && n.planets[b].length > 2 && q.includes(KWN23(n.planets[b])))) || { shani: 'Saturn', guru: 'Jupiter', brihaspati: 'Jupiter', shukra: 'Venus', mangal: 'Mars', budh: 'Mercury', surya: 'Sun', chandra: 'Moon' }[(q.match(/shani|guru|brihaspati|shukra|mangal|budh|surya|chandra/) || [])[0]];
+    // "my Moon sign", "my Sun sign" ask for the sign of birth, not for the planet
+    if (p && !(has('self') && (p === 'Moon' || p === 'Sun'))) return { id: 'planet', p, year };
+    if (has('year') || year) id = 'year'; else id = has('soon') ? 'now' : ['upay', 'yog', 'dosh', 'day', 'now', 'self'].find(has) || null;
   }
-  return id ? { id, year } : null;
+  return id ? { id, year, soon: has('soon'), hl: has('health'), cr: /depress|anxiety|udaa?s|akelapan|mann bhaa?ri|panic|डिप्रेशन|अवसाद|उदास|अकेलापन|மனச்சோர்வு|ఆందోళన|ಖಿನ್ನತೆ|വിഷാദ|ڈپریشن|اداس/.test(q), next: id === 'day' && /tomorrow|(^|[^a-z])kal([^a-z]|$)|कल|நாளை|రేపు|ನಾಳೆ|നാളെ|کل/.test(q) } : null;
 }
 const QA23 = ['now', 'year', 'marriage', 'relation', 'career', 'job', 'govt', 'jobbiz', 'money', 'loan', 'property', 'vehicle', 'move', 'foreign', 'study', 'exam', 'children', 'love', 'health', 'court', 'parents', 'sadesati', 'manglik', 'gem', 'lucky', 'strength'];
 const QAREA23 = { marriage: ['marriage'], relation: ['marriage'], career: ['career'], job: ['career', 'career', 'jo'], govt: ['govt', 'career', 'gv'], money: ['wealth'], loan: ['loan', 'wealth', 'ln'], property: ['property'], vehicle: ['vehicle', 'property', 'vh'], move: ['move', 'foreign', 'mv'], foreign: ['foreign'], study: ['edu'], exam: ['exam', 'edu', 'ex'], children: ['children'], love: ['love', 'marriage'], health: ['health'], court: ['court', 'career', 'ct'], parents: ['parents', 'family'] };
+// a kind word and a telephone number, for someone who writes that the mind is heavy
+const heavyMind31 = X => X.b('Q', 'die').replace(/^[^.।۔]*[.।۔]\s*/, '');
+// questions that a page of its own answers: the card says what the page does and opens it
+const QPAGE31 = { lost: ['s-prashna', 'secPrashna'], muhurta: ['s-muhurta', 'secMuhurta'], milan: ['s-milan', 'secMilan'], cal: ['s-cal', 'secCal'], khagol: ['s-khagol', 'secKhagol'], naam: ['s-avak', 'secAvak'] };
 function ans23(X, id, o = {}) {
   const c = X.c, Q = (k, z) => X.b('Q', k, 0, z), ql = { 1: Q('ans'), 2: Q('rs'), 3: Q('tm'), 4: Q('ad') }, head = o.own || Q(id), now = Math.max(now23(), c.jd), one = k => ({ h: head, ql, id: 'qaCard', cls: 'big', ...k });
   if (id === 'die') return one({ h: o.own || '', q1: Q('die') });
   if (id === 'planet') { const p = o.p; return one({ lv: role31(c, p), kd: 'h', q1: [X.u('dK', { P: X.P(p), K: X.pw(p, 0) }), pst31(X, p)], q2: [X.u('sits', { P: X.P(p), N: X.O(c.planets[p].house), T: X.H(c.planets[p].house) }), ...state31(X, p), ...aspHouses23(c, p).map(h => aspLine23(X, p, h).t)], q3: yogTimes23(X, [p]).join('; '), q4: X.pw(p, 3) }); }
-  if (id === 'now') { const n = nowCards23(X), z = n[1] || n[0], ph = phaseList23(X, 6, 3); return z ? one({ lv: z.lv, kd: 't', word: z.word, q1: z.q3, q2: [...n.map(k => k.q1), ...lst23(z.q2)], q3: ph.map(p => p.t), q4: z.q4 }) : one({ q1: X.u('dA') }); }
+  if (id === 'now') {
+    // asked for the good time itself: when it comes, or until when it runs, before anything else
+    const n = nowCards23(X), z = n[1] || n[0], ph = phaseList23(X, 6, 3), gd = o.soon ? phaseList23(X, 40, 60).find(p => p.lv === 'g') : null, nx = gd ? Q('nxt', { x: winTxt23(X, { start: gd.a, end: gd.b }) }) : '', fm = !o.soon ? '' : gd && gd.a - now < 20 ? Q('nxN', { x: X.fm(gd.b) }) : [gd && gd.a - now < 20 * A.YR ? '' : X.u('nobest', { n: 20 }), nx].filter(Boolean).join(' ');
+    return z ? one({ lv: z.lv, kd: 't', word: z.word, q1: [fm, ...lst23(z.q3)], q2: [...n.map(k => k.q1), ...lst23(z.q2)], q3: ph.map(p => p.t), q4: z.q4 }) : one({ q1: X.u('dA') });
+  }
   if (id === 'year') {
     const y0 = A.jdToLocal(now, 5.5).y, y = o.year || y0, a = A.localToJd(y, 1, 1, 0, 0, 0, c.input.tz), b = A.localToJd(y + 1, 1, 1, 0, 0, 0, c.input.tz), a0 = Math.max(a, c.jd + 0.01);
     if (b <= c.jd + 1 || a0 > c.jd + 118 * A.YR) return one({ q1: Q('yr0', { y }) });
@@ -27934,6 +28054,23 @@ function ans23(X, id, o = {}) {
     return one({ h: o.own || `${Q('year')} (${y})`, lv: M.lv, kd: 't', q1: X.b('VS', M.lv === 'g' ? 'ovG' : M.lv === 'a' ? 'ovA' : 'ovR'), q2: [d ? X.u('ad', { P: X.P(d.ad.lord), a: X.f(Math.max(d.ad.start, c.jd)), b: X.f(d.ad.end) }) : '', ld ? ld.ef[0] : '', J ? X.b('VS', 'ra', 0, { P: X.P(J.lord), K: X.pw(J.lord, 0) }) : ''], q3: M.l.map(p => phLine23(X, p)), q4: ld ? ld.do : '' });
   }
   if (id === 'sadesati') { const s = transit23(X).find(z => z.p === 'Saturn'), cur = c.saturn.cycles.find(z => now >= z.start && now < z.end), nx = c.saturn.cycles.find(z => z.start > now); const on = s && ['ss1', 'ss2', 'ss3'].includes(s.k); return one({ lv: s ? s.lv : '', kd: 'd', q1: X.b('D', on ? 'yes' : 'no', 0, { D: DNAME23(X.lang, 'sadesati') }), q2: s ? s.q2 : '', q3: [cur ? winTxt23(X, { start: Math.max(cur.start, c.jd), end: cur.end }) : '', nx ? X.b('T', 'nx', 0, { x: winTxt23(X, nx) }) : ''], q4: s ? [...lst23(s.q3), s.q4] : '' }); }
+  // answered by the cards of other pages, each with a button that opens its page (3.1.1)
+  const to = (go, l) => `<p><button type="button" class="btn sm" data-go="${go}">${esc(t(l))}</button></p>`, su = k => summary23(X).find(z => z.id === k) || {};
+  if (id === 'self') {
+    const k = su('su-nature'), w = KWN23(o.own || ''), sun = /sun ?sign|surya ?rashi|सूर्य ?राशि/.test(w), moon = /rashi|nakshatra|moon|star|zodiac|राशि|नक्षत्र|ராசி|நட்சத்திர|రాశి|నక్షత్ర|ರಾಶಿ|ನಕ್ಷತ್ರ|രാശി|നക്ഷത്ര|راشی|نکشتر/.test(w), rv = l => moon ? l.slice().reverse() : l;
+    return one({ ql: { ...ql, 2: X.u('q3') }, q1: [sun ? `${t('sunSign')}: ${X.S(c.planets.Sun.sign)}.` : '', ...rv(k.q2)], q2: rv(k.q3), after: to('s-avak', 'secAvak') });
+  }
+  if (id === 'yog') {
+    // a yoga asked for by its name: there or not, by which rule, and which conditions are met
+    const w = KWN23(o.own || ''), yk = /ra+j|राज|ராஜ|రాజ|ರಾಜ|രാജ|راج/.test(w) ? 'rj' : /gaj|गज|கஜ|గజ|ಗಜ|ഗജ|گج/.test(w) ? 'gk' : /dhan|धन|தன|ధన|ಧನ|ധന|دھن/.test(w) ? 'dh' : '', y = yk && yogas31(X).find(z => z.k === yk);
+    if (y) return one({ lv: yLv31(y) === 'n' ? '' : yLv31(y), word: ySt31(X, y), q1: [`${y.name}: ${ySt31(X, y)}.`, y.on ? `${cap23(y.eff)}.` : ''], ql: { ...ql, 2: X.b('YG', 'how'), 4: y.on ? ql[4] : X.u('sPow') }, q2: [y.rule ? `${X.b('YG', 'rule')}: ${urP23(y.rule)}.` : '', ...y.f.map(([ok, z]) => `${ok ? '✓' : '✗'} ${urP23(z)}`)], q4: y.on ? [...y.mid, ...y.weak] : su('su-pow').q2, after: to('s-av', 'secAv') });
+    const k = su('su-pow'); return one({ ql: { ...ql, 1: X.u('sPow') }, q1: k.q2, after: to('s-av', 'secAv') });
+  }
+  if (id === 'upay') { const k = su('su-upay'); return one({ q1: k.q4, q2: k.q2, q4: X.L.SP && X.L.SP.ish ? special31(X, 'spirit').slice(-1) : '', after: to('s-upay', 'secUpay') }); }
+  if (id === 'dosh') { const k = su('su-care'), d = dosh23(c), n = s => d.filter(z => s.includes(z.st)).length; return one({ q1: [X.b('D', 'cnt', 0, { n: n(['yes', 'part']), m: n(['bhang']), k: n(['no']) }), ...d.filter(z => z.st === 'yes' || z.st === 'part').map(z => `${DNAME23(X.lang, z.k)}: ${X.b('D', z.k, 1)}`)], q4: k.q4, after: to('s-dosh', 'secDosh') }); }
+  if (id === 'day') { const n = isoAt(c.input), [y, m, d] = n.split('-').map(Number), k = dayCard31(X, o.next ? A.julianDay(y, m, d, 12) + 1 : A.julianDay(y, m, d, 12), !o.next); return k ? one({ ...k, h: `${head} (${k.h})`, kd: 'y', ql: { ...ql, 2: X.u('q2'), 3: X.u('q3') }, after: to('s-today', 'secToday') }) : null; }
+  if (['kaalsarp', 'pitra', 'gandmool'].includes(id)) { const k = doshCard23(X, dosh23(c).find(d => d.k === id)); return one({ lv: k.lv, word: k.word, q1: k.q2[0], q2: [k.q1, ...k.q2.slice(1)], q3: k.q3, ql: { ...ql, 3: X.u('q3') }, q4: k.q4 }); }
+  if (id === 'mind') { const k = ans23(X, 'health', { ...o, own: head }); return { ...k, q4: [...lst23(k.q4), heavyMind31(X)] }; }
   if (id === 'manglik') { const k = doshCard23(X, dosh23(c).find(d => d.k === 'manglik')); return one({ lv: k.lv, word: k.word, q1: k.q2[0], q2: [k.q1, ...k.q2.slice(1)], q3: k.q3, ql: { ...ql, 3: X.u('q3') }, q4: k.q4 }); }
   if (id === 'gem') { const k = gemCard23(X); return one({ ql: k.ql, q1: k.q1, q2: k.q2, q3: k.q3, q4: k.q4 }); }
   if (id === 'lucky') { const l = lordOfH(1), D = dobNums(xBirthISO(c.input)), z = D ? [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => ['best', 'good'].includes(numLevel(n, D))) : [NUM[l]]; return one({ q1: X.b('NM', 'luck', 0, { n: z.join(', '), d: X.nm.week[UP_DAY[l]], c: l22(XT, X.lang).numColour[l] }), q2: [X.u('sLagna', { S: X.S(c.lagna) }), X.u('dK', { P: X.P(l), K: X.pw(l, 0) })], q4: X.b('NM', 'note') }); }
@@ -27945,7 +28082,12 @@ function ans23(X, id, o = {}) {
     const k = v >= 1 ? 'jbJ' : v <= -1 ? 'jbB' : 'jbE', g = ['Sun', 'Mercury', 'Jupiter', 'Venus', 'Mars', 'Saturn', 'Moon'].map(p => [p, pv(p) + (p === L10 ? 1 : 0) + (c.planets[p].house === 10 ? 0.8 : 0)]).sort((x, y) => y[1] - x[1])[0][0], w = windows23(c, 'career').slice(0, 3);
     return one({ q1: Q(k), q2: [Q('jbW', { a, b }), Q('jbV', { a: w3(j), b: w3(m) }), Q('jbP', { P: X.P(g), K: X.pw(g, 0) })], q3: timeLine31(X, 'career', w), q4: X.b('A', 'career', 4) });
   }
-  if (id === 'lost') return one({ q1: X.b('S', 's-prashna', 0), q4: X.b('S', 's-prashna', 1), after: `<p><button type="button" class="btn sm" data-go="s-prashna">${esc(t('secPrashna'))}</button></p>` });
+  if (QPAGE31[id]) {
+    const [pg, l] = QPAGE31[id], q = KWN23(o.own || '');
+    // the date itself, when the question names a festival, a fast or an eclipse
+    const say = id === 'cal' ? nextFest31(o.own || '', c.input) : id === 'khagol' ? [`${t('khNext')}: ${khNextSeen31({ lat: +c.input.lat, lon: +c.input.lon, h: 0, tzAt: j => instantOff(c.input, j) }, N(), /surya|solar|sun|सूर्य|சூரிய|సూర్య|ಸೂರ್ಯ|സൂര്യ|سورج/.test(q) ? 'solar' : /chandra|lunar|moon|चंद्र|चन्द्र|சந்திர|చంద్ర|ಚಂದ್ರ|ചന്ദ്ര|چاند/.test(q) ? 'lunar' : '')}.`] : [];
+    return one({ ql: { ...ql, 4: X.u('q4') }, q1: say.length ? say : X.b('S', pg, 0), q4: say.length ? '' : X.b('S', pg, 1), after: to(pg, l) });
+  }
   const m = QAREA23[id]; if (!m) return null;
   const [ak, tk, px] = [m[0], m[1] || m[0], m[2]], ar = area23(c, ak), lv = LV23[ar.verdict], R = reasons23(X, ar), row = X.L.A[tk], L3 = lv === 'g' ? 1 : lv === 'a' ? 2 : 3;
   const J = joint31(X, ak), yr0 = o.year ? Math.max(c.jd, A.localToJd(o.year, 1, 1, 0, 0, 0, c.input.tz)) : 0, yr1 = o.year ? A.localToJd(o.year + 1, 1, 1, 0, 0, 0, c.input.tz) : 0;
@@ -27953,11 +28095,11 @@ function ans23(X, id, o = {}) {
   const a1 = px ? Q(px + { g: 'Y', a: 'M', r: 'N' }[lv]) : id === 'foreign' ? (() => { const n = [[9, 12, 7, 1].includes(c.planets[lordOfH(12)].house), A.ALL.some(p => c.planets[p].house === 12), [12, 9, 7, 4, 1].includes(c.planets.Rahu.house), c.planets[lordOfH(1)].house === 12, c.planets[lordOfH(9)].house === 12].filter(Boolean).length; return n >= 2 ? Q('fY', { n }) : Q('fN'); })() : row[L3];
   const q1 = [a1, o.year ? '' : J.t];
   if (!o.year && w[0] && ['marriage', 'career', 'job', 'govt', 'money', 'loan', 'property', 'vehicle', 'move', 'children', 'foreign'].includes(id)) q1.unshift(w[0].start - now < 20 ? Q('nxN', { x: X.fm(w[0].end) }) : Q('nxt', { x: winTxt23(X, w[0]) }));
-  if (id === 'health') q1.push(X.u('health'));
+  if (id === 'health' || (id === 'parents' && o.hl)) q1.push(X.u('health'));
   const wt = w.map(z => winTxt23(X, z)).join('; ');
   const q3 = id === 'health' ? topSlice(c, 'health', o.year ? yr0 : now, o.year ? Math.max(yr1, yr0 + 1) : now + 8 * A.YR).slice(0, 3).map(p => phLine23(X, p)) : [o.year ? (wt ? `${Q('yrQ', { y: o.year })}: ${wt}.` : Q('yr0', { y: o.year })) : wt ? `${id === 'loan' || id === 'move' ? `${Q(id === 'loan' ? 'lnT' : 'mvT')}: ${wt}.` : X.u('best', { L: wt })}` : timeLine31(X, ak, w)];
   if (!o.year && w[0] && w[0].peak) q3.push(X.b('PP', 'dbl', 0, { a: X.f(w[0].peak[0]), b: X.f(w[0].peak[1]) }));
-  return one({ lv: J.p, two: o.year ? { p: J.p, n: yr1 > yr0 && inAge31(c, ak, (yr0 + yr1) / 2) ? topMix31(c, ak, yr0, yr1).lv : '', yr: 1 } : J, topic: AREA23.includes(ak) ? ak : '', q1, q2: [R.pro.length ? `${X.u('pro')}: ${R.pro.slice(0, 3).join('; ')}.` : '', R.con.length ? `${X.u('con')}: ${R.con.slice(0, 3).join('; ')}.` : ''], q3, q4: id === 'loan' ? X.H(6, 3) : id === 'court' ? Q('ctA') : row[4] });
+  return one({ lv: J.p, two: o.year ? { p: J.p, n: yr1 > yr0 && inAge31(c, ak, (yr0 + yr1) / 2) ? topMix31(c, ak, yr0, yr1).lv : '', yr: 1 } : J, topic: AREA23.includes(ak) ? ak : '', q1, q2: [R.pro.length ? `${X.u('pro')}: ${R.pro.slice(0, 3).join('; ')}.` : '', R.con.length ? `${X.u('con')}: ${R.con.slice(0, 3).join('; ')}.` : ''], q3, q4: id === 'loan' ? X.H(6, 3) : id === 'court' ? Q('ctA') : id === 'children' ? [row[4], X.b('SP', 'chn')] : row[4] });
 }
 // ---------- the questions screen ----------
 let qa23Last = null;
@@ -27986,11 +28128,18 @@ function typed23() {
   const q = $('#iAsk').value.trim(), out = $('#qAns'); if (!q) { out.innerHTML = `<p class="status">${esc(t('askEmpty'))}</p>`; return; }
   const k = intent23(q); qa23Last = { q, k }; showQa23(true);
 }
+// what a typed question was taken for, in words of the app
+const qName31 = (X, k) => k.id === 'die' ? '' : k.id === 'planet' ? X.P(k.p) : k.id === 'mind' ? X.b('Q', 'health') : ['kaalsarp', 'pitra', 'gandmool'].includes(k.id) ? DNAME23(X.lang, k.id) : { self: X.u('sNature'), yog: t('secAv'), upay: t('secUpay'), dosh: t('secDosh'), day: t('secToday') }[k.id] || (QPAGE31[k.id] && k.id !== 'lost' ? t(QPAGE31[k.id][1]) : X.b('Q', k.id));
 function showQa23(scroll) {
   const X = ctx23(), z = qa23Last, out = $('#qAns'); if (!z || !out) return;
   document.querySelectorAll('#qList [data-q]').forEach(b => b.setAttribute('aria-pressed', String(!!z.k && b.dataset.q === z.k.id)));
   if (!z.k) { out.innerHTML = `<div class="s3c"><p>${esc(X.b('Q', 'un'))}</p></div>`; return; }
-  const k = ans23(X, z.k.id, { year: z.k.year, p: z.k.p, own: z.q }), known = z.q && z.k.id !== 'die' ? `<p class="small muted">${esc(X.b('Q', 'got', 0, { x: z.k.id === 'planet' ? X.P(z.k.p) : X.b('Q', z.k.id) }))}</p>` : '';
+  // no kundli yet: the chart of this moment says nothing about a person, so a personal question is not answered from it. The way to an answer is shown instead:
+  // the birth details, or the page that reads a question from the moment it is asked
+  const top = document.querySelector('#qa23>.now23'), nb = ['cal', 'khagol', 'muhurta', 'milan', 'naam', 'lost', 'die'].includes(z.k.id) ? '' : nowBox23('s-qa'); if (top) top.hidden = !!nb;
+  if (nb) { out.innerHTML = nb.replace(/<\/div>$/, `<button type="button" class="btn alt" data-go="s-prashna">${esc(t('secPrashna'))}</button></div>`); if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+  const k = ans23(X, z.k.id, { year: z.k.year, p: z.k.p, next: z.k.next, hl: z.k.hl, soon: z.k.soon, own: z.q }), nm = qName31(X, z.k), known = z.q && nm ? `<p class="small muted">${esc(X.b('Q', 'got', 0, { x: nm }))}</p>` : '';
+  if (k && z.k.cr && z.k.id !== 'mind') k.q4 = [...lst23(k.q4), heavyMind31(X)];
   out.innerHTML = known + cards23(X, [k], 'one'); out.hidden = false;
   if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -29790,20 +29939,22 @@ const TD31 = {
 // ---------- the menu: beside the page on a wide screen, over it on a phone or tablet ----------
 // everyday words that lead to a page although they are not in its name (English, Hinglish, Hindi); the names themselves are searched in the chosen language and in these three
 const MENU_WORDS = {
-  's-saral': 'summary saar saransh result report सार सारांश', 's-sheet': 'full complete poori ek page पूरी', 's-charts': 'chart lagna navamsa navamsha d1 d9 drishti aspect chandra sudarshan लग्न नवांश दृष्टि', 's-planets': 'grah degree ansh longitude nakshatra planet ग्रह अंश',
-  's-bala': 'shadbala bal strength taqat बल', 's-vargas': 'divisional d10 d7 d9 varga navamsa dashamsa वर्ग', 's-west': 'western tropical sayan aspect drishti asar uranus neptune pluto', 's-work': 'worksheet calculation ganit गणित', 's-print': 'print pdf page प्रिंट', lk: 'lal kitab rin totka लाल किताब',
-  's-kp': 'krishnamurti sub lord cusp', 's-av': 'ashtakavarga yog yoga raj rajyog gajkesari dhan bindu योग राजयोग', 's-sbc': 'sarvatobhadra vedh', 's-jaimini': 'atmakaraka karak arudha', 's-avak': 'avakhada naam naamkaran akshar name letter gana nadi yoni varna paya ghaat ghat ghatak chakra yatra नाम गण नाड़ी घात चक्र', 's-events': 'note birth time rectification correction janm samay ghatna जन्म समय',
+  's-saral': 'summary saar saransh result report horoscope janam patri janampatri patrika सार सारांश जन्मपत्री', 's-sheet': 'full complete poori ek page janam patri janampatri पूरी जन्मपत्री', 's-charts': 'chart horoscope birth janam photo picture share lagna navamsa navamsha d1 d9 drishti aspect chandra sudarshan लग्न नवांश दृष्टि', 's-planets': 'vakri retrograde margi ast combust position वक्री अस्त grah degree ansh longitude nakshatra planet ग्रह अंश',
+  's-bala': 'shadbala bal strength taqat बल', 's-vargas': 'divisional d10 d7 d9 varga navamsa dashamsa वर्ग', 's-west': 'western tropical sayan aspect drishti asar uranus neptune pluto', 's-work': 'worksheet calculation ganit गणित', 's-print': 'print pdf page download save paper a4 प्रिंट', lk: 'lal kitab rin totka लाल किताब',
+  's-kp': 'krishnamurti sub lord cusp', 's-av': 'ashtakavarga yog yoga raj rajyog dhan khoobi strength gajkesari dhan bindu योग राजयोग', 's-sbc': 'sarvatobhadra vedh', 's-jaimini': 'atmakaraka karak arudha', 's-avak': 'bachche bachcha baby child zodiac sign moon sun birth star janm rashi नामकरण राशि avakhada naam naamkaran akshar name letter gana nadi yoni varna paya ghaat ghat ghatak chakra yatra नाम गण नाड़ी घात चक्र', 's-events': 'note notes diary birth time rectification correction janm samay ghatna जन्म समय',
   's-topic': 'life subject vishay jeevan जीवन विषय', 's-phala': 'prediction phal reading lagna nakshatra rashi swabhav nature फल राशि स्वभाव',
-  's-palm': 'palm hand haath hath rekha हाथ', 's-bhava': 'house bhav planet grah भाव', 's-ppf': 'past present future timeline graph samay kab bhoot vartaman भविष्य समय', 's-upay': 'remedy upaay ratna gem stone mantra daan vrat puja रत्न मंत्र दान', 's-dasha': 'mahadasha antardasha vimshottari yogini period महादशा', 's-bhrigu': 'bhrigu', 's-transit': 'sade sati sadesati dhaiya shani saturn transit गोचर शनि साढ़ेसाती',
-  's-gochar': 'transit wheel graph गोचर', 's-dosh': 'manglik mangal kaal sarp pitra dosha मंगल मांगलिक दोष', 's-varsha': 'annual year yearly saal varsh tajik muntha birthday वर्ष साल', 's-prashna': 'horary question prashna प्रश्न', 's-qa': 'question sawal ask jawab ai सवाल', 's-milan': 'match matching gun guna shaadi vivah marriage rishta compatibility nakshatra naam porutham गुण शादी विवाह रिश्ता नक्षत्र नाम',
-  's-side': 'compare two dono synastry', 's-today': 'aaj today tithi rahu kaal choghadiya hora abhijit आज तिथि राहु काल nakshatra yoga karana moonrise chandrodaya brahma muhurta vijaya amrit kaal dur muhurta varjya bhadra panchak disha shool samvat चंद्रोदय ब्रह्म मुहूर्त भद्रा पंचक', 's-cal': 'calendar festival vrat tyohar ekadashi purnima amavasya month year saal pradosh sankashti कैलेंडर व्रत त्योहार साल', 's-muhurta': 'auspicious date shubh griha pravesh naamkaran vivah शुभ', 's-eph': 'ephemeris position table', 's-khagol': 'eclipse grahan sunrise sunset astronomy map sky ग्रहण',
-  's-num': 'numerology ank moolank bhagyank mobile number lucky अंक मूलांक', 's-bio': 'biorhythm', 's-ghati': 'ghati pal ishta kaal convert घटी', 's-report': 'ai report full', 's-new': 'new saved list backup birth details badlein edit delete नई जन्म', 's-privacy': 'privacy password lock data safe गोपनीयता'
+  's-palm': 'photo palm hand haath hath rekha हाथ', 's-bhava': 'house bhav planet grah भाव', 's-ppf': 'past present future timeline graph samay achha bura good bad time kab aage bhoot vartaman download word docx भविष्य समय', 's-upay': 'remedy remedies upaay ratna gem gemstone stone mantra daan vrat puja pooja totka shanti bhagwan isht dev रत्न मंत्र दान', 's-dasha': 'mahadasha antardasha vimshottari yogini major period sub महादशा', 's-bhrigu': 'bhrigu', 's-transit': 'jupiter guru rahu ketu sade sati sadesati dhaiya shani saturn transit गोचर शनि साढ़ेसाती',
+  's-gochar': 'transit wheel graph गोचर', 's-dosh': 'manglik mangal kaal sarp kalsarp pitra gand mool grahan chandal angarak shrapit vish kemadruma dosha nivaran कालसर्प पितृ मंगल मांगलिक दोष', 's-varsha': 'annual year yearly this next ahead saal is agla naya varsh tajik muntha birthday वर्ष साल', 's-prashna': 'horary question prashna प्रश्न', 's-qa': 'question sawal ask jawab poochein puchna ai court case mukadma dushman enemy सवाल', 's-milan': 'match matching gun guna couple partner jodi shaadi vivah marriage rishta compatibility nakshatra naam porutham गुण शादी विवाह रिश्ता नक्षत्र नाम',
+  's-side': 'compare two dono synastry', 's-today': 'aaj today din day dainik daily rashifal horoscope shubh samay good time sunrise sunset suryoday suryast moonset दिन राशिफल शुभ समय सूर्योदय सूर्यास्त aaj today tithi rahu kaal choghadiya hora abhijit आज तिथि राहु काल nakshatra yoga karana moonrise chandrodaya brahma muhurta vijaya amrit kaal dur muhurta varjya bhadra panchak disha shool samvat चंद्रोदय ब्रह्म मुहूर्त भद्रा पंचक', 's-cal': 'fast fasting upvas holiday chhutti sankranti diwali deepawali holi navratri dussehra dashahra rakhi raksha bandhan karwa chauth chhath shivratri janmashtami ganesh chaturthi ram navami hanuman jayanti teej bhai dooj dhanteras akshaya tritiya guru lohri pongal onam ugadi एकादशी पूर्णिमा अमावस्या संक्रांति उपवास दिवाली होली नवरात्रि दशहरा राखी करवा चौथ छठ शिवरात्रि जन्माष्टमी गणेश चतुर्थी राम नवमी धनतेरस calendar festival vrat tyohar ekadashi purnima amavasya month year saal pradosh sankashti कैलेंडर व्रत त्योहार साल', 's-muhurta': 'auspicious lucky good best date day time shubh din samay tareekh tarikh griha pravesh housewarming house warming naamkaran mundan vivah shaadi marriage wedding sagai engagement gaadi car vehicle vahan kharid buy zameen property dukan shop opening business vidya शुभ दिन समय तारीख गृह प्रवेश विवाह शादी नामकरण मुंडन गाड़ी वाहन दुकान', 's-eph': 'ephemeris position positions table daily planet', 's-khagol': 'eclipse grahan surya chandra sutak stars taare moonrise sunrise sunset astronomy map sky ग्रहण',
+  's-num': 'numerology number ank naam name spelling gaadi moolank bhagyank mobile number lucky अंक मूलांक', 's-bio': 'biorhythm', 's-ghati': 'ghati pal ishta kaal convert घटी', 's-report': 'ai report full', 's-new': 'new nayi naya naye create make add banaye banayein banao banana kundli saved list backup restore birth details badlein edit delete settings ayanamsa नई नया बनाएं बनाएँ जन्म', 's-privacy': 'privacy password lock data safe गोपनीयता'
 };
 // the ten subjects of life: not in the list, but a search finds them and opens their own page
 const MENU_TOPICS = {
-  edu: 'padhai study school college exam competition education पढ़ाई परीक्षा', career: 'career job naukri kaam business vyapar promotion transfer नौकरी करियर व्यापार', wealth: 'paisa money dhan finance bachat saving karz loan investment kamai income पैसा धन कमाई कर्ज', marriage: 'shaadi vivah marriage love pyaar pyar rishta husband wife pati patni शादी विवाह प्यार पति पत्नी',
-  family: 'family parivar maa pita mother father mata परिवार माता पिता', health: 'health sehat bimari illness doctor सेहत स्वास्थ्य बीमारी', property: 'ghar makaan property zameen land house gaadi car vehicle घर मकान ज़मीन गाड़ी', children: 'santaan bachche child children baby संतान बच्चे', foreign: 'videsh foreign abroad travel yatra visa विदेश यात्रा', spirit: 'shanti adhyatma spiritual meditation peace शांति अध्यात्म'
+  edu: 'result degree admission marks padhai study school college exam competition education पढ़ाई परीक्षा', career: 'sarkari government govt service office career job naukri kaam business vyapar promotion transfer नौकरी करियर व्यापार', wealth: 'ameer rich lottery share market salary paisa money dhan finance bachat saving karz loan investment kamai income पैसा धन कमाई कर्ज', marriage: 'marry married wedding sagai engagement divorce talaq shaadi vivah marriage love pyaar pyar rishta husband wife pati patni शादी विवाह प्यार पति पत्नी',
+  family: 'bhai behan brother sister sasural saas भाई बहन family parivar maa pita mother father mata परिवार माता पिता', health: 'tension stress surgery operation pain dard health sehat bimari illness doctor सेहत स्वास्थ्य बीमारी', property: 'flat plot home bike scooter ghar makaan property zameen land house gaadi car vehicle घर मकान ज़मीन गाड़ी', children: 'beta beti son daughter pregnancy garbh santaan bachche child children baby संतान बच्चे', foreign: 'canada usa settle passport videsh foreign abroad travel yatra visa विदेश यात्रा', spirit: 'shanti adhyatma spiritual meditation peace शांति अध्यात्म'
 };
+// small words of a sentence that say nothing about the page
+const MENU_FILL = new Set('ka ki ke ko se mein me main par pe aur ya hai hain ho hoga hogi honge tha thi kab kya kyun kyu kaise kaisa kaisi kaun kaunsa konsa kitna kitni kitne mera meri mere mujhe hamara apna apni wala wali nayi naya naye new lein lena kare karein karna batao bataye dekhna dikhao chahiye the a an of my me i is am are was will would shall should when what how who which why for to in on at do does did can get show see find open page का की के को से में पर और या है हैं हो होगा होगी होंगे कब क्या क्यों कैसे कैसा कैसी कौन कितना मेरा मेरी मेरे मुझे कदा किम् कथम् मम எப்போது என்ன எப்படி எனக்கு என் எங்கே உள்ளதா ఎప్పుడు ఏమిటి ఎలా నా నాకు ఉందా ಯಾವಾಗ ಏನು ಹೇಗೆ ನನ್ನ ನನಗೆ ಇದೆಯೇ എപ്പോൾ എന്ത് എങ്ങനെ എന്റെ എനിക്ക് ഉണ്ടോ کب کیا کیسے کیسا کیسی میرا میری میرے مجھے ہے ہیں ہوگا ہوگی کا کی کے کو سے میں'.split(' '));
 const menuNorm = s => String(s).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 const menuKeys = (id, k) => menuNorm([t(k), (UI.en || {})[k], (UI.hn || {})[k], (UI.hi || {})[k], MENU_WORDS[id]].filter(Boolean).join(' '));
 let menuOpen = false;
@@ -29812,18 +29963,24 @@ function menuHtml() {
   const T = l => { try { return s23(l).A; } catch (e) { return null; } }, TA = T(ui), subj = TA ? AREA23.map(k => `<a href="#" class="sub31" data-topic="${k}" data-k="${esc(menuNorm([TA[k][0], ...['en', 'hn', 'hi'].map(l => (T(l) || TA)[k][0]), MENU_TOPICS[k]].join(' ')))}" hidden>${ico('layers')}<span>${esc(TA[k][0])}</span></a>`).join('') : '';
   const groups = menu(), own = groups.flatMap(([, i]) => i).find(x => x[0] === 's-new');
   return `<div class="sidetop"><div class="sidehd"><b>${esc(t('menuT'))}</b><button type="button" class="ibtn" id="sideX" aria-label="${esc(t('closeBtn'))}">✕</button></div>` +
-    `<input type="search" id="sideQ" aria-label="${esc(fill22(t('menuQ'), { x: t('secDasha') }))}" placeholder="${esc(fill22(t('menuQ'), { x: t('secDasha') }))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>` +
+    `<input type="search" id="sideQ" aria-label="${esc(fill22(t('menuQ'), { x: t('secDasha') }))}" placeholder="${esc(fill22(t('menuQ'), { x: t('secDasha') }))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div><a href="#" id="sideAsk" hidden>${ico('question')}<span></span></a>` +
     row(['s-home', 'secHome', 'home']) + (own ? row(own) : '') +
     groups.map(([g, items]) => `<h4>${esc(t(g))}</h4>` + items.filter(x => x !== own).map(x => row(x) + (x[0] === 's-topic' ? subj : '')).join('')).join('') + `<p class="small muted" id="sideNone" role="status" hidden>${esc(t('menuNone'))}</p>`;
 }
-// what is typed narrows the list; every word must be found in the name of the page or in its everyday words, and names that begin with it come first for the Enter key
+// what is typed narrows the list; every word must be found in the name of the page or in its everyday words, and names that begin with it come first for the Enter key.
+// When no page has them all ("shaadi ki tareekh kab hai"), the small words are left aside and the pages with the most of the others are shown. And what reads like a
+// question gets a row of its own that opens the question page with the answer
 function menuFilter() {
   const box = $('#side'), q = menuNorm($('#sideQ') ? $('#sideQ').value : ''), w = q ? q.split(' ') : []; if (!box) return null;
   let head = null, n = 0, best = null, bs = 0;
+  const rows = [...box.children].filter(e => e.tagName === 'A' && e.id !== 'sideAsk'), hits = (k, x) => (k + ' ').includes(' ' + x + (x.length < 4 ? ' ' : '')), all = k => w.every(x => k.includes(x));
+  const core = w.length && !rows.some(e => all(' ' + e.dataset.k)) ? w.filter(x => x.length > 1 && !MENU_FILL.has(x)) : [], most = core.length ? Math.max(...rows.map(e => core.filter(x => hits(' ' + e.dataset.k, x)).length)) : 0;
+  const fits = k => core.length ? most > 0 && core.filter(x => hits(k, x)).length === most : all(k), raw = $('#sideQ') ? $('#sideQ').value.trim() : '', ask = $('#sideAsk');
+  if (ask) { const it = w.length && (w.length > 1 || !rows.some(e => fits(' ' + e.dataset.k))) && typeof intent23 === 'function' && chart ? intent23(raw) : null; ask.hidden = !it; if (it) { ask.lastElementChild.textContent = `${t('secQa')}: “${raw}”`; n++; if (w.some(x => MENU_FILL.has(x)) || core.length) { best = ask; bs = 9; } } }
   for (const e of [...box.children]) {
     if (e.tagName === 'H4') { head = e; head.hidden = w.length > 0; continue; }
-    if (e.tagName !== 'A') continue;
-    const k = ' ' + e.dataset.k, on = (w.length > 0 || !e.dataset.topic) && w.every(x => k.includes(x)); e.hidden = !on; if (!on) continue;
+    if (e.tagName !== 'A' || e === ask) continue;
+    const k = ' ' + e.dataset.k, on = (w.length > 0 || !e.dataset.topic) && fits(k); e.hidden = !on; if (!on) continue;
     n++; if (head) head.hidden = false;
     const nm = ' ' + menuNorm(e.textContent), sc = !w.length ? 0 : nm.startsWith(' ' + q) ? 4 : nm.includes(' ' + q) ? 3 : k.includes(' ' + q) ? 2 : 1; if (sc > bs) { bs = sc; best = e; }
   }
@@ -29851,11 +30008,14 @@ function closeMenu(back) {
 }
 function initMenu() {
   const s = $('#side'); if (!s) return;
-  document.addEventListener('click', e => { if (e.target.closest('#bMenu')) openMenu(); else if (e.target.closest('#sideX') || e.target.id === 'sideBack') closeMenu(true); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('#bMenu')) openMenu(); else if (e.target.closest('#sideX') || e.target.id === 'sideBack') closeMenu(true);
+    else if (e.target.closest('#sideAsk')) { e.preventDefault(); const q = $('#sideQ').value.trim(); $('#sideQ').value = ''; menuFilter(); go('s-qa'); if ($('#iAsk')) { $('#iAsk').value = q; typed23(); } }
+  });
   s.addEventListener('input', e => { if (e.target.id === 'sideQ') { menuFilter(); s.scrollTop = 0; } });
   s.addEventListener('keydown', e => {
     if (e.target.id !== 'sideQ') return;
-    if (e.key === 'Enter') { const a = menuFilter(); if (a) { e.preventDefault(); e.target.value = ''; menuFilter(); e.target.blur(); a.click(); } }
+    if (e.key === 'Enter') { const a = menuFilter(); if (a) { e.preventDefault(); if (a.id !== 'sideAsk') { e.target.value = ''; menuFilter(); } e.target.blur(); a.click(); } }
     else if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = ''; menuFilter(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) { e.preventDefault(); closeMenu(true); } });

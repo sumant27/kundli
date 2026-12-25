@@ -32,7 +32,9 @@ python tests/sense_300_browser_test.py         # 3.0.0: the simple view: rules w
 python tests/palm_300_browser_test.py          # 3.0.0: hast rekha from a photo
 python tests/detail_310_browser_test.py        # 3.1.0: a page for every subject, taps on every planet of every chart, aspects and yogas in words, one word for one time
 node --test tests/day_311.test.cjs             # 3.1.1: the panchang of a day against 262 published times for New Delhi, 2,000 random days and places, the Vikram year
+node --test tests/place_311.test.cjs tests/engine_311.test.cjs   # 3.1.1: places by the sound of their names; the quicker search for sign changes gives the same moments
 node --test tests/fest_311.test.cjs            # 3.1.1: vrat and tyohar against published lists for New Delhi, India and California, and the years with a special rule
+python tests/typed_311_browser_test.py         # 3.1.1: everyday words, questions, festival dates and place names in ten scripts, as people type them
 python tests/look_311_browser_test.py          # 3.1.1: nothing cut off or empty on any page, the menu of a phone, the short print on two pages, pages that do what they say
 python3 tools/audit/many/many.py numbers 0 5000      # 3.1.0: random kundlis worked out again by a second program
 python3 tools/audit/many/many.py words 0 5000 hn 2   # 3.1.0: every page of random kundlis read back (hn, hi, en, sa, ta, te, kn, ml, ur)
@@ -192,6 +194,16 @@ The planets, the dashas, the strengths and the verdicts of a kundli are the ones
 - **Ghaat chakra**, the one table of a usual janam patri that was missing, stands on the Avakhada page: month, tithis, weekday, nakshatra, quarter of the day, lagna and Moon sign by the birth Moon, after the Muhurta Chintamani, for a long journey or a dispute only. Ghaat yoga and karana are left out, because the published lists do not agree on them
 - **Janmashtami** has a second line, *(Vaishnava)*, in the years in which the public holiday falls a day later (2025, 2027)
 - **Letters for a name.** The letter of the own quarter was listed again among "the others", and names with it did not come first
+
+**What people type**
+
+- **A sentence in the page search** ("shaadi ki tareekh kab hai") found nothing, because every word had to stand in the name of a page. The small words are left aside now, the pages with the most of the others are shown, and many more everyday words are known (gemstone, rashifal, nayi kundli, the names of the festivals). What reads like a question gets a row of its own, which opens the question page with the answer
+- **The question page** knew the ready questions in other words, but not a third of the questions people ask most: when a good time comes, the own rashi, lagna or nature, a raja yoga, Kaal Sarp or another dosh, a remedy or a mantra, the day today or tomorrow, a muhurat, a name for a child. They are answered now from the same cards as on the other pages. "At what age will I marry" was taken for a question about the length of life; it is one about marriage. Who writes that the mind is heavy gets the words of care and the telephone number beside the answer
+- **"When is Diwali?"** Fasts, festivals and eclipses are answered with their date, from the same rules as the month calendar (`tests/typed_311_browser_test.py` asks for 41 of them in seven languages and compares with the published days)
+- **Without a kundli** a personal question was answered from the chart of the present moment, with a note above. It is not answered from it any more; the way to an answer is shown (the birth details, or the Prashna page)
+- **The place of birth** may be typed in its own letters (Hindi, Tamil, Telugu, Kannada, Malayalam, Urdu, Bengali, Punjabi, Gujarati, Odia) or with another spelling (Banglore): names are compared by their sound, on the device and without the internet. `tests/place_311.test.cjs` holds some 270 usual names, and each brings its place first
+
+**The start of the app** is about 40 percent quicker: the sign changes of Jupiter and Saturn over a whole life, which took nearly half of it, are looked for in a shorter way with the same result to the last bit (`tests/engine_311.test.cjs`, and 82,000 sign changes compared with the old way)
 
 **Old phones.** Android 10 may still carry a browser part (WebView) of 2019. It drops every style rule, and stops a script, at a selector it does not know, and it knows no space between the parts of a row. The build writes such selectors out in the old way and gives margins instead of the missing space; `tests/oldphone_311.test.cjs` and the start of the app on Android 10 watch over it
 
