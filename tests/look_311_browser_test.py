@@ -21,6 +21,7 @@
      hidden Jupiter or Venus out and says so, and its wedding days of 2026 are among the days published for New Delhi; for random
      births the page of planet strength and the page of positions name the same strong and weak planets, the list of the houses and
      the subjects of life say the same about a ruling planet, and no planet that is called a helper has its gem refused
+  9  Every text of every page stands out from its ground, in the light look and in the dark look of the phone
 Run:  python tests/look_311_browser_test.py        (LANGS=hn,hi  WIDTHS=360,1280  VIEWS=saral  PARTS=1,2  to look at a part)"""
 import asyncio, os, random, re, sys, tempfile, zipfile
 from xml.etree import ElementTree
@@ -30,7 +31,7 @@ ROOT = os.environ.get('KUNDLI_ROOT') or os.path.dirname(os.path.dirname(os.path.
 LANGS = (os.environ.get('LANGS') or 'hn,hi,en,sa,ta,te,kn,ml,ur').split(',')
 WIDTHS = [int(x) for x in (os.environ.get('WIDTHS') or '360,820,1280').split(',')]
 VIEWS = (os.environ.get('VIEWS') or 'saral,expert').split(',')
-PARTS = (os.environ.get('PARTS') or '1,2,3,4,5,6,7,8').split(',')
+PARTS = (os.environ.get('PARTS') or '1,2,3,4,5,6,7,8,9').split(',')
 fails, passes = [], []
 def check(ok, msg):
     (passes if ok else fails).append(msg); print(('ok   ' if ok else 'FAIL ') + msg, flush=True)
@@ -68,14 +69,23 @@ LOOK = r"""() => { const out = [], scr = document.querySelector('section.screen:
     if (e.tagName === 'TD' && cs.display === 'flex' && cs.justifyContent === 'space-between' && [...e.childNodes].filter(x => x.nodeType === 1 ? vis(x) : x.textContent.trim()).length > 1) out.push(['floating parts', path(e), e.textContent.trim().slice(0, 30)]);
   }
   return out; }"""
+# every text against what lies behind it, in the light and in the dark look (WCAG contrast; the short print is always white paper)
+SEEN = r"""() => { const out = [], cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); cv.canvas.width = cv.canvas.height = 1;
+  const px = (c, u) => { cv.clearRect(0, 0, 1, 1); if (u) { cv.fillStyle = u; cv.fillRect(0, 0, 1, 1); } cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data]; }, css = ([r, g, b]) => `rgb(${r},${g},${b})`;
+  const lum = a => { const f = x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; return .2126 * f(a[0]) + .7152 * f(a[1]) + .0722 * f(a[2]); }, root = getComputedStyle(document.documentElement).backgroundColor, base = css(px(root === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.body).backgroundColor : root, '#fff'));
+  const behind = e => { const st = []; for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); if (c.backgroundImage !== 'none') return null; if (c.backgroundColor !== 'rgba(0, 0, 0, 0)') { st.push(c.backgroundColor); if (px(c.backgroundColor)[3] === 255) break; } } return st.reverse().reduce((u, c) => css(px(c, u)), base); };
+  const scr = document.querySelector('section.screen:not([hidden])'); if (!scr) return out; scr.querySelectorAll('details').forEach(d => { d.open = true; });
+  for (const e of [...document.querySelectorAll('.topbar *, .bottombar *, .side *'), ...scr.querySelectorAll('*')]) { if (e.closest('.op-page,svg,.sr,.bbar') || !e.getClientRects().length) continue; const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent.trim()).join(' '); if (!own) continue; const cs = getComputedStyle(e), b = behind(e); if (!b || cs.visibility === 'hidden' || +cs.opacity < .1) continue;
+    const p = lum(px(cs.color, b)), q = lum(px(b)), r = (Math.max(p, q) + .05) / (Math.min(p, q) + .05), z = parseFloat(cs.fontSize), big = z >= 22 || (z >= 17 && +cs.fontWeight >= 700); if (r < (big ? 3 : 3.9)) out.push([e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''), r.toFixed(1), own.slice(0, 24)]); }
+  return out; }"""
 SLIDES_OK = {'s-eph', 's-bio', 's-ppf', 's-khagol'}     # a month of positions, the curves, the life graph, the cities of an eclipse
 
 async def main():
     url = test_page()
     async with async_playwright() as p:
         b = await getattr(p, os.environ.get('BROWSER', 'chromium')).launch(); errs = []
-        async def opened(ui='hn', view='saral', w=1280, h=900, people=None, extra=None):
-            c = await b.new_context(viewport={'width': w, 'height': h}, timezone_id='Asia/Kolkata', has_touch=w < 700)
+        async def opened(ui='hn', view='saral', w=1280, h=900, people=None, extra=None, look='light'):
+            c = await b.new_context(viewport={'width': w, 'height': h}, timezone_id='Asia/Kolkata', has_touch=w < 700, color_scheme=look)
             await c.route('https://**/*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"results":[]}'))
             g = await c.new_page(); g.on('pageerror', lambda e: errs.append(str(e)[:200])); await g.goto(url); pp = people or PEOPLE
             await g.evaluate("([pp, ui, v, x]) => localStorage.setItem('kundli-maker-v1', JSON.stringify({ profiles: pp, curId: pp[0].id, ui, viewMode: v, ...(x || {}) }))", [pp, ui, view, extra]); await g.reload(); await g.wait_for_timeout(700); return c, g
@@ -301,6 +311,15 @@ async def main():
                 const nm = E('naam31')(X), own = nm.q2[0].match(/"(.+?)"/)[1], rest = nm.q2[1].split(': ')[1].replace(/\\.$/, '').split(', '); if (rest.length !== 3) bad.push([id, 'letters', own, rest]); }
               return { n, lords, bad: bad.slice(0, 5), k: bad.length }; }""", int(os.environ.get('N8') or 250))
             check(r['n'] >= 40 and r['lords'] > 4 * r['n'] and r['k'] == 0, f"8 {r['n']} random births: the same words about strength, rulers and gems on every page ({r['lords']} rulers) {r['bad'] if r['k'] else ''}"); await c.close()
+        if '9' in PARTS:
+            for look in ('light', 'dark'):
+                for view in VIEWS:
+                    c, g = await opened('hn', view, 390, 800, look=look); bad = {}
+                    for s in ['s-home'] + await g.evaluate(ids_js):
+                        await go(g, s)
+                        if s in PRESS: await g.evaluate(PRESS[s]); await g.wait_for_timeout(WAIT.get(s, 300))
+                        for x in await g.evaluate(SEEN): bad.setdefault((s, x[0]), x)
+                    check(not bad, f'9 {look} {view}: every text of every page can be read against its ground {list(bad.items())[:4] if bad else ""}'); await c.close()
         check(not errs, f'no page errors {errs[:3]}'); await b.close()
     print(f'\n{len(passes)} ok, {len(fails)} failed'); sys.exit(1 if fails else 0)
 asyncio.run(main())
