@@ -1,4 +1,4 @@
-f155194fbb2ac323aa3ec25483cf352576d3e446 2026-12-24T19:01:57Z {"version": "3.1.1", "build": 31100}
+b429ceca6123884b735b4ff5f9b96a02fcd9a335 2026-12-25T00:59:52Z {"version": "3.1.1", "build": 31100}
 audit-en-expert: runs 200 (200 charts), polar 20, languages en, runs with problems 0
 audit-en-saral: runs 200 (200 charts), polar 20, languages en, runs with problems 0
 audit-hi-expert: runs 200 (200 charts), polar 20, languages hi, runs with problems 0
@@ -17,24 +17,5 @@ audit-te-expert: runs 200 (200 charts), polar 20, languages te, runs with proble
 audit-te-saral: runs 200 (200 charts), polar 20, languages te, runs with problems 0
 audit-ur-expert: runs 200 (200 charts), polar 20, languages ur, runs with problems 0
 audit-ur-saral: runs 200 (200 charts), polar 20, languages ur, runs with problems 0
-20 parts: numbers 5,000 kundlis, 5,271,731 comparisons; words 6,600 births, 112,200 subject time lines, 183,092 better times, 139,276 care times, 283,802 yogas, 1,095,485 pages, 2,741,459,090 letters, 4,485,568 verdicts read, 64,818 words with a last day, 600,896 periods with a verdict, 764,895 Expert lines with a verdict, 191,878 Expert table rows with a verdict, 52,800 Expert subject verdicts, 39,505 notes on today (births by language: en 200, hi 200, hn 5000, kn 200, ml 200, sa 200, ta 200, te 200, ur 200)
-FAIL ci/full-audit/many-0.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 43; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1
-FAIL ci/full-audit/many-1.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 40; FAULT word outside the vocabulary: 2; FAULT word outside the vocabulary: 2; FAULT word outside the vocabulary: 2
-FAIL ci/full-audit/many-10.txt: 9 of 10 parts without a fault; FAULT word outside the vocabulary: 44
-FAIL ci/full-audit/many-11.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 33; FAULT word outside the vocabulary: 2; FAULT word outside the vocabulary: 2; FAULT word outside the vocabulary: 2
-FAIL ci/full-audit/many-12.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 37; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1
-FAIL ci/full-audit/many-13.txt: 9 of 10 parts without a fault; FAULT word outside the vocabulary: 34
-FAIL ci/full-audit/many-14.txt: 9 of 10 parts without a fault; FAULT word outside the vocabulary: 53
-FAIL ci/full-audit/many-15.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 36; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1
-FAIL ci/full-audit/many-16.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 42; FAULT word outside the vocabulary: 3; FAULT word outside the vocabulary: 3; FAULT word outside the vocabulary: 3
-FAIL ci/full-audit/many-17.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 32; FAULT word outside the vocabulary: 3; FAULT word outside the vocabulary: 3; FAULT word outside the vocabulary: 3
-FAIL ci/full-audit/many-18.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 45; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1
-FAIL ci/full-audit/many-19.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 24; FAULT word outside the vocabulary: 2; FAULT word outside the vocabulary: 2; FAULT word outside the vocabulary: 2
-FAIL ci/full-audit/many-2.txt: 9 of 10 parts without a fault; FAULT word outside the vocabulary: 39
-FAIL ci/full-audit/many-3.txt: 9 of 10 parts without a fault; FAULT word outside the vocabulary: 42
-FAIL ci/full-audit/many-4.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 35; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1; FAULT word outside the vocabulary: 1
-FAIL ci/full-audit/many-5.txt: 9 of 10 parts without a fault; FAULT word outside the vocabulary: 36
-FAIL ci/full-audit/many-6.txt: 9 of 10 parts without a fault; FAULT word outside the vocabulary: 47
-FAIL ci/full-audit/many-7.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 32; FAULT word outside the vocabulary: 3; FAULT word outside the vocabulary: 3; FAULT word outside the vocabulary: 3
-FAIL ci/full-audit/many-8.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 42; FAULT word outside the vocabulary: 2; FAULT word outside the vocabulary: 2; FAULT word outside the vocabulary: 2
-FAIL ci/full-audit/many-9.txt: 6 of 10 parts without a fault; FAULT word outside the vocabulary: 40; FAULT word outside the vocabulary: 3; FAULT word outside the vocabulary: 3; FAULT word outside the vocabulary: 3
+20 parts: numbers 5,000 kundlis, 5,271,731 comparisons; words 6,600 births, 112,200 subject time lines, 183,092 better times, 139,276 care times, 283,802 yogas, 1,095,485 pages, 2,737,494,120 letters, 4,484,761 verdicts read, 64,818 words with a last day, 600,903 periods with a verdict, 764,916 Expert lines with a verdict, 191,878 Expert table rows with a verdict, 52,800 Expert subject verdicts, 39,515 notes on today (births by language: en 200, hi 200, hn 5000, kn 200, ml 200, sa 200, ta 200, te 200, ur 200)
+many random kundlis: no difference, no fault
