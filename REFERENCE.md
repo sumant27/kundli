@@ -193,6 +193,8 @@ The planets, the dashas, the strengths and the verdicts of a kundli are the ones
 - **Janmashtami** has a second line, *(Vaishnava)*, in the years in which the public holiday falls a day later (2025, 2027)
 - **Letters for a name.** The letter of the own quarter was listed again among "the others", and names with it did not come first
 
+**Old phones.** Android 10 may still carry a browser part (WebView) of 2019. It drops every style rule, and stops a script, at a selector it does not know, and it knows no space between the parts of a row. The build writes such selectors out in the old way and gives margins instead of the missing space; `tests/oldphone_311.test.cjs` and the start of the app on Android 10 watch over it
+
 **What the eye found**
 
 
