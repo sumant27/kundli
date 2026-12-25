@@ -617,7 +617,7 @@ body.m-saral table.pt.duo31>tbody>tr>td:first-child{flex-basis:34%}body.m-saral 
       <div class="samplebox" id="sampleBox" hidden><p class="hint" id="sampleNote"></p><button type="button" class="btn" data-new data-t="makeOwn"></button></div>
     </div>
     <div class="card chartcard"><div class="chartbox" id="d1box" aria-live="polite"></div><p class="btns" style="margin:10px 0 0"><button type="button" class="btn alt sm" data-share31 data-t="imBtn"></button></p></div>
-    <div class="card homegrah"><h3 data-t="hgT" style="margin-top:2px"></h3><div class="scroll" id="homeGrah"></div><p class="small muted" data-t="hgNote"></p></div>
+    <div class="card homegrah"><h3 data-t="hgT" style="margin-top:2px"></h3><div class="scroll" id="homeGrah"></div><p class="small muted" data-t="hgNote"></p><p class="btns" style="margin:8px 0 0"><button type="button" class="btn alt sm" id="bGati" data-go="s-planets" data-to="gatiBox"></button></p></div>
   </div>
   <div id="tuBox" hidden></div>
   <div id="tiles"></div>
@@ -762,6 +762,7 @@ body.m-saral table.pt.duo31>tbody>tr>td:first-child{flex-basis:34%}body.m-saral 
 <section class="screen" id="s-planets" hidden>
   <h2 data-t="planets"></h2>
   <div class="scroll card flat" id="plBox"><table class="stack duo31" id="tPlanets"></table></div>
+  <div id="gatiBox"></div>
   <p class="btns" style="margin:8px 0"><button type="button" class="tog" data-outert aria-pressed="false" data-t="outerT"></button></p>
   <div id="outerBox" hidden><h3 data-t="outerL"></h3><p class="hint" data-t="outerNote" style="max-width:80ch"></p><div class="scroll card flat"><table class="mini" id="tOuter"></table></div></div>
   <h3 data-t="basics"></h3>
@@ -1568,9 +1569,10 @@ const Astro = (() => {
     const out = [];
     for (const body of ['Jupiter', 'Saturn', 'Rahu', 'Ketu']) {
       const lon = (jd, fast) => body === 'Ketu' ? rev(bodySid('Rahu', jd, nodeMode, fast) + 180) : bodySid(body, jd, nodeMode, fast);
-      const f = (jd, fast) => ((lon(jd, fast) - bb + 540) % 360) - 180;
+      const tn = nodeMode === 'true' && (body === 'Rahu' || body === 'Ketu'), st = tn ? 1 : 4;   // the true node sways: a finer step, and the full form near the point
+      const f = (jd, fast) => { const x = ((lon(jd, fast) - bb + 540) % 360) - 180; return tn && fast && Math.abs(x) < 0.4 ? f(jd) : x; };
       let a = jd0, fa = f(a, true);
-      for (let b = jd0 + 4; b <= jd1 + 4; b += 4) {
+      for (let b = jd0 + st; b <= jd1 + st; b += st) {
         const fb = f(b, true);
         if (fa * fb <= 0 && Math.abs(fa - fb) < 30) {
           let lo = a, hi = b, flo = f(lo);
@@ -1641,7 +1643,10 @@ const Astro = (() => {
   function ingresses(body, jd0, jd1, step, nodeMode) {
     // the true node wobbles back and forth over a sign edge within days: a finer step finds every crossing whatever the start
     if ((body === 'Rahu' || body === 'Ketu') && nodeMode === 'true') step = Math.min(step, 0.5);
-    const f = jd => sgn(bodySid(body, jd, nodeMode, true)), lon = jd => bodySid(body, jd, nodeMode), vm = FASTEST[body];
+    // the quick form of the true node is up to 0.32 degrees off, and the node can take a week for that when it turns near the edge of a sign:
+    // there the full form decides (before 3.1.1 the date of such a change could be a week off)
+    const tn = (body === 'Rahu' || body === 'Ketu') && nodeMode === 'true', lon = jd => bodySid(body, jd, nodeMode), vm = FASTEST[body];
+    const f = jd => { const L = bodySid(body, jd, nodeMode, true); return sgn(tn && Math.min(L % 30, 30 - L % 30) < 0.4 ? lon(jd) : L); };
     // Jupiter and Saturn over a whole life: most samples lie far from the edge of a sign. There the largest terms of the series settle the sign (what is
     // left out can never add up to 0.3 degrees between 1780 and 2220: 0.18 for Jupiter, 0.24 for Saturn, if every term pointed the same way), and the
     // samples that the planet cannot have reached the edge by are not worked out at all. The answer is the same to the last bit (tests/engine_311)
@@ -1658,7 +1663,7 @@ const Astro = (() => {
         // the exact moment to about a minute with full positions, so the date shown does not depend on where the search began
         // (it was 1.2 hours, which could move an ingress near midnight to the next or the previous day)
         const A0 = a - 1.5, B0 = b + 1.5; let la = lon(A0), lb = lon(B0);
-        if (sgn(la) === prev && sgn(lb) === cur) { a = A0; b = B0; } else { la = lon(a); lb = lon(b); }
+        if (!tn && sgn(la) === prev && sgn(lb) === cur) { a = A0; b = B0; } else { la = lon(a); lb = lon(b); }
         if (sgn(la) === prev && sgn(lb) === cur) { const r = crossAt(body, a, b, la, lb, prev, cur, nodeMode); while (b - a > 0.0007) { const mid = (a + b) / 2; if (r != null && Math.abs(mid - r) > 2e-5 ? mid < r : sgn(lon(mid)) === prev) a = mid; else b = mid; } }
         out.push({ jd: b, from: prev, to: cur }); prev = cur;
       } else if (skip > 0) { const n = Math.min(skip, Math.floor((jd1 - jd) / step)); if (n > 0) { jd += n * step; last = jd; } }
@@ -2690,19 +2695,21 @@ const Astro = (() => {
     const i = atan2d(s.dist * sind(psi), m.dist - s.dist * cosd(psi));
     return { lit: (1 + cosd(i)) / 2, phaseAngle: i, elong: psi, waxing: rev(m.lam - s.lam) < 180 };
   }
-  // visual magnitude of a planet (Meeus ch. 41) and its elongation from the Sun
+  // brightness (visual magnitude) of a planet and its elongation from the Sun
   function planetInfo(body, jd) {
     const p = geoPlace(body, jd), s = geoPlace('Sun', jd), D = p.dist / KM_AU, r = p.r, R = s.dist / KM_AU;
     const ci = Math.max(-1, Math.min(1, (r * r + D * D - R * R) / (2 * r * D))), i = Math.acos(ci) / D2R, l5 = 5 * Math.log10(r * D);
+    // brightness: Mallama and Hilton 2018, the formulas of today's Astronomical Almanac
     let mag;
-    if (body === 'Mercury') mag = -0.42 + l5 + 0.038 * i - 0.000273 * i * i + 0.000002 * i ** 3;
-    else if (body === 'Venus') mag = -4.40 + l5 + 0.0009 * i + 0.000239 * i * i - 0.00000065 * i ** 3;
-    else if (body === 'Mars') mag = -1.52 + l5 + 0.016 * i;
-    else if (body === 'Jupiter') mag = -9.40 + l5 + 0.005 * i;
-    else { // Saturn with its rings (tilt of the rings towards the Earth)
+    if (body === 'Mercury') mag = -0.613 + l5 + i * (6.3280e-2 + i * (-1.6336e-3 + i * (3.3644e-5 + i * (-3.4265e-7 + i * (1.6893e-9 - i * 3.0334e-12)))));
+    else if (body === 'Venus') mag = l5 + (i <= 163.7 ? -4.384 + i * (-1.044e-3 + i * (3.687e-4 + i * (-2.814e-6 + i * 8.938e-9))) : 236.05828 + i * (-2.81914 + i * 8.39034e-3));
+    else if (body === 'Mars') mag = l5 + (i <= 50 ? -1.601 + i * (0.02267 - i * 0.0001302) : -0.367 + i * (-0.02573 + i * 0.0003445));
+    else if (body === 'Jupiter') mag = -9.395 + l5 + i * (-3.7e-4 + i * 6.16e-4);
+    else { // Saturn with its rings: their tilt as seen from the Earth and from the Sun
       const T = (tt(jd) - 2451545) / 36525, ii = 28.075216 - 0.012998 * T + 0.000004 * T * T, Om = 169.50847 + 1.394681 * T + 0.000412 * T * T;
-      const sB = sind(ii) * cosd(p.bet) * sind(p.lam - Om) - cosd(ii) * sind(p.bet);
-      mag = -8.88 + l5 - 2.60 * Math.abs(sB) + 1.25 * sB * sB;
+      const v = (o, q) => [q * cosd(o.bet) * cosd(o.lam), q * cosd(o.bet) * sind(o.lam), q * sind(o.bet)], a = v(p, D), b = v(s, R), h = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const tilt = (lam, bet) => Math.asin(sind(ii) * cosd(bet) * sind(lam - Om) - cosd(ii) * sind(bet)) / D2R, sB = Math.abs(sind((tilt(p.lam, p.bet) + tilt(atan2d(h[1], h[0]), Math.asin(h[2] / Math.hypot(...h)) / D2R)) / 2));
+      mag = -8.914 + l5 - 1.825 * sB + 0.026 * i - 0.378 * sB * Math.exp(-2.25 * i);
     }
     return { mag, phaseAngle: i, elong: vAngle(eqVec(s), eqVec(p)), east: rev(p.lam - s.lam) < 180, distAU: D, sunAU: r };
   }
@@ -4562,7 +4569,7 @@ function renderHomeCard(cd) {
     [t('sadeNow'), now >= c.jd ? ss : '-'], [t('manglikShort'), ({ yes: t('doshYes'), no: t('doshNo'), part: t('doshPart'), bhang: t('doshBhang') })[doshas(c).manglik] || t('no')]];
   $('#facts').innerHTML = facts.map(([k, v]) => `<div class="fact"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
   const dd = proD || A.proDetails(c), sth = t('sthN');
-  $('#homeGrah').innerHTML = `<table class="mini duo31 hg"><thead><tr><th>${esc(t('colPlanet'))}</th><th>${esc(t('colSign'))}</th><th class="n">${esc(t('house'))}</th><th>${esc(t('nakshatra'))}</th><th>${esc(t('cVk'))}</th><th>${esc(t('cAs'))}</th><th>${esc(t('cSthiti'))}</th></tr></thead><tbody>` +
+  $('#bGati').textContent = L22(G31, ui).h; $('#homeGrah').innerHTML = `<table class="mini duo31 hg"><thead><tr><th>${esc(t('colPlanet'))}</th><th>${esc(t('colSign'))}</th><th class="n">${esc(t('house'))}</th><th>${esc(t('nakshatra'))}</th><th>${esc(t('cVk'))}</th><th>${esc(t('cAs'))}</th><th>${esc(t('cSthiti'))}</th></tr></thead><tbody>` +
     A.ALL.map(p => { const q = P[p], x = dd.planets[p], vk = (p === 'Rahu' || p === 'Ketu') && c.input.nodeMode !== 'true' ? t('nodeVk') : q.retro ? t('vakriW') : '–', as = p === 'Sun' || p === 'Rahu' || p === 'Ketu' ? '–' : q.combust ? `${t('asatW')} · ${x.sunDist.toFixed(1)}°` : '–';
       return `<tr><td data-l="${esc(t('colPlanet'))}"><span class="dot pc-${p}"></span><b>${esc(nm.planets[p])}</b></td><td data-l="${esc(t('colSign'))}">${esc(nm.signs[q.sign])} ${dm(q.deg)}</td><td class="n" data-l="${esc(t('house'))}">${q.house}</td><td data-l="${esc(t('nakshatra'))}">${esc(nm.naks[A.NAKS.indexOf(q.nak)])} ${q.pada}</td><td data-l="${esc(t('cVk'))}"${vk === '–' ? ' class="nil"' : q.retro && p !== 'Rahu' && p !== 'Ketu' ? ' class="nol"' : ''}>${q.retro && ((p !== 'Rahu' && p !== 'Ketu') || c.input.nodeMode === 'true') ? `<span class="tag">${esc(vk)}</span>` : esc(vk)}</td><td data-l="${esc(t('cAs'))}" class="${as === '–' ? 'nil' : 'nol'}">${q.combust ? `<span class="tag tag-as">${esc(as)}</span>` : esc(as)}</td><td data-l="${esc(t('cSthiti'))}"${x.sthiti ? '' : ' class="nil"'}>${esc(x.sthiti ? sth[x.sthiti] : '–')}</td></tr>`; }).join('') + '</tbody></table>';
   const name = c.input.name || (inp.isNow ? t('nowName') : t('noName')), bl = birthLine(inp);
@@ -4770,9 +4777,9 @@ function proPlanetTable(stack) {
   const nm = N(), rows = proRows(nm, ui), num = new Set(['deg', 'gati', 'house', 'chalit']);
   const lab = k => k === 'chartD9' ? 'D9' : t(k);
   // the simple view keeps the columns a beginner can use; the rest (sub lords, speed, avastha, karaka ...) belongs to the Expert view
-  const easy = new Set(['name', 'sign', 'deg', 'nak', 'house', 'sthiti']), cl = k => { const x = [num.has(k) ? 'n' : '', stack && !easy.has(k) ? 'xp' : ''].filter(Boolean).join(' '); return x ? ` class="${x}"` : ''; };
+  const easy = new Set(['name', 'sign', 'deg', 'nak', 'vk', 'as', 'house', 'sthiti']), cl = k => { const x = [num.has(k) ? 'n' : '', stack && !easy.has(k) ? 'xp' : ''].filter(Boolean).join(' '); return x ? ` class="${x}"` : ''; };
   return `<table class="pt${stack ? ' stack' : ''}"><thead><tr>${PCOLS.map(([k, l]) => `<th${cl(k)}>${esc(lab(l))}</th>`).join('')}</tr></thead><tbody>` +
-    rows.map(r => `<tr>${PCOLS.map(([k, l]) => `<td data-l="${esc(lab(l))}"${cl(k)}>${k === 'name' ? `<b>${esc(r[k])}</b>` : (k === 'vk' || k === 'as') && r[k] ? `<span class="tag${k === 'as' ? ' tag-as' : ''}">${esc(r[k])}</span>` : esc(r[k])}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
+    rows.map(r => `<tr>${PCOLS.map(([k, l]) => `<td data-l="${esc(lab(l))}"${(k === 'vk' || k === 'as') && r[k] && r[k] !== t('nodeVk') ? ' class="nol"' : cl(k)}>${k === 'name' ? `<b>${esc(r[k])}</b>` : (k === 'vk' || k === 'as') && r[k] ? `<span class="tag${k === 'as' ? ' tag-as' : ''}">${esc(r[k])}</span>` : esc(r[k])}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
 }
 
 function sheetHTML() {
@@ -5525,9 +5532,35 @@ const MH_SEASON = { vivah: ['khar', 'adhik', 'chatur', 'guru', 'shukra', 'hol'],
 // works of the day: the box 'daytime only' is ticked for them at first
 const MH_DAY = ['vahan', 'vyapar', 'bhoomi', 'naam', 'mundan', 'vidya'];
 const MH_SELF = { vivah: ['vasant', 'akshaya', 'devUthani'], griha: ['chaitraNav', 'akshaya', 'dussehra'], vahan: ['chaitraNav', 'akshaya', 'dussehra', 'dhanteras'], vyapar: ['chaitraNav', 'akshaya', 'dussehra', 'dhanteras'], bhoomi: ['chaitraNav', 'akshaya', 'dussehra', 'dhanteras'], vidya: ['vasant', 'akshaya', 'dussehra'] };
-function mhWhy(jd, keys, months) {
+// Jupiter and Venus hidden near the Sun, as the almanacs count it for weddings and new houses: from the last evening or morning on which the planet can be
+// seen until the first one, at that place. It can be seen while it stands on the horizon and the Sun's centre is so many degrees below it (the arcus visionis
+// of Carl Schoch). The dates that Drik Panchang gives for six cities from London to Auckland are met to the day (tests/tara_311.test.cjs).
+const TARA31 = { Jupiter: [['set', 7.7], ['rise', 9.6], 11], VenusD: [['rise', 6.3], ['set', 6.3], 6.6], VenusR: [['set', 5.5], ['rise', 6], 8] }, taraC31 = new Map();   // before and after passing the Sun; then the distance for places where the planet does not rise or set
+function taraAst31(p, j0, j1, inp) {   // the hidden stretches that touch j0 to j1
+  const ang = (a, b) => ((a - b) % 360 + 540) % 360 - 180, lam = (b, j) => A.geoPlace(b, j).lam, dif = j => ang(lam(p, j), lam('Sun', j)), out = [];
+  for (const x of A.crossings(j => { const d = dif(j); return Math.abs(d) > 90 ? 90 * Math.sign(d) : d; }, j0 - 110, j1 + 110, 5)) {
+    if (Math.abs(dif(x.jd)) > 1) continue;
+    const key = [p, Math.round(x.jd), (+inp.lat).toFixed(2), (+inp.lon).toFixed(2)].join('|'); let w = taraC31.get(key);
+    if (!w) {
+      const back = ang(lam(p, x.jd + 0.5), lam(p, x.jd - 0.5)) < 0, R = TARA31[p === 'Venus' ? p + (back ? 'R' : 'D') : p], pl = { lat: +inp.lat, lon: +inp.lon, h: 0 }, tz = instantOff(inp, x.jd), l0 = A.jdToLocal(x.jd, tz);
+      const noon = A.localToJd(l0.y, l0.m, l0.d, 12, 0, 0, tz), rad = Math.PI / 180, sf = Math.sin(pl.lat * rad), cf = Math.cos(pl.lat * rad), h0 = Math.sin(-34 / 60 * rad);
+      // the moment at which the planet rises or sets on that day: from noon by its hour angle, a few steps bring it to the second (0: it does not reach the horizon)
+      const stand = (j, ev) => { let t = j; for (let i = 0; i < 9; i++) { const q = A.topoPlace(p, t, pl), c0 = (h0 - sf * Math.sin(q.tdec * rad)) / (cf * Math.cos(q.tdec * rad)); if (!(Math.abs(c0) < 1)) return 0; const w = Math.acos(c0) / rad * (ev === 'rise' ? -1 : 1) - q.H, d = (i ? ang(w, 0) : w) / 361; t += d; if (Math.abs(d) < 5e-6) return t; } return 0; };
+      const seen = (k, [ev, T]) => { const q = stand(noon + k, ev); return q && A.topoPlace('Sun', q, pl).alt <= -T ? q : 0; };
+      // the first day on which it is seen, counted from the day of passing: four days at a time, then back day by day
+      const first = (d, r) => { let k = 0, v = 0; while (k < 77 && !(v = seen(k * d, r))) k += 4; if (v) for (let m = k - 1; m > k - 4 && m > 0; m--) { const u = seen(m * d, r); if (!u) break; v = u; } return v; };
+      let a = first(-1, R[0]), b = first(1, R[1]);
+      if (!a || !b) { a = b = x.jd; while (Math.abs(dif(a)) < R[2]) a -= 0.25; while (Math.abs(dif(b)) < R[2]) b += 0.25; }
+      taraC31.set(key, w = { a, b });
+    }
+    if (w.b > w.a && w.b > j0 && w.a < j1) out.push(w);
+  }
+  return out;
+}
+// three days before (the 'old' planet) and three after (the 'infant' one) are kept free as well, as the published lists of wedding days do
+const mhHid31 = (j0, j1, keys, inp) => Object.fromEntries([['guru', 'Jupiter'], ['shukra', 'Venus']].map(([k, p]) => [k, keys.includes(k) ? taraAst31(p, j0 - 3, j1 + 3, inp).map(w => ({ a: w.a - 3, b: w.b + 3 })) : []]));
+function mhWhy(jd, keys, months, hid) {
   const sun = A.bodySid('Sun', jd, 'mean', true), S = A.sgn(sun), mo = months.find(m => jd >= m.start && jd < m.end) || {}, M = mo.month, ti = tithiAtJd(jd);
-  const sep = p => { const d = Math.abs(A.bodySid(p, jd, 'mean', true) - sun) % 360; return d > 180 ? 360 - d : d; };
   for (const k of keys) {
     if (k === 'khar' && (S === 8 || S === 11)) return 'khar:' + S;
     if (k === 'adhik' && mo.adhik) return k;
@@ -5535,17 +5568,15 @@ function mhWhy(jd, keys, months) {
     if (k.startsWith('mas:') && M != null && !k.slice(4).split(',').includes(String(M))) return 'mas:' + M;
     if (k === 'pitru' && M === 5 && ti >= 15) return k;   // the dark half after Bhadrapada Purnima
     if (k === 'dak' && S >= 3 && S <= 8) return k;
-    if (k === 'guru' && sep('Jupiter') < 11) return k;
-    // Venus is out of sight about four days on either side of passing between us and the Sun (then it runs backwards), and about 26 days on the far side
-    if (k === 'shukra') { const x = sep('Venus'); if (x < 8 && (x < 6.6 || A.rev(A.bodySid('Venus', jd + 0.5, 'mean', true) - A.bodySid('Venus', jd - 0.5, 'mean', true)) > 180)) return k; }
+    if ((k === 'guru' || k === 'shukra') && hid[k].some(w => jd >= w.a && jd < w.b)) return k;
     if (k === 'hol' && M === 11 && !mo.adhik && ti >= 7 && ti <= 14) return k;
   }
   return '';
 }
 // the closed stretches between two moments: [{ a, b, k }], their ends found to about a minute
-function mhRaw(j0, j1, keys) {
+function mhRaw(j0, j1, keys, inp) {
   if (!keys.length) return [];
-  const months = lunarMonths(j0 - 2, j1 + 2), at = jd => mhWhy(jd, keys, months), out = []; let px = j0, pw = at(j0), cur = pw ? { a: j0, k: pw } : null;
+  const months = lunarMonths(j0 - 2, j1 + 2), hid = mhHid31(j0, j1, keys, inp), at = jd => mhWhy(jd, keys, months, hid), out = []; let px = j0, pw = at(j0), cur = pw ? { a: j0, k: pw } : null;
   while (px < j1) {
     const x = Math.min(px + 0.25, j1), w = at(x);
     if (w !== pw) { let a = px, b = x; while (b - a > 1 / 1440) { const m = (a + b) / 2; if (at(m) === pw) a = m; else b = m; } if (cur) out.push({ ...cur, b }); cur = w ? { a: b, k: w } : null; pw = w; }
@@ -5562,12 +5593,12 @@ function mhWhole(L, inp) {
   return out;
 }
 function mhRuns(j0, j1, keys, inp) {
-  return keys.length ? mhWhole(mhRaw(j0 - 2, j1 + 2, keys), inp).filter(r => r.b > j0 && r.a < j1).map(r => ({ a: Math.max(r.a, j0), b: Math.min(r.b, j1), k: r.k, z: r.z != null && r.b <= j1 ? r.z : Math.min(r.b, j1) })) : [];
+  return keys.length ? mhWhole(mhRaw(j0 - 2, j1 + 2, keys, inp), inp).filter(r => r.b > j0 && r.a < j1).map(r => ({ a: Math.max(r.a, j0), b: Math.min(r.b, j1), k: r.k, z: r.z != null && r.b <= j1 ? r.z : Math.min(r.b, j1) })) : [];
 }
 // the closed stretches that touch a month, each told from its real beginning to its real end
 function mhRunsFull(j0, j1, keys, inp) {
-  const L = mhRaw(j0, j1, keys); if (!L.length) return L;
-  const months = lunarMonths(j0 - 150, j1 + 150), at = jd => mhWhy(jd, keys, months), edge = (j, k, d) => { let n = 0; while (n < 145 && at(j + d) === k) { j += d; n++; } let a = j, b = j + d; while (Math.abs(b - a) > 1 / 1440) { const m = (a + b) / 2; if (at(m) === k) a = m; else b = m; } return b; };
+  const L = mhRaw(j0, j1, keys, inp); if (!L.length) return L;
+  const months = lunarMonths(j0 - 150, j1 + 150), hid = mhHid31(j0 - 150, j1 + 150, keys, inp), at = jd => mhWhy(jd, keys, months, hid), edge = (j, k, d) => { let n = 0; while (n < 145 && at(j + d) === k) { j += d; n++; } let a = j, b = j + d; while (Math.abs(b - a) > 1 / 1440) { const m = (a + b) / 2; if (at(m) === k) a = m; else b = m; } return b; };
   if (L[0].a <= j0 + 1e-6) L[0].a = edge(j0, L[0].k, -1);
   const z = L[L.length - 1]; if (z.b >= j1 - 1e-6) z.b = edge(j1, z.k, 1);
   return mhWhole(L, inp).map(r => ({ ...r, z: r.z != null ? r.z : r.b }));
@@ -5624,8 +5655,10 @@ function runMuhurta() {
       let nx = ''; if (runs.length && runs[runs.length - 1].b >= endJd - 1e-6) { const late = mhRuns(endJd, endJd + 420, keys, inp); let e = endJd; for (const r of late) { if (r.a > e + 1e-6) break; e = r.b; } if (e < endJd + 419) nx = `<p class="status">${esc(t('mhNext').replace('{d}', dt(e)))}</p>`; }
       $('#mhOut').innerHTML = `<p class="status">${esc(t('mhNone'))}</p>${nx}${own}${skip}`; return;
     }
+    // 3:57, not 3.9, which reads like 3 hours 9 minutes; counted between the two times as they are printed
+    const mn = j => { const l = localAt(inp, j); return Math.round(Date.UTC(l.y, l.m - 1, l.d, l.hh, l.mm) / 6e4 - instantOff(inp, j) * 60); }, hm = w => { const m = mn(w.end) - mn(w.start); return `${Math.floor(m / 60)}:${pad(m % 60)}`; };
     $('#mhOut').innerHTML = `<p class="status">${esc(t('mhFound').replace('{n}', res.length > 300 ? '300+' : res.length))}${res.length > 300 ? ' ' + esc(t('mhLimit')) : ''}</p>${strict}${own}${skip}<div class="scroll"><table class="mini mhres"><thead><tr><th>${esc(t('mhDate'))}</th><th>${esc(t('mhTime'))}</th><th class="n">${esc(t('mhDur'))}</th><th>${esc(t('tithi'))}</th><th>${esc(t('nakshatra'))}</th><th>${esc(t('yoga'))}</th><th>${esc(t('lagna'))}</th></tr></thead><tbody>` +
-      res.slice(0, 300).map(w => `<tr><td>${esc(dt(dayOf(w)))} <span class="small muted">${esc(nm.week[w.wd])}</span></td><td>${dt(w.start) !== dt(dayOf(w)) ? `<span class="small muted">${esc(ds(w.start))}</span> ` : ''}${tm(w.start)} – ${dt(w.end) !== dt(w.start) ? `<span class="small muted">${esc(ds(w.end))}</span> ` : ''}${tm(w.end)}</td><td class="n">${((w.end - w.start) * 24).toFixed(1)}</td><td>${esc(`${w.tithi <= 15 ? nm.paksha.Shukla : nm.paksha.Krishna} ${tithiName(w.tithi, nm)}`)}</td><td>${esc(nm.naks[w.nak])}</td><td>${esc(nm.yoga[w.yoga - 1])}</td><td>${esc(nm.signs[w.lag])}</td></tr>`).join('') + '</tbody></table></div>';
+      res.slice(0, 300).map(w => `<tr><td>${esc(dt(dayOf(w)))} <span class="small muted">${esc(nm.week[w.wd])}</span></td><td>${dt(w.start) !== dt(dayOf(w)) ? `<span class="small muted">${esc(ds(w.start))}</span> ` : ''}${tm(w.start)} – ${dt(w.end) !== dt(w.start) ? `<span class="small muted">${esc(ds(w.end))}</span> ` : ''}${tm(w.end)}</td><td class="n">${hm(w)}</td><td>${esc(`${w.tithi <= 15 ? nm.paksha.Shukla : nm.paksha.Krishna} ${tithiName(w.tithi, nm)}`)}</td><td>${esc(nm.naks[w.nak])}</td><td>${esc(nm.yoga[w.yoga - 1])}</td><td>${esc(nm.signs[w.lag])}</td></tr>`).join('') + '</tbody></table></div>';
   }, 30);
 }
 function mhPlace() { return toolPlace($('#mhPlace'), $('#mhFrom') ? $('#mhFrom').value : '', '12:00'); }
@@ -6311,13 +6344,13 @@ function plLatin(text) {
   // the dot over or beside a letter: m before p, b, m, in the south also before n and at the end of a word (തിരുവനന്തപുരം, కరీంనగర్), otherwise n
   return out.replace(/Nv( |$)/g, 'n$1').replace(/[NM](?=[pbm])|M(?=n| |$)/g, 'm').replace(/[NM]/g, 'n').replace(/C/g, 'ch');
 }
-const plEven = s => (' ' + s.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, ' ').trim() + ' ').replace(/w (?!$)|w $/g, ' ').replace(/zh/g, 'l').replace(/chh?/g, 'C').replace(/ck/g, 'k').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/C/g, 'c').replace(/x/g, 'ks').replace(/q/g, 'k').replace(/z/g, 'j').replace(/ph|f/g, 'p').replace(/w/g, 'v').replace(/ /g, '');
+const plEven = s => (' ' + s.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, ' ').trim() + ' ').replace(/([oe])w /g, '$1 ').replace(/zh/g, 'l').replace(/c?chh?/g, 'C').replace(/ck/g, 'k').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/C/g, 'c').replace(/x/g, 'ks').replace(/q/g, 'k').replace(/z/g, 'j').replace(/ph|f/g, 'p').replace(/w/g, 'v').replace(/ /g, '');
 function plKey(s, loose) {
   const e = plEven(s); let k = e.slice(1).replace(/[aeiouyh]/g, ''); k = (/^[aeiou]/.test(e) ? 'A' : e[0] || '') + k;
   if (loose) k = k[0] + k.slice(1).replace(/v/g, ''), k = k.replace(/g/g, 'k').replace(/d/g, 't').replace(/b/g, 'p').replace(/[js]/g, 'c');
   return k.replace(/(.)\1+/g, '$1');
 }
-const plTune = s => plEven(s).replace(/(?!^)h/g, '').replace(/ee|ii/g, 'i').replace(/oo|uu|ou/g, 'u').replace(/a[iy]|e[iy]/g, 'e').replace(/au|ava?/g, 'o').replace(/(.)\1+/g, '$1');
+const plTune = s => plEven(s).replace(/(?!^)h/g, '').replace(/aa+/g, 'a').replace(/ee|ii/g, 'i').replace(/oo|uu|ou/g, 'u').replace(/a[iy]|e[iy]/g, 'e').replace(/au|ava?/g, 'o').replace(/(.)\1+/g, '$1');
 function plFar(a, b) { let r = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(q[j - 1] + 1, r[j] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = q; } return r[b.length]; }
 let PL_SOUNDS = null;
 function plSound(text, max = 8) {
@@ -13425,7 +13458,7 @@ function nextFest31(text, inp) {
   // a festival of the year goes before the vrat of every month with the same name (Shivratri)
   const mon = z => ['pradosh', 'sankashti', 'masikShiv'].includes(z[0]), fit = voc.filter(v => v[1] === top).map(v => v[0]), want = fit.some(z => !mon(z)) ? fit.filter(z => !mon(z)) : fit, eka = want.filter(z => z[0] === 'eka').length > 2, is = x => want.some(z => z[0] === x[0] && z[1] === x[1]), F = f22(), take = (o, max) => { for (const iso of Object.keys(o).sort()) if (iso >= today && out.length < max) { const l = o[iso].filter(is), z = l.filter(x => !(x[0] === 'eka' && x[1] === 'Devutthana' && l.some(y => y[0] === 'devUthani'))); if (z.length) say(iso, z.map(x => festName(x, F))); } };
   const lunar = want.map(z => z[0] === 'holi' ? 'holika' : z[0]);
-  if (lunar.every(k => FEST.some(f => f[0] === k))) take(festivalsIn(y0, m0, d0, 400, inp, off, new Set(lunar)), Math.min(3, want.length));
+  if (lunar.every(k => FEST.some(f => f[0] === k))) take(festivalsIn(y0, m0, d0 - 1, 401, inp, off, new Set(lunar)), Math.min(3, want.length));   // from yesterday on: Holi is named by the fire of the evening before
   else { const many = eka || mon(want[0]) ? 3 : Math.min(2, want.length); for (const [y, m] of months(14)) { if (out.length >= many) break; take(festivalsIn(y, m, 1, new Date(Date.UTC(y, m, 0)).getUTCDate(), inp, off), many); } }
   return out;
 }
@@ -15212,6 +15245,8 @@ mvM|A change of place is possible with some effort.
 mvN|A move can bring extra effort. Go only after the new place and work are fixed.
 nxt|The next better time is {x}.
 nxN|A better time for this is running now, until {x}.
+oth|This question seems to be about someone else. The right answer comes from that person's own chart. The chart open now: {N}.
+othB|Answer from this chart
 lnT|Loans get lighter in these times
 mvT|A change of place is more likely in these times
 fY|Foreign links show in your chart ({n} signs).
@@ -16018,13 +16053,13 @@ c4|Running now
 yes|Applies
 no|Does not apply
 pan|Panchottari
-panC|lagna in Cancer, in the first 2°30' of the sign
+panC|the lagna in Cancer in the D12 (dwadashamsha) chart
 sha|Shatabdika
 shaC|the same sign rising in the birth chart and in the Navamsa
 cha|Chaturashiti-sama
 chaC|the lord of house 10 in house 10
 dwi|Dwisaptati-sama
-dwiC|the lord of the lagna in house 1 or 7
+dwiC|the lord of the lagna in house 7, or the lord of house 7 in the lagna
 shs|Shashtihayani
 shsC|the Sun in house 1
 shd|Shat-trimsha-sama
@@ -16616,6 +16651,8 @@ mvM|Thodi mehnat se jagah badal sakti hai.
 mvN|Jagah badalne mein zyada mehnat lag sakti hai. Nayi jagah aur kaam pakka hone par hi jaayein.
 nxt|Agla behtar samay {x} hai.
 nxN|Iske liye behtar samay abhi chal raha hai, {x} tak.
+oth|Yeh sawal kisi aur ke baare mein lagta hai. Sahi jawab unki apni kundli se milta hai. Abhi khuli kundli: {N}.
+othB|Isi kundli se jawab dekhein
 lnT|In samayon mein karz halka hota hai
 mvT|In samayon mein jagah badalne ki sambhavna zyada hai
 fY|Aapki kundli mein videsh ke sanket hain ({n} sanket).
@@ -17420,13 +17457,13 @@ c4|Abhi chal rahi hai
 yes|Lagu hai
 no|Lagu nahi hai
 pan|Panchottari
-panC|lagna Kark ho, aur us rashi ke pehle 2°30' mein ho
+panC|lagna D12 (dwadashamsha) chakra mein Kark mein ho
 sha|Shatabdika
 shaC|janm kundli aur Navamsha, dono mein ek hi lagna ho
 cha|Chaturashiti-sama
 chaC|ghar 10 ka swami ghar 10 mein ho
 dwi|Dwisaptati-sama
-dwiC|lagna ka swami ghar 1 ya 7 mein ho
+dwiC|lagna ka swami ghar 7 mein ho, ya ghar 7 ka swami lagna mein ho
 shs|Shashtihayani
 shsC|Surya ghar 1 mein ho
 shd|Shat-trimsha-sama
@@ -18018,6 +18055,8 @@ mvM|थोड़ी मेहनत से जगह बदल सकती ह�
 mvN|जगह बदलने में ज़्यादा मेहनत लग सकती है। नई जगह और काम पक्का होने पर ही जाएँ।
 nxt|अगला बेहतर समय {x} है।
 nxN|इसके लिए बेहतर समय अभी चल रहा है, {x} तक।
+oth|यह सवाल किसी और के बारे में लगता है। सही जवाब उनकी अपनी कुंडली से मिलता है। अभी खुली कुंडली: {N}।
+othB|इसी कुंडली से जवाब देखें
 lnT|इन समयों में क़र्ज़ हल्का होता है
 mvT|इन समयों में जगह बदलने की संभावना ज़्यादा है
 fY|आपकी कुंडली में विदेश के संकेत हैं ({n} संकेत)।
@@ -18822,13 +18861,13 @@ c4|अभी चल रही
 yes|लागू है
 no|लागू नहीं
 pan|पंचोत्तरी
-panC|लग्न कर्क राशि के पहले 2°30' में
+panC|D12 (द्वादशांश) चक्र में लग्न कर्क में
 sha|शताब्दिका
 shaC|जन्म कुंडली और नवांश, दोनों का लग्न एक ही राशि
 cha|चतुरशीति-समा
 chaC|घर 10 का स्वामी घर 10 में
 dwi|द्विसप्तति-समा
-dwiC|लग्न का स्वामी घर 1 या 7 में
+dwiC|लग्न का स्वामी घर 7 में, या घर 7 का स्वामी लग्न में
 shs|षष्टिहायनी
 shsC|सूर्य घर 1 में
 shd|षट्त्रिंशत्-समा
@@ -19469,6 +19508,8 @@ mvM|अल्पप्रयत्नेन स्थानपरिवर्त
 mvN|स्थानपरिवर्तनम् अधिकं श्रमं दातुं शक्नोति। नूतनं स्थानं कार्यं च निश्चितं कृत्वा एव गच्छतु।
 nxt|आगामी शुभकालः {x}।
 nxN|अस्मै शुभकालः इदानीम् एव प्रचलति, {x} पर्यन्तम्।
+oth|अयं प्रश्नः अन्यस्य विषये इति भाति। युक्तम् उत्तरं तस्य स्वकुण्डल्याः लभ्यते। इदानीम् उद्घाटिता कुण्डली: {N}।
+othB|अस्याः एव कुण्डल्याः उत्तरं पश्यन्तु
 lnT|एषु कालेषु ऋणं न्यूनं भवति
 mvT|एषु कालेषु स्थानपरिवर्तनम् अधिकं शक्यम्
 fY|भवतः कुण्डल्यां विदेशसम्बन्धः दृश्यते ({n} सङ्केताः)।
@@ -20270,13 +20311,13 @@ c4|इदानीं प्रचलति
 yes|प्रयुज्यते
 no|न प्रयुज्यते
 pan|पञ्चोत्तरी
-panC|लग्नं कर्कराशेः प्रथमे 2°30' भागे
+panC|D12 (द्वादशांश) चक्रे लग्नं कर्के
 sha|शताब्दिका
 shaC|जन्मकुण्डल्याः नवांशस्य च लग्नं समानः राशिः
 cha|चतुरशीतिसमा
 chaC|भावस्य 10 अधिपतिः भावे 10
 dwi|द्विसप्ततिसमा
-dwiC|लग्नाधिपतिः भावे 1 अथवा 7
+dwiC|लग्नाधिपतिः भावे 7, अथवा भावस्य 7 अधिपतिः लग्ने
 shs|षष्टिहायनी
 shsC|सूर्यः भावे 1
 shd|षट्त्रिंशत्समा
@@ -20874,6 +20915,8 @@ mvM|சிறிது முயற்சியால் இடமாற்ற�
 mvN|இடமாற்றம் அதிக உழைப்பு தரலாம். புதிய இடமும் வேலையும் உறுதியான பிறகே செல்லுங்கள்.
 nxt|அடுத்த நல்ல காலம் {x}.
 nxN|இதற்கு நல்ல காலம் இப்போது நடக்கிறது, {x} வரை.
+oth|இந்தக் கேள்வி வேறொருவரைப் பற்றியது போல் தெரிகிறது. சரியான பதில் அவருடைய சொந்த ஜாதகத்திலிருந்து கிடைக்கும். இப்போது திறந்துள்ள ஜாதகம்: {N}.
+othB|இந்த ஜாதகத்திலிருந்தே பதில் பார்க்க
 lnT|இந்தக் காலங்களில் கடன் குறையும்
 mvT|இந்தக் காலங்களில் இடமாற்றம் அதிகம் சாத்தியம்
 fY|உங்கள் ஜாதகத்தில் வெளிநாட்டுத் தொடர்பு தெரிகிறது ({n} அறிகுறிகள்).
@@ -21675,13 +21718,13 @@ c4|இப்போது நடப்பது
 yes|பொருந்தும்
 no|பொருந்தாது
 pan|பஞ்சோத்தரி
-panC|லக்னம் கடக ராசியின் முதல் 2°30'-க்குள்
+panC|D12 (துவாதசாம்சம்) சக்கரத்தில் லக்னம் கடகத்தில்
 sha|சதாப்திகா
 shaC|பிறப்பு ஜாதகம், நவாம்சம் இரண்டிலும் ஒரே லக்ன ராசி
 cha|சதுரசீதி சமா
 chaC|வீடு 10-இன் அதிபதி வீடு 10-இல்
 dwi|துவிசப்ததி சமா
-dwiC|லக்ன அதிபதி வீடு 1 அல்லது 7-இல்
+dwiC|லக்ன அதிபதி வீடு 7-இல், அல்லது வீடு 7-இன் அதிபதி லக்னத்தில்
 shs|சஷ்டிஹாயனி
 shsC|சூரியன் வீடு 1-இல்
 shd|ஷட்திரிம்சத் சமா
@@ -22279,6 +22322,8 @@ mvM|కొంచెం ప్రయత్నంతో స్థల మార్�
 mvN|స్థల మార్పు ఎక్కువ కష్టం తేవచ్చు. కొత్త చోటు, పని ఖాయమైన తర్వాతే వెళ్లండి.
 nxt|తర్వాతి మంచి కాలం {x}.
 nxN|దీనికి మంచి కాలం ఇప్పుడే నడుస్తోంది, {x} వరకు.
+oth|ఈ ప్రశ్న మరొకరి గురించి అనిపిస్తోంది. సరైన సమాధానం వారి సొంత జాతకం నుంచి వస్తుంది. ఇప్పుడు తెరిచి ఉన్న జాతకం: {N}.
+othB|ఈ జాతకం నుంచే సమాధానం చూడండి
 lnT|ఈ కాలాల్లో అప్పు తగ్గుతుంది
 mvT|ఈ కాలాల్లో స్థల మార్పు ఎక్కువ సాధ్యం
 fY|మీ జాతకంలో విదేశీ సంబంధం కనిపిస్తోంది ({n} సూచనలు).
@@ -23080,13 +23125,13 @@ c4|ఇప్పుడు నడుస్తున్నది
 yes|వర్తిస్తుంది
 no|వర్తించదు
 pan|పంచోత్తరి
-panC|లగ్నం కర్కాటక రాశి మొదటి 2°30' లోపల
+panC|D12 (ద్వాదశాంశ) చక్రంలో లగ్నం కర్కాటకంలో
 sha|శతాబ్దిక
 shaC|జన్మ జాతకం, నవాంశ రెండింటిలోనూ ఒకే లగ్న రాశి
 cha|చతురశీతి సమ
 chaC|ఇల్లు 10 అధిపతి ఇల్లు 10లో
 dwi|ద్విసప్తతి సమ
-dwiC|లగ్నాధిపతి ఇల్లు 1 లేదా 7లో
+dwiC|లగ్నాధిపతి ఇల్లు 7లో, లేదా ఇల్లు 7 అధిపతి లగ్నంలో
 shs|షష్టిహాయని
 shsC|సూర్యుడు ఇల్లు 1లో
 shd|షట్త్రింశత్ సమ
@@ -23684,6 +23729,8 @@ mvM|ಸ್ವಲ್ಪ ಪ್ರಯತ್ನದಿಂದ ಸ್ಥಳ ಬದಲ�
 mvN|ಸ್ಥಳ ಬದಲಾವಣೆ ಹೆಚ್ಚು ಶ್ರಮ ತರಬಹುದು. ಹೊಸ ಜಾಗ, ಕೆಲಸ ಖಚಿತವಾದ ನಂತರವೇ ಹೋಗಿ.
 nxt|ಮುಂದಿನ ಒಳ್ಳೆಯ ಕಾಲ {x}.
 nxN|ಇದಕ್ಕೆ ಒಳ್ಳೆಯ ಕಾಲ ಈಗಲೇ ನಡೆಯುತ್ತಿದೆ, {x} ವರೆಗೆ.
+oth|ಈ ಪ್ರಶ್ನೆ ಬೇರೊಬ್ಬರ ಬಗ್ಗೆ ಇರುವಂತೆ ಕಾಣುತ್ತದೆ. ಸರಿಯಾದ ಉತ್ತರ ಅವರ ಸ್ವಂತ ಜಾತಕದಿಂದ ಸಿಗುತ್ತದೆ. ಈಗ ತೆರೆದಿರುವ ಜಾತಕ: {N}.
+othB|ಇದೇ ಜಾತಕದಿಂದ ಉತ್ತರ ನೋಡಿ
 lnT|ಈ ಕಾಲಗಳಲ್ಲಿ ಸಾಲ ಕಡಿಮೆಯಾಗುತ್ತದೆ
 mvT|ಈ ಕಾಲಗಳಲ್ಲಿ ಸ್ಥಳ ಬದಲಾವಣೆ ಹೆಚ್ಚು ಸಾಧ್ಯ
 fY|ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ವಿದೇಶಿ ಸಂಪರ್ಕ ಕಾಣುತ್ತದೆ ({n} ಸೂಚನೆ).
@@ -24485,13 +24532,13 @@ c4|ಈಗ ನಡೆಯುತ್ತಿರುವುದು
 yes|ಅನ್ವಯಿಸುತ್ತದೆ
 no|ಅನ್ವಯಿಸುವುದಿಲ್ಲ
 pan|ಪಂಚೋತ್ತರಿ
-panC|ಲಗ್ನ ಕರ್ಕಾಟಕ ರಾಶಿಯ ಮೊದಲ 2°30' ಒಳಗೆ
+panC|D12 (ದ್ವಾದಶಾಂಶ) ಚಕ್ರದಲ್ಲಿ ಲಗ್ನ ಕರ್ಕಾಟಕದಲ್ಲಿ
 sha|ಶತಾಬ್ದಿಕಾ
 shaC|ಜನ್ಮ ಜಾತಕ ಮತ್ತು ನವಾಂಶ ಎರಡರಲ್ಲೂ ಒಂದೇ ಲಗ್ನ ರಾಶಿ
 cha|ಚತುರಶೀತಿ ಸಮಾ
 chaC|ಮನೆ 10ರ ಅಧಿಪತಿ ಮನೆ 10ರಲ್ಲಿ
 dwi|ದ್ವಿಸಪ್ತತಿ ಸಮಾ
-dwiC|ಲಗ್ನಾಧಿಪತಿ ಮನೆ 1 ಅಥವಾ 7ರಲ್ಲಿ
+dwiC|ಲಗ್ನಾಧಿಪತಿ ಮನೆ 7ರಲ್ಲಿ, ಅಥವಾ ಮನೆ 7ರ ಅಧಿಪತಿ ಲಗ್ನದಲ್ಲಿ
 shs|ಷಷ್ಟಿಹಾಯನೀ
 shsC|ಸೂರ್ಯ ಮನೆ 1ರಲ್ಲಿ
 shd|ಷಟ್ತ್ರಿಂಶತ್ ಸಮಾ
@@ -25089,6 +25136,8 @@ mvM|അല്പം പരിശ്രമത്തോടെ സ്ഥലം മ�
 mvN|സ്ഥലം മാറ്റം കൂടുതൽ അധ്വാനം തരാം. പുതിയ സ്ഥലവും ജോലിയും ഉറപ്പായ ശേഷം മാത്രം പോകുക.
 nxt|അടുത്ത നല്ല കാലം {x}.
 nxN|ഇതിന് നല്ല കാലം ഇപ്പോൾത്തന്നെ നടക്കുന്നു, {x} വരെ.
+oth|ഈ ചോദ്യം മറ്റൊരാളെക്കുറിച്ചാണെന്ന് തോന്നുന്നു. ശരിയായ ഉത്തരം അവരുടെ സ്വന്തം ജാതകത്തിൽ നിന്നാണ് കിട്ടുക. ഇപ്പോൾ തുറന്നിരിക്കുന്ന ജാതകം: {N}.
+othB|ഈ ജാതകത്തിൽ നിന്നുതന്നെ ഉത്തരം കാണുക
 lnT|ഈ കാലങ്ങളിൽ കടം കുറയും
 mvT|ഈ കാലങ്ങളിൽ സ്ഥലം മാറ്റം കൂടുതൽ സാധ്യം
 fY|നിങ്ങളുടെ ജാതകത്തിൽ വിദേശ ബന്ധം കാണുന്നു ({n} സൂചനകൾ).
@@ -25890,13 +25939,13 @@ c4|ഇപ്പോൾ നടക്കുന്നത്
 yes|ബാധകം
 no|ബാധകമല്ല
 pan|പഞ്ചോത്തരി
-panC|ലഗ്നം കർക്കടക രാശിയുടെ ആദ്യ 2°30'-നുള്ളിൽ
+panC|D12 (ദ്വാദശാംശം) ചക്രത്തിൽ ലഗ്നം കർക്കടകത്തിൽ
 sha|ശതാബ്ദിക
 shaC|ജന്മ ജാതകത്തിലും നവാംശത്തിലും ഒരേ ലഗ്ന രാശി
 cha|ചതുരശീതി സമ
 chaC|ഭാവം 10-ന്റെ അധിപൻ ഭാവം 10-ൽ
 dwi|ദ്വിസപ്തതി സമ
-dwiC|ലഗ്നാധിപൻ ഭാവം 1 അല്ലെങ്കിൽ 7-ൽ
+dwiC|ലഗ്നാധിപൻ ഭാവം 7-ൽ, അല്ലെങ്കിൽ ഭാവം 7-ന്റെ അധിപൻ ലഗ്നത്തിൽ
 shs|ഷഷ്ടിഹായനി
 shsC|സൂര്യൻ ഭാവം 1-ൽ
 shd|ഷട്ത്രിംശത് സമ
@@ -26537,6 +26586,8 @@ mvM|تھوڑی کوشش سے جگہ بدلنا ممکن ہے۔
 mvN|جگہ بدلنے میں زیادہ محنت لگ سکتی ہے۔ نئی جگہ اور کام پکا ہونے پر ہی جائیں۔
 nxt|اگلا اچھا وقت {x} ہے۔
 nxN|اس کے لیے اچھا وقت ابھی چل رہا ہے، {x} تک۔
+oth|یہ سوال کسی اور کے بارے میں لگتا ہے۔ صحیح جواب ان کی اپنی کنڈلی سے ملتا ہے۔ ابھی کھلی ہوئی کنڈلی: {N}۔
+othB|اسی کنڈلی سے جواب دیکھیں
 lnT|ان وقتوں میں قرض گھٹتا ہے
 mvT|ان وقتوں میں جگہ بدلنا زیادہ ممکن ہے
 fY|آپ کی کنڈلی میں پردیس کا تعلق دکھتا ہے ({n} اشارے)۔
@@ -27338,13 +27389,13 @@ c4|ابھی چل رہی
 yes|لاگو ہے
 no|لاگو نہیں
 pan|پنچوتری
-panC|لگن کرک راشی کے پہلے 2°30' میں
+panC|D12 (دوادشانش) چکر میں لگن کرک میں
 sha|شتابدکا
 shaC|جنم کنڈلی اور نوانش، دونوں کا لگن ایک ہی راشی
 cha|چتُر شیتی سما
 chaC|گھر 10 کا مالک گھر 10 میں
 dwi|دوی سپتتی سما
-dwiC|لگن کا مالک گھر 1 یا 7 میں
+dwiC|لگن کا مالک گھر 7 میں، یا گھر 7 کا مالک لگن میں
 shs|ششٹی ہائنی
 shsC|سورج گھر 1 میں
 shd|شٹ ترنشت سما
@@ -27773,7 +27824,8 @@ function dayCard31(X, noon, today) {
   const c = X.c, L = c.input, { y, m, d } = A.jdToLocal(noon, 0), dp = A.dayPanchang(y, m, d, L.lat, L.lon, civilOff(L, `${y}-${pad(m)}-${pad(d)}`, '12:00'));
   if (!dp || !dp.rise) return null;
   const F = dayFlags31(dp.rise, dp.rise + 1), ml = A.bodySid('Moon', dp.rise, L.nodeMode), nk = Math.floor(ml / (40 / 3)), ms = Math.floor(ml / 30), D = dayLuck31(c.moonNak.index, c.moonSign, nk, ms), ch = D.ch, good = TARA_OK.includes(D.tara), rk = dp.rahu, td = z => thatDay31(X, { today }, z), w = { good: 'g', mid: 'a', care: 'r' }[D.k];
-  return { h: `${d} ${X.nm.months[m - 1]} ${y}`, lv: w, word: lvWord23(X, w, 'y'), q2: [td(X.b('X', 'tara', 0, { K: X.nm.naks[nk], x: X.b('X', good ? 'tG' : 'tB') })), td(X.b('X', 'moon', 0, { S: X.S(ms), N: X.O(ch) }))], q3: ch === 8 ? td(X.b('X', 'ch8')) : [1, 3, 6, 7, 10, 11].includes(ch) ? td(X.b('X', 'chG')) : '', q4: [X.b('S', 's-today', 1), rk ? X.b('X', 'rk', 0, { a: hmAt(L, rk.start), b: hmAt(L, rk.end) }) : '', F.p.length ? td(X.b('PB', 'pnI')) : '', F.h.length ? td(X.b('PB', 'bhI')) : ''] };
+  const U = k => (UI[X.lang] && UI[X.lang][k]) || t(k), q1 = `${U('tithi')}: ${X.nm.paksha[dp.tithi > 15 ? 'Krishna' : 'Shukla']} ${tithiName(dp.tithi, X.nm)}; ${U('nakshatra')}: ${X.nm.naks[nk]}; ${U('sunrise')}: ${hmAt(L, dp.rise)}; ${U('sunset')}: ${hmAt(L, dp.set)}`;   // asked just as often as the day itself; shown in the answer to a question
+  return { h: `${d} ${X.nm.months[m - 1]} ${y}`, lv: w, word: lvWord23(X, w, 'y'), q1, q2: [td(X.b('X', 'tara', 0, { K: X.nm.naks[nk], x: X.b('X', good ? 'tG' : 'tB') })), td(X.b('X', 'moon', 0, { S: X.S(ms), N: X.O(ch) }))], q3: ch === 8 ? td(X.b('X', 'ch8')) : [1, 3, 6, 7, 10, 11].includes(ch) ? td(X.b('X', 'chG')) : '', q4: [X.b('S', 's-today', 1), rk ? X.b('X', 'rk', 0, { a: hmAt(L, rk.start), b: hmAt(L, rk.end) }) : '', F.p.length ? td(X.b('PB', 'pnI')) : '', F.h.length ? td(X.b('PB', 'bhI')) : ''] };
 }
 function today23(X) {
   const P0 = pickDay31(X, '#iDay'), k = dayCard31(X, A.julianDay(P0.y, P0.m, P0.d, 12), P0.today); if (!k) return cards23(X, [intro23(X, 's-today')], 'one');
@@ -27954,84 +28006,120 @@ const KW23 = {
   die: 'die|death|dead|suicide|kill myself|marna|marne|mar jau|marunga|marungi|maut|mrityu|lifespan|longevity|jeena nahi|मौत|मृत्यु|मरना|मर जा|मरूँगा|मरूंगा|मरूंगी|आत्महत्या|जीना नहीं|मृत्युः|மரணம்|சாவு|தற்கொலை|இறப்பு|మరణం|చావు|ఆత్మహత్య|ಮರಣ|ಸಾವು|ಆತ್ಮಹತ್ಯೆ|മരണം|ആത്മഹത്യ|موت|خودکشی|مرنا',
   sadesati: 'sade sati|sadesati|sadhe sati|saade saati|saadhe saati|sade saati|dhaiya|dhaiyya|elarai|साढ़ेसाती|साढ़े साती|साढेसाती|ढैया|ஏழரை|ఏలినాటి|ಸಾಡೇ|ಏಳರಾಟ|ഏഴര|کنٹک|ساڑھ|ڈھیا',
   manglik: 'manglik|mangalik|mangal dosh|kuja dosh|chevvai dosh|मांगलिक|मंगलिक|मंगल दोष|मङ्गलदोष|மாங்கல்ய தோஷ|செவ்வாய் தோஷ|కుజ దోష|మాంగలిక|ಕುಜ ದೋಷ|ಮಾಂಗಲಿಕ|ചൊവ്വാ ദോഷ|മാംഗലിക|مانگلک|منگلک|منگل دوش',
-  gem: 'gem|gemstone|ratna|ratan|ruby|pearl|coral|emerald|sapphire|diamond|neelam|nilam|panna|pukhraj|moonga|moti|manik|heera|hira|gomed|lahsuniya|rashi ratn|रत्न|नीलम|पन्ना|पुखराज|मूंगा|मूँगा|मोती|माणिक|हीरा|गोमेद|लहसुनिया|ரத்தின|மாணிக்கம்|நீலம்|వజ్రం|రత్న|నీలం|ರತ್ನ|ನೀಲಮಣಿ|ವಜ್ರ|രത്ന|നീലക്കല്ല്|رتن|نگینہ|نیلم|پکھراج|پنا|موتی',
+  gem: 'gem|gemstone|stone|nagina|ratna|ratan|ruby|pearl|coral|emerald|sapphire|diamond|neelam|nilam|panna|pukhraj|moonga|moti|manik|heera|hira|gomed|lahsuniya|rashi ratn|रत्न|नीलम|पन्ना|पुखराज|मूंगा|मूँगा|मोती|माणिक|हीरा|गोमेद|लहसुनिया|ரத்தின|மாணிக்கம்|நீலம்|వజ్రం|రత్న|నీలం|ರತ್ನ|ನೀಲಮಣಿ|ವಜ್ರ|രത്ന|നീലക്കല്ല്|رتن|نگینہ|نیلم|پکھراج|پنا|موتی',
   lucky: 'lucky|shubh rang|shubh ank|shubh din|lakki|konsa rang|kaunsa rang|colour|color|शुभ रंग|शुभ अंक|शुभ दिन|भाग्यशाली|लकी|शुभवर्ण|அதிர்ஷ்ட|అదృష్ట|ಅದೃಷ್ಟ|ഭാഗ്യ നിറ|ഭാഗ്യ സംഖ്യ|ഭാഗ്യ ദിവസ|خوش قسمت|لکی|مبارک رنگ',
   govt: 'government|govt|sarkari|ias|ips|upsc|ssc|railway|bank po|army|police|सरकारी|यूपीएससी|शासकीय|राजकीय|அரசு வேலை|அரசாங்க|ప్రభుత్వ|ಸರ್ಕಾರಿ|ಸರಕಾರಿ|സർക്കാർ|سرکاری',
-  court: 'court|case|legal|lawsuit|mukadma|mukadama|muqadma|kanooni|dispute|jhagda|vivad|dushman|enemy|कोर्ट|मुकदमा|मुक़दमा|कानूनी|विवाद|झगड़ा|शत्रु|न्यायालय|வழக்கு|நீதிமன்ற|கோர்ட்|కోర్టు|వివాదం|కేసు|ನ್ಯಾಯಾಲಯ|ಕೋರ್ಟ್|ವಿವಾದ|കോടതി|കേസ്|തർക്ക|عدالت|مقدمہ|جھگڑا|کورٹ',
+  court: 'court|case|kes|jail|fir darj|police fir|जेल|legal|lawsuit|mukadma|mukadama|muqadma|kanooni|dispute|jhagda|vivad|dushman|enemy|कोर्ट|मुकदमा|मुक़दमा|कानूनी|विवाद|झगड़ा|शत्रु|न्यायालय|வழக்கு|நீதிமன்ற|கோர்ட்|కోర్టు|వివాదం|కేసు|ನ್ಯಾಯಾಲಯ|ಕೋರ್ಟ್|ವಿವಾದ|കോടതി|കേസ്|തർക്ക|عدالت|مقدمہ|جھگڑا|کورٹ',
   loan: 'loan|debt|karz|karza|karj|udhaar|udhar|emi|rin|कर्ज|क़र्ज़|ऋण|लोन|उधार|கடன்|అప్పు|రుణ|ಸಾಲ|കടം|ലോൺ|قرض|لون|ادھار',
   vehicle: 'car|vehicle|gaadi|gadi|bike|scooter|vahan|गाड़ी|कार कब|बाइक|वाहन|வாகன|கார்|வண்டி|వాహనం|కారు|బండి|ವಾಹನ|ಕಾರು|വാഹന|കാർ|گاڑی|کار کب',
-  property: 'house|home|property|flat|plot|land|makaan|makan|ghar|zameen|jameen|zamin|मकान|घर|ज़मीन|जमीन|प्रॉपर्टी|फ्लैट|प्लॉट|गृह|भूमि|வீடு|நிலம்|சொத்து|மனை|ఇల్లు|ఇంటి|భూమి|ఆస్తి|స్థలం|ಮನೆ|ಜಮೀನು|ಆಸ್ತಿ|ಭೂಮಿ|വീട്|ഭൂമി|സ്ഥലം വാങ്ങ|വസ്തു|گھر|مکان|زمین|جائیداد|پلاٹ',
-  foreign: 'abroad|foreign|videsh|visa|canada|america|usa|australia|germany|dubai|overseas|immigration|settle out|विदेश|वीज़ा|वीजा|कनाडा|अमेरिका|வெளிநாடு|விசா|విదేశ|వీసా|ವಿದೇಶ|ವೀಸಾ|വിദേശ|വിസ|بیرون ملک|ودیش|ویزا|باہر ملک',
+  property: 'house|home|property|kothi|flat|plot|land|makaan|makan|ghar|zameen|jameen|zamin|मकान|घर|ज़मीन|जमीन|प्रॉपर्टी|फ्लैट|प्लॉट|गृह|भूमि|வீடு|நிலம்|சொத்து|மனை|ఇల్లు|ఇంటి|భూమి|ఆస్తి|స్థలం|ಮನೆ|ಜಮೀನು|ಆಸ್ತಿ|ಭೂಮಿ|വീട്|ഭൂമി|സ്ഥലം വാങ്ങ|വസ്തു|گھر|مکان|زمین|جائیداد|پلاٹ',
+  foreign: 'abroad|foreign|foren|forein|videsh|visa|canada|america|usa|australia|germany|dubai|overseas|immigration|settle out|विदेश|वीज़ा|वीजा|कनाडा|अमेरिका|வெளிநாடு|விசா|విదేశ|వీసా|ವಿದೇಶ|ವೀಸಾ|വിദേശ|വിസ|بیرون ملک|ودیش|ویزا|باہر ملک',
   move: 'location|relocat|shift|transfer|move|change city|city change|sheher|shehar|jagah badal|sthan|tabadla|जगह बदल|शहर|स्थान|तबादला|ट्रांसफर|शिफ्ट|लोकेशन|இடமாற்ற|இடம் மாற|ஊர் மாற|బదిలీ|ఊరు మార|స్థల మార్పు|ವರ್ಗಾವಣೆ|ಊರು ಬದಲ|ಸ್ಥಳ ಬದಲ|സ്ഥലംമാറ്റ|സ്ഥലം മാറ|شہر|تبادلہ|ٹرانسفر|جگہ بدل',
-  exam: 'exam|competition|neet|jee|result|pass|interview|pareeksha|entrance|परीक्षा|प्रतियोगिता|रिजल्ट|इंटरव्यू|தேர்வு|பரீட்சை|పరీక్ష|ఇంటర్వ్యూ|ಪರೀಕ್ಷೆ|ಸಂದರ್ಶನ|പരീക്ഷ|ഇന്റർവ്യൂ|امتحان|انٹرویو|مقابلہ',
-  study: 'study|studies|padhai|padhna|education|school|college|degree|course|पढ़ाई|शिक्षा|पढ़ना|कॉलेज|डिग्री|अध्ययन|विद्या|படிப்பு|கல்வி|చదువు|విద్య|ಓದು|ಶಿಕ್ಷಣ|ವಿದ್ಯಾ|പഠന|പഠിപ്പ്|വിദ്യാഭ്യാസ|پڑھائی|تعلیم|کالج',
-  children: 'child|children|baby|santan|santaan|aulad|aulaad|garbh|son|daughter|ladka hoga|ladki hogi|औलाद|गर्भ|bachcha|bachche|bachha|pregnan|beta|beti|kids|संतान|बच्चा|बच्चे|बेटा|बेटी|सन्तान|குழந்தை|பிள்ளை|సంతానం|పిల్లలు|బిడ్డ|ಮಕ್ಕಳು|ಸಂತಾನ|ಮಗು|കുട്ടി|സന്താന|കുഞ്ഞ്|بچہ|بچے|اولاد',
-  love: 'love|patch up|mera ex|meri ex|my ex|ex wapas|girlfriend|boyfriend|pyar|pyaar|crush|breakup|affair|प्यार|प्रेम|गर्लफ्रेंड|बॉयफ्रेंड|காதல்|ప్రేమ|ಪ್ರೀತಿ|ಪ್ರೇಮ|പ്രണയ|സ്നേഹ|پیار|محبت|عشق',
-  marriage: 'marriage|marry|married|shaadi|shadi|vivah|wedding|spouse|rishta|engagement|sagai|ladka milega|ladki milegi|dulha|dulhan|jeevansathi|jeevan sathi|jeevan saathi|जीवनसाथी|जीवन साथी|शादी|विवाह|रिश्ता|सगाई|திருமண|கல்யாண|పెళ్లి|వివాహ|ಮದುವೆ|ವಿವಾಹ|വിവാഹ|കല്യാണ|شادی|نکاح|رشتہ|منگنی',
-  relation: 'husband|wife|married life|pati|patni|divorce|talaq|talak|vaivahik|partner|पति|पत्नी|वैवाहिक|तलाक|दाम्पत्य|दांपत्य|கணவன்|மனைவி|விவாகரத்து|భర్త|భార్య|విడాకులు|ಗಂಡ|ಹೆಂಡತಿ|ಪತಿ|ವಿಚ್ಛೇದನ|ഭർത്താവ്|ഭാര്യ|വിവാഹമോചന|شوہر|بیوی|طلاق|ازدواجی',
+  exam: 'exam|board me|board mein|boards|marks|percentage|kitne number|topper|competition|neet|jee|result|pass|interview|pareeksha|entrance|परीक्षा|प्रतियोगिता|रिजल्ट|इंटरव्यू|தேர்வு|பரீட்சை|పరీక్ష|ఇంటర్వ్యూ|ಪರೀಕ್ಷೆ|ಸಂದರ್ಶನ|പരീക്ഷ|ഇന്റർവ്യൂ|امتحان|انٹرویو|مقابلہ',
+  study: '10th|11th|12th|btech|mba|mbbs|iit|admission|dakhila|coaching|एडमिशन|दाखिला|داخلہ|study|studies|padhai|padhna|education|school|college|degree|course|पढ़ाई|शिक्षा|पढ़ना|कॉलेज|डिग्री|अध्ययन|विद्या|படிப்பு|கல்வி|చదువు|విద్య|ಓದು|ಶಿಕ್ಷಣ|ವಿದ್ಯಾ|പഠന|പഠിപ്പ്|വിദ്യാഭ്യാസ|پڑھائی|تعلیم|کالج',
+  children: 'ivf|conceive|child|children|pregnant|baby|santan|santaan|aulad|aulaad|garbh|son|daughter|ladka hoga|ladki hogi|औलाद|गर्भ|bachcha|bachche|bachha|pregnan|beta|beti|kids|संतान|बच्चा|बच्चे|बेटा|बेटी|सन्तान|குழந்தை|பிள்ளை|సంతానం|పిల్లలు|బిడ్డ|ಮಕ್ಕಳು|ಸಂತಾನ|ಮಗು|കുട്ടി|സന്താന|കുഞ്ഞ്|بچہ|بچے|اولاد',
+  love: 'love|heart break|heartbroke|heart broke|dil toot|dil tut|दिल टूट|gf|bf|patch up|mera ex|meri ex|my ex|ex wapas|girlfriend|boyfriend|pyar|pyaar|crush|breakup|affair|प्यार|प्रेम|गर्लफ्रेंड|बॉयफ्रेंड|காதல்|ప్రేమ|ಪ್ರೀತಿ|ಪ್ರೇಮ|പ്രണയ|സ്നേഹ|پیار|محبت|عشق',
+  marriage: 'marriage|marry|married|shaadi|shadi|vivah|byah|byaah|biyah|biyaah|wedding|spouse|rishta|engagement|sagai|ladka milega|ladki milegi|dulha|dulhan|jeevansathi|jeevan sathi|jeevan saathi|जीवनसाथी|जीवन साथी|शादी|विवाह|रिश्ता|सगाई|திருமண|கல்யாண|పెళ్లి|వివాహ|ಮದುವೆ|ವಿವಾಹ|വിവാഹ|കല്യാണ|شادی|نکاح|رشتہ|منگنی',
+  relation: 'sasural|saas|sasur|bahu|in laws|inlaws|var kaisa|ससुराल|सास|husband|wife|married life|pati|patni|divorce|talaq|talak|vaivahik|partner|पति|पत्नी|वैवाहिक|तलाक|दाम्पत्य|दांपत्य|கணவன்|மனைவி|விவாகரத்து|భర్త|భార్య|విడాకులు|ಗಂಡ|ಹೆಂಡತಿ|ಪತಿ|ವಿಚ್ಛೇದನ|ഭർത്താവ്|ഭാര്യ|വിവാഹമോചന|شوہر|بیوی|طلاق|ازدواجی',
   business: 'business|vyapar|dhandha|shop|startup|dukaan|dukan|factory|व्यापार|बिजनेस|बिज़नेस|धंधा|दुकान|वाणिज्य|வியாபார|தொழில்|కడ|வணிக|వ్యాపార|ವ್ಯಾಪಾರ|ಬಿಸಿನೆಸ್|ബിസിനസ്|കച്ചവട|വ്യാപാര|کاروبار|بزنس|تجارت|دکان',
-  job: 'job|naukri|nokri|service|employment|resign|joining|नौकरी|जॉब|वृत्ति|வேலை|உத்தியோக|ఉద్యోగ|ಉದ್ಯೋಗ|ಕೆಲಸ|നൗകരി|ജോലി|ഉദ്യോഗ|نوکری|ملازمت|جاب',
-  career: 'career|promotion|politics|politician|neta|rajniti|rajneeti|film|films|actor|actress|acting|singer|cricket|sports|khiladi|famous|fame|shohrat|mashhoor|राजनीति|नेता|फिल्म|फ़िल्म|अभिनेता|खिलाड़ी|प्रसिद्ध|मशहूर|शोहरत|அரசியல்|சினிமா|రాజకీయ|సినిమా|ರಾಜಕೀಯ|ಸಿನಿಮಾ|രാഷ്ട്രീയ|സിനിമ|سیاست|فلم|مشہور|شہرت|work|kaam|tarakki|boss|office|करियर|कैरियर|प्रमोशन|तरक्की|काम|पदोन्नति|कार्यक्षेत्र|பதவி உயர்வு|தொழில் வாழ்க்கை|కెరీర్|పదోన్నతి|ವೃತ್ತಿ|ಬಡ್ತಿ|കരിയർ|സ്ഥാനക്കയറ്റ|کیریئر|ترقی|پروموشن|کام',
-  money: 'money|paisa|paise|income|salary|wealth|rich|ameer|amir|crorepati|karodpati|lakhpati|अमीर|करोड़पति|धनवान|பணக்கார|ధనవంతు|ಶ್ರೀಮಂತ|സമ്പന്ന|امیر|کروڑ|dhan|saving|kamai|invest|lottery|share market|stock|पैसा|पैसे|धन|आय|वेतन|सैलरी|कमाई|बचत|निवेश|आमदनी|பணம்|வருமான|சம்பள|செல்வ|డబ్బు|ధనం|ఆదాయం|జీతం|ಹಣ|ಆದಾಯ|ಸಂಬಳ|ದುಡ್ಡು|പണം|വരുമാന|ശമ്പള|ധന|پیسہ|پیسے|دولت|آمدنی|تنخواہ|کمائی',
-  health: 'health|sehat|bimari|bimaari|beemari|beemaari|accident|dard|pain|hospital|doctor|दर्द|दुर्घटना|अस्पताल|डॉक्टर|disease|illness|sick|ill|tabiyat|surgery|operation|swasthya|स्वास्थ्य|सेहत|बीमारी|तबीयत|रोग|ऑपरेशन|ஆரோக்கிய|உடல்நல|நோய்|ఆరోగ్య|జబ్బు|అనారోగ్య|ಆರೋಗ್ಯ|ಕಾಯಿಲೆ|ആരോഗ്യ|രോഗ|അസുഖ|صحت|بیماری|طبیعت',
-  parents: 'father|mother|parents|papa|mummy|mata|pita|maa|पिता|माता|माँ|मां|पापा|मम्मी|அப்பா|அம்மா|பெற்றோர்|தந்தை|தாய்|తల్లి|తండ్రి|అమ్మ|నాన్న|ತಂದೆ|ತಾಯಿ|ಅಪ್ಪ|ಅಮ್ಮ|അച്ഛൻ|അമ്മ|മാതാപിതാ|والد|والدہ|ماں|باپ|امی|ابو',
+  job: 'job|rozgar|rojgar|rozgaar|berozgar|berojgar|berozgaar|unemployed|रोज़गार|रोजगार|बेरोज़गार|naukri|nokri|service|employment|resign|joining|नौकरी|जॉब|वृत्ति|வேலை|உத்தியோக|ఉద్యోగ|ಉದ್ಯೋಗ|ಕೆಲಸ|നൗകരി|ജോലി|ഉദ്യോഗ|نوکری|ملازمت|جاب',
+  career: 'career|doctor ban|डॉक्टर बन|engineer|teacher|lawyer|vakil|advocate|pilot|scientist|profession|इंजीनियर|टीचर|वकील|promotion|promoshan|pramoshan|politics|politician|neta|rajniti|rajneeti|film|films|actor|actress|acting|singer|cricket|sports|khiladi|famous|fame|shohrat|mashhoor|राजनीति|नेता|फिल्म|फ़िल्म|अभिनेता|खिलाड़ी|प्रसिद्ध|मशहूर|शोहरत|அரசியல்|சினிமா|రాజకీయ|సినిమా|ರಾಜಕೀಯ|ಸಿನಿಮಾ|രാഷ്ട്രീയ|സിനിമ|سیاست|فلم|مشہور|شہرت|work|kaam|tarakki|boss|office|करियर|कैरियर|प्रमोशन|तरक्की|काम|पदोन्नति|कार्यक्षेत्र|பதவி உயர்வு|தொழில் வாழ்க்கை|కెరీర్|పదోన్నతి|ವೃತ್ತಿ|ಬಡ್ತಿ|കരിയർ|സ്ഥാനക്കയറ്റ|کیریئر|ترقی|پروموشن|کام',
+  money: 'money|kharcha|kharche|expense|खर्च|increment|garib|gareeb|गरीब|paisa|paise|income|salary|wealth|rich|ameer|amir|crorepati|karodpati|lakhpati|अमीर|करोड़पति|धनवान|பணக்கார|ధనవంతు|ಶ್ರೀಮಂತ|സമ്പന്ന|امیر|کروڑ|dhan|saving|kamai|invest|lottery|share market|stock|पैसा|पैसे|धन|आय|वेतन|सैलरी|कमाई|बचत|निवेश|आमदनी|பணம்|வருமான|சம்பள|செல்வ|డబ్బు|ధనం|ఆదాయం|జీతం|ಹಣ|ಆದಾಯ|ಸಂಬಳ|ದುಡ್ಡು|പണം|വരുമാന|ശമ്പള|ധന|پیسہ|پیسے|دولت|آمدنی|تنخواہ|کمائی',
+  health: 'health|pathri|पथरी|sehat|aankh|ankh|surgery|sugar|diabetes|cancer|thyroid|bp|blood pressure|heart|kidney|bimar|bimaar|beemar|कैंसर|शुगर|डायबिटीज|बीमार|bimari|bimaari|beemari|beemaari|accident|dard|pain|hospital|doctor|दर्द|दुर्घटना|अस्पताल|डॉक्टर|disease|illness|sick|ill|tabiyat|operation|swasthya|स्वास्थ्य|सेहत|बीमारी|तबीयत|रोग|ऑपरेशन|ஆரோக்கிய|உடல்நல|நோய்|ఆరోగ్య|జబ్బు|అనారోగ్య|ಆರೋಗ್ಯ|ಕಾಯಿಲೆ|ആരോഗ്യ|രോഗ|അസുഖ|صحت|بیماری|طبیعت',
+  parents: 'family|parivar|pariwar|parivaar|gharwale|ghar wale|bhai|behan|bahan|behen|brother|sister|परिवार|घरवाले|भाई|बहन|குடும்ப|సోదర|కుటుంబ|ಕುಟುಂಬ|ಸಹೋದರ|കുടുംബ|സഹോദര|خاندان|بھائی|بہن|father|mother|parents|papa|mummy|mata|pita|maa|पिता|माता|माँ|मां|पापा|मम्मी|அப்பா|அம்மா|பெற்றோர்|தந்தை|தாய்|తల్లి|తండ్రి|అమ్మ|నాన్న|ತಂದೆ|ತಾಯಿ|ಅಪ್ಪ|ಅಮ್ಮ|അച്ഛൻ|അമ്മ|മാതാപിതാ|والد|والدہ|ماں|باپ|امی|ابو',
   lost: 'lost|kho gaya|kho gayi|khoya|chori|stolen|missing|खो गया|खो गई|खोया|चोरी|नष्टवस्तु|தொலைந்த|காணாமல்|திருட்டு|పోయిన|పోయింది|దొంగ|ಕಳೆದು|ಕಳ್ಳತನ|നഷ്ടപ്പെട്ട|കാണാതെ|മോഷണ|کھو گ|چوری|گم ہو',
   year: 'this year|next year|year|saal|varsh|साल|वर्ष|ஆண்டு|வருட|సంవత్సర|ఏడాది|ವರ್ಷ|വർഷ|വര്‍ഷ|سال',
   strength: 'strong|weak|strength|mazboot|mazboot|kamzor|kamjor|मज़बूत|मजबूत|कमज़ोर|कमजोर|बलवान|निर्बल|பலம்|பலவீன|బలమైన|బలహీన|ಬಲ|ದುರ್ಬಲ|ബലം|ദുർബല|مضبوط|کمزور',
-  soon: 'achha samay|acha samay|accha samay|achhe din|acche din|ache din|bura samay|bure din|good time|bad time|bhagyoday|bhagya|kismat|qismat|fortune|success|safalta|kamyabi|अच्छा समय|बुरा समय|अच्छे दिन|बुरे दिन|भाग्य|किस्मत|क़िस्मत|सफलता|कामयाबी|நல்ல நேரம்|நல்ல காலம்|கெட்ட நேரம்|கெட்ட காலம்|మంచి కాలం|మంచి రోజులు|చెడు కాలం|ಒಳ್ಳೆಯ ಕಾಲ|ಒಳ್ಳೆಯ ದಿನ|ಕೆಟ್ಟ ಕಾಲ|നല്ല കാലം|നല്ല സമയം|മോശം സമയം|اچھا وقت|برا وقت|اچھے دن|قسمت|کامیابی',
-  now: 'now|present|current|these days|aajkal|abhi|dasha|mahadasha|samay kaisa|time kaisa|waqt|अभी|आजकल|दशा|वर्तमान|समय कैसा|अधुना|இப்போது|தற்போது|தசை|ఇప్పుడు|ప్రస్తుత|దశ|ಈಗ|ಪ್ರಸ್ತುತ|ದಶೆ|ഇപ്പോൾ|ദശ|ابھی|آج کل|دشا|وقت',
+  soon: 'samay kab|samay bad|time kab|waqt bad|din bad|समय कब|future|bhavishya|bhavisya|aane wala|aage kya|zindagi|jindagi|life kaisi|naseeb|nasib|taqdeer|takdir|taqdir|safal|kamyab|luck|भविष्य|आने वाला|आगे क्या|ज़िंदगी|जिंदगी|नसीब|तकदीर|எதிர்கால|భవిష్యత్తు|ಭವಿಷ್ಯ|ഭാവി|مستقبل|نصیب|تقدیر|achha samay|acha samay|accha samay|achhe din|acche din|ache din|bura samay|bure din|good time|bad time|bhagyoday|bhagya|kismat|qismat|fortune|success|safalta|kamyabi|अच्छा समय|बुरा समय|अच्छे दिन|बुरे दिन|भाग्य|किस्मत|क़िस्मत|सफलता|कामयाबी|நல்ல நேரம்|நல்ல காலம்|கெட்ட நேரம்|கெட்ட காலம்|మంచి కాలం|మంచి రోజులు|చెడు కాలం|ಒಳ್ಳೆಯ ಕಾಲ|ಒಳ್ಳೆಯ ದಿನ|ಕೆಟ್ಟ ಕಾಲ|നല്ല കാലം|നല്ല സമയം|മോശം സമയം|اچھا وقت|برا وقت|اچھے دن|قسمت|کامیابی',
+  now: 'is hafte|is mahine|yeh mahina|ye mahina|agle mahine|this week|this month|next month|इस हफ़्ते|इस महीने|अगले महीने|now|present|current|these days|aajkal|abhi|dasha|mahadasha|samay kaisa|time kaisa|waqt|अभी|आजकल|दशा|वर्तमान|समय कैसा|अधुना|இப்போது|தற்போது|தசை|ఇప్పుడు|ప్రస్తుత|దశ|ಈಗ|ಪ್ರಸ್ತುತ|ದಶೆ|ഇപ്പോൾ|ദശ|ابھی|آج کل|دشا|وقت',
   // asked just as often, answered by cards that the other pages already have (3.1.1)
+  gati: 'vakri|vakree|bakri grah|retrograde|margi|ast|asta|astha|asat|combust|ulti chal|ulta grah|kitni degree|kitne degree|kitni digri|degree par|degree per|degree kya|kitne ansh|वक्री|मार्गी|अस्त|कितनी डिग्री|कितने अंश|வக்ர|அஸ்தங்க|వక్ర|అస్తంగ|ವಕ್ರ|ಅಸ್ತ|വക്ര|മൗഢ്യ|وکری|رجعت',
   age: 'umar kitni|kitni umar|meri umar|कितनी उम्र|आयु कितनी|मेरी उम्र',
   muhurta: 'muhurat|muhurt|muhurta|shubh samay|griha pravesh|grah pravesh|grih pravesh|housewarming|auspicious|मुहूर्त|शुभ समय|गृह प्रवेश|முகூர்த்த|గృహప్రవేశ|ముహూర్త|ಮುಹೂರ್ತ|ಗೃಹಪ್ರವೇಶ|മുഹൂർത്ത|ഗൃഹപ്രവേശ|مہورت',
   milan: 'kundli milan|kundali milan|gun milan|guna milan|gun kitne|kundli match|horoscope match|matching|गुण मिलान|कुंडली मिलान|பொருத்த|పొంతన|ಹೊಂದಾಣಿಕೆ|പൊരുത്ത|کنڈلی ملان',
   cal: 'ekadashi|purnima|amavasya|pradosh|sankranti|tyohar|festival|diwali|deepawali|deewali|holi|holika|navratri|navratra|navratre|dussehra|dashahra|vijayadashami|karwa chauth|karva chauth|shivratri|shivaratri|janmashtami|raksha bandhan|rakhi|lohri|sankashti|chaturthi|dhanteras|bhai dooj|bhaiya dooj|teej|akshaya tritiya|ram navami|hanuman jayanti|vasant panchami|basant panchami|nag panchami|gudi padwa|ugadi|onam|pongal|baisakhi|chhath|gurpurab|govardhan|एकादशी|पूर्णिमा|अमावस्या|प्रदोष|संक्रांति|त्योहार|दिवाली|दीपावली|होली|नवरात्रि|नवरात्र|दशहरा|करवा चौथ|शिवरात्रि|जन्माष्टमी|रक्षाबंधन|रक्षा बंधन|राखी|लोहड़ी|चतुर्थी|धनतेरस|भाई दूज|तीज|अक्षय तृतीया|राम नवमी|हनुमान जयंती|वसंत पंचमी|बसंत पंचमी|नाग पंचमी|छठ|गोवर्धन|ஏகாதசி|பௌர்ணமி|அமாவாசை|தீபாவளி|பொங்கல்|நவராத்திரி|சிவராத்திரி|ఏకాదశి|పౌర్ణమి|అమావాస్య|దీపావళి|సంక్రాంతి|ఉగాది|దసరా|శివరాత్రి|ಏಕಾದಶಿ|ಹುಣ್ಣಿಮೆ|ಅಮಾವಾಸ್ಯೆ|ದೀಪಾವಳಿ|ಸಂಕ್ರಾಂತಿ|ಯುಗಾದಿ|ದಸರಾ|ಶಿವರಾತ್ರಿ|ഏകാദശി|പൗർണമി|അമാവാസി|ദീപാവലി|ഓണം|വിഷു|ശിവരാത്രി|ایکادشی|پورنیما|اماوس|تہوار|دیوالی|ہولی|نوراتری|کروا چوتھ|شیوراتری',
   khagol: 'grahan|eclipse|sutak|ग्रहण|सूतक|கிரகணம்|గ్రహణ|ಗ್ರಹಣ|ഗ്രഹണ|گرہن',
-  naam: 'naam rakh|naamkaran|namkaran|baby name|baby naam|name for baby|naam kya rakh|bachche ka naam|नामकरण|नाम रख|बच्चे का नाम|பெயர் சூட்ட|నామకరణ|ನಾಮಕರಣ|പേരിടൽ|نام رکھ',
-  mind: 'depress|depression|anxiety|tension|stress|udaas|udas|akelapan|mann bhaari|panic|neend nahi|gussa|anger|डिप्रेशन|अवसाद|तनाव|चिंता|टेंशन|उदास|अकेलापन|गुस्सा|नींद नहीं|மன அழுத்த|மனச்சோர்வு|கவலை|கோபம்|ఒత్తిడి|ఆందోళన|కోపం|ಒತ್ತಡ|ಖಿನ್ನತೆ|ಆತಂಕ|ಕೋಪ|വിഷാദ|സമ്മർദ|ഉത്കണ്ഠ|ദേഷ്യം|ڈپریشن|ذہنی|اداس|غصہ|ٹینشن',
+  naam: 'bache ka naam|bacche ka naam|bachhe ka naam|naam rakh|naamkaran|namkaran|baby name|baby naam|name for baby|naam kya rakh|bachche ka naam|नामकरण|नाम रख|बच्चे का नाम|பெயர் சூட்ட|నామకరణ|ನಾಮಕರಣ|പേരിടൽ|نام رکھ',
+  mind: 'lonely|alone|sad|unhappy|worried|worry|upset|hopeless|crying|ghabra|dar lag|घबरा|डर लग|pareshan|dukhi|akela|akeli|nind|neend|mann nahi|man nahi|shanti nahi|परेशान|दुखी|अकेला|अकेली|बेचैन|मन नहीं|depress|depression|anxiety|tension|stress|udaas|udas|akelapan|mann bhaari|panic|neend nahi|gussa|anger|डिप्रेशन|अवसाद|तनाव|चिंता|टेंशन|उदास|अकेलापन|गुस्सा|नींद नहीं|மன அழுத்த|மனச்சோர்வு|கவலை|கோபம்|ఒత్తిడి|ఆందోళన|కోపం|ಒತ್ತಡ|ಖಿನ್ನತೆ|ಆತಂಕ|ಕೋಪ|വിഷാദ|സമ്മർദ|ഉത്കണ്ഠ|ദേഷ്യം|ڈپریشن|ذہنی|اداس|غصہ|ٹینشن',
   kaalsarp: 'kaal sarp|kal sarp|kala sarpa|कालसर्प|काल सर्प|காலசர்ப|கால சர்ப|కాలసర్ప|ಕಾಲಸರ್ಪ|ಕಾಳಸರ್ಪ|കാളസർപ്പ|കാലസർപ്പ|کال سرپ',
-  pitra: 'pitra dosh|pitru dosh|pitr dosh|पितृ दोष|पितृदोष|पितर|பித்ரு தோஷ|పితృ దోష|పితృదోష|ಪಿತೃ ದೋಷ|ಪಿತೃದೋಷ|പിതൃദോഷ|പിതൃ ദോഷ|پتر دوش',
+  pitra: 'purvaj|poorvaj|ancestor|ancestral|पूर्वज|முன்னோர்|పూర్వీక|ಪೂರ್ವಜ|പൂർവിക|آباؤ|اجداد|pitra dosh|pitru dosh|pitr dosh|पितृ दोष|पितृदोष|पितर|பித்ரு தோஷ|పితృ దోష|పితృదోష|ಪಿತೃ ದೋಷ|ಪಿತೃದೋಷ|പിതൃദോഷ|പിതൃ ദോഷ|پتر دوش',
   gandmool: 'gand mool|gandmool|gand mul|mool nakshatra|गंडमूल|गण्डमूल|मूल नक्षत्र',
   dosh: 'dosh|dosha|दोष|தோஷ|దోష|ದೋಷ|ദോഷ|دوش',
   yog: 'yog|yoga|raj yog|rajyog|raaj yog|raja yoga|dhan yog|gajkesari|yog hai|yoga hai|konsa yog|kaunsa yog|kaun sa yog|kaun se yog|which yoga|yogas|राजयोग|राज योग|धन योग|गजकेसरी|कौन सा योग|योग है|ராஜயோக|யோகம்|రాజయోగ|యోగం|ರಾಜಯೋಗ|ಯೋಗ|രാജയോഗ|യോഗം|راج یوگ|یوگ',
   upay: 'grah shanti|shanti puja|ग्रह शांति|शांति पूजा|upay|upaay|upaya|remedy|remedies|totka|mantra|puja|pooja|vrat|kis bhagwan|kaun se bhagwan|kis devta|isht dev|ishta dev|ishta devata|daan|उपाय|मंत्र|मन्त्र|पूजा|व्रत|टोटका|इष्ट|दान|भगवान|பரிகார|மந்திர|வழிபாடு|పరిహార|మంత్ర|పూజ|ಪರಿಹಾರ|ಮಂತ್ರ|ಪೂಜೆ|പരിഹാര|മന്ത്ര|പൂജ|اپائے|منتر|پوجا|بھگوان',
-  day: 'rahu kaal|rahukaal|rahu kalam|panchang|tithi|choghadiya|chaughadiya|राहु काल|राहुकाल|पंचांग|तिथि|चौघड़िया|ராகு கால|பஞ்சாங்க|రాహు కాల|పంచాంగ|ರಾಹು ಕಾಲ|ಪಂಚಾಂಗ|രാഹുകാല|പഞ്ചാംഗ|راہو کال|پنچانگ|aaj ka din|aaj kaisa|aaj kya|aaj ka rashi|kal ka din|kal kaisa|today|tomorrow|rashifal|daily horoscope|आज का|आज कैसा|कल का दिन|कल कैसा|राशिफल|இன்று|இன்றைய|நாளை|ఈ రోజు|ఇవాళ|రేపు|ಇಂದು|ಇವತ್ತು|ನಾಳೆ|ഇന്ന്|നാളെ|آج کا|آج کیسا|کل کا دن|راشی پھل',
-  self: 'swabhav|nature|personality|khoobi|rashi|zodiac|moon sign|sun sign|lagna|lagan|ascendant|rising sign|nakshatra|birth star|janam nakshatra|kaisa insaan|main kaisa|स्वभाव|राशि|लग्न|नक्षत्र|व्यक्तित्व|कैसा इंसान|குணம்|ராசி|லக்ன|நட்சத்திர|స్వభావ|రాశి|లగ్న|నక్షత్ర|ಸ್ವಭಾವ|ರಾಶಿ|ಲಗ್ನ|ನಕ್ಷತ್ರ|സ്വഭാവ|രാശി|ലഗ്ന|നക്ഷത്ര|مزاج|راشی|لگن|نکشتر'
+  day: 'suryast|suryoday|sunrise|sunset|सूर्यास्त|सूर्योदय|సూర్యోదయ|సూర్యాస్త|ಸೂರ್ಯೋದಯ|ಸೂರ್ಯಾಸ್ತ|സൂര്യോദയ|സൂര്യാസ്ത|طلوع|غروب|rahu kaal|rahukaal|rahu kalam|panchang|tithi|choghadiya|chaughadiya|राहु काल|राहुकाल|पंचांग|तिथि|चौघड़िया|ராகு கால|பஞ்சாங்க|రాహు కాల|పంచాంగ|ರಾಹು ಕಾಲ|ಪಂಚಾಂಗ|രാഹുകാല|പഞ്ചാംഗ|راہو کال|پنچانگ|aaj|kal|aaj ka din|aaj kaisa|aaj kya|aaj ka rashi|kal ka din|kal kaisa|today|tomorrow|rashifal|daily horoscope|आज का|आज कैसा|आज|कल का दिन|कल कैसा|राशिफल|இன்று|இன்றைய|நாளை|ఈ రోజు|ఇవాళ|రేపు|ಇಂದು|ಇವತ್ತು|ನಾಳೆ|ഇന്ന്|നാളെ|آج کا|آج کیسا|کل کا دن|راشی پھل',
+  self: 'swabhav|nature|personality|khoobi|rashi|zodiac|moon sign|sun sign|lagna|lagan|ascendant|rising sign|nakshatra|birth star|janam nakshatra|kaisa insaan|main kaisa|स्वभाव|राशि|लग्न|नक्षत्र|व्यक्तित्व|कैसा इंसान|குணம்|ராசி|லக்ன|நட்சத்திர|స్వభావ|రాశి|లగ్న|నక్షత్ర|ಸ್ವಭಾವ|ರಾಶಿ|ಲಗ್ನ|ನಕ್ಷತ್ರ|സ്വഭാവ|രാശി|ലഗ്ന|നക്ഷത്ര|مزاج|راشی|لگن|نکشتر',
+  sum: 'about me|about myself|mere baare|mere bare|मेरे बारे|kundli|kundali|janam patri|janampatri|janm patri|horoscope|birth chart|jyotish|कुंडली|कुण्डली|जन्मपत्री|ஜாதக|జాతక|ಜಾತಕ|ജാതക|کنڈلی'
 };
 const KWN23 = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u093c]/g, '').replace(/[\u064b-\u0652]/g, '').replace(/\s+/g, ' ');
 let KWC23 = null;
-function intent23(text) {
+const planetIn31 = q => /sur[ay]*ast|sur[ay]*oday|sunrise|sunset|सूर्यास्त|सूर्योदय|సూర్యోదయ|సూర్యాస్త|ಸೂರ್ಯೋದಯ|ಸೂರ್ಯಾಸ್ತ|സൂര്യോദയ|സൂര്യാസ്ത|சூரிய ?உதய|rahu ?kaal|rahu ?kalam|राहु ?काल|ராகு ?கால|రాహు ?కాల|ರಾಹು ?ಕಾಲ|രാഹു ?കാല|راہو ?کال/.test(q) ? '' : A.ALL.find(b => Object.values(NAMES).some(n => n.planets && n.planets[b] && n.planets[b].length > 2 && q.includes(KWN23(n.planets[b])))) || { shani: 'Saturn', guru: 'Jupiter', brihaspati: 'Jupiter', shukra: 'Venus', mangal: 'Mars', budh: 'Mercury', surya: 'Sun', chandra: 'Moon' }[(q.match(/shani|guru|brihaspati|shukra|mangal|budh|surya|chandra/) || [])[0]];
+// a word spelt in another way ("sadi", "naukari", "bussiness", "raasi"): the known word with the same sound takes its place, when the sentence says nothing without it
+let KWS31 = null;
+function respell31(q) {
+  if (!KWS31) { KWS31 = new Map(); for (const s of Object.values(KW23)) for (const w of s.split(/[| ]/)) if (/^[a-z]{4,}$/.test(w) && !MENU_FILL.has(w)) { const k = plKey(w); if (!KWS31.has(k)) KWS31.set(k, []); KWS31.get(k).push([w, plTune(w)]); } }
+  return q.split(' ').map(w0 => {
+    const w = w0.replace(/[^a-z]/g, ''); if (w.length < 4 || MENU_FILL.has(w)) return w0; const t0 = plTune(w), l = KWS31.get(plKey(w)) || [];
+    const hit = l.find(x => x[1] === t0) || (t0.length > 3 && l.find(x => x[1].length > 4 && plFar(x[1], t0) === 1)); return hit ? hit[0] : w0;
+  }).join(' ');
+}
+// words for a relative or a friend, with the subjects that only that person's own chart can answer
+const OTHK31 = 'gati marriage job career jobbiz govt money loan property vehicle move foreign study exam health court year now self sum day lucky gem manglik sadesati kaalsarp pitra gandmool yog dosh upay strength'.split(' '), k31 = s => KWN23(s);
+const OTH31 = [
+  [/(^|[^a-z])(?:(?:mer[aie]|hamar[aie]|humar[aie]|apn[aie]) )?(?:bet[ae]|beti|ladk[ei]|ba[ch]{2,5}[eo]n?|bhai|bhaiya|behan|bahan|behen|didi|sister|brother|son|daughter|dost|friend|saheli|cousin|bhabhi|jija|bahu|damad|pot[ai]|bhanj[aie]|bhatij[aie]|girlfriend|boyfriend|gf|bf)(?: k[iao]| ke(?! sa*th)|'?s)(?![a-z])/, OTHK31],
+  [/(^|[^a-z])mer[ai] (?:beta|beti|bhai|behan|bahan|behen|dost)(?![a-z])(?! se)/, OTHK31],
+  [/(^|[^a-z])(?!with )my (?:son|daughter|brother|sister|child|kids?|friend|cousin)(?:'?s)?(?![a-z])/, OTHK31],
+  [new RegExp(k31('(?:मेर[ेाी] )?(?:बेट[ेाी]|लड़क[ेी]|बच्चे|बच्चों|भाई|बहन|दीदी|दोस्त|सहेली|बहू) (?:की|का|को|के(?! साथ))|पुत्रस्य|पुत्र्याः|भ्रातुः|भगिन्याः|मित्रस्य')), OTHK31],
+  [/(?:میر[ےای] )?(?:بیٹ[ےای]|لڑک[ےی]|بچے|بچوں|بھائی|بہن|دوست) (?:کی|کا|کو|کے(?! ساتھ))/, OTHK31],
+  [new RegExp(k31('(?:மகன|மகள|தம்பி|தங்கை|அண்ணன|நண்ப)[\\u0b80-\\u0bff]*|(?:కొడుకు|కూతురు|కూతురి|కుమార్తె|కుమారుడ|తమ్ముడ|చెల్లెల|స్నేహితుడ)[\\u0c00-\\u0c7f]*|(?:ಮಗನ|ಮಗಳ|ತಮ್ಮನ|ತಂಗಿಯ|ಅಣ್ಣನ|ಅಕ್ಕನ|ಸ್ನೇಹಿತನ)[\\u0c80-\\u0cff]*|(?:മകന്റെ|മകളുടെ|സഹോദരന്റെ|സഹോദരിയുടെ|സുഹൃത്തിന്റെ)')), OTHK31],
+  // the married partner: work, health and studies are read from the partner's chart; the marriage itself from one's own
+  [/(^|[^a-z])(?:(?:mer[aie]|my|apn[aie]) )?(?:pati|patni|husband|wife|biwi)(?: k[iao]| ke(?! sa*th| liye)|'?s)(?![a-z])/, 'job career jobbiz govt foreign study exam health year now sum day gem lucky manglik sadesati'.split(' ')],
+  [new RegExp(k31('(?:मेर[ेाी] )?(?:पति|पत्नी) (?:की|का|को|के(?! साथ| लिए))')), 'job career jobbiz govt foreign study exam health year now sum day gem lucky manglik sadesati'.split(' ')],
+  [/(^|[^a-z])(?:(?:mer[aie]|my) )?(?:papa|mummy|father|mother|mata|pita|mom|dad)(?: k[iao]| ke(?! sa*th)|'?s)(?![a-z])/, 'job govt loan court foreign year now self sum day gem lucky manglik sadesati'.split(' ')]
+];
+function intent23(text, again) {
   if (!KWC23) KWC23 = Object.entries(KW23).map(([id, s]) => [id, s.split('|').map(w => { const k = KWN23(w); return /^[\x20-\x7e]+$/.test(k) ? new RegExp('(^|[^a-z])' + k.replace(/ /g, '\\s*') + (k.length <= 4 ? '($|[^a-z])' : '')) : k; })]);
-  const q = KWN23(text || ''); if (!q.trim()) return null;
+  let q = KWN23(text || '').replace(/(^|[^a-z])(mer[aie]|ha?umare|hamare|uske|unke|apne|aapke|tere|iske|ke) pass(?![a-z])/g, '$1$2 paas'); if (!q.trim()) return null;   // "mere pass": with me, not an exam passed
+  // a question about a son, a sister or a friend: the subject is read without that word, and the answer belongs to that person's own chart
+  if (!again) for (const [re, ids] of OTH31) { const m = q.match(re); if (!m) continue; const r = intent23(q.replace(re, ' '), true); if (r && ids.includes(r.id) && (r.id !== 'court' || /(^|[^a-z])(case|kes|court|jail)|mukad|केस|मुकद|कोर्ट/.test(q))) return { ...r, oth: true }; }
   const hit = {}; for (const [id, ws] of KWC23) { const n = ws.filter(w => typeof w === 'string' ? q.includes(w) : w.test(q)).length; if (n) hit[id] = n; }
   const y0 = A.jdToLocal(now23(), 5.5).y, ym = q.match(/(?:^|\D)(20\d\d)(?:\D|$)/), nextY = /next year|agle saal|agla saal|अगले साल|अगले वर्ष|अगला साल|அடுத்த (ஆண்டு|வருட)|వచ్చే (సంవత్సర|ఏడాది)|ಮುಂದಿನ ವರ್ಷ|അടുത്ത വർഷ|اگلے سال/.test(q), thisY = /this year|is saal|इस साल|इस वर्ष|இந்த (ஆண்டு|வருட)|ఈ (సంవత్సర|ఏడాది)|ಈ ವರ್ಷ|ഈ വർഷ|اس سال/.test(q);
   const year = ym && +ym[1] >= y0 - 80 && +ym[1] <= y0 + 60 ? +ym[1] : nextY ? y0 + 1 : thisY ? y0 : null, has = k => !!hit[k];
   let id = null;
   if (has('die')) id = 'die';
+  else if (/(^|[^a-z])lagan /.test(q) && /(^|[^a-z])(kab|when)([^a-z]|$)/.test(q)) id = 'marriage';   // "lagan kab hoga": the wedding, not the rising sign
+  else if (has('gati') && !(has('job') && /نوکری/.test(q))) return { id: 'gati', p: planetIn31(q), year };   // which planet is retrograde or combust, and until when
   else if (has('khagol') && !has('dosh')) id = 'khagol';
   else if (['naam', 'milan', 'muhurta'].some(has)) id = ['naam', 'milan', 'muhurta'].find(has);
+  else if (has('gem') && has('health') && /stone/.test(q) && /kidney|operation|surgery|dard|pain|gall/.test(q)) id = 'health';
   else if (has('sadesati') || has('manglik') || has('gem')) id = ['gem', 'manglik', 'sadesati'].find(has);
   else if (has('kaalsarp') || has('pitra') || has('gandmool')) id = ['kaalsarp', 'pitra', 'gandmool'].find(has);
   else if (/(raj|dhan|gaj ?kesari) ?yog/.test(q)) id = 'yog';
   else if ((has('job') || has('career')) && has('business')) id = 'jobbiz';
-  else if (has('govt')) id = 'govt';
+  else if (has('business') && !has('marriage') && /partner/.test(q)) id = 'jobbiz';
+  else if (has('govt') && !(has('court') && /(^|[^a-z])(case|kes|fir|jail|court)/.test(q))) id = 'govt';
+  else if ((has('relation') || has('parents')) && has('court') && !has('property') && !/(^|[^a-z])(case|kes|court|mukad|divorce|tala[qk])|मुकद|तलाक|कोर्ट/.test(q)) id = has('relation') ? 'relation' : 'parents';
+  else if (/(^|[^a-z])(ghar|gharelu|home|family|parivar) ?(me|mein|main|ki|ka|ke|at)? ?(shanti|kalesh|klesh|kalah|jhagd|ladai|problem|clash|fight)|घर (में|मे|की|का) (शांति|शान्ति|कलेश|क्लेश|कलह|झगड|लडाई)/.test(q)) id = 'parents';
   else if (has('marriage') && has('relation')) id = 'relation';
   else if (has('relation') && /(^|[^a-z])(kab|when)([^a-z]|$)|कब/.test(q) && !/divorce|tala[qk]|तलाक/.test(q)) id = 'marriage';
   else if (has('marriage')) id = /life|kaisi|kaisa|jeevan|कैसी|कैसा|जीवन/.test(q) && !/kab|when|कब/.test(q) ? 'relation' : 'marriage';
   else if (has('foreign')) id = 'foreign'; else if (has('loan')) id = 'loan'; else if (has('court')) id = 'court'; else if (has('children')) id = 'children'; else if (has('exam')) id = 'exam';
-  else if (has('health')) id = has('parents') ? 'parents' : 'health'; 
+  else if (has('health') && !/heart ?(brea|bro)k|doctor ban|डॉक्टर बन/.test(q)) id = has('parents') ? 'parents' : 'health';
   else if (has('love')) id = 'love'; else if (has('relation')) id = 'relation'; else if (has('move')) id = 'move'; else if (has('vehicle')) id = 'vehicle';
   else if (has('business')) id = 'jobbiz'; else if (has('job')) id = 'job'; else if (has('study')) id = 'study';
-  else if (has('money')) id = 'money'; else if (has('property')) id = 'property'; else if (has('career')) id = 'career'; else if (has('parents')) id = 'parents';
+  else if (has('money')) id = 'money'; else if (has('property')) id = 'property'; else if (has('career')) id = 'career'; else if (has('parents') && !has('cal')) id = 'parents';
   else if (has('mind')) id = 'mind'; else if (has('cal')) id = 'cal'; else if (has('lost')) id = 'lost'; else if (has('lucky')) id = 'lucky'; else if (has('strength')) id = 'strength';
   else if (has('age')) id = 'die';
   else {
-    const p = /rahu ?kaal|rahu ?kalam|राहु ?काल|ராகு ?கால|రాహు ?కాల|ರಾಹು ?ಕಾಲ|രാഹു ?കാല|راہو ?کال/.test(q) ? '' : A.ALL.find(b => Object.values(NAMES).some(n => n.planets && n.planets[b] && n.planets[b].length > 2 && q.includes(KWN23(n.planets[b])))) || { shani: 'Saturn', guru: 'Jupiter', brihaspati: 'Jupiter', shukra: 'Venus', mangal: 'Mars', budh: 'Mercury', surya: 'Sun', chandra: 'Moon' }[(q.match(/shani|guru|brihaspati|shukra|mangal|budh|surya|chandra/) || [])[0]];
+    const p = planetIn31(q);
     // "my Moon sign", "my Sun sign" ask for the sign of birth, not for the planet
-    if (p && !(has('self') && (p === 'Moon' || p === 'Sun'))) return { id: 'planet', p, year };
-    if (has('year') || year) id = 'year'; else id = has('soon') ? 'now' : ['upay', 'yog', 'dosh', 'day', 'now', 'self'].find(has) || null;
+    if (p && !(has('self') && (p === 'Moon' || p === 'Sun'))) return { id: 'planet', p, year, up: has('upay') };
+    if (has('year') || year) id = 'year'; else if (/ba[ch]{2,5}on(?![a-z])|बच्चों/.test(q)) id = 'children'; else id = has('soon') || /aaj ?kal/.test(q) ? 'now' : ['upay', 'yog', 'dosh', 'day', 'now', 'self', 'sum'].find(has) || null;
   }
-  return id ? { id, year, soon: has('soon'), hl: has('health'), cr: /depress|anxiety|udaa?s|akelapan|mann bhaa?ri|panic|डिप्रेशन|अवसाद|उदास|अकेलापन|மனச்சோர்வு|ఆందోళన|ಖಿನ್ನತೆ|വിഷാദ|ڈپریشن|اداس/.test(q), next: id === 'day' && /tomorrow|(^|[^a-z])kal([^a-z]|$)|कल|நாளை|రేపు|ನಾಳೆ|നാളെ|کل/.test(q) } : null;
+  if (!id && !again) { const z = respell31(q); if (z !== q) return intent23(z, true); }
+  return id ? { id, year, up: has('upay'), soon: has('soon'), hl: has('health'), cr: /depress|anxiety|udaa?s|akel[aei]|dukhi|lonely|hopeless|crying|(^|[^a-z])sad([^a-z]|$)|दुखी|अकेल|mann bhaa?ri|panic|डिप्रेशन|अवसाद|उदास|अकेलापन|மனச்சோர்வு|ఆందోళన|ಖಿನ್ನತೆ|വിഷാദ|ڈپریشن|اداس/.test(q), next: id === 'day' && /tomorrow|(^|[^a-z])kal([^a-z]|$)|कल|நாளை|రేపు|ನಾಳೆ|നാളെ|کل/.test(q) } : null;
 }
+const UPQ31 = { marriage: 'marriage', relation: 'marriage', love: 'marriage', career: 'career', job: 'career', govt: 'career', jobbiz: 'career', move: 'career', money: 'wealth', loan: 'wealth', property: 'property', vehicle: 'property', children: 'children', health: 'health', study: 'education', exam: 'education', foreign: 'foreign' };
 const QA23 = ['now', 'year', 'marriage', 'relation', 'career', 'job', 'govt', 'jobbiz', 'money', 'loan', 'property', 'vehicle', 'move', 'foreign', 'study', 'exam', 'children', 'love', 'health', 'court', 'parents', 'sadesati', 'manglik', 'gem', 'lucky', 'strength'];
 const QAREA23 = { marriage: ['marriage'], relation: ['marriage'], career: ['career'], job: ['career', 'career', 'jo'], govt: ['govt', 'career', 'gv'], money: ['wealth'], loan: ['loan', 'wealth', 'ln'], property: ['property'], vehicle: ['vehicle', 'property', 'vh'], move: ['move', 'foreign', 'mv'], foreign: ['foreign'], study: ['edu'], exam: ['exam', 'edu', 'ex'], children: ['children'], love: ['love', 'marriage'], health: ['health'], court: ['court', 'career', 'ct'], parents: ['parents', 'family'] };
 // a kind word and a telephone number, for someone who writes that the mind is heavy
@@ -28040,12 +28128,18 @@ const heavyMind31 = X => X.b('Q', 'die').replace(/^[^.।۔]*[.।۔]\s*/, '');
 const QPAGE31 = { lost: ['s-prashna', 'secPrashna'], muhurta: ['s-muhurta', 'secMuhurta'], milan: ['s-milan', 'secMilan'], cal: ['s-cal', 'secCal'], khagol: ['s-khagol', 'secKhagol'], naam: ['s-avak', 'secAvak'] };
 function ans23(X, id, o = {}) {
   const c = X.c, Q = (k, z) => X.b('Q', k, 0, z), ql = { 1: Q('ans'), 2: Q('rs'), 3: Q('tm'), 4: Q('ad') }, head = o.own || Q(id), now = Math.max(now23(), c.jd), one = k => ({ h: head, ql, id: 'qaCard', cls: 'big', ...k });
+  const to0 = (go, l) => `<p><button type="button" class="btn sm" data-go="${go}">${esc(t(l))}</button></p>`;
   if (id === 'die') return one({ h: o.own || '', q1: Q('die') });
+  if (id === 'planet' && o.up) return one({ lv: role31(c, o.p), kd: 'h', q1: `${X.b('UY', 'mant', 0, { x: sktLine(UPS[o.p].naam[0], UPS[o.p].naam[1], upL(X.lang)) })} ${X.pw(o.p, 3)}`, q2: [pst31(X, o.p), X.u('sits', { P: X.P(o.p), N: X.O(c.planets[o.p].house), T: X.H(c.planets[o.p].house) })], after: `<p><button type="button" class="btn sm" data-go="s-upay">${esc(t('secUpay'))}</button></p>` });
   if (id === 'planet') { const p = o.p; return one({ lv: role31(c, p), kd: 'h', q1: [X.u('dK', { P: X.P(p), K: X.pw(p, 0) }), pst31(X, p)], q2: [X.u('sits', { P: X.P(p), N: X.O(c.planets[p].house), T: X.H(c.planets[p].house) }), ...state31(X, p), ...aspHouses23(c, p).map(h => aspLine23(X, p, h).t)], q3: yogTimes23(X, [p]).join('; '), q4: X.pw(p, 3) }); }
   if (id === 'now') {
     // asked for the good time itself: when it comes, or until when it runs, before anything else
     const n = nowCards23(X), z = n[1] || n[0], ph = phaseList23(X, 6, 3), gd = o.soon ? phaseList23(X, 40, 60).find(p => p.lv === 'g') : null, nx = gd ? Q('nxt', { x: winTxt23(X, { start: gd.a, end: gd.b }) }) : '', fm = !o.soon ? '' : gd && gd.a - now < 20 ? Q('nxN', { x: X.fm(gd.b) }) : [gd && gd.a - now < 20 * A.YR ? '' : X.u('nobest', { n: 20 }), nx].filter(Boolean).join(' ');
     return z ? one({ lv: z.lv, kd: 't', word: z.word, q1: [fm, ...lst23(z.q3)], q2: [...n.map(k => k.q1), ...lst23(z.q2)], q3: ph.map(p => p.t), q4: z.q4 }) : one({ q1: X.u('dA') });
+  }
+  if (id === 'gati') {
+    const T = gT31(X.lang), p = o.p, node = p === 'Rahu' || p === 'Ketu', al = [node && c.input.nodeMode !== 'true' ? fill22(T.al, { P: X.pl(['Rahu', 'Ketu']) }) : ''];
+    return one({ ql: { ...ql, 1: T.nat, 2: T.now, 3: '' }, q1: isNow23() ? '' : [...gNatLines31(X, p), p ? '' : T.natN], q2: [...gNowLines31(X, p), p === 'Venus' || p === 'Jupiter' ? gSee31(X, T, A.dateToJd(new Date()), p) : '', ...al, p ? '' : T.nowN], after: to0('s-planets', 'secPlanets') });
   }
   if (id === 'year') {
     const y0 = A.jdToLocal(now, 5.5).y, y = o.year || y0, a = A.localToJd(y, 1, 1, 0, 0, 0, c.input.tz), b = A.localToJd(y + 1, 1, 1, 0, 0, 0, c.input.tz), a0 = Math.max(a, c.jd + 0.01);
@@ -28055,11 +28149,12 @@ function ans23(X, id, o = {}) {
   }
   if (id === 'sadesati') { const s = transit23(X).find(z => z.p === 'Saturn'), cur = c.saturn.cycles.find(z => now >= z.start && now < z.end), nx = c.saturn.cycles.find(z => z.start > now); const on = s && ['ss1', 'ss2', 'ss3'].includes(s.k); return one({ lv: s ? s.lv : '', kd: 'd', q1: X.b('D', on ? 'yes' : 'no', 0, { D: DNAME23(X.lang, 'sadesati') }), q2: s ? s.q2 : '', q3: [cur ? winTxt23(X, { start: Math.max(cur.start, c.jd), end: cur.end }) : '', nx ? X.b('T', 'nx', 0, { x: winTxt23(X, nx) }) : ''], q4: s ? [...lst23(s.q3), s.q4] : '' }); }
   // answered by the cards of other pages, each with a button that opens its page (3.1.1)
-  const to = (go, l) => `<p><button type="button" class="btn sm" data-go="${go}">${esc(t(l))}</button></p>`, su = k => summary23(X).find(z => z.id === k) || {};
+  const to = to0, su = k => summary23(X).find(z => z.id === k) || {};
   if (id === 'self') {
     const k = su('su-nature'), w = KWN23(o.own || ''), sun = /sun ?sign|surya ?rashi|सूर्य ?राशि/.test(w), moon = /rashi|nakshatra|moon|star|zodiac|राशि|नक्षत्र|ராசி|நட்சத்திர|రాశి|నక్షత్ర|ರಾಶಿ|ನಕ್ಷತ್ರ|രാശി|നക്ഷത്ര|راشی|نکشتر/.test(w), rv = l => moon ? l.slice().reverse() : l;
     return one({ ql: { ...ql, 2: X.u('q3') }, q1: [sun ? `${t('sunSign')}: ${X.S(c.planets.Sun.sign)}.` : '', ...rv(k.q2)], q2: rv(k.q3), after: to('s-avak', 'secAvak') });
   }
+  if (id === 'sum') { const a = su('su-nature'), b = su('su-now'), k = su('su-pow'); return one({ lv: b.lv, kd: 't', word: b.word, ql: { 1: X.u('sNature'), 2: X.u('sPow'), 3: X.u('sNow'), 4: X.u('sUpay') }, q1: a.q2, q2: k.q2, q3: lst23(b.q3).slice(0, 2), q4: (su('su-upay').q4 || []).slice(0, 1), after: to('s-saral', 'secSaral') }); }
   if (id === 'yog') {
     // a yoga asked for by its name: there or not, by which rule, and which conditions are met
     const w = KWN23(o.own || ''), yk = /ra+j|राज|ராஜ|రాజ|ರಾಜ|രാജ|راج/.test(w) ? 'rj' : /gaj|गज|கஜ|గజ|ಗಜ|ഗജ|گج/.test(w) ? 'gk' : /dhan|धन|தன|ధన|ಧನ|ധന|دھن/.test(w) ? 'dh' : '', y = yk && yogas31(X).find(z => z.k === yk);
@@ -28070,7 +28165,10 @@ function ans23(X, id, o = {}) {
   if (id === 'dosh') { const k = su('su-care'), d = dosh23(c), n = s => d.filter(z => s.includes(z.st)).length; return one({ q1: [X.b('D', 'cnt', 0, { n: n(['yes', 'part']), m: n(['bhang']), k: n(['no']) }), ...d.filter(z => z.st === 'yes' || z.st === 'part').map(z => `${DNAME23(X.lang, z.k)}: ${X.b('D', z.k, 1)}`)], q4: k.q4, after: to('s-dosh', 'secDosh') }); }
   if (id === 'day') { const n = isoAt(c.input), [y, m, d] = n.split('-').map(Number), k = dayCard31(X, o.next ? A.julianDay(y, m, d, 12) + 1 : A.julianDay(y, m, d, 12), !o.next); return k ? one({ ...k, h: `${head} (${k.h})`, kd: 'y', ql: { ...ql, 2: X.u('q2'), 3: X.u('q3') }, after: to('s-today', 'secToday') }) : null; }
   if (['kaalsarp', 'pitra', 'gandmool'].includes(id)) { const k = doshCard23(X, dosh23(c).find(d => d.k === id)); return one({ lv: k.lv, word: k.word, q1: k.q2[0], q2: [k.q1, ...k.q2.slice(1)], q3: k.q3, ql: { ...ql, 3: X.u('q3') }, q4: k.q4 }); }
-  if (id === 'mind') { const k = ans23(X, 'health', { ...o, own: head }); return { ...k, q4: [...lst23(k.q4), heavyMind31(X)] }; }
+  // a heavy mind: first the kind word, then rest and food, then the next good time; no list of hard times
+  if (id === 'mind') { const gd = phaseList23(X, 40, 60).find(p => p.lv === 'g'); return one({ q1: [heavyMind31(X), X.u('health')], q3: gd ? (gd.a - now < 20 ? Q('nxN', { x: X.fm(gd.b) }) : Q('nxt', { x: winTxt23(X, { start: gd.a, end: gd.b }) })) : '', q4: X.L.A.health[4] }); }
+  // remedies asked for one subject ("shaadi ke liye upay"): those of the remedies page for that subject, and the page opens with it
+  if (o.up && UPQ31[id]) { const up = upCards23(X, UPQ31[id]).slice(0, 2), ad = (X.L.A[(QAREA23[id] || [])[1] || (QAREA23[id] || [])[0]] || [])[4]; if (up.length) return one({ q1: up.map(u => u.easy1), q2: up.map(u => u.why1), q4: ad || '', after: to('s-upay', 'secUpay').replace('data-go', `data-upf="${UPQ31[id]}" data-go`) }); }
   if (id === 'manglik') { const k = doshCard23(X, dosh23(c).find(d => d.k === 'manglik')); return one({ lv: k.lv, word: k.word, q1: k.q2[0], q2: [k.q1, ...k.q2.slice(1)], q3: k.q3, ql: { ...ql, 3: X.u('q3') }, q4: k.q4 }); }
   if (id === 'gem') { const k = gemCard23(X); return one({ ql: k.ql, q1: k.q1, q2: k.q2, q3: k.q3, q4: k.q4 }); }
   if (id === 'lucky') { const l = lordOfH(1), D = dobNums(xBirthISO(c.input)), z = D ? [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => ['best', 'good'].includes(numLevel(n, D))) : [NUM[l]]; return one({ q1: X.b('NM', 'luck', 0, { n: z.join(', '), d: X.nm.week[UP_DAY[l]], c: l22(XT, X.lang).numColour[l] }), q2: [X.u('sLagna', { S: X.S(c.lagna) }), X.u('dK', { P: X.P(l), K: X.pw(l, 0) })], q4: X.b('NM', 'note') }); }
@@ -28129,16 +28227,18 @@ function typed23() {
   const k = intent23(q); qa23Last = { q, k }; showQa23(true);
 }
 // what a typed question was taken for, in words of the app
-const qName31 = (X, k) => k.id === 'die' ? '' : k.id === 'planet' ? X.P(k.p) : k.id === 'mind' ? X.b('Q', 'health') : ['kaalsarp', 'pitra', 'gandmool'].includes(k.id) ? DNAME23(X.lang, k.id) : { self: X.u('sNature'), yog: t('secAv'), upay: t('secUpay'), dosh: t('secDosh'), day: t('secToday') }[k.id] || (QPAGE31[k.id] && k.id !== 'lost' ? t(QPAGE31[k.id][1]) : X.b('Q', k.id));
+const qName31 = (X, k) => k.id === 'die' || k.id === 'mind' ? '' : k.id === 'gati' ? gT31(X.lang).h : k.id === 'planet' ? X.P(k.p) + (k.up ? ` · ${t('secUpay')}` : '') : k.up && UPQ31[k.id] ? `${X.b('A', FOC23.find(f => f[0] === UPQ31[k.id])[1], 0)} · ${t('secUpay')}` : ['kaalsarp', 'pitra', 'gandmool'].includes(k.id) ? DNAME23(X.lang, k.id) : { self: X.u('sNature'), yog: t('secAv'), upay: t('secUpay'), dosh: t('secDosh'), day: t('secToday'), sum: t('secSaral') }[k.id] || (QPAGE31[k.id] && k.id !== 'lost' ? t(QPAGE31[k.id][1]) : X.b('Q', k.id));
 function showQa23(scroll) {
   const X = ctx23(), z = qa23Last, out = $('#qAns'); if (!z || !out) return;
-  document.querySelectorAll('#qList [data-q]').forEach(b => b.setAttribute('aria-pressed', String(!!z.k && b.dataset.q === z.k.id)));
+  document.querySelectorAll('#qList [data-q]').forEach(b => b.setAttribute('aria-pressed', String(!!z.k && (!z.k.oth || !!z.ok) && b.dataset.q === z.k.id)));
   if (!z.k) { out.innerHTML = `<div class="s3c"><p>${esc(X.b('Q', 'un'))}</p></div>`; return; }
   // no kundli yet: the chart of this moment says nothing about a person, so a personal question is not answered from it. The way to an answer is shown instead:
   // the birth details, or the page that reads a question from the moment it is asked
-  const top = document.querySelector('#qa23>.now23'), nb = ['cal', 'khagol', 'muhurta', 'milan', 'naam', 'lost', 'die'].includes(z.k.id) ? '' : nowBox23('s-qa'); if (top) top.hidden = !!nb;
+  const top = document.querySelector('#qa23>.now23'), nb = ['cal', 'khagol', 'muhurta', 'milan', 'naam', 'lost', 'die', 'gati'].includes(z.k.id) ? '' : nowBox23('s-qa'); if (top) top.hidden = !!nb;
   if (nb) { out.innerHTML = nb.replace(/<\/div>$/, `<button type="button" class="btn alt" data-go="s-prashna">${esc(t('secPrashna'))}</button></div>`); if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
-  const k = ans23(X, z.k.id, { year: z.k.year, p: z.k.p, next: z.k.next, hl: z.k.hl, soon: z.k.soon, own: z.q }), nm = qName31(X, z.k), known = z.q && nm ? `<p class="small muted">${esc(X.b('Q', 'got', 0, { x: nm }))}</p>` : '';
+  // about another person: whose chart is open, and the way to that person's own; the answer from the open chart only when it is asked for
+  if (z.k.oth && !z.ok) { const p0 = curProfile(); out.innerHTML = `<div class="s3c"><p>${esc(X.b('Q', 'oth', 0, { N: (p0 && p0.name) || t('noName') }))}</p><div class="btns"><button type="button" class="btn" data-new>${esc(t('newShort'))}</button>${profiles.length > 1 ? `<button type="button" class="btn alt" data-go="s-new" data-to="profList">${esc(t('savedTitle'))}</button>` : ''}<button type="button" class="btn alt" id="bOth31">${esc(X.b('Q', 'othB'))}</button></div></div>`; $('#bOth31').addEventListener('click', () => { z.ok = true; showQa23(true); }); if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+  const k = ans23(X, z.k.id, { up: z.k.up, year: z.k.year, p: z.k.p, next: z.k.next, hl: z.k.hl, soon: z.k.soon, own: z.q }), nm = qName31(X, z.k), known = z.q && nm ? `<p class="small muted">${esc(X.b('Q', 'got', 0, { x: nm }))}</p>` : '';
   if (k && z.k.cr && z.k.id !== 'mind') k.q4 = [...lst23(k.q4), heavyMind31(X)];
   out.innerHTML = known + cards23(X, [k], 'one'); out.hidden = false;
   if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -28193,7 +28293,7 @@ function ppfSub23(X, k) {
 // ===================== 3.0.0: the Saral / Expert switch on every screen, chart meanings on tap, print choices, reports =====================
 // In Saral mode a section shows its plain-words page (.srl) and only the parts listed here; everything else (.xp) belongs to Expert.
 const KEEP23 = {
-  's-charts': ['.charts4', '.tiphint'], 's-planets': ['#plBox', 'h3[data-t=basics]', '#panchang'], 's-vargas': ['.grid2'], 's-bala': ['.grid2'], 's-gochar': ['.gwctl', '.gwrange', '.gwgrid'],
+  's-charts': ['.charts4', '.tiphint'], 's-planets': ['#plBox', '#gatiBox', 'h3[data-t=basics]', '#panchang'], 's-vargas': ['.grid2'], 's-bala': ['.grid2'], 's-gochar': ['.gwctl', '.gwrange', '.gwgrid'],
   's-events': '*', 's-bio': '*', 's-ghati': '*', 's-cal': '*', 's-muhurta': '*', 's-khagol': '*', 's-eph': '*', 's-today': '*', 's-side': '*', 's-print': '*', 's-num': ['#numForm'], 's-work': ['.btns'], 's-varsha': ['.grid2'],
   's-milan': ['#fm', '#nakM'], 's-ppf': ['.btns', '#dlStatus2', '.lifecard'], 's-qa': '*', 's-saral': '*', 's-topic': '*', 's-palm': '*'
 };
@@ -28219,6 +28319,7 @@ function initMode23() {
     const rm = e.target.closest && e.target.closest('[data-evrm]'); if (rm) { const p = curProfile(); if (p) { p.events = (p.events || []).filter(z => z.id !== rm.dataset.evrm); saveProfiles(); renderEvents(); show23('s-events', true); } return; }
     const tp = e.target.closest && e.target.closest('[data-topic]'); if (tp && chart) { e.preventDefault(); openTopic31(tp.dataset.topic); return; }
     if (e.target.closest && e.target.closest('[data-share31]')) { shareImg31(); return; }
+    const uf = e.target.closest && e.target.closest('[data-upf]'); if (uf && chart) { upFocus = uf.dataset.upf; renderUpay(); show23('s-upay', true); }   // the remedies page opens with the subject that was asked for
     const g = e.target.closest && e.target.closest('[data-gaze]'); if (g) { gazeTap23(g); }
   });
   document.addEventListener('change', e => { if (e.target.id === 'vy23') setVarsha23(+e.target.value); else if (e.target.id === 'upF23') { upFocus = e.target.value; try { const s0 = store.get() || {}; store.set({ ...s0, upPrefs: { upFocus, upTrad } }); } catch (x) { } renderUpay(); show23('s-upay', true); } });
@@ -28558,7 +28659,7 @@ function nabhasa31(c) {
   const mod = [...sg].map(s => s % 3); if (mod.every(m => m === 0)) add('rajju'); else if (mod.every(m => m === 1)) add('musala'); else if (mod.every(m => m === 2)) add('nala');
   const kb = new Set(B3.map(H).filter(h => KN4.includes(h))), km = new Set(M3.map(H).filter(h => KN4.includes(h))); if (kb.size === 3 && !km.size) add('mala'); else if (km.size === 3 && !kb.size) add('sarpa');
   if ([[1, 4], [4, 7], [7, 10], [10, 1]].some(full)) add('gada'); if (full([1, 7])) add('shakata'); if (full([4, 10])) add('vihaga');
-  if (inn([1, 5, 9]) && hs.length > 1) add('shringataka'); if ([[2, 6, 10], [3, 7, 11], [4, 8, 12]].some(w => inn(w) && hs.length > 1)) add('hala');
+  if (full([1, 5, 9])) add('shringataka'); if ([[2, 6, 10], [3, 7, 11], [4, 8, 12]].some(full)) add('hala');   // a triangle has three corners
   if (full([1, 4, 7, 10])) { const bO = B3.every(p => [1, 7].includes(H(p))) && M3.every(p => [4, 10].includes(H(p))), mO = B3.every(p => [4, 10].includes(H(p))) && M3.every(p => [1, 7].includes(H(p))); add(bO ? 'vajra' : mO ? 'yava' : 'kamala'); }
   if (hs.length > 1 && (inn([2, 5, 8, 11]) || inn([3, 6, 9, 12]))) add('vapi');
   for (const [k, a] of [['yupa', 1], ['shara', 4], ['shakti', 7], ['danda', 10]]) if (full(seq(a, 4))) add(k);
@@ -28761,6 +28862,100 @@ function sudarshan31(X) {
   return `<h3>${esc(w('ttl'))}</h3><div class="grid2 sudw"><div class="chartbox" id="sudBox">${sudSvg31(X, D)}</div>${cards23(X, [{ h: w('now', { n: age + 1, N: h }), lv, kd: 'p', q1: w('what'), q2: [w('yrT', { T: X.H(h) }), ...who], q3: lv === 'a' ? X.u('midG', { G: X.H(h, 1) }) : cap23(X.H(h, lv === 'g' ? 1 : 2)) + '.', q4: X.H(h, 3), after: `<p class="small muted src">${esc(w('meth'))}</p>` }], 'one')}</div>`;
 }
 
+// ---------- retrograde and combust planets: from when to when, at birth and in the sky now; and what comes from birth, what from the ancestors (3.1.1) ----------
+const G31 = {
+  en: { mu: 'For the days of a wedding or a new house, {J} and {V} count as combust only while they cannot be seen with the eye. For the place of this chart: {x}. In a chart it goes by the distance from the Sun ({J} 11°, {V} 10°, or 8° when retrograde), so the dates differ a little.', h: 'Retrograde and combust planets: from when to when', nat: 'At birth', natN: 'The birth chart does not change. If a planet was retrograde or combust at birth, that is taken to hold for the whole life.', non: 'No planet was retrograde or combust at birth.',
+    now: 'In the sky now (transit)', nowN: 'This lasts some days or months and is the same for everyone.', ft: '{a} to {b}', till: 'now, until {b}', nx: 'next: {a} to {b}', dist: '{x}° from the Sun', al: '{P} always move backwards.',
+    an: 'From birth or from the ancestors?', anT: 'The places and degrees of the planets, and which of them are retrograde or combust, all come from the date, time and place of your birth. They do not come from the ancestors. Tradition links only Pitra dosha with the ancestors.',
+    ac: 'How exact is it?', acT: 'The degrees are checked against the Swiss Ephemeris for the years 1900 to 2099: the planets differ by less than 5 arc seconds (1 degree = 3,600 arc seconds).', acL: 'The ascendant moves about 1 degree every 4 minutes, so an exact birth time matters most.' },
+  hn: { mu: 'Shaadi aur griha pravesh ke muhurat mein {J} aur {V} ko tabhi ast ginte hain jab woh aankhon se nahi dikhte. Is kundli ke sthan ke hisaab se: {x}. Kundli mein yeh Surya se doori se gina jaata hai ({J} 11°, {V} 10°, vakri ho to 8°), isliye tareekhon mein thoda antar hota hai.', h: 'Vakri aur ast grah: kab se kab tak', nat: 'Janm ke samay', natN: 'Janm kundli nahi badalti. Jo grah janm ke samay vakri ya ast tha, uska yeh asar jeevan bhar maana jaata hai.', non: 'Janm ke samay koi grah vakri ya ast nahi tha.',
+    now: 'Abhi aasmaan mein (gochar)', nowN: 'Yeh kuch din ya mahine ka hota hai aur sab logon par ek saath aata hai.', ft: '{a} se {b} tak', till: 'abhi, {b} tak', nx: 'agla: {a} se {b} tak', dist: 'Surya se {x}°', al: '{P} hamesha ulti chaal chalte hain.',
+    an: 'Janm se ya purvajon se?', anT: 'Grahon ki jagah, degree, vakri aur ast, sab aapke janm ke din, samay aur sthan se bante hain. Yeh purvajon se nahi aate. Parampara mein sirf Pitra dosh ko purvajon se joda jaata hai.',
+    ac: 'Kitna sahi hai?', acT: 'Degree ki jaanch Swiss Ephemeris se 1900 se 2099 tak ki gayi hai: grahon mein antar 5 arc-second se kam hai (1 degree = 3,600 arc-second).', acL: 'Lagna har 4 minute mein lagbhag 1 degree aage badhta hai, isliye janm ka sahi samay sabse zaroori hai.' },
+  hi: { mu: 'शादी और गृह प्रवेश के मुहूर्त में {J} और {V} को तभी अस्त गिनते हैं जब वे आँखों से नहीं दिखते। इस कुंडली के स्थान के हिसाब से: {x}। कुंडली में यह सूर्य से दूरी से गिना जाता है ({J} 11°, {V} 10°, वक्री हो तो 8°), इसलिए तारीख़ों में थोड़ा अंतर होता है।', h: 'वक्री और अस्त ग्रह: कब से कब तक', nat: 'जन्म के समय', natN: 'जन्म कुंडली नहीं बदलती। जो ग्रह जन्म के समय वक्री या अस्त था, उसका यह असर जीवन भर माना जाता है।', non: 'जन्म के समय कोई ग्रह वक्री या अस्त नहीं था।',
+    now: 'अभी आसमान में (गोचर)', nowN: 'यह कुछ दिन या महीने का होता है और सब लोगों पर एक साथ आता है।', ft: '{a} से {b} तक', till: 'अभी, {b} तक', nx: 'अगला: {a} से {b} तक', dist: 'सूर्य से {x}°', al: '{P} हमेशा उल्टी चाल चलते हैं।',
+    an: 'जन्म से या पूर्वजों से?', anT: 'ग्रहों की जगह, अंश, वक्री और अस्त, सब आपके जन्म के दिन, समय और स्थान से बनते हैं। ये पूर्वजों से नहीं आते। परंपरा में सिर्फ़ पितृ दोष को पूर्वजों से जोड़ा जाता है।',
+    ac: 'कितना सही है?', acT: 'अंश की जाँच स्विस एफ़ेमेरिस से 1900 से 2099 तक की गई है: ग्रहों में अंतर 5 विकला (आर्क-सेकंड) से कम है (1 अंश = 3,600 विकला)।', acL: 'लग्न हर 4 मिनट में लगभग 1 अंश आगे बढ़ता है, इसलिए जन्म का सही समय सबसे ज़रूरी है।' },
+  sa: { mu: 'विवाहगृहप्रवेशमुहूर्तेषु {J}, {V} च तदा एव अस्तौ गण्येते यदा नेत्राभ्यां न दृश्येते। अस्याः कुण्डल्याः स्थानानुसारम्: {x}। कुण्डल्यां तु सूर्यात् दूरतः गण्यते ({J} 11°, {V} 10°, वक्री चेत् 8°), अतः दिनाङ्केषु किञ्चित् अन्तरं भवति।', h: 'वक्रिणः अस्ताः च ग्रहाः: कदा आरभ्य कदा पर्यन्तम्', nat: 'जन्मकाले', natN: 'जन्मकुण्डली न परिवर्तते। यः ग्रहः जन्मकाले वक्री अस्तः वा आसीत्, तस्य फलं जीवनपर्यन्तं मन्यते।', non: 'जन्मकाले कोऽपि ग्रहः वक्री अस्तः वा न आसीत्।',
+    now: 'इदानीम् आकाशे (गोचरः)', nowN: 'एतत् कतिपयदिनानि मासान् वा तिष्ठति, सर्वेषां कृते समानं भवति।', ft: '{a} तः {b} पर्यन्तम्', till: 'इदानीं, {b} पर्यन्तम्', nx: 'आगामी: {a} तः {b} पर्यन्तम्', dist: 'सूर्यात् {x}°', al: '{P} सदा विपरीतगत्या चलतः।',
+    an: 'जन्मतः पूर्वजेभ्यः वा?', anT: 'ग्रहाणां स्थानम् अंशः वक्रत्वम् अस्तत्वं च सर्वं भवतः जन्मदिनात् समयात् स्थानात् च भवति। एतत् पूर्वजेभ्यः न आगच्छति। परम्परायां केवलं पितृदोषः पूर्वजैः सह योज्यते।',
+    ac: 'कियत् शुद्धम्?', acT: 'अंशाः स्विस-एफेमेरिस्-गणनया 1900 तः 2099 पर्यन्तं परीक्षिताः: ग्रहाणाम् अन्तरं 5 विकलाभ्यः न्यूनम् (1 अंशः = 3,600 विकलाः)।', acL: 'लग्नं प्रति 4 निमेषेषु प्रायः 1 अंशम् अग्रे गच्छति, अतः जन्मनः शुद्धः समयः अत्यावश्यकः।' },
+  ta: { mu: 'திருமணம், புதுமனை புகுவிழா முகூர்த்தங்களில் {J}, {V} இரண்டும் கண்ணுக்குத் தெரியாத நாட்களில் மட்டுமே அஸ்தங்கமாகக் கணக்கிடப்படுகின்றன. இந்த ஜாதகத்தின் இடப்படி: {x}. ஜாதகத்தில் இது சூரியனிலிருந்து உள்ள தூரத்தால் கணக்கிடப்படுகிறது ({J} 11°, {V} 10°, வக்ரத்தில் 8°); அதனால் தேதிகளில் சிறிய வேறுபாடு இருக்கும்.', h: 'வக்ர, அஸ்தங்க கிரகங்கள்: எப்போது முதல் எப்போது வரை', nat: 'பிறந்த நேரத்தில்', natN: 'பிறந்த ஜாதகம் மாறாது. பிறக்கும்போது வக்ரமாகவோ அஸ்தங்கமாகவோ இருந்த கிரகத்தின் பலன் வாழ்நாள் முழுவதும் கணக்கில் கொள்ளப்படுகிறது.', non: 'பிறந்த நேரத்தில் எந்தக் கிரகமும் வக்ரமாகவோ அஸ்தங்கமாகவோ இல்லை.',
+    now: 'இப்போது வானில் (கோசாரம்)', nowN: 'இது சில நாட்கள் அல்லது மாதங்கள் மட்டுமே; எல்லோருக்கும் ஒரே நேரத்தில் வரும்.', ft: '{a} முதல் {b} வரை', till: 'இப்போது, {b} வரை', nx: 'அடுத்தது: {a} முதல் {b} வரை', dist: 'சூரியனிலிருந்து {x}°', al: '{P} எப்போதும் பின்னோக்கி நகரும்.',
+    an: 'பிறப்பிலிருந்தா, முன்னோரிடமிருந்தா?', anT: 'கிரகங்களின் இடம், பாகை, வக்ரம், அஸ்தங்கம் எல்லாம் உங்கள் பிறந்த நாள், நேரம், இடத்திலிருந்து வருகின்றன. இவை முன்னோரிடமிருந்து வருவதில்லை. மரபில் பித்ரு தோஷம் மட்டுமே முன்னோருடன் தொடர்புபடுத்தப்படுகிறது.',
+    ac: 'எவ்வளவு துல்லியம்?', acT: 'பாகைகள் 1900 முதல் 2099 வரை Swiss Ephemeris உடன் ஒப்பிட்டுச் சரிபார்க்கப்பட்டவை: கிரகங்களில் வேறுபாடு 5 ஆர்க்-வினாடிக்கும் குறைவு (1 பாகை = 3,600 ஆர்க்-வினாடி).', acL: 'லக்னம் ஒவ்வொரு 4 நிமிடத்துக்கும் சுமார் 1 பாகை நகர்கிறது; அதனால் சரியான பிறந்த நேரம் மிக முக்கியம்.' },
+  te: { mu: 'వివాహం, గృహప్రవేశ ముహూర్తాల్లో {J}, {V} కంటికి కనిపించని రోజుల్లో మాత్రమే అస్తంగతంగా లెక్కిస్తారు. ఈ జాతకం స్థలం ప్రకారం: {x}. జాతకంలో దీన్ని సూర్యుడి నుంచి దూరంతో లెక్కిస్తారు ({J} 11°, {V} 10°, వక్రంలో 8°), కాబట్టి తేదీల్లో కొద్ది తేడా ఉంటుంది.', h: 'వక్ర, అస్తంగత గ్రహాలు: ఎప్పటి నుంచి ఎప్పటి వరకు', nat: 'పుట్టిన సమయంలో', natN: 'జన్మ జాతకం మారదు. పుట్టినప్పుడు వక్రంలో లేదా అస్తంగతంలో ఉన్న గ్రహం ప్రభావం జీవితాంతం ఉంటుందని భావిస్తారు.', non: 'పుట్టిన సమయంలో ఏ గ్రహమూ వక్రంలో లేదా అస్తంగతంలో లేదు.',
+    now: 'ఇప్పుడు ఆకాశంలో (గోచారం)', nowN: 'ఇది కొన్ని రోజులు లేదా నెలలు మాత్రమే ఉంటుంది, అందరికీ ఒకేసారి వస్తుంది.', ft: '{a} నుంచి {b} వరకు', till: 'ఇప్పుడు, {b} వరకు', nx: 'తర్వాతది: {a} నుంచి {b} వరకు', dist: 'సూర్యుడి నుంచి {x}°', al: '{P} ఎప్పుడూ వెనక్కి కదులుతాయి.',
+    an: 'పుట్టుకతోనా, పూర్వీకుల నుంచా?', anT: 'గ్రహాల స్థానం, డిగ్రీలు, వక్రం, అస్తంగతం అన్నీ మీ పుట్టిన రోజు, సమయం, స్థలం నుంచే వస్తాయి. ఇవి పూర్వీకుల నుంచి రావు. సంప్రదాయంలో పితృ దోషాన్ని మాత్రమే పూర్వీకులతో ముడిపెడతారు.',
+    ac: 'ఎంత ఖచ్చితం?', acT: 'డిగ్రీలను 1900 నుంచి 2099 వరకు Swiss Ephemeris తో సరిచూశాం: గ్రహాల్లో తేడా 5 ఆర్క్-సెకన్ల కంటే తక్కువ (1 డిగ్రీ = 3,600 ఆర్క్-సెకన్లు).', acL: 'లగ్నం ప్రతి 4 నిమిషాలకు సుమారు 1 డిగ్రీ ముందుకు కదులుతుంది, కాబట్టి సరైన పుట్టిన సమయం చాలా ముఖ్యం.' },
+  kn: { mu: 'ಮದುವೆ ಮತ್ತು ಗೃಹಪ್ರವೇಶದ ಮುಹೂರ್ತದಲ್ಲಿ {J}, {V} ಕಣ್ಣಿಗೆ ಕಾಣದ ದಿನಗಳಲ್ಲಿ ಮಾತ್ರ ಅಸ್ತ ಎಂದು ಎಣಿಸುತ್ತಾರೆ. ಈ ಜಾತಕದ ಸ್ಥಳದ ಪ್ರಕಾರ: {x}. ಜಾತಕದಲ್ಲಿ ಇದನ್ನು ಸೂರ್ಯನಿಂದ ದೂರದ ಮೇಲೆ ಎಣಿಸುತ್ತಾರೆ ({J} 11°, {V} 10°, ವಕ್ರವಾದರೆ 8°), ಆದ್ದರಿಂದ ದಿನಾಂಕಗಳಲ್ಲಿ ಸ್ವಲ್ಪ ವ್ಯತ್ಯಾಸ ಇರುತ್ತದೆ.', h: 'ವಕ್ರ ಮತ್ತು ಅಸ್ತ ಗ್ರಹಗಳು: ಯಾವಾಗಿನಿಂದ ಯಾವಾಗಿನವರೆಗೆ', nat: 'ಹುಟ್ಟಿದ ಸಮಯದಲ್ಲಿ', natN: 'ಜನ್ಮ ಜಾತಕ ಬದಲಾಗುವುದಿಲ್ಲ. ಹುಟ್ಟಿದಾಗ ವಕ್ರ ಅಥವಾ ಅಸ್ತವಾಗಿದ್ದ ಗ್ರಹದ ಪರಿಣಾಮ ಜೀವನಪೂರ್ತಿ ಇರುತ್ತದೆ ಎಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ.', non: 'ಹುಟ್ಟಿದ ಸಮಯದಲ್ಲಿ ಯಾವ ಗ್ರಹವೂ ವಕ್ರ ಅಥವಾ ಅಸ್ತವಾಗಿರಲಿಲ್ಲ.',
+    now: 'ಈಗ ಆಕಾಶದಲ್ಲಿ (ಗೋಚಾರ)', nowN: 'ಇದು ಕೆಲವು ದಿನ ಅಥವಾ ತಿಂಗಳು ಮಾತ್ರ ಇರುತ್ತದೆ, ಎಲ್ಲರಿಗೂ ಒಂದೇ ಸಮಯದಲ್ಲಿ ಬರುತ್ತದೆ.', ft: '{a} ರಿಂದ {b} ವರೆಗೆ', till: 'ಈಗ, {b} ವರೆಗೆ', nx: 'ಮುಂದಿನದು: {a} ರಿಂದ {b} ವರೆಗೆ', dist: 'ಸೂರ್ಯನಿಂದ {x}°', al: '{P} ಯಾವಾಗಲೂ ಹಿಂದಕ್ಕೆ ಚಲಿಸುತ್ತವೆ.',
+    an: 'ಹುಟ್ಟಿನಿಂದಲೋ, ಪೂರ್ವಜರಿಂದಲೋ?', anT: 'ಗ್ರಹಗಳ ಸ್ಥಾನ, ಅಂಶ, ವಕ್ರ ಮತ್ತು ಅಸ್ತ ಎಲ್ಲವೂ ನಿಮ್ಮ ಹುಟ್ಟಿದ ದಿನ, ಸಮಯ ಮತ್ತು ಸ್ಥಳದಿಂದ ಬರುತ್ತವೆ. ಇವು ಪೂರ್ವಜರಿಂದ ಬರುವುದಿಲ್ಲ. ಸಂಪ್ರದಾಯದಲ್ಲಿ ಪಿತೃ ದೋಷವನ್ನು ಮಾತ್ರ ಪೂರ್ವಜರೊಂದಿಗೆ ಸಂಬಂಧಿಸಲಾಗುತ್ತದೆ.',
+    ac: 'ಎಷ್ಟು ನಿಖರ?', acT: 'ಅಂಶಗಳನ್ನು 1900 ರಿಂದ 2099 ವರೆಗೆ Swiss Ephemeris ಜೊತೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ: ಗ್ರಹಗಳಲ್ಲಿ ವ್ಯತ್ಯಾಸ 5 ಆರ್ಕ್-ಸೆಕೆಂಡ್‌ಗಿಂತ ಕಡಿಮೆ (1 ಅಂಶ = 3,600 ಆರ್ಕ್-ಸೆಕೆಂಡ್).', acL: 'ಲಗ್ನ ಪ್ರತಿ 4 ನಿಮಿಷಕ್ಕೆ ಸುಮಾರು 1 ಅಂಶ ಮುಂದೆ ಸಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಹುಟ್ಟಿದ ಸರಿಯಾದ ಸಮಯ ಬಹಳ ಮುಖ್ಯ.' },
+  ml: { mu: 'വിവാഹം, ഗൃഹപ്രവേശം എന്നിവയുടെ മുഹൂർത്തത്തിൽ {J}, {V} എന്നിവ കണ്ണിന് കാണാത്ത ദിവസങ്ങളിൽ മാത്രമാണ് മൗഢ്യമായി കണക്കാക്കുന്നത്. ഈ ജാതകത്തിന്റെ സ്ഥലം അനുസരിച്ച്: {x}. ജാതകത്തിൽ ഇത് സൂര്യനിൽ നിന്നുള്ള ദൂരം കൊണ്ടാണ് കണക്കാക്കുന്നത് ({J} 11°, {V} 10°, വക്രത്തിൽ 8°), അതിനാൽ തീയതികളിൽ ചെറിയ വ്യത്യാസം ഉണ്ടാകും.', h: 'വക്രവും മൗഢ്യവുമുള്ള ഗ്രഹങ്ങൾ: എപ്പോൾ മുതൽ എപ്പോൾ വരെ', nat: 'ജനനസമയത്ത്', natN: 'ജനന ജാതകം മാറുന്നില്ല. ജനിക്കുമ്പോൾ വക്രത്തിലോ മൗഢ്യത്തിലോ ആയിരുന്ന ഗ്രഹത്തിന്റെ ഫലം ജീവിതകാലം മുഴുവൻ നിലനിൽക്കുന്നതായി കണക്കാക്കുന്നു.', non: 'ജനനസമയത്ത് ഒരു ഗ്രഹവും വക്രത്തിലോ മൗഢ്യത്തിലോ ആയിരുന്നില്ല.',
+    now: 'ഇപ്പോൾ ആകാശത്ത് (ഗോചരം)', nowN: 'ഇത് കുറച്ച് ദിവസമോ മാസമോ മാത്രം; എല്ലാവർക്കും ഒരേ സമയത്ത് വരുന്നു.', ft: '{a} മുതൽ {b} വരെ', till: 'ഇപ്പോൾ, {b} വരെ', nx: 'അടുത്തത്: {a} മുതൽ {b} വരെ', dist: 'സൂര്യനിൽ നിന്ന് {x}°', al: '{P} എപ്പോഴും പിന്നോട്ട് നീങ്ങുന്നു.',
+    an: 'ജന്മനാലോ, പൂർവികരിൽ നിന്നോ?', anT: 'ഗ്രഹങ്ങളുടെ സ്ഥാനം, ഡിഗ്രി, വക്രം, മൗഢ്യം എന്നിവയെല്ലാം നിങ്ങളുടെ ജനനത്തീയതി, സമയം, സ്ഥലം എന്നിവയിൽ നിന്നാണ് വരുന്നത്. ഇവ പൂർവികരിൽ നിന്ന് വരുന്നതല്ല. പാരമ്പര്യത്തിൽ പിതൃദോഷം മാത്രമാണ് പൂർവികരുമായി ബന്ധപ്പെടുത്തുന്നത്.',
+    ac: 'എത്ര കൃത്യമാണ്?', acT: 'ഡിഗ്രികൾ 1900 മുതൽ 2099 വരെ Swiss Ephemeris-മായി ഒത്തുനോക്കിയതാണ്: ഗ്രഹങ്ങളിൽ വ്യത്യാസം 5 ആർക്-സെക്കൻഡിൽ താഴെ (1 ഡിഗ്രി = 3,600 ആർക്-സെക്കൻഡ്).', acL: 'ലഗ്നം ഓരോ 4 മിനിറ്റിലും ഏകദേശം 1 ഡിഗ്രി മുന്നോട്ട് നീങ്ങുന്നു, അതിനാൽ കൃത്യമായ ജനനസമയം ഏറ്റവും പ്രധാനമാണ്.' },
+  ur: { mu: 'شادی اور گرہ پرویش کے مہورت میں {J} اور {V} کو تبھی اَست گنتے ہیں جب وہ آنکھوں سے نظر نہ آئیں۔ اس کنڈلی کی جگہ کے حساب سے: {x}۔ کنڈلی میں یہ سورج سے دوری سے گنا جاتا ہے ({J} 11°، {V} 10°، وکری ہو تو 8°)، اس لیے تاریخوں میں تھوڑا فرق ہوتا ہے۔', h: 'وکری اور اَست سیارے: کب سے کب تک', nat: 'پیدائش کے وقت', natN: 'پیدائشی کنڈلی نہیں بدلتی۔ جو سیارہ پیدائش کے وقت وکری یا اَست تھا، اس کا یہ اثر زندگی بھر مانا جاتا ہے۔', non: 'پیدائش کے وقت کوئی سیارہ وکری یا اَست نہیں تھا۔',
+    now: 'ابھی آسمان میں (گوچر)', nowN: 'یہ کچھ دن یا مہینے کا ہوتا ہے اور سب لوگوں پر ایک ساتھ آتا ہے۔', ft: '{a} سے {b} تک', till: 'ابھی، {b} تک', nx: 'اگلا: {a} سے {b} تک', dist: 'سورج سے {x}°', al: '{P} ہمیشہ الٹی چال چلتے ہیں۔',
+    an: 'پیدائش سے یا آباؤ اجداد سے؟', anT: 'سیاروں کی جگہ، ڈگری، وکری اور اَست، سب آپ کی پیدائش کے دن، وقت اور جگہ سے بنتے ہیں۔ یہ آباؤ اجداد سے نہیں آتے۔ روایت میں صرف پتر دوش کو آباؤ اجداد سے جوڑا جاتا ہے۔',
+    ac: 'کتنا صحیح ہے؟', acT: 'ڈگری کی جانچ سوئس ایفیمیرس سے 1900 سے 2099 تک کی گئی ہے: سیاروں میں فرق 5 آرک سیکنڈ سے کم ہے (1 ڈگری = 3,600 آرک سیکنڈ)۔', acL: 'لگن ہر 4 منٹ میں تقریباً 1 ڈگری آگے بڑھتا ہے، اس لیے پیدائش کا صحیح وقت سب سے ضروری ہے۔' }
+};
+// steps in days for the search, each shorter than the shortest stretch of that planet: [retrograde, combust]
+const GSTEP31 = { Moon: [1, 0.5], Mars: [20, 12], Mercury: [6, 3], Jupiter: [30, 7], Venus: [12, 2], Saturn: [30, 7] };
+const gSid31 = (p, j) => A.bodySid(p, j, 'mean');
+const gRet31 = p => j => p !== 'Moon' && khAng(gSid31(p, j + 0.5), gSid31(p, j - 0.5)) < 0;   // the day around the moment, as in the planet table
+const gCom31 = p => { const r = gRet31(p), o = KH_ORB[p] || [A.COMBUST[p], A.COMBUST[p]]; return j => Math.abs(khAng(gSid31(p, j), gSid31('Sun', j))) < o[r(j) ? 1 : 0]; };
+// f changes between a and b: the moment, to a minute
+function gEdge31(f, a, b) { const fa = f(a); for (let k = 0; k < 40 && Math.abs(b - a) > 6e-4; k++) { const m = (a + b) / 2; if (f(m) === fa) a = m; else b = m; } return (a + b) / 2; }
+// the stretch in which f holds at j; when it does not hold there: the next one, if it is asked for
+function gSpan31(f, j, step, next) {
+  let a = j, start; const on = f(j);
+  if (on) { let k = 0; while (f(a) && k++ < 400) a -= step; start = gEdge31(f, a, a + step); a = j; }
+  else { if (!next) return null; let k = 0; while (!f(a)) { a += step; if (++k * step > 900) return null; } start = gEdge31(f, a - step, a); }
+  let k = 0; while (f(a) && k++ < 400) a += step;
+  return { on, start, end: gEdge31(f, a - step, a) };
+}
+// the days for a wedding or a new house go by sight (taraAst31 in tools.js): the running or next hidden stretch of Jupiter and of Venus, at the place of the chart
+const gSee31 = (X, T, j, only) => { const l = ['Jupiter', 'Venus'].filter(p => !only || p === only).map(p => { const z = taraAst31(p, j, j + 700, X.c.input).sort((a, b) => a.a - b.a)[0]; return z ? `${X.P(p)} ${fill22(T.ft, { a: X.f(z.a), b: X.f(z.b) })}` : ''; }).filter(Boolean); return l.length ? fill22(T.mu, { J: X.P('Jupiter'), V: X.P('Venus'), x: l.join('; ') }) : ''; };
+const G5 = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+// at birth: only the planets that were retrograde or combust, as the planet table says it
+function gNatal31(c) {
+  const key = `${c.jd}|${c.input.ayan || ''}`; if (gNatal31.k === key) return gNatal31.v; const out = [];
+  for (const p of ['Moon', ...G5]) {
+    const q = c.planets[p], [s1, s2] = GSTEP31[p], at = f => f(c.jd) ? c.jd : [0.02, -0.02, 0.2, -0.2].map(d => c.jd + d).find(f);   // within minutes of a change the two sides may differ
+    const r = q.retro ? gRet31(p) : null, m = q.combust ? gCom31(p) : null, jr = r && at(r), jm = m && at(m);
+    if (q.retro || q.combust) out.push({ p, r: jr ? gSpan31(r, jr, s1) : null, m: jm ? gSpan31(m, jm, s2) : null });
+  }
+  gNatal31.k = key; gNatal31.v = out; return out;
+}
+// in the sky at the moment j: what holds now and until when, or the next time
+function gNow31(j) {
+  const key = Math.floor(j * 24) + '|' + A.getAyanMode(); if (gNow31.k === key) return gNow31.v;
+  const v = Object.fromEntries(G5.map(p => [p, { r: gSpan31(gRet31(p), j, GSTEP31[p][0], true), m: gSpan31(gCom31(p), j, GSTEP31[p][1], true) }])); gNow31.k = key; gNow31.v = v; return v;
+}
+const gT31 = l => L22(G31, l || ui), gPos31 = (X, s, d) => `${X.S(s)} ${dm(d)}`;
+function gNatLines31(X, only) {
+  const c = X.c, T = gT31(X.lang), U = k => (UI[X.lang] && UI[X.lang][k]) || t(k), W = (z, w) => `${w}, ${fill22(T.ft, { a: X.f(z.start), b: X.f(z.end) })}`;
+  const l = gNatal31(c).filter(z => !only || z.p === only).map(z => { const q = c.planets[z.p]; return `${X.P(z.p)} (${gPos31(X, q.sign, q.deg)}): ${[q.retro ? (z.r ? W(z.r, U('vakriW')) : U('vakriW')) : '', q.combust ? `${z.m ? W(z.m, U('asatW')) : U('asatW')} (${fill22(T.dist, { x: Math.abs(khAng(q.lon, c.planets.Sun.lon)).toFixed(1) })})` : ''].filter(Boolean).join('; ')}`; });
+  return l.length ? l : only ? [`${X.P(only)} (${gPos31(X, c.planets[only].sign, c.planets[only].deg)})`] : [T.non];
+}
+function gNowLines31(X, only) {
+  const T = gT31(X.lang), U = k => (UI[X.lang] && UI[X.lang][k]) || t(k), j = now31(X.c) > X.c.jd ? A.dateToJd(new Date()) : X.c.jd, G = gNow31(j), S = z => !z ? '–' : z.on ? fill22(T.till, { b: X.f(z.end) }) : fill22(T.nx, { a: X.f(z.start), b: X.f(z.end) });
+  return (only ? [only] : G5).map(p => { const L = p === 'Ketu' ? A.rev(A.bodySid('Rahu', j, X.c.input.nodeMode) + 180) : A.bodySid(p, j, X.c.input.nodeMode); if (!G[p]) return `${X.P(p)} (${gPos31(X, Math.floor(L / 30), L % 30)})`; return `${X.P(p)} (${gPos31(X, Math.floor(L / 30), L % 30)}): ${U('vakriW')}: ${S(G[p].r)}; ${U('asatW')}: ${S(G[p].m)}`; });
+}
+// the block on the page of the planets, in both views
+function renderGati31() {
+  const box = $('#gatiBox'); if (!box || !chart) return; const X = ctx23(), T = gT31(), c = chart, j = A.dateToJd(new Date()), G = gNow31(j), nd = c.input.nodeMode !== 'true', d = dosh23(c).find(z => z.k === 'pitra');
+  const S = z => !z ? '–' : z.on ? `<span class="tag">${esc(fill22(T.till, { b: X.f(z.end) }))}</span>` : esc(fill22(T.nx, { a: X.f(z.start), b: X.f(z.end) }));
+  const rows = A.ALL.map(p => { const L = p === 'Ketu' ? A.rev(A.bodySid('Rahu', j, c.input.nodeMode) + 180) : A.bodySid(p, j, c.input.nodeMode), node = p === 'Rahu' || p === 'Ketu', g = G[p];
+    return `<tr><td data-l="${esc(t('colPlanet'))}"><span class="dot pc-${p}"></span><b>${esc(X.P(p))}</b></td><td data-l="${esc(t('colSign'))}">${esc(gPos31(X, Math.floor(L / 30), L % 30))}</td><td data-l="${esc(t('cVk'))}"${g || (node && nd) ? '' : ' class="nil"'}>${g ? S(g.r) : node && nd ? esc(t('nodeVk')) : '–'}</td><td data-l="${esc(t('cAs'))}"${g ? '' : ' class="nil"'}>${g ? S(g.m) : '–'}</td></tr>`; }).join('');
+  box.innerHTML = `<h3>${esc(T.h)}</h3>` + (isNow23() ? '' : cards23(X, [{ h: T.nat, q1: T.natN, q2: [...gNatLines31(X), nd ? fill22(T.al, { P: X.pl(['Rahu', 'Ketu']) }) : ''], q3: gNatal31(c).flatMap(z => [c.planets[z.p].retro ? X.b('YW', 're', 0, { P: X.P(z.p) }) : '', c.planets[z.p].combust ? X.b('YW', z.p === 'Mercury' ? 'cbM' : 'cb', 0, { P: X.P(z.p), d: d1(sunGap31(c, z.p)), L: cbLim31(c, z.p) }) : '']).filter(Boolean) }], 'one'))
+    + `<div class="s3g one"><div class="s3c"><div class="s3h"><h4>${esc(T.now)}</h4></div><div class="s3q"><b>${esc(X.u('q1'))}</b><p>${esc(T.nowN)}</p></div><div class="scroll"><table class="mini duo31 gt"><thead><tr><th>${esc(t('colPlanet'))}</th><th>${esc(t('colSign'))}</th><th>${esc(t('cVk'))}</th><th>${esc(t('cAs'))}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small muted">${esc(gSee31(X, T, j))}</p></div></div>`
+    + cards23(X, [isNow23() || !d ? null : { h: T.an, ql: { 1: '' }, q1: T.anT, q2: X.b('D', d.st, 0, { D: DNAME23(X.lang, 'pitra') }), after: `<p><button type="button" class="btn ghost sm" data-go="s-dosh">${esc(t('secDosh'))}</button></p>` }, { h: T.ac, ql: { 1: '' }, q1: [T.acT, T.acL] }], 'one');
+}
+XR['s-planets'] = renderGati31;
+
 // ===================== 3.1.0: Gand Mool, Panchak and Bhadra, Papasamya and dasha sandhi, naming, a picture to share, Shodhya Pinda, more dashas =====================
 // ---------- Gand Mool: the Moon in one of the six stars that touch a junction of fire and water signs ----------
 const GM31 = [0, 8, 9, 17, 18, 26];
@@ -28880,11 +29075,12 @@ function shodhana31(c) {
   return (c._sh31 = { by: out, sum });
 }
 // ---------- the other conditional dashas of BPHS ch. 46, each with its condition ----------
+// (two verses are read in two ways; here as in Jagannatha Hora: Panchottari by the twelfth part alone, Dwisaptati by the lords of houses 1 and 7 in each other's house)
 const CD31 = {
-  pan: { lords: [['Sun', 12], ['Mercury', 13], ['Saturn', 14], ['Mars', 15], ['Venus', 16], ['Moon', 17], ['Jupiter', 18]], seed: 16, ok: c => c.lagna === 3 && Math.floor(c.lagnaDeg / 2.5) === 0 },
+  pan: { lords: [['Sun', 12], ['Mercury', 13], ['Saturn', 14], ['Mars', 15], ['Venus', 16], ['Moon', 17], ['Jupiter', 18]], seed: 16, ok: c => A.varga(c.ascSid, 12) === 3 },
   sha: { lords: [['Sun', 5], ['Moon', 5], ['Venus', 10], ['Mercury', 10], ['Jupiter', 20], ['Mars', 20], ['Saturn', 30]], seed: 26, ok: c => c.d9Lagna === c.lagna },
   cha: { lords: [['Sun', 12], ['Moon', 12], ['Mars', 12], ['Mercury', 12], ['Jupiter', 12], ['Venus', 12], ['Saturn', 12]], seed: 14, ok: c => c.planets[A.SIGN_LORD[(c.lagna + 9) % 12]].house === 10 },
-  dwi: { lords: [['Sun', 9], ['Moon', 9], ['Mars', 9], ['Mercury', 9], ['Jupiter', 9], ['Venus', 9], ['Saturn', 9], ['Rahu', 9]], seed: 18, ok: c => [1, 7].includes(c.planets[A.SIGN_LORD[c.lagna]].house) },
+  dwi: { lords: [['Sun', 9], ['Moon', 9], ['Mars', 9], ['Mercury', 9], ['Jupiter', 9], ['Venus', 9], ['Saturn', 9], ['Rahu', 9]], seed: 18, ok: c => c.planets[A.SIGN_LORD[c.lagna]].house === 7 || c.planets[A.SIGN_LORD[(c.lagna + 6) % 12]].house === 1 },
   shs: { lords: [['Jupiter', 10], ['Sun', 10], ['Mars', 10], ['Moon', 6], ['Mercury', 6], ['Venus', 6], ['Saturn', 6], ['Rahu', 6]], grp: [3, 4, 3, 4, 3, 4, 3, 4], ok: c => c.planets.Sun.house === 1 },
   shd: { lords: [['Moon', 1], ['Sun', 2], ['Jupiter', 3], ['Mars', 4], ['Mercury', 5], ['Saturn', 6], ['Venus', 7], ['Rahu', 8]], seed: 21, ok: c => { const f = A.dayFrame(c), odd = c.lagna % 2 === 0, sun = odd === (c.lagnaDeg < 15); return f ? (f.isDay ? sun : !sun) : false; } }
 };
@@ -29169,9 +29365,10 @@ function pcStats(img, r, M, P) {
   for (let i = 0; i < n * n; i++) if (inn[i]) { tot++; if (!P.ok[i]) { out++; continue; } const g = P.g[i]; m++; s += g; if (g > 246) hot++; if (i % 5 === 0) hf.push(Math.abs(a[i] - b[i]) / Math.max(20, b[i])); }
   hf.sort((x, y) => x - y); const L = r.L, len = Math.hypot(L[9][0] - L[0][0], L[9][1] - L[0][1]), q = i => Math.hypot(L[i][0] - L[0][0], L[i][1] - L[0][1]);
   const fold = [[8, 5], [12, 9], [16, 13], [20, 17]].filter(([t, k]) => q(t) < 1.32 * q(k)).length, outL = L.map(([x, y]) => x < -0.01 * img.w || y < -0.01 * img.h || x > 1.01 * img.w || y > 1.01 * img.h);
-  return { mean: s / Math.max(1, m), hot: hot / Math.max(1, m), sharp: hf[Math.floor(hf.length * 0.9)] || 0, len, out: out / tot, fold, palmCut: PC_K.some(i => outL[i]), fingerCut: [4, 8, 12, 16, 20].filter(i => outL[i]).length };
+  return { mean: s / Math.max(1, m), hot: hot / Math.max(1, m), sharp: hf[Math.floor(hf.length * 0.9)] || 0, len, out: out / tot, fold, palmCut: PC_K.some(i => i && outL[i]), fingerCut: [4, 8, 12, 16, 20].filter(i => outL[i]).length };
 }
-// the first thing that is wrong with the photo, or '' when it can be read
+// the first thing that is wrong with the photo, or '' when it can be read. The point of the wrist itself may lie a little below the edge
+// of the photo, as in many phone photos: what counts is that the inside of the palm is in the picture (3.1.1)
 function pcFault(r, M, st) {
   if (!r) return 'nohand';
   if (st.palmCut || st.out > 0.03) return 'cut';
@@ -29882,15 +30079,15 @@ BV_AND.ur = " اور ";
 
 // ===================== 3.1.1: the list of all pages on a phone (Menu), a search in it, and a hint where a table is wider than the screen =====================
 const V311 = {
-  en: { menuT: 'Menu', menuQ: 'Find a page, e.g. {x}', menuNone: 'No page with this name. Try another word.', swipeT: 'Slide sideways to see the rest', balPts: 'By points alone (Shadbala), {P} is highest and {Q} is lowest.', balWhy: 'Before a planet is called strong or weak, its sign and its distance from the Sun are looked at too, so the names can differ from the points.', mhSeason: "Skip Kharmas, Chaturmas, adhik maas, Pitru Paksha and Guru-Shukra asta", mhSkipT: "Left out, because by tradition this work is not kept then:", mhNext: "The next open time begins on {d}.", mhJoint: 'Also left out, whatever the season: the first quarter of {A} and {B} and the last quarter of {C}, where one sign ends and the next begins.', mhStrict: 'This list keeps to {W}, the weekdays held better for this work. A printed almanac may take other weekdays too, so it can show more days.', mhR: {"mas": "{M} month (new moon to new moon)", "khar": "Kharmas (Sun in {S})", "chatur": "Chaturmas (Devshayani to Dev Uthani Ekadashi)", "adhik": "Adhik maas (the extra month)", "pitru": "Pitru Paksha (the fortnight of shraddha)", "guru": "Guru asta (Jupiter hidden near the Sun)", "shukra": "Shukra asta (Venus hidden near the Sun)", "hol": "Holashtak (eight days before Holi, kept in north India)", "dak": "Dakshinayan (Sun from Karka to Dhanu)"}, mhSelf: "By tradition these days are good in themselves, and many families choose them even without a muhurta:", nkT: "Match by birth star only", nkNote: "For when the birth time of one or both is not known. Choose the star and its quarter (charan). If the star is not known either, choose the quarter whose letter begins the name.", nkBl: "Groom's star", nkGl: "Bride's star", nkBtn: "Count the points", nkPick: "Choose the star of both.", nkMore: "These are only the 36 points of the stars. Manglik, house 7 and the dasha need the full birth details: fill the form above for them.", nkTwo: "In this quarter the Vashya changes halfway, so the full kundli may give {a} or {b} points.", calYr: "All fasts and festivals of {y}", calShut: "Big works such as a wedding are by tradition not kept on these days:" },
-  hn: { menuT: 'Menu', menuQ: 'Page khojein, jaise {x}', menuNone: 'Is naam ka koi page nahi mila. Doosra shabd likhein.', swipeT: 'Baaki dekhne ke liye side mein sarkaayein', balPts: 'Sirf ankon (Shadbala) mein sabse upar {P} hai aur sabse neeche {Q}.', balWhy: 'Mazboot ya kamzor kehne se pehle grah ki rashi aur Surya se doori bhi dekhi jaati hai, isliye naam ankon se alag ho sakte hain.', mhSeason: "Kharmas, Chaturmas, adhik maas, Pitru Paksha aur Guru-Shukra asta chhodein", mhSkipT: "Yeh din chhode gaye, kyonki parampara mein tab yeh kaam nahi rakhte:", mhNext: "Agla khula samay {d} se shuru hota hai.", mhJoint: 'Saal bhar yeh bhi chhode gaye: {A} aur {B} ka pehla charan aur {C} ka aakhri charan, jahan ek rashi khatm hokar doosri shuru hoti hai.', mhStrict: 'Is soochi mein sirf {W} hain, jo is kaam ke liye behtar maane jaate hain. Chhape panchang mein doosre vaar bhi ho sakte hain, isliye wahan zyada din dikh sakte hain.', mhR: {"mas": "{M} maas (Amavasya se Amavasya tak)", "khar": "Kharmas (Surya {S} mein)", "chatur": "Chaturmas (Devshayani se Dev Uthani Ekadashi tak)", "adhik": "Adhik maas", "pitru": "Pitru Paksha (shraddh ke din)", "guru": "Guru asta (Guru Surya ke paas, dikhta nahi)", "shukra": "Shukra asta (Shukra Surya ke paas, dikhta nahi)", "hol": "Holashtak (Holi se pehle ke aath din, Uttar Bharat mein)", "dak": "Dakshinayan (Surya Kark se Dhanu tak)"}, mhSelf: "Yeh din parampara mein apne aap shubh maane jaate hain. Kai parivaar inhe bina muhurat dekhe bhi chunte hain:", nkT: "Sirf janm nakshatra se gun milan", nkNote: "Jab ek ya dono ka janm samay pata na ho. Nakshatra aur charan chunein. Nakshatra bhi pata na ho to woh charan chunein jiske akshar se naam shuru hota hai.", nkBl: "Var ka nakshatra", nkGl: "Kanya ka nakshatra", nkBtn: "Gun ginein", nkPick: "Dono ke nakshatra chunein.", nkMore: "Yeh sirf nakshatra ke 36 gun hain. Manglik, ghar 7 aur dasha ke liye poori janm jaankari chahiye: uske liye upar wala form bharein.", nkTwo: "Is charan ke beech mein Vashya badalta hai, isliye poori kundli se {a} ya {b} gun aa sakte hain.", calYr: "{y} ke saare vrat aur tyohaar", calShut: "Vivah jaise bade kaam parampara mein in dinon nahi rakhte:" },
-  hi: { menuT: 'मेन्यू', menuQ: 'पेज खोजें, जैसे {x}', menuNone: 'इस नाम का कोई पेज नहीं मिला। दूसरा शब्द लिखें।', swipeT: 'बाकी देखने के लिए बगल में सरकाएँ', balPts: 'केवल अंकों (षड्बल) में सबसे ऊपर {P} है और सबसे नीचे {Q}।', balWhy: 'मज़बूत या कमज़ोर कहने से पहले ग्रह की राशि और सूर्य से दूरी भी देखी जाती है, इसलिए नाम अंकों से अलग हो सकते हैं।', mhSeason: "खरमास, चातुर्मास, अधिक मास, पितृ पक्ष और गुरु-शुक्र अस्त छोड़ें", mhSkipT: "ये दिन छोड़े गए, क्योंकि परंपरा में तब यह काम नहीं रखते:", mhNext: "अगला खुला समय {d} से शुरू होता है।", mhJoint: 'साल भर ये भी छोड़े गए: {A} और {B} का पहला चरण और {C} का आखिरी चरण, जहाँ एक राशि खत्म होकर दूसरी शुरू होती है।', mhStrict: 'इस सूची में केवल {W} हैं, जो इस काम के लिए बेहतर माने जाते हैं। छपे पंचांग में दूसरे वार भी हो सकते हैं, इसलिए वहाँ ज़्यादा दिन दिख सकते हैं।', mhR: {"mas": "{M} मास (अमावस्या से अमावस्या तक)", "khar": "खरमास (सूर्य {S} में)", "chatur": "चातुर्मास (देवशयनी से देवउठनी एकादशी तक)", "adhik": "अधिक मास", "pitru": "पितृ पक्ष (श्राद्ध के दिन)", "guru": "गुरु अस्त (गुरु सूर्य के पास, दिखता नहीं)", "shukra": "शुक्र अस्त (शुक्र सूर्य के पास, दिखता नहीं)", "hol": "होलाष्टक (होली से पहले के आठ दिन, उत्तर भारत में)", "dak": "दक्षिणायन (सूर्य कर्क से धनु तक)"}, mhSelf: "ये दिन परंपरा में अपने आप शुभ माने जाते हैं। कई परिवार इन्हें बिना मुहूर्त देखे भी चुनते हैं:", nkT: "सिर्फ़ जन्म नक्षत्र से गुण मिलान", nkNote: "जब एक या दोनों का जन्म समय पता न हो। नक्षत्र और चरण चुनें। नक्षत्र भी पता न हो तो वह चरण चुनें जिसके अक्षर से नाम शुरू होता है।", nkBl: "वर का नक्षत्र", nkGl: "कन्या का नक्षत्र", nkBtn: "गुण गिनें", nkPick: "दोनों के नक्षत्र चुनें।", nkMore: "ये सिर्फ़ नक्षत्र के 36 गुण हैं। मांगलिक, घर 7 और दशा के लिए पूरी जन्म जानकारी चाहिए: उसके लिए ऊपर वाला फ़ॉर्म भरें।", nkTwo: "इस चरण के बीच में वश्य बदलता है, इसलिए पूरी कुंडली से {a} या {b} गुण आ सकते हैं।", calYr: "{y} के सारे व्रत और त्योहार", calShut: "विवाह जैसे बड़े काम परंपरा में इन दिनों नहीं रखते:" },
-  sa: { menuT: 'सूची', menuQ: 'पृष्ठम् अन्विष्यतु, यथा {x}', menuNone: 'एतन्नाम्ना किमपि पृष्ठं न लब्धम्। अन्यं शब्दं लिखतु।', swipeT: 'शेषं द्रष्टुं पार्श्वे सारयतु', balPts: 'केवलं बिन्दुभिः (षड्बलेन) {P} सर्वोपरि अस्ति, {Q} सर्वाधः।', balWhy: 'ग्रहः बलवान् दुर्बलः वा इति कथनात् पूर्वं तस्य राशिः सूर्यात् दूरता च अपि दृश्यते, अतः नामानि बिन्दुभ्यः भिन्नानि भवितुम् अर्हन्ति।', mhSeason: "खरमासं चातुर्मास्यम् अधिकमासं पितृपक्षं गुरुशुक्रयोः अस्तं च त्यजतु", mhSkipT: "एते दिवसाः त्यक्ताः, यतः परम्परायां तदा एतत् कार्यं न क्रियते:", mhNext: "अग्रिमः मुक्तः कालः {d} इत्यस्मात् दिनाङ्कात् आरभ्यते।", mhJoint: 'सर्वदा एतदपि त्यक्तम्: {A}, {B} इत्येतयोः प्रथमः चरणः, {C} इत्यस्य अन्तिमः चरणः, यत्र एकः राशिः समाप्यते अन्यः च आरभ्यते।', mhStrict: 'अस्यां सूच्यां केवलम् एते वाराः सन्ति: {W}। एते अस्य कार्यस्य कृते श्रेष्ठाः मन्यन्ते। मुद्रिते पञ्चाङ्गे अन्ये वाराः अपि स्युः, अतः तत्र अधिकाः दिवसाः दृश्येरन्।', mhR: {"mas": "{M} इति मासः (अमावास्यातः अमावास्यां यावत्)", "khar": "खरमासः (सूर्यस्य राशिः {S})", "chatur": "चातुर्मास्यम् (देवशयन्याः देवोत्थानैकादशीं यावत्)", "adhik": "अधिकमासः", "pitru": "पितृपक्षः (श्राद्धदिवसाः)", "guru": "गुरोः अस्तः (गुरुः सूर्यस्य समीपे)", "shukra": "शुक्रस्य अस्तः (शुक्रः सूर्यस्य समीपे)", "hol": "होलाष्टकम् (होलिकायाः पूर्वम् अष्टौ दिवसाः, उत्तरभारते)", "dak": "दक्षिणायनम् (सूर्यः कर्कटात् धनुः यावत्)"}, mhSelf: "एते दिवसाः परम्परायां स्वयमेव शुभाः मन्यन्ते। अनेके परिवाराः मुहूर्तं विनापि एतान् वृण्वन्ति:", nkT: "केवलं जन्मनक्षत्रेण गुणमेलनम्", nkNote: "यदा एकस्य उभयोः वा जन्मसमयः न ज्ञायते। नक्षत्रं चरणं च चिनोतु। नक्षत्रम् अपि न ज्ञायते चेत् यस्य चरणस्य अक्षरेण नाम आरभते तत् चिनोतु।", nkBl: "वरस्य नक्षत्रम्", nkGl: "कन्यायाः नक्षत्रम्", nkBtn: "गुणान् गणयतु", nkPick: "उभयोः नक्षत्रे चिनोतु।", nkMore: "एते केवलं नक्षत्रस्य 36 गुणाः। माङ्गलिकाय सप्तमभावाय दशायै च पूर्णं जन्मविवरणम् आवश्यकम्: तदर्थम् उपरितनं पत्रं पूरयतु।", nkTwo: "अस्य चरणस्य मध्ये वश्यं परिवर्तते, अतः पूर्णकुण्डल्या {a} अथवा {b} गुणाः भवितुम् अर्हन्ति।", calYr: "{y} वर्षस्य सर्वाणि व्रतानि उत्सवाः च", calShut: "विवाहादीनि महाकार्याणि परम्परायाम् एषु दिनेषु न क्रियन्ते:" },
-  ta: { menuT: 'மெனு', menuQ: 'பக்கம் தேடுங்கள், எ.கா. {x}', menuNone: 'இந்தப் பெயரில் பக்கம் இல்லை. வேறு சொல் எழுதிப் பாருங்கள்.', swipeT: 'மீதியைக் காண பக்கவாட்டில் நகர்த்துங்கள்', balPts: 'புள்ளிகளில் (ஷட்பலம்) மட்டும் பார்த்தால் {P} முதலிடம், {Q} கடைசி இடம்.', balWhy: 'ஒரு கிரகம் பலமானது அல்லது பலவீனமானது என்று சொல்வதற்கு முன் அதன் ராசியும் சூரியனிடமிருந்து உள்ள தூரமும் பார்க்கப்படுகின்றன. அதனால் பெயர்கள் புள்ளிகளிலிருந்து மாறலாம்.', mhSeason: "கர்மாஸ், சாதுர்மாஸ்யம், அதிக மாதம், பித்ரு பட்சம், குரு-சுக்கிர அஸ்தமனத்தைத் தவிர்க்கவும்", mhSkipT: "மரபில் அப்போது இந்தச் செயலை வைப்பதில்லை என்பதால் இந்த நாட்கள் விடப்பட்டன:", mhNext: "அடுத்த திறந்த காலம் {d} அன்று தொடங்குகிறது.", mhJoint: 'ஆண்டு முழுவதும் இவையும் விடப்பட்டன: {A}, {B} நட்சத்திரங்களின் முதல் பாதம், {C} நட்சத்திரத்தின் கடைசி பாதம்; அங்கே ஒரு ராசி முடிந்து அடுத்தது தொடங்குகிறது.', mhStrict: 'இந்தப் பட்டியலில் {W} மட்டுமே உள்ளன; இந்தச் செயலுக்கு இவை நல்ல கிழமைகள் எனக் கருதப்படுகின்றன. அச்சிட்ட பஞ்சாங்கத்தில் வேறு கிழமைகளும் இருக்கலாம், அதனால் அங்கே அதிக நாட்கள் தெரியலாம்.', mhR: {"mas": "{M} மாதம் (அமாவாசை முதல் அமாவாசை வரை)", "khar": "கர்மாஸ் (சூரியனின் ராசி {S})", "chatur": "சாதுர்மாஸ்யம் (தேவசயனி முதல் தேவோத்தான ஏகாதசி வரை)", "adhik": "அதிக மாதம்", "pitru": "பித்ரு பட்சம் (சிராத்த நாட்கள்)", "guru": "குரு அஸ்தமனம் (குரு சூரியனுக்கு அருகில்)", "shukra": "சுக்கிர அஸ்தமனம் (சுக்கிரன் சூரியனுக்கு அருகில்)", "hol": "ஹோலாஷ்டகம் (ஹோலிக்கு முந்தைய எட்டு நாட்கள், வட இந்தியாவில்)", "dak": "தட்சிணாயனம் (சூரியன் கடகம் முதல் தனுசு வரை)"}, mhSelf: "இந்த நாட்கள் மரபில் தாமாகவே சுபமானவை எனக் கருதப்படுகின்றன. பல குடும்பங்கள் முகூர்த்தம் பார்க்காமலும் இவற்றைத் தேர்ந்தெடுக்கின்றன:", nkT: "பிறந்த நட்சத்திரத்தால் மட்டும் பொருத்தம்", nkNote: "ஒருவரின் அல்லது இருவரின் பிறந்த நேரம் தெரியாதபோது. நட்சத்திரத்தையும் பாதத்தையும் தேர்ந்தெடுக்கவும். நட்சத்திரமும் தெரியாவிட்டால், பெயர் எந்த எழுத்தில் தொடங்குகிறதோ அந்தப் பாதத்தைத் தேர்ந்தெடுக்கவும்.", nkBl: "மணமகனின் நட்சத்திரம்", nkGl: "மணமகளின் நட்சத்திரம்", nkBtn: "பொருத்தத்தைக் கணக்கிடு", nkPick: "இருவரின் நட்சத்திரத்தையும் தேர்ந்தெடுக்கவும்.", nkMore: "இவை நட்சத்திரத்தின் 36 புள்ளிகள் மட்டுமே. செவ்வாய் தோஷம், 7 ஆம் வீடு, தசைக்கு முழுப் பிறப்பு விவரம் தேவை: அதற்கு மேலே உள்ள படிவத்தை நிரப்பவும்.", nkTwo: "இந்தப் பாதத்தின் நடுவில் வசியம் மாறுகிறது, எனவே முழு ஜாதகத்தில் {a} அல்லது {b} புள்ளிகள் வரலாம்.", calYr: "{y} ஆம் ஆண்டின் அனைத்து விரதங்கள், பண்டிகைகள்", calShut: "திருமணம் போன்ற பெரிய செயல்களை மரபில் இந்த நாட்களில் வைப்பதில்லை:" },
-  te: { menuT: 'మెనూ', menuQ: 'పేజీ వెతకండి, ఉదా. {x}', menuNone: 'ఈ పేరుతో పేజీ దొరకలేదు. వేరే పదం రాయండి.', swipeT: 'మిగతాది చూడటానికి పక్కకు జరపండి', balPts: 'బిందువుల్లో (షడ్బలం) మాత్రమే చూస్తే {P} అన్నిటికంటే పైన, {Q} అన్నిటికంటే కింద.', balWhy: 'గ్రహం బలమైనదా బలహీనమైనదా అని చెప్పే ముందు దాని రాశి, సూర్యుడి నుంచి దూరం కూడా చూస్తారు. కాబట్టి పేర్లు బిందువుల కంటే వేరుగా ఉండవచ్చు.', mhSeason: "ఖర్మాసం, చాతుర్మాస్యం, అధిక మాసం, పితృ పక్షం, గురు-శుక్ర మౌఢ్యం వదిలేయండి", mhSkipT: "సంప్రదాయంలో అప్పుడు ఈ పని పెట్టుకోరు కాబట్టి ఈ రోజులు వదిలేశాం:", mhNext: "తదుపరి అనువైన కాలం {d} న మొదలవుతుంది.", mhJoint: 'ఏడాది పొడవునా ఇవి కూడా వదిలేశాం: {A}, {B} మొదటి పాదం, {C} చివరి పాదం; అక్కడ ఒక రాశి ముగిసి తర్వాతిది మొదలవుతుంది.', mhStrict: 'ఈ జాబితాలో {W} మాత్రమే ఉన్నాయి; ఈ పనికి ఇవి మంచి వారాలుగా భావిస్తారు. అచ్చు పంచాంగంలో ఇతర వారాలు కూడా ఉండవచ్చు, కాబట్టి అక్కడ ఎక్కువ రోజులు కనిపించవచ్చు.', mhR: {"mas": "{M} మాసం (అమావాస్య నుంచి అమావాస్య వరకు)", "khar": "ఖర్మాసం (సూర్యుడి రాశి {S})", "chatur": "చాతుర్మాస్యం (దేవశయని నుంచి దేవోత్థాన ఏకాదశి వరకు)", "adhik": "అధిక మాసం", "pitru": "పితృ పక్షం (శ్రాద్ధ రోజులు)", "guru": "గురు మౌఢ్యం (గురువు సూర్యుడికి దగ్గరగా)", "shukra": "శుక్ర మౌఢ్యం (శుక్రుడు సూర్యుడికి దగ్గరగా)", "hol": "హోలాష్టకం (హోలీకి ముందు ఎనిమిది రోజులు, ఉత్తర భారతంలో)", "dak": "దక్షిణాయనం (సూర్యుడు కర్కాటకం నుంచి ధనుస్సు వరకు)"}, mhSelf: "ఈ రోజులను సంప్రదాయంలో స్వయంగా శుభమైనవిగా భావిస్తారు. చాలా కుటుంబాలు ముహూర్తం చూడకుండానే వీటిని ఎంచుకుంటాయి:", nkT: "జన్మ నక్షత్రంతో మాత్రమే గుణ మేళనం", nkNote: "ఒకరి లేదా ఇద్దరి జన్మ సమయం తెలియనప్పుడు. నక్షత్రం, పాదం ఎంచుకోండి. నక్షత్రం కూడా తెలియకపోతే, పేరు ఏ అక్షరంతో మొదలవుతుందో ఆ పాదాన్ని ఎంచుకోండి.", nkBl: "వరుని నక్షత్రం", nkGl: "వధువు నక్షత్రం", nkBtn: "గుణాలు లెక్కించు", nkPick: "ఇద్దరి నక్షత్రాలు ఎంచుకోండి.", nkMore: "ఇవి నక్షత్రం యొక్క 36 గుణాలు మాత్రమే. కుజ దోషం, 7వ ఇల్లు, దశల కోసం పూర్తి జన్మ వివరాలు కావాలి: దానికి పైన ఉన్న ఫారం నింపండి.", nkTwo: "ఈ పాదం మధ్యలో వశ్యం మారుతుంది, కాబట్టి పూర్తి జాతకంతో {a} లేదా {b} గుణాలు రావచ్చు.", calYr: "{y} సంవత్సరంలోని అన్ని వ్రతాలు, పండుగలు", calShut: "పెళ్లి వంటి పెద్ద పనులను సంప్రదాయంలో ఈ రోజుల్లో పెట్టుకోరు:" },
-  kn: { menuT: 'ಮೆನು', menuQ: 'ಪುಟ ಹುಡುಕಿ, ಉದಾ. {x}', menuNone: 'ಈ ಹೆಸರಿನ ಪುಟ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಪದ ಬರೆಯಿರಿ.', swipeT: 'ಉಳಿದದ್ದನ್ನು ನೋಡಲು ಪಕ್ಕಕ್ಕೆ ಸರಿಸಿ', balPts: 'ಬಿಂದುಗಳಲ್ಲಿ (ಷಡ್ಬಲ) ಮಾತ್ರ ನೋಡಿದರೆ {P} ಎಲ್ಲಕ್ಕಿಂತ ಮೇಲೆ, {Q} ಎಲ್ಲಕ್ಕಿಂತ ಕೆಳಗೆ.', balWhy: 'ಗ್ರಹ ಬಲವಾದದ್ದು ಅಥವಾ ದುರ್ಬಲ ಎನ್ನುವ ಮೊದಲು ಅದರ ರಾಶಿ ಮತ್ತು ಸೂರ್ಯನಿಂದ ಇರುವ ದೂರವನ್ನೂ ನೋಡಲಾಗುತ್ತದೆ. ಆದ್ದರಿಂದ ಹೆಸರುಗಳು ಬಿಂದುಗಳಿಂದ ಬೇರೆಯಾಗಿರಬಹುದು.', mhSeason: "ಖರ್ಮಾಸ, ಚಾತುರ್ಮಾಸ, ಅಧಿಕ ಮಾಸ, ಪಿತೃ ಪಕ್ಷ, ಗುರು-ಶುಕ್ರ ಅಸ್ತ ಬಿಡಿ", mhSkipT: "ಸಂಪ್ರದಾಯದಲ್ಲಿ ಆಗ ಈ ಕೆಲಸ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಈ ದಿನಗಳನ್ನು ಬಿಡಲಾಗಿದೆ:", mhNext: "ಮುಂದಿನ ಮುಕ್ತ ಕಾಲ {d} ರಂದು ಆರಂಭವಾಗುತ್ತದೆ.", mhJoint: 'ವರ್ಷವಿಡೀ ಇವನ್ನೂ ಬಿಡಲಾಗಿದೆ: {A}, {B} ಮೊದಲ ಪಾದ ಮತ್ತು {C} ಕೊನೆಯ ಪಾದ; ಅಲ್ಲಿ ಒಂದು ರಾಶಿ ಮುಗಿದು ಮುಂದಿನದು ಆರಂಭವಾಗುತ್ತದೆ.', mhStrict: 'ಈ ಪಟ್ಟಿಯಲ್ಲಿ {W} ಮಾತ್ರ ಇವೆ; ಈ ಕೆಲಸಕ್ಕೆ ಇವು ಉತ್ತಮ ವಾರಗಳೆಂದು ಭಾವಿಸುತ್ತಾರೆ. ಮುದ್ರಿತ ಪಂಚಾಂಗದಲ್ಲಿ ಬೇರೆ ವಾರಗಳೂ ಇರಬಹುದು, ಆದ್ದರಿಂದ ಅಲ್ಲಿ ಹೆಚ್ಚು ದಿನಗಳು ಕಾಣಬಹುದು.', mhR: {"mas": "{M} ಮಾಸ (ಅಮಾವಾಸ್ಯೆಯಿಂದ ಅಮಾವಾಸ್ಯೆವರೆಗೆ)", "khar": "ಖರ್ಮಾಸ (ಸೂರ್ಯನ ರಾಶಿ {S})", "chatur": "ಚಾತುರ್ಮಾಸ (ದೇವಶಯನಿಯಿಂದ ದೇವೋತ್ಥಾನ ಏಕಾದಶಿವರೆಗೆ)", "adhik": "ಅಧಿಕ ಮಾಸ", "pitru": "ಪಿತೃ ಪಕ್ಷ (ಶ್ರಾದ್ಧದ ದಿನಗಳು)", "guru": "ಗುರು ಅಸ್ತ (ಗುರು ಸೂರ್ಯನ ಸಮೀಪ)", "shukra": "ಶುಕ್ರ ಅಸ್ತ (ಶುಕ್ರ ಸೂರ್ಯನ ಸಮೀಪ)", "hol": "ಹೋಲಾಷ್ಟಕ (ಹೋಳಿಗೆ ಮುಂಚಿನ ಎಂಟು ದಿನ, ಉತ್ತರ ಭಾರತದಲ್ಲಿ)", "dak": "ದಕ್ಷಿಣಾಯನ (ಸೂರ್ಯ ಕರ್ಕಾಟಕದಿಂದ ಧನುವರೆಗೆ)"}, mhSelf: "ಈ ದಿನಗಳನ್ನು ಸಂಪ್ರದಾಯದಲ್ಲಿ ತಾವಾಗಿಯೇ ಶುಭವೆಂದು ಭಾವಿಸುತ್ತಾರೆ. ಅನೇಕ ಕುಟುಂಬಗಳು ಮುಹೂರ್ತ ನೋಡದೆಯೂ ಇವುಗಳನ್ನು ಆರಿಸಿಕೊಳ್ಳುತ್ತವೆ:", nkT: "ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ ಮಾತ್ರ ಗುಣ ಮೇಳನ", nkNote: "ಒಬ್ಬರ ಅಥವಾ ಇಬ್ಬರ ಜನ್ಮ ಸಮಯ ಗೊತ್ತಿಲ್ಲದಾಗ. ನಕ್ಷತ್ರ ಮತ್ತು ಪಾದ ಆರಿಸಿ. ನಕ್ಷತ್ರವೂ ಗೊತ್ತಿಲ್ಲದಿದ್ದರೆ, ಹೆಸರು ಯಾವ ಅಕ್ಷರದಿಂದ ಆರಂಭವಾಗುತ್ತದೋ ಆ ಪಾದ ಆರಿಸಿ.", nkBl: "ವರನ ನಕ್ಷತ್ರ", nkGl: "ವಧುವಿನ ನಕ್ಷತ್ರ", nkBtn: "ಗುಣ ಎಣಿಸಿ", nkPick: "ಇಬ್ಬರ ನಕ್ಷತ್ರಗಳನ್ನು ಆರಿಸಿ.", nkMore: "ಇವು ನಕ್ಷತ್ರದ 36 ಗುಣಗಳು ಮಾತ್ರ. ಮಂಗಳಿಕ, 7ನೇ ಮನೆ ಮತ್ತು ದಶೆಗೆ ಪೂರ್ಣ ಜನ್ಮ ವಿವರ ಬೇಕು: ಅದಕ್ಕೆ ಮೇಲಿನ ಫಾರ್ಮ್ ತುಂಬಿ.", nkTwo: "ಈ ಪಾದದ ಮಧ್ಯದಲ್ಲಿ ವಶ್ಯ ಬದಲಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಪೂರ್ಣ ಜಾತಕದಿಂದ {a} ಅಥವಾ {b} ಗುಣ ಬರಬಹುದು.", calYr: "{y} ರ ಎಲ್ಲ ವ್ರತ ಮತ್ತು ಹಬ್ಬಗಳು", calShut: "ಮದುವೆಯಂತಹ ದೊಡ್ಡ ಕೆಲಸಗಳನ್ನು ಸಂಪ್ರದಾಯದಲ್ಲಿ ಈ ದಿನಗಳಲ್ಲಿ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ:" },
-  ml: { menuT: 'മെനു', menuQ: 'പേജ് തിരയൂ, ഉദാ. {x}', menuNone: 'ഈ പേരിൽ പേജ് കണ്ടില്ല. മറ്റൊരു വാക്ക് എഴുതൂ.', swipeT: 'ബാക്കി കാണാൻ വശത്തേക്ക് നീക്കൂ', balPts: 'ബിന്ദുക്കളിൽ (ഷഡ്ബലം) മാത്രം നോക്കിയാൽ {P} ഏറ്റവും മുകളിൽ, {Q} ഏറ്റവും താഴെ.', balWhy: 'ഒരു ഗ്രഹം ശക്തമോ ദുർബലമോ എന്ന് പറയുന്നതിന് മുമ്പ് അതിന്റെ രാശിയും സൂര്യനിൽ നിന്നുള്ള ദൂരവും നോക്കും. അതിനാൽ പേരുകൾ ബിന്ദുക്കളിൽ നിന്ന് വ്യത്യസ്തമാകാം.', mhSeason: "ഖർമാസം, ചാതുർമാസ്യം, അധികമാസം, പിതൃപക്ഷം, ഗുരു-ശുക്ര മൗഢ്യം ഒഴിവാക്കുക", mhSkipT: "പാരമ്പര്യത്തിൽ അപ്പോൾ ഈ കാര്യം നടത്താറില്ലാത്തതിനാൽ ഈ ദിവസങ്ങൾ ഒഴിവാക്കി:", mhNext: "അടുത്ത തുറന്ന കാലം {d} ന് തുടങ്ങുന്നു.", mhJoint: 'വർഷം മുഴുവൻ ഇവയും ഒഴിവാക്കി: {A}, {B} ആദ്യ പാദം, {C} അവസാന പാദം; അവിടെ ഒരു രാശി തീർന്ന് അടുത്തത് തുടങ്ങുന്നു.', mhStrict: 'ഈ പട്ടികയിൽ {W} മാത്രമേ ഉള്ളൂ; ഈ കാര്യത്തിന് ഇവ നല്ല ദിവസങ്ങളായി കരുതുന്നു. അച്ചടിച്ച പഞ്ചാംഗത്തിൽ മറ്റ് ദിവസങ്ങളും ഉണ്ടാകാം, അതുകൊണ്ട് അവിടെ കൂടുതൽ ദിവസങ്ങൾ കണ്ടേക്കാം.', mhR: {"mas": "{M} മാസം (അമാവാസി മുതൽ അമാവാസി വരെ)", "khar": "ഖർമാസം (സൂര്യന്റെ രാശി {S})", "chatur": "ചാതുർമാസ്യം (ദേവശയനി മുതൽ ദേവോത്ഥാന ഏകാദശി വരെ)", "adhik": "അധികമാസം", "pitru": "പിതൃപക്ഷം (ശ്രാദ്ധ ദിവസങ്ങൾ)", "guru": "ഗുരു മൗഢ്യം (വ്യാഴം സൂര്യന് അടുത്ത്)", "shukra": "ശുക്ര മൗഢ്യം (ശുക്രൻ സൂര്യന് അടുത്ത്)", "hol": "ഹോളാഷ്ടകം (ഹോളിക്ക് മുൻപുള്ള എട്ട് ദിവസം, വടക്കേ ഇന്ത്യയിൽ)", "dak": "ദക്ഷിണായനം (സൂര്യൻ കർക്കടകം മുതൽ ധനു വരെ)"}, mhSelf: "ഈ ദിവസങ്ങൾ പാരമ്പര്യത്തിൽ സ്വയം ശുഭമായി കരുതുന്നു. പല കുടുംബങ്ങളും മുഹൂർത്തം നോക്കാതെയും ഇവ തിരഞ്ഞെടുക്കുന്നു:", nkT: "ജന്മനക്ഷത്രം കൊണ്ട് മാത്രം ഗുണപ്പൊരുത്തം", nkNote: "ഒരാളുടെയോ രണ്ടുപേരുടെയോ ജനനസമയം അറിയാത്തപ്പോൾ. നക്ഷത്രവും പാദവും തിരഞ്ഞെടുക്കുക. നക്ഷത്രവും അറിയില്ലെങ്കിൽ, പേര് ഏത് അക്ഷരത്തിൽ തുടങ്ങുന്നുവോ ആ പാദം തിരഞ്ഞെടുക്കുക.", nkBl: "വരന്റെ നക്ഷത്രം", nkGl: "വധുവിന്റെ നക്ഷത്രം", nkBtn: "ഗുണം കണക്കാക്കുക", nkPick: "രണ്ടുപേരുടെയും നക്ഷത്രം തിരഞ്ഞെടുക്കുക.", nkMore: "ഇത് നക്ഷത്രത്തിന്റെ 36 ഗുണം മാത്രമാണ്. ചൊവ്വാദോഷം, 7-ാം ഭാവം, ദശ എന്നിവയ്ക്ക് പൂർണ്ണ ജനനവിവരം വേണം: അതിന് മുകളിലെ ഫോം പൂരിപ്പിക്കുക.", nkTwo: "ഈ പാദത്തിന്റെ നടുവിൽ വശ്യം മാറുന്നു, അതിനാൽ പൂർണ്ണ ജാതകത്തിൽ {a} അല്ലെങ്കിൽ {b} ഗുണം വരാം.", calYr: "{y}-ലെ എല്ലാ വ്രതങ്ങളും ഉത്സവങ്ങളും", calShut: "വിവാഹം പോലുള്ള വലിയ കാര്യങ്ങൾ പാരമ്പര്യത്തിൽ ഈ ദിവസങ്ങളിൽ നടത്താറില്ല:" },
-  ur: { menuT: 'مینو', menuQ: 'صفحہ تلاش کریں، جیسے {x}', menuNone: 'اس نام کا کوئی صفحہ نہیں ملا۔ دوسرا لفظ لکھیں۔', swipeT: 'باقی دیکھنے کے لیے پہلو میں سرکائیں', balPts: 'صرف نمبروں (شڈبل) میں سب سے اوپر {P} ہے اور سب سے نیچے {Q}۔', balWhy: 'سیارے کو مضبوط یا کمزور کہنے سے پہلے اس کی راشی اور سورج سے دوری بھی دیکھی جاتی ہے، اس لیے نام نمبروں سے الگ ہو سکتے ہیں۔', mhSeason: "کھرماس، چاتُرماس، ادھک ماس، پتر پکش اور گرو شکر است چھوڑیں", mhSkipT: "یہ دن چھوڑے گئے، کیونکہ روایت میں تب یہ کام نہیں رکھتے:", mhNext: "اگلا کھلا وقت {d} سے شروع ہوتا ہے۔", mhJoint: 'سال بھر یہ بھی چھوڑے گئے: {A} اور {B} کا پہلا چرن اور {C} کا آخری چرن، جہاں ایک راشی ختم ہو کر دوسری شروع ہوتی ہے۔', mhStrict: 'اس فہرست میں صرف {W} ہیں، جو اس کام کے لیے بہتر مانے جاتے ہیں۔ چھپے پنچانگ میں دوسرے دن بھی ہو سکتے ہیں، اس لیے وہاں زیادہ دن نظر آ سکتے ہیں۔', mhR: {"mas": "{M} کا مہینہ (اماوس سے اماوس تک)", "khar": "کھرماس (سورج {S} میں)", "chatur": "چاتُرماس (دیو شینی سے دیو اُٹھانی ایکادشی تک)", "adhik": "ادھک ماس", "pitru": "پتر پکش (شرادھ کے دن)", "guru": "گرو است (گرو سورج کے پاس، نظر نہیں آتا)", "shukra": "شکر است (شکر سورج کے پاس، نظر نہیں آتا)", "hol": "ہولاشٹک (ہولی سے پہلے کے آٹھ دن، شمالی ہند میں)", "dak": "دکشناین (سورج کرک سے دھنو تک)"}, mhSelf: "یہ دن روایت میں خود ہی شبھ مانے جاتے ہیں۔ کئی خاندان انہیں مہورت دیکھے بغیر بھی چنتے ہیں:", nkT: "صرف جنم نکشتر سے گن ملان", nkNote: "جب ایک یا دونوں کا پیدائش کا وقت معلوم نہ ہو۔ نکشتر اور چرن چنیں۔ نکشتر بھی معلوم نہ ہو تو وہ چرن چنیں جس کے حرف سے نام شروع ہوتا ہے۔", nkBl: "دولہے کا نکشتر", nkGl: "دلہن کا نکشتر", nkBtn: "گن گنیں", nkPick: "دونوں کے نکشتر چنیں۔", nkMore: "یہ صرف نکشتر کے 36 گن ہیں۔ منگلک، گھر 7 اور دشا کے لیے پوری پیدائشی معلومات چاہیے: اس کے لیے اوپر والا فارم بھریں۔", nkTwo: "اس چرن کے بیچ میں وشیہ بدلتا ہے، اس لیے پوری کنڈلی سے {a} یا {b} گن آ سکتے ہیں۔", calYr: "{y} کے سارے ورت اور تہوار", calShut: "شادی جیسے بڑے کام روایت میں ان دنوں نہیں رکھتے:" }
+  en: { menuT: 'Menu', menuQ: 'Find a page, e.g. {x}', menuNone: 'No page with this name. Try another word.', swipeT: 'Slide sideways to see the rest', balPts: 'By points alone (Shadbala), {P} is highest and {Q} is lowest.', balWhy: 'Before a planet is called strong or weak, its sign and its distance from the Sun are looked at too, so the names can differ from the points.', mhSeason: "Skip Kharmas, Chaturmas, adhik maas, Pitru Paksha and Guru-Shukra asta", mhSkipT: "Left out, because by tradition this work is not kept then:", mhNext: "The next open time begins on {d}.", mhJoint: 'Also left out, whatever the season: the first quarter of {A} and {B} and the last quarter of {C}, where one sign ends and the next begins.', mhStrict: 'This list keeps to {W}, the weekdays held better for this work. A printed almanac may take other weekdays too, so it can show more days.', mhR: {"mas": "{M} month (new moon to new moon)", "khar": "Kharmas (Sun in {S})", "chatur": "Chaturmas (Devshayani to Dev Uthani Ekadashi)", "adhik": "Adhik maas (the extra month)", "pitru": "Pitru Paksha (the fortnight of shraddha)", "guru": "Guru asta (Jupiter hidden near the Sun; with three days before and after)", "shukra": "Shukra asta (Venus hidden near the Sun; with three days before and after)", "hol": "Holashtak (eight days before Holi, kept in north India)", "dak": "Dakshinayan (Sun from Karka to Dhanu)"}, mhSelf: "By tradition these days are good in themselves, and many families choose them even without a muhurta:", nkT: "Match by birth star only", nkNote: "For when the birth time of one or both is not known. Choose the star and its quarter (charan). If the star is not known either, choose the quarter whose letter begins the name.", nkBl: "Groom's star", nkGl: "Bride's star", nkBtn: "Count the points", nkPick: "Choose the star of both.", nkMore: "These are only the 36 points of the stars. Manglik, house 7 and the dasha need the full birth details: fill the form above for them.", nkTwo: "In this quarter the Vashya changes halfway, so the full kundli may give {a} or {b} points.", calYr: "All fasts and festivals of {y}", calShut: "Big works such as a wedding are by tradition not kept on these days:" },
+  hn: { menuT: 'Menu', menuQ: 'Page khojein, jaise {x}', menuNone: 'Is naam ka koi page nahi mila. Doosra shabd likhein.', swipeT: 'Baaki dekhne ke liye side mein sarkaayein', balPts: 'Sirf ankon (Shadbala) mein sabse upar {P} hai aur sabse neeche {Q}.', balWhy: 'Mazboot ya kamzor kehne se pehle grah ki rashi aur Surya se doori bhi dekhi jaati hai, isliye naam ankon se alag ho sakte hain.', mhSeason: "Kharmas, Chaturmas, adhik maas, Pitru Paksha aur Guru-Shukra asta chhodein", mhSkipT: "Yeh din chhode gaye, kyonki parampara mein tab yeh kaam nahi rakhte:", mhNext: "Agla khula samay {d} se shuru hota hai.", mhJoint: 'Saal bhar yeh bhi chhode gaye: {A} aur {B} ka pehla charan aur {C} ka aakhri charan, jahan ek rashi khatm hokar doosri shuru hoti hai.', mhStrict: 'Is soochi mein sirf {W} hain, jo is kaam ke liye behtar maane jaate hain. Chhape panchang mein doosre vaar bhi ho sakte hain, isliye wahan zyada din dikh sakte hain.', mhR: {"mas": "{M} maas (Amavasya se Amavasya tak)", "khar": "Kharmas (Surya {S} mein)", "chatur": "Chaturmas (Devshayani se Dev Uthani Ekadashi tak)", "adhik": "Adhik maas", "pitru": "Pitru Paksha (shraddh ke din)", "guru": "Guru asta (Guru Surya ke paas, dikhta nahi; 3 din pehle aur 3 din baad bhi)", "shukra": "Shukra asta (Shukra Surya ke paas, dikhta nahi; 3 din pehle aur 3 din baad bhi)", "hol": "Holashtak (Holi se pehle ke aath din, Uttar Bharat mein)", "dak": "Dakshinayan (Surya Kark se Dhanu tak)"}, mhSelf: "Yeh din parampara mein apne aap shubh maane jaate hain. Kai parivaar inhe bina muhurat dekhe bhi chunte hain:", nkT: "Sirf janm nakshatra se gun milan", nkNote: "Jab ek ya dono ka janm samay pata na ho. Nakshatra aur charan chunein. Nakshatra bhi pata na ho to woh charan chunein jiske akshar se naam shuru hota hai.", nkBl: "Var ka nakshatra", nkGl: "Kanya ka nakshatra", nkBtn: "Gun ginein", nkPick: "Dono ke nakshatra chunein.", nkMore: "Yeh sirf nakshatra ke 36 gun hain. Manglik, ghar 7 aur dasha ke liye poori janm jaankari chahiye: uske liye upar wala form bharein.", nkTwo: "Is charan ke beech mein Vashya badalta hai, isliye poori kundli se {a} ya {b} gun aa sakte hain.", calYr: "{y} ke saare vrat aur tyohaar", calShut: "Vivah jaise bade kaam parampara mein in dinon nahi rakhte:" },
+  hi: { menuT: 'मेन्यू', menuQ: 'पेज खोजें, जैसे {x}', menuNone: 'इस नाम का कोई पेज नहीं मिला। दूसरा शब्द लिखें।', swipeT: 'बाकी देखने के लिए बगल में सरकाएँ', balPts: 'केवल अंकों (षड्बल) में सबसे ऊपर {P} है और सबसे नीचे {Q}।', balWhy: 'मज़बूत या कमज़ोर कहने से पहले ग्रह की राशि और सूर्य से दूरी भी देखी जाती है, इसलिए नाम अंकों से अलग हो सकते हैं।', mhSeason: "खरमास, चातुर्मास, अधिक मास, पितृ पक्ष और गुरु-शुक्र अस्त छोड़ें", mhSkipT: "ये दिन छोड़े गए, क्योंकि परंपरा में तब यह काम नहीं रखते:", mhNext: "अगला खुला समय {d} से शुरू होता है।", mhJoint: 'साल भर ये भी छोड़े गए: {A} और {B} का पहला चरण और {C} का आखिरी चरण, जहाँ एक राशि खत्म होकर दूसरी शुरू होती है।', mhStrict: 'इस सूची में केवल {W} हैं, जो इस काम के लिए बेहतर माने जाते हैं। छपे पंचांग में दूसरे वार भी हो सकते हैं, इसलिए वहाँ ज़्यादा दिन दिख सकते हैं।', mhR: {"mas": "{M} मास (अमावस्या से अमावस्या तक)", "khar": "खरमास (सूर्य {S} में)", "chatur": "चातुर्मास (देवशयनी से देवउठनी एकादशी तक)", "adhik": "अधिक मास", "pitru": "पितृ पक्ष (श्राद्ध के दिन)", "guru": "गुरु अस्त (गुरु सूर्य के पास, दिखता नहीं; 3 दिन पहले और 3 दिन बाद भी)", "shukra": "शुक्र अस्त (शुक्र सूर्य के पास, दिखता नहीं; 3 दिन पहले और 3 दिन बाद भी)", "hol": "होलाष्टक (होली से पहले के आठ दिन, उत्तर भारत में)", "dak": "दक्षिणायन (सूर्य कर्क से धनु तक)"}, mhSelf: "ये दिन परंपरा में अपने आप शुभ माने जाते हैं। कई परिवार इन्हें बिना मुहूर्त देखे भी चुनते हैं:", nkT: "सिर्फ़ जन्म नक्षत्र से गुण मिलान", nkNote: "जब एक या दोनों का जन्म समय पता न हो। नक्षत्र और चरण चुनें। नक्षत्र भी पता न हो तो वह चरण चुनें जिसके अक्षर से नाम शुरू होता है।", nkBl: "वर का नक्षत्र", nkGl: "कन्या का नक्षत्र", nkBtn: "गुण गिनें", nkPick: "दोनों के नक्षत्र चुनें।", nkMore: "ये सिर्फ़ नक्षत्र के 36 गुण हैं। मांगलिक, घर 7 और दशा के लिए पूरी जन्म जानकारी चाहिए: उसके लिए ऊपर वाला फ़ॉर्म भरें।", nkTwo: "इस चरण के बीच में वश्य बदलता है, इसलिए पूरी कुंडली से {a} या {b} गुण आ सकते हैं।", calYr: "{y} के सारे व्रत और त्योहार", calShut: "विवाह जैसे बड़े काम परंपरा में इन दिनों नहीं रखते:" },
+  sa: { menuT: 'सूची', menuQ: 'पृष्ठम् अन्विष्यतु, यथा {x}', menuNone: 'एतन्नाम्ना किमपि पृष्ठं न लब्धम्। अन्यं शब्दं लिखतु।', swipeT: 'शेषं द्रष्टुं पार्श्वे सारयतु', balPts: 'केवलं बिन्दुभिः (षड्बलेन) {P} सर्वोपरि अस्ति, {Q} सर्वाधः।', balWhy: 'ग्रहः बलवान् दुर्बलः वा इति कथनात् पूर्वं तस्य राशिः सूर्यात् दूरता च अपि दृश्यते, अतः नामानि बिन्दुभ्यः भिन्नानि भवितुम् अर्हन्ति।', mhSeason: "खरमासं चातुर्मास्यम् अधिकमासं पितृपक्षं गुरुशुक्रयोः अस्तं च त्यजतु", mhSkipT: "एते दिवसाः त्यक्ताः, यतः परम्परायां तदा एतत् कार्यं न क्रियते:", mhNext: "अग्रिमः मुक्तः कालः {d} इत्यस्मात् दिनाङ्कात् आरभ्यते।", mhJoint: 'सर्वदा एतदपि त्यक्तम्: {A}, {B} इत्येतयोः प्रथमः चरणः, {C} इत्यस्य अन्तिमः चरणः, यत्र एकः राशिः समाप्यते अन्यः च आरभ्यते।', mhStrict: 'अस्यां सूच्यां केवलम् एते वाराः सन्ति: {W}। एते अस्य कार्यस्य कृते श्रेष्ठाः मन्यन्ते। मुद्रिते पञ्चाङ्गे अन्ये वाराः अपि स्युः, अतः तत्र अधिकाः दिवसाः दृश्येरन्।', mhR: {"mas": "{M} इति मासः (अमावास्यातः अमावास्यां यावत्)", "khar": "खरमासः (सूर्यस्य राशिः {S})", "chatur": "चातुर्मास्यम् (देवशयन्याः देवोत्थानैकादशीं यावत्)", "adhik": "अधिकमासः", "pitru": "पितृपक्षः (श्राद्धदिवसाः)", "guru": "गुरोः अस्तः (गुरुः सूर्यस्य समीपे; पूर्वं पश्चात् च 3 दिनानि)", "shukra": "शुक्रस्य अस्तः (शुक्रः सूर्यस्य समीपे; पूर्वं पश्चात् च 3 दिनानि)", "hol": "होलाष्टकम् (होलिकायाः पूर्वम् अष्टौ दिवसाः, उत्तरभारते)", "dak": "दक्षिणायनम् (सूर्यः कर्कटात् धनुः यावत्)"}, mhSelf: "एते दिवसाः परम्परायां स्वयमेव शुभाः मन्यन्ते। अनेके परिवाराः मुहूर्तं विनापि एतान् वृण्वन्ति:", nkT: "केवलं जन्मनक्षत्रेण गुणमेलनम्", nkNote: "यदा एकस्य उभयोः वा जन्मसमयः न ज्ञायते। नक्षत्रं चरणं च चिनोतु। नक्षत्रम् अपि न ज्ञायते चेत् यस्य चरणस्य अक्षरेण नाम आरभते तत् चिनोतु।", nkBl: "वरस्य नक्षत्रम्", nkGl: "कन्यायाः नक्षत्रम्", nkBtn: "गुणान् गणयतु", nkPick: "उभयोः नक्षत्रे चिनोतु।", nkMore: "एते केवलं नक्षत्रस्य 36 गुणाः। माङ्गलिकाय सप्तमभावाय दशायै च पूर्णं जन्मविवरणम् आवश्यकम्: तदर्थम् उपरितनं पत्रं पूरयतु।", nkTwo: "अस्य चरणस्य मध्ये वश्यं परिवर्तते, अतः पूर्णकुण्डल्या {a} अथवा {b} गुणाः भवितुम् अर्हन्ति।", calYr: "{y} वर्षस्य सर्वाणि व्रतानि उत्सवाः च", calShut: "विवाहादीनि महाकार्याणि परम्परायाम् एषु दिनेषु न क्रियन्ते:" },
+  ta: { menuT: 'மெனு', menuQ: 'பக்கம் தேடுங்கள், எ.கா. {x}', menuNone: 'இந்தப் பெயரில் பக்கம் இல்லை. வேறு சொல் எழுதிப் பாருங்கள்.', swipeT: 'மீதியைக் காண பக்கவாட்டில் நகர்த்துங்கள்', balPts: 'புள்ளிகளில் (ஷட்பலம்) மட்டும் பார்த்தால் {P} முதலிடம், {Q} கடைசி இடம்.', balWhy: 'ஒரு கிரகம் பலமானது அல்லது பலவீனமானது என்று சொல்வதற்கு முன் அதன் ராசியும் சூரியனிடமிருந்து உள்ள தூரமும் பார்க்கப்படுகின்றன. அதனால் பெயர்கள் புள்ளிகளிலிருந்து மாறலாம்.', mhSeason: "கர்மாஸ், சாதுர்மாஸ்யம், அதிக மாதம், பித்ரு பட்சம், குரு-சுக்கிர அஸ்தமனத்தைத் தவிர்க்கவும்", mhSkipT: "மரபில் அப்போது இந்தச் செயலை வைப்பதில்லை என்பதால் இந்த நாட்கள் விடப்பட்டன:", mhNext: "அடுத்த திறந்த காலம் {d} அன்று தொடங்குகிறது.", mhJoint: 'ஆண்டு முழுவதும் இவையும் விடப்பட்டன: {A}, {B} நட்சத்திரங்களின் முதல் பாதம், {C} நட்சத்திரத்தின் கடைசி பாதம்; அங்கே ஒரு ராசி முடிந்து அடுத்தது தொடங்குகிறது.', mhStrict: 'இந்தப் பட்டியலில் {W} மட்டுமே உள்ளன; இந்தச் செயலுக்கு இவை நல்ல கிழமைகள் எனக் கருதப்படுகின்றன. அச்சிட்ட பஞ்சாங்கத்தில் வேறு கிழமைகளும் இருக்கலாம், அதனால் அங்கே அதிக நாட்கள் தெரியலாம்.', mhR: {"mas": "{M} மாதம் (அமாவாசை முதல் அமாவாசை வரை)", "khar": "கர்மாஸ் (சூரியனின் ராசி {S})", "chatur": "சாதுர்மாஸ்யம் (தேவசயனி முதல் தேவோத்தான ஏகாதசி வரை)", "adhik": "அதிக மாதம்", "pitru": "பித்ரு பட்சம் (சிராத்த நாட்கள்)", "guru": "குரு அஸ்தமனம் (குரு சூரியனுக்கு அருகில்; முன்னும் பின்னும் 3 நாட்களும்)", "shukra": "சுக்கிர அஸ்தமனம் (சுக்கிரன் சூரியனுக்கு அருகில்; முன்னும் பின்னும் 3 நாட்களும்)", "hol": "ஹோலாஷ்டகம் (ஹோலிக்கு முந்தைய எட்டு நாட்கள், வட இந்தியாவில்)", "dak": "தட்சிணாயனம் (சூரியன் கடகம் முதல் தனுசு வரை)"}, mhSelf: "இந்த நாட்கள் மரபில் தாமாகவே சுபமானவை எனக் கருதப்படுகின்றன. பல குடும்பங்கள் முகூர்த்தம் பார்க்காமலும் இவற்றைத் தேர்ந்தெடுக்கின்றன:", nkT: "பிறந்த நட்சத்திரத்தால் மட்டும் பொருத்தம்", nkNote: "ஒருவரின் அல்லது இருவரின் பிறந்த நேரம் தெரியாதபோது. நட்சத்திரத்தையும் பாதத்தையும் தேர்ந்தெடுக்கவும். நட்சத்திரமும் தெரியாவிட்டால், பெயர் எந்த எழுத்தில் தொடங்குகிறதோ அந்தப் பாதத்தைத் தேர்ந்தெடுக்கவும்.", nkBl: "மணமகனின் நட்சத்திரம்", nkGl: "மணமகளின் நட்சத்திரம்", nkBtn: "பொருத்தத்தைக் கணக்கிடு", nkPick: "இருவரின் நட்சத்திரத்தையும் தேர்ந்தெடுக்கவும்.", nkMore: "இவை நட்சத்திரத்தின் 36 புள்ளிகள் மட்டுமே. செவ்வாய் தோஷம், 7 ஆம் வீடு, தசைக்கு முழுப் பிறப்பு விவரம் தேவை: அதற்கு மேலே உள்ள படிவத்தை நிரப்பவும்.", nkTwo: "இந்தப் பாதத்தின் நடுவில் வசியம் மாறுகிறது, எனவே முழு ஜாதகத்தில் {a} அல்லது {b} புள்ளிகள் வரலாம்.", calYr: "{y} ஆம் ஆண்டின் அனைத்து விரதங்கள், பண்டிகைகள்", calShut: "திருமணம் போன்ற பெரிய செயல்களை மரபில் இந்த நாட்களில் வைப்பதில்லை:" },
+  te: { menuT: 'మెనూ', menuQ: 'పేజీ వెతకండి, ఉదా. {x}', menuNone: 'ఈ పేరుతో పేజీ దొరకలేదు. వేరే పదం రాయండి.', swipeT: 'మిగతాది చూడటానికి పక్కకు జరపండి', balPts: 'బిందువుల్లో (షడ్బలం) మాత్రమే చూస్తే {P} అన్నిటికంటే పైన, {Q} అన్నిటికంటే కింద.', balWhy: 'గ్రహం బలమైనదా బలహీనమైనదా అని చెప్పే ముందు దాని రాశి, సూర్యుడి నుంచి దూరం కూడా చూస్తారు. కాబట్టి పేర్లు బిందువుల కంటే వేరుగా ఉండవచ్చు.', mhSeason: "ఖర్మాసం, చాతుర్మాస్యం, అధిక మాసం, పితృ పక్షం, గురు-శుక్ర మౌఢ్యం వదిలేయండి", mhSkipT: "సంప్రదాయంలో అప్పుడు ఈ పని పెట్టుకోరు కాబట్టి ఈ రోజులు వదిలేశాం:", mhNext: "తదుపరి అనువైన కాలం {d} న మొదలవుతుంది.", mhJoint: 'ఏడాది పొడవునా ఇవి కూడా వదిలేశాం: {A}, {B} మొదటి పాదం, {C} చివరి పాదం; అక్కడ ఒక రాశి ముగిసి తర్వాతిది మొదలవుతుంది.', mhStrict: 'ఈ జాబితాలో {W} మాత్రమే ఉన్నాయి; ఈ పనికి ఇవి మంచి వారాలుగా భావిస్తారు. అచ్చు పంచాంగంలో ఇతర వారాలు కూడా ఉండవచ్చు, కాబట్టి అక్కడ ఎక్కువ రోజులు కనిపించవచ్చు.', mhR: {"mas": "{M} మాసం (అమావాస్య నుంచి అమావాస్య వరకు)", "khar": "ఖర్మాసం (సూర్యుడి రాశి {S})", "chatur": "చాతుర్మాస్యం (దేవశయని నుంచి దేవోత్థాన ఏకాదశి వరకు)", "adhik": "అధిక మాసం", "pitru": "పితృ పక్షం (శ్రాద్ధ రోజులు)", "guru": "గురు మౌఢ్యం (గురువు సూర్యుడికి దగ్గరగా; ముందు, తర్వాత 3 రోజులు కూడా)", "shukra": "శుక్ర మౌఢ్యం (శుక్రుడు సూర్యుడికి దగ్గరగా; ముందు, తర్వాత 3 రోజులు కూడా)", "hol": "హోలాష్టకం (హోలీకి ముందు ఎనిమిది రోజులు, ఉత్తర భారతంలో)", "dak": "దక్షిణాయనం (సూర్యుడు కర్కాటకం నుంచి ధనుస్సు వరకు)"}, mhSelf: "ఈ రోజులను సంప్రదాయంలో స్వయంగా శుభమైనవిగా భావిస్తారు. చాలా కుటుంబాలు ముహూర్తం చూడకుండానే వీటిని ఎంచుకుంటాయి:", nkT: "జన్మ నక్షత్రంతో మాత్రమే గుణ మేళనం", nkNote: "ఒకరి లేదా ఇద్దరి జన్మ సమయం తెలియనప్పుడు. నక్షత్రం, పాదం ఎంచుకోండి. నక్షత్రం కూడా తెలియకపోతే, పేరు ఏ అక్షరంతో మొదలవుతుందో ఆ పాదాన్ని ఎంచుకోండి.", nkBl: "వరుని నక్షత్రం", nkGl: "వధువు నక్షత్రం", nkBtn: "గుణాలు లెక్కించు", nkPick: "ఇద్దరి నక్షత్రాలు ఎంచుకోండి.", nkMore: "ఇవి నక్షత్రం యొక్క 36 గుణాలు మాత్రమే. కుజ దోషం, 7వ ఇల్లు, దశల కోసం పూర్తి జన్మ వివరాలు కావాలి: దానికి పైన ఉన్న ఫారం నింపండి.", nkTwo: "ఈ పాదం మధ్యలో వశ్యం మారుతుంది, కాబట్టి పూర్తి జాతకంతో {a} లేదా {b} గుణాలు రావచ్చు.", calYr: "{y} సంవత్సరంలోని అన్ని వ్రతాలు, పండుగలు", calShut: "పెళ్లి వంటి పెద్ద పనులను సంప్రదాయంలో ఈ రోజుల్లో పెట్టుకోరు:" },
+  kn: { menuT: 'ಮೆನು', menuQ: 'ಪುಟ ಹುಡುಕಿ, ಉದಾ. {x}', menuNone: 'ಈ ಹೆಸರಿನ ಪುಟ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಪದ ಬರೆಯಿರಿ.', swipeT: 'ಉಳಿದದ್ದನ್ನು ನೋಡಲು ಪಕ್ಕಕ್ಕೆ ಸರಿಸಿ', balPts: 'ಬಿಂದುಗಳಲ್ಲಿ (ಷಡ್ಬಲ) ಮಾತ್ರ ನೋಡಿದರೆ {P} ಎಲ್ಲಕ್ಕಿಂತ ಮೇಲೆ, {Q} ಎಲ್ಲಕ್ಕಿಂತ ಕೆಳಗೆ.', balWhy: 'ಗ್ರಹ ಬಲವಾದದ್ದು ಅಥವಾ ದುರ್ಬಲ ಎನ್ನುವ ಮೊದಲು ಅದರ ರಾಶಿ ಮತ್ತು ಸೂರ್ಯನಿಂದ ಇರುವ ದೂರವನ್ನೂ ನೋಡಲಾಗುತ್ತದೆ. ಆದ್ದರಿಂದ ಹೆಸರುಗಳು ಬಿಂದುಗಳಿಂದ ಬೇರೆಯಾಗಿರಬಹುದು.', mhSeason: "ಖರ್ಮಾಸ, ಚಾತುರ್ಮಾಸ, ಅಧಿಕ ಮಾಸ, ಪಿತೃ ಪಕ್ಷ, ಗುರು-ಶುಕ್ರ ಅಸ್ತ ಬಿಡಿ", mhSkipT: "ಸಂಪ್ರದಾಯದಲ್ಲಿ ಆಗ ಈ ಕೆಲಸ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಈ ದಿನಗಳನ್ನು ಬಿಡಲಾಗಿದೆ:", mhNext: "ಮುಂದಿನ ಮುಕ್ತ ಕಾಲ {d} ರಂದು ಆರಂಭವಾಗುತ್ತದೆ.", mhJoint: 'ವರ್ಷವಿಡೀ ಇವನ್ನೂ ಬಿಡಲಾಗಿದೆ: {A}, {B} ಮೊದಲ ಪಾದ ಮತ್ತು {C} ಕೊನೆಯ ಪಾದ; ಅಲ್ಲಿ ಒಂದು ರಾಶಿ ಮುಗಿದು ಮುಂದಿನದು ಆರಂಭವಾಗುತ್ತದೆ.', mhStrict: 'ಈ ಪಟ್ಟಿಯಲ್ಲಿ {W} ಮಾತ್ರ ಇವೆ; ಈ ಕೆಲಸಕ್ಕೆ ಇವು ಉತ್ತಮ ವಾರಗಳೆಂದು ಭಾವಿಸುತ್ತಾರೆ. ಮುದ್ರಿತ ಪಂಚಾಂಗದಲ್ಲಿ ಬೇರೆ ವಾರಗಳೂ ಇರಬಹುದು, ಆದ್ದರಿಂದ ಅಲ್ಲಿ ಹೆಚ್ಚು ದಿನಗಳು ಕಾಣಬಹುದು.', mhR: {"mas": "{M} ಮಾಸ (ಅಮಾವಾಸ್ಯೆಯಿಂದ ಅಮಾವಾಸ್ಯೆವರೆಗೆ)", "khar": "ಖರ್ಮಾಸ (ಸೂರ್ಯನ ರಾಶಿ {S})", "chatur": "ಚಾತುರ್ಮಾಸ (ದೇವಶಯನಿಯಿಂದ ದೇವೋತ್ಥಾನ ಏಕಾದಶಿವರೆಗೆ)", "adhik": "ಅಧಿಕ ಮಾಸ", "pitru": "ಪಿತೃ ಪಕ್ಷ (ಶ್ರಾದ್ಧದ ದಿನಗಳು)", "guru": "ಗುರು ಅಸ್ತ (ಗುರು ಸೂರ್ಯನ ಸಮೀಪ; ಮೊದಲಿನ ಮತ್ತು ನಂತರದ 3 ದಿನಗಳೂ)", "shukra": "ಶುಕ್ರ ಅಸ್ತ (ಶುಕ್ರ ಸೂರ್ಯನ ಸಮೀಪ; ಮೊದಲಿನ ಮತ್ತು ನಂತರದ 3 ದಿನಗಳೂ)", "hol": "ಹೋಲಾಷ್ಟಕ (ಹೋಳಿಗೆ ಮುಂಚಿನ ಎಂಟು ದಿನ, ಉತ್ತರ ಭಾರತದಲ್ಲಿ)", "dak": "ದಕ್ಷಿಣಾಯನ (ಸೂರ್ಯ ಕರ್ಕಾಟಕದಿಂದ ಧನುವರೆಗೆ)"}, mhSelf: "ಈ ದಿನಗಳನ್ನು ಸಂಪ್ರದಾಯದಲ್ಲಿ ತಾವಾಗಿಯೇ ಶುಭವೆಂದು ಭಾವಿಸುತ್ತಾರೆ. ಅನೇಕ ಕುಟುಂಬಗಳು ಮುಹೂರ್ತ ನೋಡದೆಯೂ ಇವುಗಳನ್ನು ಆರಿಸಿಕೊಳ್ಳುತ್ತವೆ:", nkT: "ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ ಮಾತ್ರ ಗುಣ ಮೇಳನ", nkNote: "ಒಬ್ಬರ ಅಥವಾ ಇಬ್ಬರ ಜನ್ಮ ಸಮಯ ಗೊತ್ತಿಲ್ಲದಾಗ. ನಕ್ಷತ್ರ ಮತ್ತು ಪಾದ ಆರಿಸಿ. ನಕ್ಷತ್ರವೂ ಗೊತ್ತಿಲ್ಲದಿದ್ದರೆ, ಹೆಸರು ಯಾವ ಅಕ್ಷರದಿಂದ ಆರಂಭವಾಗುತ್ತದೋ ಆ ಪಾದ ಆರಿಸಿ.", nkBl: "ವರನ ನಕ್ಷತ್ರ", nkGl: "ವಧುವಿನ ನಕ್ಷತ್ರ", nkBtn: "ಗುಣ ಎಣಿಸಿ", nkPick: "ಇಬ್ಬರ ನಕ್ಷತ್ರಗಳನ್ನು ಆರಿಸಿ.", nkMore: "ಇವು ನಕ್ಷತ್ರದ 36 ಗುಣಗಳು ಮಾತ್ರ. ಮಂಗಳಿಕ, 7ನೇ ಮನೆ ಮತ್ತು ದಶೆಗೆ ಪೂರ್ಣ ಜನ್ಮ ವಿವರ ಬೇಕು: ಅದಕ್ಕೆ ಮೇಲಿನ ಫಾರ್ಮ್ ತುಂಬಿ.", nkTwo: "ಈ ಪಾದದ ಮಧ್ಯದಲ್ಲಿ ವಶ್ಯ ಬದಲಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಪೂರ್ಣ ಜಾತಕದಿಂದ {a} ಅಥವಾ {b} ಗುಣ ಬರಬಹುದು.", calYr: "{y} ರ ಎಲ್ಲ ವ್ರತ ಮತ್ತು ಹಬ್ಬಗಳು", calShut: "ಮದುವೆಯಂತಹ ದೊಡ್ಡ ಕೆಲಸಗಳನ್ನು ಸಂಪ್ರದಾಯದಲ್ಲಿ ಈ ದಿನಗಳಲ್ಲಿ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ:" },
+  ml: { menuT: 'മെനു', menuQ: 'പേജ് തിരയൂ, ഉദാ. {x}', menuNone: 'ഈ പേരിൽ പേജ് കണ്ടില്ല. മറ്റൊരു വാക്ക് എഴുതൂ.', swipeT: 'ബാക്കി കാണാൻ വശത്തേക്ക് നീക്കൂ', balPts: 'ബിന്ദുക്കളിൽ (ഷഡ്ബലം) മാത്രം നോക്കിയാൽ {P} ഏറ്റവും മുകളിൽ, {Q} ഏറ്റവും താഴെ.', balWhy: 'ഒരു ഗ്രഹം ശക്തമോ ദുർബലമോ എന്ന് പറയുന്നതിന് മുമ്പ് അതിന്റെ രാശിയും സൂര്യനിൽ നിന്നുള്ള ദൂരവും നോക്കും. അതിനാൽ പേരുകൾ ബിന്ദുക്കളിൽ നിന്ന് വ്യത്യസ്തമാകാം.', mhSeason: "ഖർമാസം, ചാതുർമാസ്യം, അധികമാസം, പിതൃപക്ഷം, ഗുരു-ശുക്ര മൗഢ്യം ഒഴിവാക്കുക", mhSkipT: "പാരമ്പര്യത്തിൽ അപ്പോൾ ഈ കാര്യം നടത്താറില്ലാത്തതിനാൽ ഈ ദിവസങ്ങൾ ഒഴിവാക്കി:", mhNext: "അടുത്ത തുറന്ന കാലം {d} ന് തുടങ്ങുന്നു.", mhJoint: 'വർഷം മുഴുവൻ ഇവയും ഒഴിവാക്കി: {A}, {B} ആദ്യ പാദം, {C} അവസാന പാദം; അവിടെ ഒരു രാശി തീർന്ന് അടുത്തത് തുടങ്ങുന്നു.', mhStrict: 'ഈ പട്ടികയിൽ {W} മാത്രമേ ഉള്ളൂ; ഈ കാര്യത്തിന് ഇവ നല്ല ദിവസങ്ങളായി കരുതുന്നു. അച്ചടിച്ച പഞ്ചാംഗത്തിൽ മറ്റ് ദിവസങ്ങളും ഉണ്ടാകാം, അതുകൊണ്ട് അവിടെ കൂടുതൽ ദിവസങ്ങൾ കണ്ടേക്കാം.', mhR: {"mas": "{M} മാസം (അമാവാസി മുതൽ അമാവാസി വരെ)", "khar": "ഖർമാസം (സൂര്യന്റെ രാശി {S})", "chatur": "ചാതുർമാസ്യം (ദേവശയനി മുതൽ ദേവോത്ഥാന ഏകാദശി വരെ)", "adhik": "അധികമാസം", "pitru": "പിതൃപക്ഷം (ശ്രാദ്ധ ദിവസങ്ങൾ)", "guru": "ഗുരു മൗഢ്യം (വ്യാഴം സൂര്യന് അടുത്ത്; മുമ്പും പിമ്പും 3 ദിവസവും)", "shukra": "ശുക്ര മൗഢ്യം (ശുക്രൻ സൂര്യന് അടുത്ത്; മുമ്പും പിമ്പും 3 ദിവസവും)", "hol": "ഹോളാഷ്ടകം (ഹോളിക്ക് മുൻപുള്ള എട്ട് ദിവസം, വടക്കേ ഇന്ത്യയിൽ)", "dak": "ദക്ഷിണായനം (സൂര്യൻ കർക്കടകം മുതൽ ധനു വരെ)"}, mhSelf: "ഈ ദിവസങ്ങൾ പാരമ്പര്യത്തിൽ സ്വയം ശുഭമായി കരുതുന്നു. പല കുടുംബങ്ങളും മുഹൂർത്തം നോക്കാതെയും ഇവ തിരഞ്ഞെടുക്കുന്നു:", nkT: "ജന്മനക്ഷത്രം കൊണ്ട് മാത്രം ഗുണപ്പൊരുത്തം", nkNote: "ഒരാളുടെയോ രണ്ടുപേരുടെയോ ജനനസമയം അറിയാത്തപ്പോൾ. നക്ഷത്രവും പാദവും തിരഞ്ഞെടുക്കുക. നക്ഷത്രവും അറിയില്ലെങ്കിൽ, പേര് ഏത് അക്ഷരത്തിൽ തുടങ്ങുന്നുവോ ആ പാദം തിരഞ്ഞെടുക്കുക.", nkBl: "വരന്റെ നക്ഷത്രം", nkGl: "വധുവിന്റെ നക്ഷത്രം", nkBtn: "ഗുണം കണക്കാക്കുക", nkPick: "രണ്ടുപേരുടെയും നക്ഷത്രം തിരഞ്ഞെടുക്കുക.", nkMore: "ഇത് നക്ഷത്രത്തിന്റെ 36 ഗുണം മാത്രമാണ്. ചൊവ്വാദോഷം, 7-ാം ഭാവം, ദശ എന്നിവയ്ക്ക് പൂർണ്ണ ജനനവിവരം വേണം: അതിന് മുകളിലെ ഫോം പൂരിപ്പിക്കുക.", nkTwo: "ഈ പാദത്തിന്റെ നടുവിൽ വശ്യം മാറുന്നു, അതിനാൽ പൂർണ്ണ ജാതകത്തിൽ {a} അല്ലെങ്കിൽ {b} ഗുണം വരാം.", calYr: "{y}-ലെ എല്ലാ വ്രതങ്ങളും ഉത്സവങ്ങളും", calShut: "വിവാഹം പോലുള്ള വലിയ കാര്യങ്ങൾ പാരമ്പര്യത്തിൽ ഈ ദിവസങ്ങളിൽ നടത്താറില്ല:" },
+  ur: { menuT: 'مینو', menuQ: 'صفحہ تلاش کریں، جیسے {x}', menuNone: 'اس نام کا کوئی صفحہ نہیں ملا۔ دوسرا لفظ لکھیں۔', swipeT: 'باقی دیکھنے کے لیے پہلو میں سرکائیں', balPts: 'صرف نمبروں (شڈبل) میں سب سے اوپر {P} ہے اور سب سے نیچے {Q}۔', balWhy: 'سیارے کو مضبوط یا کمزور کہنے سے پہلے اس کی راشی اور سورج سے دوری بھی دیکھی جاتی ہے، اس لیے نام نمبروں سے الگ ہو سکتے ہیں۔', mhSeason: "کھرماس، چاتُرماس، ادھک ماس، پتر پکش اور گرو شکر است چھوڑیں", mhSkipT: "یہ دن چھوڑے گئے، کیونکہ روایت میں تب یہ کام نہیں رکھتے:", mhNext: "اگلا کھلا وقت {d} سے شروع ہوتا ہے۔", mhJoint: 'سال بھر یہ بھی چھوڑے گئے: {A} اور {B} کا پہلا چرن اور {C} کا آخری چرن، جہاں ایک راشی ختم ہو کر دوسری شروع ہوتی ہے۔', mhStrict: 'اس فہرست میں صرف {W} ہیں، جو اس کام کے لیے بہتر مانے جاتے ہیں۔ چھپے پنچانگ میں دوسرے دن بھی ہو سکتے ہیں، اس لیے وہاں زیادہ دن نظر آ سکتے ہیں۔', mhR: {"mas": "{M} کا مہینہ (اماوس سے اماوس تک)", "khar": "کھرماس (سورج {S} میں)", "chatur": "چاتُرماس (دیو شینی سے دیو اُٹھانی ایکادشی تک)", "adhik": "ادھک ماس", "pitru": "پتر پکش (شرادھ کے دن)", "guru": "گرو است (گرو سورج کے پاس، نظر نہیں آتا؛ 3 دن پہلے اور 3 دن بعد بھی)", "shukra": "شکر است (شکر سورج کے پاس، نظر نہیں آتا؛ 3 دن پہلے اور 3 دن بعد بھی)", "hol": "ہولاشٹک (ہولی سے پہلے کے آٹھ دن، شمالی ہند میں)", "dak": "دکشناین (سورج کرک سے دھنو تک)"}, mhSelf: "یہ دن روایت میں خود ہی شبھ مانے جاتے ہیں۔ کئی خاندان انہیں مہورت دیکھے بغیر بھی چنتے ہیں:", nkT: "صرف جنم نکشتر سے گن ملان", nkNote: "جب ایک یا دونوں کا پیدائش کا وقت معلوم نہ ہو۔ نکشتر اور چرن چنیں۔ نکشتر بھی معلوم نہ ہو تو وہ چرن چنیں جس کے حرف سے نام شروع ہوتا ہے۔", nkBl: "دولہے کا نکشتر", nkGl: "دلہن کا نکشتر", nkBtn: "گن گنیں", nkPick: "دونوں کے نکشتر چنیں۔", nkMore: "یہ صرف نکشتر کے 36 گن ہیں۔ منگلک، گھر 7 اور دشا کے لیے پوری پیدائشی معلومات چاہیے: اس کے لیے اوپر والا فارم بھریں۔", nkTwo: "اس چرن کے بیچ میں وشیہ بدلتا ہے، اس لیے پوری کنڈلی سے {a} یا {b} گن آ سکتے ہیں۔", calYr: "{y} کے سارے ورت اور تہوار", calShut: "شادی جیسے بڑے کام روایت میں ان دنوں نہیں رکھتے:" }
 };
 for (const [l, o] of Object.entries(V311)) Object.assign(UI[l] || (UI[l] = {}), o);
 ICON.menu = '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>';

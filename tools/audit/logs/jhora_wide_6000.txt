@@ -1,0 +1,67 @@
+PyJHora (git 6fca1477) against the app on 6000 charts (5000 random, 500 moon-edge, 500 lagna-edge).
+
+positions      60000 values: 59953 agree, 47 explained, 0 unexplained
+                    9 × PyJHora's geometric and the app's apparent position: Mercury moving 2.20°/day, aberration and light time allow up to 103"
+                   17 × PyJHora's geometric and the app's apparent position: Mercury moving 2.19°/day, aberration and light time allow up to 102"
+                    4 × PyJHora's geometric and the app's apparent position: Mercury moving 2.20°/day, aberration and light time allow up to 102"
+                    4 × PyJHora's geometric and the app's apparent position: Mercury moving 2.17°/day, aberration and light time allow up to 101"
+                   11 × PyJHora's geometric and the app's apparent position: Mercury moving 2.18°/day, aberration and light time allow up to 102"
+                    1 × PyJHora's geometric and the app's apparent position: Mercury moving 2.17°/day, aberration and light time allow up to 102"
+                    1 × PyJHora's geometric and the app's apparent position: Mercury moving 2.16°/day, aberration and light time allow up to 101"
+varga          900000 values: 897914 agree, 2086 explained, 0 unexplained
+                 2086 × input: the body stands right at a division edge (the two programs' longitudes, under a minute of arc apart, lie on its two sides); the app's rule on PyJHora's longitude gives PyJHora's sign
+vimshottari    180000 values: 180000 agree, 0 explained, 0 unexplained
+yogini         24000 values: 24000 agree, 0 explained, 0 unexplained
+ashtottari     24000 values: 21332 agree, 2668 explained, 0 unexplained
+                 2668 × Abhijit: the app gives Abhijit its own quarter of Saturn's 10 years (Moon in Purva Ashadha, Uttara Ashadha or Shravana); without it, the app's arithmetic gives PyJHora's dates
+shodashottari  180000 values: 180000 agree, 0 explained, 0 unexplained
+dwadashottari  180000 values: 180000 agree, 0 explained, 0 unexplained
+chara          143518 values: 142387 agree, 1130 explained, 1 unexplained
+                  980 × Mercury in Virgo: PyJHora counts it as its own sign, not exalted, so adds no year (the app counts the exaltation)
+                   29 × stronger co-lord of Aquarius: the two programs use different tie-break lists (the app: more planets with it, support from Jupiter, Mercury and the sign lord, exaltation, sign type, further advanced; PyJHora's list ends with the co-lord giving more years); the app takes Saturn, PyJHora Rahu
+                   32 × both co-lords in Scorpio: the app gives 12 years, PyJHora adds a year for Ketu's exaltation
+                   12 × stronger co-lord of Scorpio: the two programs use different tie-break lists (the app: more planets with it, support from Jupiter, Mercury and the sign lord, exaltation, sign type, further advanced; PyJHora's list ends with the co-lord giving more years); the app takes Mars, PyJHora Ketu
+                    4 × input: Venus at 89.9931° in the app and 90.0054° in PyJHora, on two sides of a sign edge
+                   19 × stronger co-lord of Aquarius: the two programs use different tie-break lists (the app: more planets with it, support from Jupiter, Mercury and the sign lord, exaltation, sign type, further advanced; PyJHora's list ends with the co-lord giving more years); the app takes Rahu, PyJHora Saturn
+                    2 × input: Sun at 60.0000° in the app and 60.0056° in PyJHora, on two sides of a sign edge
+                   32 × stronger co-lord of Scorpio: the two programs use different tie-break lists (the app: more planets with it, support from Jupiter, Mercury and the sign lord, exaltation, sign type, further advanced; PyJHora's list ends with the co-lord giving more years); the app takes Ketu, PyJHora Mars
+                    2 × input: Sun at 29.9997° in the app and 30.0052° in PyJHora, on two sides of a sign edge
+                    1 × input: Ketu at 29.9996° in the app and 30.0000° in PyJHora, on two sides of a sign edge
+                    3 × input: Mercury at 359.9980° in the app and 0.0019° in PyJHora, on two sides of a sign edge
+                    2 × input: Sun at 149.9984° in the app and 150.0041° in PyJHora, on two sides of a sign edge
+                    4 × input: Jupiter at 29.9946° in the app and 30.0023° in PyJHora, on two sides of a sign edge
+                    2 × input: Sun at 179.9981° in the app and 180.0038° in PyJHora, on two sides of a sign edge
+                    3 × input: Mercury at 359.9883° in the app and 0.0038° in PyJHora, on two sides of a sign edge
+                    3 × input: Jupiter at 270.0011° in the app and 269.9983° in PyJHora, on two sides of a sign edge
+                 UNEXPLAINED b812 adj #11: app Scorpio 5, PyJHora Sagittarius 12
+panchang       36000 values: 35975 agree, 25 explained, 0 unexplained
+                   14 × input: birth between the two sunrise conventions; with the disc-centre sunrise (as PyJHora) the app gives PyJHora's weekday
+                    2 × input: tithi edge between the two programs' Sun and Moon longitudes
+                    6 × input: karana edge between the two programs' Sun and Moon longitudes
+                    3 × input: yoga edge between the two programs' Sun and Moon longitudes
+sunrise        12000 values: 12000 agree, 0 explained, 0 unexplained
+ashtakavarga   48000 values: 47955 agree, 45 explained, 0 unexplained
+                   45 × input: a body right at a sign edge; on PyJHora's longitudes the app gives PyJHora's bindus
+karakas         6000 values: 5961 agree, 39 explained, 0 unexplained
+                   39 × input: two bodies within a few seconds of arc of the same degree in their signs; on PyJHora's longitudes the app gives PyJHora's order
+arudhas        72000 values: 71947 agree, 53 explained, 0 unexplained
+                   15 × stronger co-lord of Aquarius: different tie-break lists (see Chara dasha); the app takes Saturn, PyJHora Rahu
+                    6 × stronger co-lord of Scorpio: different tie-break lists (see Chara dasha); the app takes Mars, PyJHora Ketu
+                    2 × input: Venus at 89.9931° in the app and 90.0054° in PyJHora, on two sides of a sign edge
+                    8 × stronger co-lord of Aquarius: different tie-break lists (see Chara dasha); the app takes Rahu, PyJHora Saturn
+                    1 × input: Sun at 60.0000° in the app and 60.0056° in PyJHora, on two sides of a sign edge
+                    9 × stronger co-lord of Scorpio: different tie-break lists (see Chara dasha); the app takes Ketu, PyJHora Mars
+                    1 × input: Sun at 29.9997° in the app and 30.0052° in PyJHora, on two sides of a sign edge
+                    1 × input: Ketu at 29.9996° in the app and 30.0000° in PyJHora, on two sides of a sign edge
+                    2 × input: Mercury at 359.9980° in the app and 0.0019° in PyJHora, on two sides of a sign edge
+                    1 × input: Sun at 149.9984° in the app and 150.0041° in PyJHora, on two sides of a sign edge
+                    2 × input: Jupiter at 29.9946° in the app and 30.0023° in PyJHora, on two sides of a sign edge
+                    1 × input: Sun at 179.9981° in the app and 180.0038° in PyJHora, on two sides of a sign edge
+                    2 × input: Mercury at 359.9883° in the app and 0.0038° in PyJHora, on two sides of a sign edge
+                    2 × input: Jupiter at 270.0011° in the app and 269.9983° in PyJHora, on two sides of a sign edge
+
+Division-edge cases: the two programs' longitudes at most 61.0" apart.
+
+Largest position difference (arc seconds; PyJHora geometric, the app apparent): L 6.1, Sun 21.2, Moon 2.5, Mars 39.1, Mercury 61.0, Jupiter 30.3, Venus 45.0, Saturn 28.1, Rahu 4.0, Ketu 4.0
+
+1 values UNEXPLAINED

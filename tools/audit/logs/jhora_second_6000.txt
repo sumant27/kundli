@@ -1,0 +1,22 @@
+ok   dashas of BPHS for some kundlis: lord and beginning (days): 344285 compared, 0 unlike, largest difference 0.3762 
+ok   dashas of BPHS: at least one beginning: 29015 compared, 0 unlike 
+ok   dashas of BPHS: does the condition hold: 26172 compared, 0 unlike 
+ok   Shodhya Pinda: rashi, graha and sum (Moon and Venus have other tables there): 29015 compared, 0 unlike 
+ok   Vimshopaka in 6, 7, 10 and 16 charts: 162484 compared, 0 unlike 
+ok   Bhava, Hora and Ghati lagna, births after sunrise (deg): 13140 compared, 0 unlike, largest difference 0.0891 
+ok   Sree lagna (deg): 5803 compared, 0 unlike, largest difference 0.0153 
+ok   Indu lagna: sign: 5803 compared, 0 unlike 
+ok   Bhrigu Bindu (deg): 5803 compared, 0 unlike, largest difference 0.0003 
+ok   upagrahas of the Sun (deg): 29015 compared, 0 unlike, largest difference 0.0059 
+ok   Rahu kaal, Yamaganda and Gulika: 17409 compared, 0 unlike 
+ok   weekday: 5803 compared, 0 unlike 
+ok   hora: lord and beginning: 139272 compared, 0 unlike 
+ok   choghadiya: name and beginning: 92848 compared, 0 unlike 
+ok   yogas with the same rule: 127666 compared, 0 unlike 
+ok   Manglik from lagna, Moon and Venus, Guru Chandal, Shrapit: 29015 compared, 0 unlike 
+ok   Abhijit: 5032 compared, 0 unlike 
+ok   Gulika, births by day (deg): 2896 compared, 0 unlike, largest difference 0.0188 
+ok   1070476 values of 6000 births, 197 of them left out (a body on the edge of a sign) 18
+ok   no page errors []
+
+20 ok, 0 failed

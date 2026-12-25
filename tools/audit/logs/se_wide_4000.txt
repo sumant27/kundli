@@ -1,0 +1,42 @@
+ok   Moon with the ayanamsa lahiri (")                           4000 compared, mean 0.3075, largest 1.5771, allowed 3
+ok   Moon with the ayanamsa raman (")                            4000 compared, mean 0.3085, largest 1.5799, allowed 3
+ok   Moon with the ayanamsa kp (")                               4000 compared, mean 0.3078, largest 1.5763, allowed 3
+ok   Moon with the ayanamsa yukteshwar (")                       4000 compared, mean 0.3073, largest 1.5731, allowed 3
+ok   Moon with the ayanamsa fagan (")                            4000 compared, mean 0.3070, largest 1.5723, allowed 3
+ok   KP cusps, Placidus (")                                     48000 compared, mean 0.6166, largest 17.0086, allowed 20
+ok   KP star, sub and sub-sub lord of a cusp                    48000 compared, 0 unlike
+ok   KP star, sub and sub-sub lord of a planet                  32000 compared, 0 unlike
+ok   KP house of a planet                                       32000 compared, 0 unlike
+ok   tropical places (")                                        28000 compared, mean 0.3342, largest 4.2245, allowed 5 (Saturn right behind the Sun)
+ok   varshphal: moment of the year (s)                           4000 compared, mean 3.6767, largest 13.2420, allowed 25
+ok   varshphal: planets (")                                     28000 compared, mean 0.6066, largest 8.3661, allowed 12
+ok   varshphal: lagna, latitude below 50 (")                     3299 compared, mean 54.0224, largest 346.5513, allowed 600
+ok   altitude (")                                               28000 compared, mean 0.4613, largest 3.6853, allowed 6
+ok   azimuth (")                                                28000 compared, mean 0.4411, largest 3.1866, allowed 6
+ok   rising and setting (s)                                     55906 compared, mean 3.8510, largest 46.7668, allowed 90
+ok   transit (s)                                                27981 compared, mean 0.0576, largest 0.2997, allowed 2
+ok   distance from the Sun (deg)                                20000 compared, mean 0.0001, largest 0.0012, allowed 0.002
+ok   brightness (mag)                                           20000 compared, mean 0.0003, largest 0.0023, allowed 0.01
+ok   sunrise and sunset (s)                                      8000 compared, mean 2.5113, largest 10.3029, allowed 20
+ok   limbs of a day: the same ones                              42151 compared, 0 unlike
+ok   limbs of a day: their end (s)                              42151 compared, mean 0.5951, largest 3.2257, allowed 6
+ok   solar eclipse: begin and end (s)                            2340 compared, mean 0.8121, largest 4.8814, allowed 60
+ok   solar eclipse: size and covered area                        2054 compared, mean 0.0001, largest 0.0016, allowed 0.004
+ok   solar eclipse: total, annular or partial                    1027 compared, 0 unlike
+ok   lunar eclipses 1900 to 2099: as many                           1 compared, 0 unlike
+ok   lunar eclipse: greatest (s)                                  458 compared, mean 2.5326, largest 8.3439, allowed 15
+ok   lunar eclipse: size                                          746 compared, mean 0.0002, largest 0.0008, allowed 0.002
+ok   lunar eclipse: total, partial or penumbral                   287 compared, 0 unlike
+ok   sign changes of Saturn 1850 to 2149: as many                   1 compared, 0 unlike
+ok   sign changes of Saturn 1850 to 2149 (min)                    258 compared, mean 2.8329, largest 14.0010, allowed 60
+ok   sign changes: from and to                                      4 compared, 0 unlike
+ok   sign changes of Jupiter 1850 to 2149: as many                  1 compared, 0 unlike
+ok   sign changes of Jupiter 1850 to 2149 (min)                   494 compared, mean 1.4989, largest 34.1530, allowed 60
+ok   sign changes of mean Rahu 1850 to 2149: as many                1 compared, 0 unlike
+ok   sign changes of mean Rahu 1850 to 2149 (min)                 194 compared, mean 0.4987, largest 1.5106, allowed 60
+ok   sign changes of true Rahu 1850 to 2149: as many                1 compared, 0 unlike
+ok   sign changes of true Rahu 1850 to 2149 (min)                 212 compared, mean 4.0090, largest 47.5083, allowed 60
+ok   passing over the Bhrigu Bindu: as many                       600 compared, 0 unlike
+ok   passing over the Bhrigu Bindu (min)                          882 compared, mean 1.7215, largest 32.3913, allowed 90
+525049 values compared, 0 outside the limits
+

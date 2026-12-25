@@ -241,8 +241,8 @@ def nabhasa(c):
     if hs in ({1, 4}, {4, 7}, {7, 10}, {10, 1}): Y.append('gada')
     if hs == {1, 7}: Y.append('shakata')
     if hs == {4, 10}: Y.append('vihaga')
-    if len(hs) > 1 and hs <= {1, 5, 9}: Y.append('shringataka')
-    if len(hs) > 1 and (hs <= {2, 6, 10} or hs <= {3, 7, 11} or hs <= {4, 8, 12}): Y.append('hala')
+    if hs == {1, 5, 9}: Y.append('shringataka')
+    if hs in ({2, 6, 10}, {3, 7, 11}, {4, 8, 12}): Y.append('hala')
     if hs == set(KEN):
         soft, hard = {c.h[p] for p in (ME, JU, VE)}, {c.h[p] for p in (SU, MA, SA)}
         Y.append('vajra' if soft <= {1, 7} and hard <= {4, 10} else 'yava' if soft <= {4, 10} and hard <= {1, 7} else 'kamala')
@@ -354,7 +354,7 @@ def by_star(c, d, i):
     while at >= a + SIXTY[n][2]: a += SIXTY[n][2]; n += 1
     t = jd - (at - a) / SIXTY[n][2] * SIXTY[n][1] * 365.25
     for z, (l, a, b) in enumerate(d['cd']['shs'][1]): p, y, _ = SIXTY[(n + z) % 8]; eq('conditional dasha lord', p, l, i); near('conditional dasha start', t, a, 1e-5, i, False); t += y * 365.25; near('conditional dasha end', t, b, 1e-5, i, False)
-    r, s = d['sun']; hora = varga(d['as'], 2); up = sun_alt(jd, d['b'][6], d['b'][7]) + 0.8333; want = dict(pan=c.lag == 3 and varga(d['as'], 12) == 3, sha=varga(d['as'], 9) == c.lag, cha=c.h[c.lord(10)] == 10, dwi=c.h[c.lord(1)] in (1, 7), shs=c.h[SU] == 1, shd=hora == (4 if up > 0 else 3))
+    r, s = d['sun']; hora = varga(d['as'], 2); up = sun_alt(jd, d['b'][6], d['b'][7]) + 0.8333; want = dict(pan=varga(d['as'], 12) == 3, sha=varga(d['as'], 9) == c.lag, cha=c.h[c.lord(10)] == 10, dwi=c.h[c.lord(1)] == 7 or c.h[c.lord(7)] == 1, shs=c.h[SU] == 1, shd=hora == (4 if up > 0 else 3))
     for q, x in want.items():
         if q != 'shd' or (abs(up) > 0.05 and not d['pol']): eq('condition of a dasha', bool(x), bool(d['cd'][q][0]), i)
 
