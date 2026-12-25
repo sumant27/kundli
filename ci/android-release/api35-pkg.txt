@@ -1,4 +1,4 @@
-versionCode=31101 minSdk=24 targetSdk=36
+versionCode=31102 minSdk=24 targetSdk=36
 versionName=3.1.1
-lastUpdateTime=2026-12-25 08:19:07
-firstInstallTime=2026-12-25 08:18:36
+lastUpdateTime=2026-12-25 13:36:50
+firstInstallTime=2026-12-25 13:36:27
