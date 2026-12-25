@@ -2,7 +2,7 @@ ok   version 3.1.1 (wanted 3.1.1)
 ok   43 screens, 370 texts filled in
 ok   kundli made from the form, chart drawn
 ok   screen s-charts: 10851 characters
-ok   screen s-planets: 1839 characters
+ok   screen s-planets: 4157 characters
 ok   screen s-vargas: 3247 characters
 ok   screen s-dasha: 2248 characters
 ok   screen s-av: 11168 characters
