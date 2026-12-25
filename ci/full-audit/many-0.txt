@@ -4,29 +4,29 @@ largest differences: KP first cusp 0.0000; KP tenth cusp 0.0000; Sun at the year
 cancelled debilitation told differently: 0 []
 no difference
 == words 0 hn
-hn: 250 births, 4,250 subject time lines, 7,137 better times, 5,407 care times, 10,750 yogas, 41,501 pages, 105,832,125 letters, 170,583 verdicts read, 2,457 words with a last day, 23,069 periods with a verdict, 29,105 Expert lines with a verdict, 7,337 Expert table rows with a verdict, 2,000 Expert subject verdicts, 1,363 notes on today
+hn: 250 births, 4,250 subject time lines, 7,137 better times, 5,407 care times, 10,750 yogas, 41,501 pages, 105,859,675 letters, 170,583 verdicts read, 2,457 words with a last day, 23,069 periods with a verdict, 29,105 Expert lines with a verdict, 7,337 Expert table rows with a verdict, 2,000 Expert subject verdicts, 1,363 notes on today
 no fault
 == words en
-en: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 4,092,975 letters, 6,927 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,151 Expert lines with a verdict, 113 notes on today
+en: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 4,093,382 letters, 6,927 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,151 Expert lines with a verdict, 113 notes on today
 no fault
 == words hi
-hi: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,682,082 letters, 6,942 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,166 Expert lines with a verdict, 113 notes on today
+hi: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,682,515 letters, 6,942 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,166 Expert lines with a verdict, 113 notes on today
 no fault
 == words ur
-ur: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,647,550 letters, 6,861 verdicts read, 99 words with a last day, 1,027 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,139 Expert lines with a verdict, 41 notes on today
+ur: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,648,079 letters, 6,861 verdicts read, 99 words with a last day, 1,027 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,139 Expert lines with a verdict, 41 notes on today
 no fault
 == words sa
-sa: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,819,137 letters, 6,951 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,175 Expert lines with a verdict, 113 notes on today
+sa: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,819,531 letters, 6,951 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,175 Expert lines with a verdict, 113 notes on today
 no fault
 == words ta
-ta: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 4,390,358 letters, 6,943 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,167 Expert lines with a verdict, 113 notes on today
+ta: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 4,390,815 letters, 6,943 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,167 Expert lines with a verdict, 113 notes on today
 no fault
 == words te
-te: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,981,236 letters, 6,949 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,173 Expert lines with a verdict, 113 notes on today
+te: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,981,841 letters, 6,949 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,173 Expert lines with a verdict, 113 notes on today
 no fault
 == words kn
-kn: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,757,753 letters, 6,949 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,173 Expert lines with a verdict, 113 notes on today
+kn: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 3,758,333 letters, 6,949 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,173 Expert lines with a verdict, 113 notes on today
 no fault
 == words ml
-ml: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 4,143,876 letters, 6,949 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,173 Expert lines with a verdict, 113 notes on today
+ml: 10 births, 170 subject time lines, 273 better times, 265 care times, 430 yogas, 1,662 pages, 4,144,457 letters, 6,949 verdicts read, 99 words with a last day, 1,081 periods with a verdict, 307 Expert table rows with a verdict, 80 Expert subject verdicts, 1,173 Expert lines with a verdict, 113 notes on today
 no fault
