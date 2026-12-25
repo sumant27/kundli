@@ -69,8 +69,10 @@ jobs:
           exec > >(tee build/sim-log.txt) 2>&1
           UDID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; c=[x for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")]; print(c[-1]["udid"])')"
           echo "simulator $UDID"
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
+          # a simulator sometimes never comes up; it gets six minutes, then it is wiped and started once more
+          lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+          up() { lim 60 xcrun simctl boot "$UDID" || true; lim 360 xcrun simctl bootstatus "$UDID" -b; }
+          up || { echo "the simulator did not come up, once more"; lim 90 xcrun simctl shutdown all || true; lim 90 xcrun simctl erase "$UDID" || true; up; }
           xcrun simctl install "$UDID" build/sim/Kundli.app
           xcrun simctl launch --stdout="$PWD/build/sim-stdout.txt" --stderr="$PWD/build/sim-stderr.txt" --terminate-running-process "$UDID" io.github.sumant27.kundli
           ok=0; for i in $(seq 1 45); do if grep -q "KUNDLI_READY" build/sim-stdout.txt 2>/dev/null; then ok=1; break; fi; sleep 2; done

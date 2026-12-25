@@ -72,7 +72,7 @@ async def main():
                 for pid in ['p1', 'p2', 'p3']:
                     await pg.evaluate("id => __t.fn('openProfile')(id)", pid); await pg.wait_for_timeout(250)
                     ok, np_, size, _ = await pages(); v = await pg.evaluate(LOOK); n += 1; most = max(most, np_); small = min([small] + v['fs'])
-                    if not ok or np_ != v['n'] or max(v['over']) > 1 or (what != 'all' and np_ > (2 if what == 'default' else 1) + (lang in ('ta', 'te', 'kn', 'ml'))) or np_ > 6: bad.append((what, lang, pid, np_, v))
+                    if not ok or np_ != v['n'] or max(v['over']) > 1 or (what != 'all' and np_ > (2 if what == 'default' else 1) + (lang in ('ta', 'te', 'kn', 'ml'))) or np_ > 6 + (lang in ('ta', 'te', 'kn', 'ml')): bad.append((what, lang, pid, np_, v))   # the scripts of the South need more room
         check(not bad, f'1 two pages as set at first (summary, then tables), one page without the summary, up to {most} with every part ticked at 125%; preview and PDF agree, nothing cut off, 9 languages x 3 kundlis ({n} PDFs; off: {bad[:3]})')
         check(small >= 9.5, f'1 the text never shrinks below a readable size (smallest base size {small:.1f} px)')
         await pg.evaluate("() => __t.fn('go')('s-print')"); await pg.click('#prNone'); await pg.wait_for_timeout(200)
