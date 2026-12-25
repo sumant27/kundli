@@ -51,6 +51,11 @@ test('the years where the simple rule of a tithi gives the wrong day', () => {
   check(delhi(2025), 2025, 'holika 03-13, holi 03-14, akshaya 04-30, narasimha 05-11, vatSavitri 05-26, shaniJ 05-27, rakhi 08-09, radha 08-31, onam 09-05, dussehra 10-02, karwa 10-10, diwali 10-20, chhath 10-27, eka:Devutthana 11-01, devUthani 11-01, tulsi 11-02, bhairav 11-12, datta 12-04');
 });
 
+test('Janmashtami of the Vaishnavas, the public holiday in India: the next day when Ashtami begins after sunrise, else no second day', () => {
+  for (const [y, d] of [[2020, '08-12'], [2022, '08-19'], [2023, '09-07'], [2025, '08-16'], [2027, '08-25']]) assert.deepStrictEqual(delhi(y).janmV, [`${y}-${d}`]);
+  for (const y of [2021, 2024, 2026]) assert.strictEqual(delhi(y).janmV, undefined, String(y));
+});
+
 test('three hundred years without a hole: each festival once a lunar year, Holi the day after the fire', () => {
   const once = ['holika', 'holi', 'akshaya', 'rakhi', 'janmashtami', 'dussehra', 'karwa', 'diwali', 'chhath', 'devUthani', 'radha', 'onam', 'varalakshmi', 'gangaD', 'vatSavitri'], bad = [];
   for (let y = 1900; y < 2200; y += +(process.env.STEP || 7)) {
